@@ -148,6 +148,8 @@ test('HTTP 安全响应头、敏感路径与路径穿越', async () => {
     assert.match(headers['content-security-policy'] || '', /object-src 'none'/);
     assert.match(headers['content-security-policy'] || '', /frame-ancestors 'none'/);
     assert.match(headers['content-security-policy'] || '', /script-src-attr 'none'/);
+    assert.match(headers['content-security-policy'] || '', /connect-src[^;]*'self'/);
+    assert.match(headers['content-security-policy'] || '', /connect-src[^;]*blob:/);
     assert.equal(headers['x-frame-options'], 'DENY');
     assert.equal(headers['x-content-type-options'], 'nosniff');
     assert.ok(headers['referrer-policy']);
@@ -204,6 +206,7 @@ test('HTTP 安全响应头、敏感路径与路径穿越', async () => {
     const about = await request(port, '/about.html');
     assert.equal(about.status, 200);
     const aboutHtml = about.body.toString('utf8');
+    assert.match(aboutHtml, /css\/tokens\.css\?v=[0-9a-f]+/i);
     assert.match(aboutHtml, /css\/about\.css\?v=[0-9a-f]+/i);
     assert.match(aboutHtml, /css\/fonts\.css\?v=[0-9a-f]+/i);
 
@@ -232,6 +235,36 @@ test('HTTP 安全响应头、敏感路径与路径穿越', async () => {
       headers: { 'X-Device-Id': 'not-a-uuid', 'X-Device-Secret': 'short' }
     });
     assert.ok(headerOnlyMissing.status >= 400, 'invalid header credentials rejected');
+    assert.match(headerOnlyMissing.headers['cache-control'] || '', /no-store/i);
+
+    const homeHtml = home.body.toString('utf8');
+    assert.match(homeHtml, /css\/tokens\.css\?v=[0-9a-f]+/i);
+    assert.equal(/eval\s*\(/.test(homeHtml), false);
+    assert.equal(/innerHTML\s*=/.test(homeHtml), false);
+
+    const tokens = await request(port, '/css/tokens.css?v=test');
+    assert.equal(tokens.status, 200);
+    assert.match(tokens.headers['cache-control'] || '', /immutable/);
+    assert.match(tokens.body.toString('utf8'), /--fs-base/);
+
+    const faq = await request(port, '/faq.html');
+    assert.equal(faq.status, 200);
+    const knowledge = await request(port, '/knowledge.html');
+    assert.equal(knowledge.status, 200);
+    const notFound = await request(port, '/404.html');
+    assert.equal(notFound.status, 200);
+
+    const huge = await request(port, '/api/v1/storage/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device-Id': '00000000-0000-4000-8000-000000000001',
+        'X-Device-Secret': 'ab'.repeat(32)
+      },
+      body: '{"pad":"' + 'x'.repeat(300 * 1024) + '"}'
+    });
+    assert.ok(huge.status >= 400, 'oversized JSON must be rejected, status=' + huge.status);
+    assert.ok(huge.status !== 200);
   });
 });
 
@@ -273,6 +306,10 @@ test('HTTP 页面与静态资源延迟在可接受范围', async () => {
     const css = await bench('/css/app.css', 20);
     assert.ok(css.p95 < 120, 'css p95=' + css.p95);
 
+    const tokensCss = await bench('/css/tokens.css', 15);
+    assert.ok(tokensCss.p95 < 80, 'tokens.css p95=' + tokensCss.p95);
+    assert.ok(tokensCss.bytes < 8 * 1024, 'tokens.css 过大: ' + tokensCss.bytes);
+
     // Storage auth path should stay cheap even when rejecting bad input.
     const samples = [];
     for (let i = 0; i < 20; i += 1) {
@@ -290,7 +327,7 @@ test('HTTP 页面与静态资源延迟在可接受范围', async () => {
 
 test('并发静态请求保持可用', async () => {
   await withServer(async (port) => {
-    const paths = ['/', '/js/app.js', '/css/app.css', '/api/status', '/about.html'];
+    const paths = ['/', '/js/app.js', '/css/app.css', '/css/tokens.css', '/api/status', '/about.html', '/faq.html'];
     const jobs = [];
     for (let i = 0; i < 40; i += 1) {
       jobs.push(request(port, paths[i % paths.length]));

@@ -340,7 +340,9 @@ app.use(
     crossOriginOpenerPolicy: sessionSecure ? { policy: 'same-origin' } : false,
     originAgentCluster: sessionSecure,
     xFrameOptions: { action: 'deny' },
-    hsts: isProd && sessionSecure ? undefined : false
+    hsts: isProd && sessionSecure
+      ? { maxAge: 15552000, includeSubDomains: false, preload: false }
+      : false
   })
 );
 
@@ -474,7 +476,7 @@ app.use(
     etag: true,
     lastModified: true,
     index: false,
-    dotfiles: 'allow',
+    dotfiles: 'ignore',
     setHeaders: staticHeaders
   })
 );

@@ -139,6 +139,19 @@ export const resolveFinishAlerts = (prefs) => {
 export const insightMinutes = (ms) =>
   Math.max(1, Math.ceil(Math.max(0, ms) / 60_000));
 
+export const exportOvertimeStats = () => readOvertimeStats();
+
+/** @param {unknown} raw */
+export const importOvertimeStats = (raw) => {
+  if (!raw || typeof raw !== 'object') return;
+  const row = /** @type {{ weekKey?: unknown, count?: unknown, ms?: unknown }} */ (raw);
+  writeOvertimeStats({
+    weekKey: String(row.weekKey || weekKey()),
+    count: Math.max(0, Math.floor(Number(row.count) || 0)),
+    ms: Math.max(0, Math.floor(Number(row.ms) || 0)),
+  });
+};
+
 /**
  * @returns {{ titleKey: string, stepKeys: string[] }}
  */

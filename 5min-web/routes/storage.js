@@ -13,10 +13,12 @@ function sendErr(res, status, message) {
   res.status(status).json({ success: false, message: String(message || '错误') });
 }
 
-/** 简易全局限流：每 IP 每分钟最多 N 次写操作；注册单独更严，抑制刷库。 */
+/** 进程内限流（单实例）。每 IP 每分钟：写 60、读 60、注册 10。 */
 const writeHits = new Map();
 const registerHits = new Map();
+const readHits = new Map();
 const WRITE_LIMIT = 60;
+const READ_LIMIT = 60;
 const REGISTER_LIMIT = 10;
 const WRITE_WINDOW_MS = 60 * 1000;
 
@@ -51,6 +53,10 @@ function allowRegister(req) {
   return allowLimited(registerHits, clientIp(req) || 'unknown', REGISTER_LIMIT);
 }
 
+function allowRead(req) {
+  return allowLimited(readHits, clientIp(req) || 'unknown', READ_LIMIT);
+}
+
 function rejectBodyAuth(req, res, next) {
   // Auth material only via headers — never accept in JSON body (logs/APM/proxies).
   const body = req.body;
@@ -83,6 +89,7 @@ function registerStorageRoutes(app) {
 
   router.get('/snapshot', async (req, res) => {
     try {
+      if (!allowRead(req)) return sendErr(res, 429, '请求过于频繁');
       const auth = await cloud.authenticate(req);
       if (!auth.ok) return sendErr(res, auth.status, auth.message);
       const data = await cloud.getSnapshot(auth.deviceId);

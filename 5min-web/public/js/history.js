@@ -21,6 +21,7 @@
 
 export const HISTORY_DAYS = 14;
 export const STORAGE_KEY = '5min.chat.history.v1';
+export const MAX_ROWS = 500;
 
 const makeRowId = (at) => {
   const uuid =
@@ -68,8 +69,13 @@ const readAll = () => {
 };
 
 const writeAll = (list) => {
+  const rows = Array.isArray(list) ? list : [];
+  const capped = rows
+    .slice()
+    .sort((a, b) => b.at - a.at)
+    .slice(0, MAX_ROWS);
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(capped));
   } catch {
     /* private mode / quota */
   }

@@ -3,6 +3,7 @@
 
 NODE_ENV=development
 PORT=3300
+# 仅在 HTTPS 反代之后设为 1（只信任第一跳）。勿对客户端直连开启，否则可伪造 IP 绕过限流。
 TRUST_PROXY=0
 
 DB_HOST=localhost

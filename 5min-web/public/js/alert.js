@@ -402,6 +402,22 @@ export const clearAlerts = () => {
   try { alertEl?.pause(); } catch { /* ignore */ }
 };
 
+const WARN_VIBRATE = Object.freeze([180, 80, 180]);
+
+/** Short cue at one minute remaining (not the full finish pattern). */
+export const alertWarnMinute = (opts = {}) => {
+  const withTone = opts.withTone !== false;
+  const withVibrate = opts.withVibrate !== false;
+  preferPlaybackSession();
+  if (withVibrate) pulseVibrate(WARN_VIBRATE);
+  if (withTone) {
+    void playToneSeries([
+      { freq: 523.25, at: 0, peak: 0.16, dur: 0.18 },
+      { freq: 659.25, at: 0.16, peak: 0.16, dur: 0.22 },
+    ]);
+  }
+};
+
 /**
  * Full finish alert. Call while page may still hold wake lock / foreground.
  * @param {{

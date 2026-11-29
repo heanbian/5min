@@ -17,13 +17,14 @@
  * Bump CACHE when shipping shell asset changes.
  */
 
-const CACHE = '5min-shell-v12';
+const CACHE = '5min-shell-v20';
 
 /* Timer shell + app module graph; CJK fonts / non-default locale packs load on demand */
 const PRECACHE = [
   './',
   './index.html',
   './css/fonts.css',
+  './css/tokens.css',
   './css/app.css',
   './js/boot.js',
   './js/app.js',
@@ -36,6 +37,9 @@ const PRECACHE = [
   './js/share.js',
   './js/custom-scenes.js',
   './js/p0Features.js',
+  './js/timerSession.js',
+  './js/persistStorage.js',
+  './js/localBackup.js',
   './js/scene-ranker.js',
   './js/scene-profiles.js',
   './js/scene-profiles-data.js',

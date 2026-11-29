@@ -31,6 +31,7 @@ import {
 import {
   alertFinish,
   alertOnVisible,
+  alertWarnMinute,
   clearAlerts,
   getVibratePattern,
   realertFromGesture,
@@ -84,6 +85,21 @@ import { rank as rankScenes, TOP_N as SUGGESTED_TOP_N, LABEL_KEY as SUGGESTED_LA
 import * as p0 from './p0Features.js';
 import * as prefs from './prefs.js';
 import * as cloudSync from './cloudSync.js';
+import {
+  readTimerSession,
+  writeTimerSession,
+  clearTimerSessionStore,
+  interpretRestore,
+} from './timerSession.js';
+import {
+  requestPersistentStorage,
+  shouldShowPersistHint,
+  dismissPersistHint,
+  isStandaloneDisplay,
+  shouldShowAlertWizard,
+  dismissAlertWizard,
+} from './persistStorage.js';
+import { backupToJson, parseBackup, applyBackup, MAX_BACKUP_BYTES } from './localBackup.js';
 
 const CIRC = 2 * Math.PI * 54;
 
@@ -151,6 +167,25 @@ const settingsLocaleSelect = document.querySelector('#settingsLocaleSelect');
 const settingsBtn = document.querySelector('#settingsBtn');
 const settingsSheet = document.querySelector('#settingsSheet');
 const settingsClose = document.querySelector('#settingsClose');
+const warnMinutePrefLabel = document.querySelector('#warnMinutePrefLabel');
+const warnMinuteToggle = document.querySelector('#warnMinuteToggle');
+const persistHint = document.querySelector('#persistHint');
+const persistHintText = document.querySelector('#persistHintText');
+const persistHintDismiss = document.querySelector('#persistHintDismiss');
+const alertWizard = document.querySelector('#alertWizard');
+const alertWizardTitle = document.querySelector('#alertWizardTitle');
+const alertWizardStep1 = document.querySelector('#alertWizardStep1');
+const alertWizardStep2 = document.querySelector('#alertWizardStep2');
+const alertWizardStep3 = document.querySelector('#alertWizardStep3');
+const alertWizardDismiss = document.querySelector('#alertWizardDismiss');
+const localBackupExportBtn = document.querySelector('#localBackupExportBtn');
+const localBackupExportLabel = document.querySelector('#localBackupExportLabel');
+const localBackupExportHint = document.querySelector('#localBackupExportHint');
+const localBackupImportBtn = document.querySelector('#localBackupImportBtn');
+const localBackupImportLabel = document.querySelector('#localBackupImportLabel');
+const localBackupImportHint = document.querySelector('#localBackupImportHint');
+const localBackupFile = document.querySelector('#localBackupFile');
+const localBackupStatus = document.querySelector('#localBackupStatus');
 const settingsTitle = document.querySelector('#settingsTitle');
 const alertProfileLabel = document.querySelector('#alertProfileLabel');
 const alertProfileSelect = document.querySelector('#alertProfileSelect');
@@ -233,6 +268,8 @@ let overtimeAt = 0;
 let overtimeMs = 0;
 /** @type {string} */
 let lastRecordedSessionId = '';
+let warnMinuteFired = false;
+let restoreShouldFinish = false;
 /** @type {boolean[]} */
 let ritualChecks = [false, false, false];
 
@@ -249,7 +286,6 @@ const qs = new URLSearchParams(location.search);
 const secRaw = Number.parseInt(qs.get('sec') ?? '', 10);
 const bootSec = Number.isFinite(secRaw) ? Math.min(3600, Math.max(1, secRaw)) : 0;
 const defaultMin = bootSec > 0 ? bootSec / 60 : 5;
-const TIMER_SESSION_KEY = '5min.web.timer.v1';
 
 let locale = resolveLocale(qs.get('lang')) ?? detectLocale();
 let totalMs = defaultMin * 60 * 1000;
@@ -269,69 +305,48 @@ let notifyAsked = false;
 let needAlertOnVisible = false;
 
 const persistTimerSession = () => {
-  try {
-    const liveRemain = running ? Math.max(0, endAt - Date.now()) : remainMs;
-    sessionStorage.setItem(TIMER_SESSION_KEY, JSON.stringify({
-      totalMs,
-      remainMs: liveRemain,
-      endAt: running ? endAt : 0,
-      running,
-      finished,
-      activeScene,
-      savedAt: Date.now(),
-    }));
-  } catch {
-    /* private mode / quota */
-  }
+  const liveRemain = running ? Math.max(0, endAt - Date.now()) : remainMs;
+  writeTimerSession({
+    totalMs,
+    remainMs: liveRemain,
+    endAt: running ? endAt : 0,
+    running,
+    finished,
+    completed: finished || !!lastRecordedSessionId,
+    activeScene,
+    inOvertime,
+    overtimeAt,
+    warnMinuteFired,
+    lastRecordedSessionId,
+  });
 };
 
 const clearTimerSession = () => {
-  try { sessionStorage.removeItem(TIMER_SESSION_KEY); } catch { /* ignore */ }
+  clearTimerSessionStore();
 };
 
 /** @returns {boolean} whether a session was restored */
 const restoreTimerSession = () => {
-  try {
-    const raw = sessionStorage.getItem(TIMER_SESSION_KEY);
-    if (!raw) return false;
-    const data = JSON.parse(raw);
-    if (!data || typeof data !== 'object') return false;
-    const nextTotal = Number(data.totalMs);
-    if (!Number.isFinite(nextTotal) || nextTotal < 1000 || nextTotal > 3_600_000) return false;
-    const sceneId = data.activeScene == null ? null : String(data.activeScene);
-    if (sceneId && !findBuiltInScene(sceneId) && !getCustomScene(sceneId)) return false;
+  const data = readTimerSession();
+  if (!data) return false;
+  const interpreted = interpretRestore(data);
+  if (!interpreted) return false;
+  const sceneId = interpreted.activeScene;
+  if (sceneId && !findBuiltInScene(sceneId) && !getCustomScene(sceneId)) return false;
 
-    totalMs = Math.floor(nextTotal);
-    activeScene = sceneId;
-    finished = !!data.finished;
-    const wasRunning = !!data.running;
-    const savedEnd = Number(data.endAt);
-    if (wasRunning && Number.isFinite(savedEnd) && savedEnd > 0) {
-      remainMs = savedEnd - Date.now();
-      if (remainMs <= 0) {
-        remainMs = 0;
-        endAt = 0;
-        running = false;
-        finished = true;
-      } else {
-        endAt = savedEnd;
-        running = true;
-        finished = false;
-      }
-    } else {
-      const savedRemain = Number(data.remainMs);
-      remainMs = Number.isFinite(savedRemain)
-        ? Math.min(totalMs, Math.max(0, Math.floor(savedRemain)))
-        : totalMs;
-      endAt = 0;
-      running = false;
-      if (remainMs <= 0) finished = true;
-      else if (remainMs >= totalMs) finished = false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
+  totalMs = interpreted.totalMs;
+  activeScene = sceneId;
+  remainMs = interpreted.remainMs;
+  endAt = interpreted.endAt;
+  running = interpreted.running;
+  finished = interpreted.finished;
+  inOvertime = interpreted.inOvertime;
+  overtimeAt = interpreted.overtimeAt;
+  overtimeMs = inOvertime && overtimeAt ? Math.max(0, Date.now() - overtimeAt) : 0;
+  warnMinuteFired = interpreted.warnMinuteFired;
+  lastRecordedSessionId = interpreted.lastRecordedSessionId;
+  restoreShouldFinish = interpreted.shouldFinish;
+  return true;
 };
 
 progress.style.strokeDasharray = String(CIRC);
@@ -785,9 +800,20 @@ const syncSettingsI18n = () => {
   if (overtimeInsightToggle instanceof HTMLInputElement) {
     overtimeInsightToggle.checked = p0.getShowOvertimeInsight();
   }
+  if (warnMinutePrefLabel) warnMinutePrefLabel.textContent = tr('prefWarnMinute');
+  if (warnMinuteToggle instanceof HTMLInputElement) {
+    warnMinuteToggle.checked = prefs.getWarnMinute();
+  }
+  if (localBackupExportHint) localBackupExportHint.textContent = tr('localBackupExportHint');
+  if (localBackupImportHint) localBackupImportHint.textContent = tr('localBackupImportHint');
+  if (localBackupExportLabel) localBackupExportLabel.textContent = tr('localBackupExport');
+  else if (localBackupExportBtn) localBackupExportBtn.textContent = tr('localBackupExport');
+  if (localBackupImportLabel) localBackupImportLabel.textContent = tr('localBackupImport');
+  else if (localBackupImportBtn) localBackupImportBtn.textContent = tr('localBackupImport');
+  syncPersistHintI18n();
+  syncAlertWizardI18n();
 
-  // Web: single row label「数据存储」, skip separate「存储方式」.
-  if (storageModeLabel) storageModeLabel.textContent = tr('storageSection');
+  if (storageModeLabel) storageModeLabel.textContent = tr('storageModeLabel');
   if (storageModeHint) storageModeHint.textContent = tr('storageModeHint');
   fillSelect(storageModeSelect, [
     { value: 'local', label: tr('storageModeLocal') },
@@ -872,6 +898,53 @@ const setStorageStatus = (msg, visible = true) => {
   if (!storageSyncStatus) return;
   storageSyncStatus.hidden = !visible || !msg;
   storageSyncStatus.textContent = msg || '';
+};
+
+const syncPersistHintI18n = () => {
+  if (persistHintText) persistHintText.textContent = tr('persistHintIos');
+  if (persistHintDismiss) persistHintDismiss.textContent = tr('persistHintDismiss');
+};
+
+const syncAlertWizardI18n = () => {
+  if (alertWizardTitle) alertWizardTitle.textContent = tr('alertWizardTitle');
+  if (alertWizardStep1) alertWizardStep1.textContent = tr('alertWizardStep1');
+  if (alertWizardStep2) alertWizardStep2.textContent = tr('alertWizardStep2');
+  if (alertWizardStep3) alertWizardStep3.textContent = tr('alertWizardStep3');
+  if (alertWizardDismiss) alertWizardDismiss.textContent = tr('alertWizardDismiss');
+};
+
+const refreshPersistHint = () => {
+  if (!persistHint) return;
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const show = shouldShowPersistHint(ua, {
+    standalone: isStandaloneDisplay(),
+    maxTouchPoints: navigator.maxTouchPoints || 0,
+    platform: navigator.platform || '',
+  });
+  persistHint.hidden = !show;
+  if (show) syncPersistHintI18n();
+};
+
+const notifyPermission = () => {
+  if (!('Notification' in globalThis)) return '';
+  try {
+    return String(Notification.permission || '');
+  } catch {
+    return '';
+  }
+};
+
+const refreshAlertWizard = () => {
+  if (!alertWizard) return;
+  const show = shouldShowAlertWizard({ permission: notifyPermission() });
+  alertWizard.hidden = !show;
+  if (show) syncAlertWizardI18n();
+};
+
+const setLocalBackupStatus = (msg, visible = true) => {
+  if (!localBackupStatus) return;
+  localBackupStatus.hidden = !visible || !msg;
+  localBackupStatus.textContent = msg || '';
 };
 
 const setBackupStatus = (msg, visible = true) => {
@@ -1344,6 +1417,18 @@ const scheduleTick = () => {
   tickId = window.setTimeout(tick, delay);
 };
 
+const fireWarnMinuteIfNeeded = () => {
+  if (!prefs.getWarnMinute() || warnMinuteFired || totalMs <= 60_000) return;
+  if (remainMs > 60_000) return;
+  warnMinuteFired = true;
+  const alerts = p0.resolveFinishAlerts(prefs);
+  if (!alerts.withTone && !alerts.withVibrate) return;
+  alertWarnMinute({
+    withTone: alerts.withTone,
+    withVibrate: alerts.withVibrate,
+  });
+};
+
 const tick = () => {
   if (inOvertime) {
     overtimeMs = Math.max(0, Date.now() - overtimeAt);
@@ -1358,6 +1443,7 @@ const tick = () => {
     finish();
     return;
   }
+  fireWarnMinuteIfNeeded();
   render();
   scheduleTick();
 };
@@ -1413,7 +1499,8 @@ const start = () => {
     clearOvertimeState();
     lastRecordedSessionId = '';
   }
-  requestNotifyOnce();
+  void requestNotifyOnce().then(() => refreshAlertWizard());
+  void requestPersistentStorage();
   // Must unlock inside this click gesture (iOS / Android / HarmonyOS autoplay).
   void unlockAlertAudio();
   startAudioKeepAlive();
@@ -1421,6 +1508,7 @@ const start = () => {
   if (remainMs <= 0 || finished) {
     remainMs = totalMs;
     finished = false;
+    warnMinuteFired = false;
   }
 
   endAt = Date.now() + remainMs;
@@ -1438,6 +1526,7 @@ const reset = () => {
   commitOvertimeToHistoryIfNeeded();
   clearOvertimeState();
   lastRecordedSessionId = '';
+  warnMinuteFired = false;
   dismissRitual();
   running = false;
   finished = false;
@@ -1487,17 +1576,23 @@ void (async () => {
   prefs.setLocale(locale);
   applyStaticI18n();
   // URL ?sec= wins over a previous same-tab session.
+  refreshPersistHint();
+  void requestPersistentStorage();
   const restored = bootSec <= 0 && restoreTimerSession();
   if (restored) {
     syncSceneUi();
-    resetBtn.disabled = !(running || finished || remainMs < totalMs || inOvertime);
+    resetBtn.disabled = !(running || finished || remainMs < totalMs || inOvertime || restoreShouldFinish);
     setSetupEnabled(!running);
-    if (running) {
+    if (restoreShouldFinish) {
+      remainMs = 0;
+      finish();
+    } else if (running) {
       scheduleTick();
       acquireWakeLock();
       startAudioKeepAlive();
-    } else if (finished) {
+    } else if (finished || inOvertime) {
       startTitleBlink();
+      if (inOvertime) scheduleTick();
     }
   } else if (bootSec <= 0) {
     // 默认场景：如厕 · 5 分钟（URL ?sec= 自定义秒数时不覆盖）
@@ -1647,6 +1742,83 @@ overtimeInsightToggle?.addEventListener('change', () => {
   p0.setShowOvertimeInsight(overtimeInsightToggle.checked);
   schedulePrefsPush();
   if (!recordsSheet?.hidden) renderOvertimeInsight();
+});
+
+warnMinuteToggle?.addEventListener('change', () => {
+  if (!(warnMinuteToggle instanceof HTMLInputElement)) return;
+  prefs.setWarnMinute(warnMinuteToggle.checked);
+  schedulePrefsPush();
+});
+
+persistHintDismiss?.addEventListener('click', () => {
+  dismissPersistHint();
+  if (persistHint) persistHint.hidden = true;
+});
+
+alertWizardDismiss?.addEventListener('click', () => {
+  dismissAlertWizard();
+  if (alertWizard) alertWizard.hidden = true;
+});
+
+localBackupExportBtn?.addEventListener('click', () => {
+  try {
+    const json = backupToJson();
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const day = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `5min-backup-${day}.json`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2_000);
+    setLocalBackupStatus(tr('localBackupExportOk'));
+  } catch {
+    setLocalBackupStatus(tr('localBackupFail'));
+  }
+});
+
+localBackupImportBtn?.addEventListener('click', () => {
+  localBackupFile?.click();
+});
+
+localBackupFile?.addEventListener('change', () => {
+  const file = localBackupFile instanceof HTMLInputElement
+    ? localBackupFile.files?.[0]
+    : null;
+  if (!file) return;
+  void (async () => {
+    try {
+      if (file.size > MAX_BACKUP_BYTES) {
+        setLocalBackupStatus(tr('localBackupInvalid'));
+        return;
+      }
+      const text = await file.text();
+      const parsed = parseBackup(text);
+      if (!parsed) {
+        setLocalBackupStatus(tr('localBackupInvalid'));
+        return;
+      }
+      if (!(await showConfirm(tr('localBackupConfirm')))) return;
+      const ok = applyBackup(parsed, {
+        onLocale: (code) => {
+          if (code && code !== locale) void setLocale(code);
+        },
+      });
+      if (!ok) {
+        setLocalBackupStatus(tr('localBackupInvalid'));
+        return;
+      }
+      syncSettingsI18n();
+      syncSceneUi();
+      renderDailyStats();
+      if (!recordsSheet?.hidden) renderRecordsPanel();
+      setLocalBackupStatus(tr('localBackupImportOk'));
+    } catch {
+      setLocalBackupStatus(tr('localBackupFail'));
+    } finally {
+      if (localBackupFile instanceof HTMLInputElement) localBackupFile.value = '';
+    }
+  })();
 });
 
 storageModeSelect?.addEventListener('change', () => {
@@ -1949,6 +2121,25 @@ document.addEventListener('visibilitychange', () => {
 
 window.addEventListener('pagehide', () => {
   persistTimerSession();
+});
+
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  if (running) {
+    remainMs = endAt - Date.now();
+    if (remainMs <= 0) {
+      remainMs = 0;
+      finish();
+      return;
+    }
+    scheduleTick();
+    acquireWakeLock();
+    startAudioKeepAlive();
+  } else if (inOvertime) {
+    overtimeMs = Math.max(0, Date.now() - overtimeAt);
+    render();
+    scheduleTick();
+  }
 });
 
 window.addEventListener('beforeunload', (event) => {

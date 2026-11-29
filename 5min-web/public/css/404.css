@@ -14,24 +14,6 @@
  * limitations under the License.
  */
 
-:root{
-  --brand:#2f9a68;
-  --brand-strong:#248556;
-  --brand-soft:#e5f5ec;
-  --brand-lift:#36a872;
-  --bg:#eef6f1;
-  --ink:#1f2a24;
-  --muted:#5f6f66;
-  --page-max:40rem;
-  --page-pad-x:16px;
-  --font:"Plus Jakarta Sans","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;
-  --safe-top:env(safe-area-inset-top, 0px);
-  --safe-bottom:env(safe-area-inset-bottom, 0px);
-  --safe-left:env(safe-area-inset-left, 0px);
-  --safe-right:env(safe-area-inset-right, 0px);
-  color-scheme:light;
-}
-
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{
   height:100%;
@@ -44,8 +26,8 @@ body{
   min-height:100%;
   min-height:100dvh;
   font-family:var(--font);
-  font-size:1rem;
-  line-height:1.55;
+  font-size:var(--fs-base);
+  line-height:var(--lh-body);
   color:var(--ink);
   isolation:isolate;
   background-color:var(--bg);
@@ -73,9 +55,9 @@ body::before{
   align-items:center;
   justify-content:center;
   padding:
-    calc(var(--safe-top) + 20px)
+    calc(var(--safe-top) + var(--page-pad-y))
     calc(var(--safe-right) + var(--page-pad-x))
-    calc(var(--safe-bottom) + 36px)
+    calc(var(--safe-bottom) + var(--space-6))
     calc(var(--safe-left) + var(--page-pad-x));
   text-align:center;
   animation:page-in .45s ease both;
@@ -128,20 +110,20 @@ body::before{
 
 .copy{
   width:100%;
-  max-width:var(--page-max);
+  max-width:22rem;
   margin:0 auto;
 }
 .copy h1{
-  margin:0 0 8px;
-  font-size:clamp(1.35rem, 4.5vw, 1.65rem);
-  font-weight:700;
+  margin:0 0 var(--space);
+  font-size:var(--fs-2xl);
+  font-weight:var(--fw-bold);
   letter-spacing:-0.02em;
-  line-height:1.25;
+  line-height:var(--lh-tight);
 }
 .copy p{
-  margin:0 0 26px;
-  font-size:0.9375rem;
-  line-height:1.6;
+  margin:0 0 var(--space-5);
+  font-size:var(--fs-md);
+  line-height:var(--lh-relaxed);
   color:var(--muted);
 }
 
@@ -154,8 +136,8 @@ body::before{
   padding:0 22px;
   border-radius:999px;
   font-family:inherit;
-  font-size:0.9375rem;
-  font-weight:650;
+  font-size:var(--fs-ui);
+  font-weight:var(--fw-semibold);
   line-height:1;
   color:#fff;
   text-decoration:none;

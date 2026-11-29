@@ -234,3 +234,25 @@ test('storage 写接口限流在突发下返回 429', async () => {
     assert.equal(saw429, true, 'expected register rate limit 429');
   });
 });
+
+test('storage GET /snapshot 读限流在突发下返回 429', async () => {
+  await withServer(async (port) => {
+    const headers = {
+      'X-Device-Id': 'not-valid',
+      'X-Device-Secret': 'short'
+    };
+    let saw429 = false;
+    for (let i = 0; i < 80; i += 1) {
+      const res = await request(port, '/api/v1/storage/snapshot', {
+        method: 'GET',
+        headers
+      });
+      if (res.status === 429) {
+        saw429 = true;
+        assert.equal(res.headers['cache-control'], 'no-store');
+        break;
+      }
+    }
+    assert.equal(saw429, true, 'expected snapshot read rate limit 429');
+  });
+});

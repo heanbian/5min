@@ -14,6 +14,20 @@ import * as p0 from './p0Features.js';
 import { setAmbientMode, getAmbientMode } from './ambient.js';
 
 const API_BASE = '/api/v1/storage';
+/** Skip further cloud fetches after a transport failure (e.g. server down, SW-cached page). */
+const CLOUD_DOWN_MS = 5 * 60 * 1000;
+const HTTP_FAIL_TRIP = 3;
+let cloudDownUntil = 0;
+let registeredOk = false;
+let httpFailStreak = 0;
+
+const isCloudDown = () => Date.now() < cloudDownUntil;
+
+const markCloudDown = () => {
+  cloudDownUntil = Date.now() + CLOUD_DOWN_MS;
+  registeredOk = false;
+  httpFailStreak = 0;
+};
 
 const requireWebCrypto = () => {
   if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') {
@@ -57,6 +71,11 @@ export const ensureDeviceCredentials = () => {
 };
 
 const request = async (method, path, body) => {
+  if (isCloudDown()) {
+    const offline = new Error('offline');
+    offline.status = 0;
+    throw offline;
+  }
   const { deviceId, deviceSecret } = ensureDeviceCredentials();
   /** @type {Record<string, string>} */
   const headers = {
@@ -69,18 +88,34 @@ const request = async (method, path, body) => {
     headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(body);
   }
-  const res = await fetch(API_BASE + path, opts);
+  let res;
+  try {
+    res = await fetch(API_BASE + path, opts);
+  } catch (err) {
+    markCloudDown();
+    throw err;
+  }
   let data = {};
   try {
     data = await res.json();
   } catch {
     data = {};
   }
-  if (res.ok && data && data.success) return data.data;
+  if (res.ok && data && data.success) {
+    httpFailStreak = 0;
+    return data.data;
+  }
+  const status = res.status;
+  if (status >= 500 || status === 429) {
+    httpFailStreak += 1;
+    if (status === 502 || status === 503 || httpFailStreak >= HTTP_FAIL_TRIP) {
+      markCloudDown();
+    }
+  }
   // Never echo credentials; keep server message short.
-  const msg = String((data && data.message) || `HTTP ${res.status}`).slice(0, 200);
+  const msg = String((data && data.message) || `HTTP ${status}`).slice(0, 200);
   const err = new Error(msg);
-  err.status = res.status;
+  err.status = status;
   throw err;
 };
 
@@ -94,6 +129,7 @@ export const prefsPayload = () => ({
   standRitual: p0.getStandRitual(),
   alertProfile: p0.getAlertProfile(),
   overtimeInsight: p0.getShowOvertimeInsight(),
+  warnMinute: prefs.getWarnMinute(),
   customMin: prefs.getCustomMin(5),
   customScenes: prefs.getCustomScenes(),
 });
@@ -135,6 +171,7 @@ export const applyRemotePrefs = (remote, hooks = {}) => {
   if (typeof remote.overtimeInsight === 'boolean') {
     p0.setShowOvertimeInsight(remote.overtimeInsight);
   }
+  if (typeof remote.warnMinute === 'boolean') prefs.setWarnMinute(remote.warnMinute);
   if (remote.customMin != null) prefs.setCustomMin(remote.customMin);
   if (Array.isArray(remote.customScenes)) prefs.setCustomScenes(remote.customScenes);
 };
@@ -177,10 +214,16 @@ export const register = async () => {
   // Credentials only in X-Device-* headers — body must not include them (server 400).
   ensureDeviceCredentials();
   await request('POST', '/register', {});
+  registeredOk = true;
+};
+
+const ensureRegistered = async () => {
+  if (registeredOk) return;
+  await register();
 };
 
 export const pushSnapshot = async () => {
-  await register();
+  await ensureRegistered();
   return request('PUT', '/snapshot', {
     prefs: prefsPayload(),
     sessions: sessionsPayload(),
@@ -188,7 +231,7 @@ export const pushSnapshot = async () => {
 };
 
 export const pullAndMerge = async (hooks) => {
-  await register();
+  await ensureRegistered();
   const snap = await request('GET', '/snapshot');
   if (snap && snap.prefs) applyRemotePrefs(snap.prefs, hooks);
   if (snap && Array.isArray(snap.sessions)) mergeRemoteSessions(snap.sessions);
@@ -197,37 +240,40 @@ export const pullAndMerge = async (hooks) => {
 
 export const syncNow = async (hooks) => {
   if (prefs.getStorageMode() !== 'cloud') return { skipped: true };
+  if (isCloudDown()) return { skipped: true };
   await pushSnapshot();
   await pullAndMerge(hooks);
   return { ok: true };
 };
 
 export const pushPrefsOnly = async () => {
-  if (prefs.getStorageMode() !== 'cloud') return;
-  await register();
+  if (prefs.getStorageMode() !== 'cloud' || isCloudDown()) return;
+  await ensureRegistered();
   await request('PUT', '/prefs', { prefs: prefsPayload() });
 };
 
 export const pushSessionsOnly = async () => {
-  if (prefs.getStorageMode() !== 'cloud') return;
-  await register();
+  if (prefs.getStorageMode() !== 'cloud' || isCloudDown()) return;
+  await ensureRegistered();
   await request('PUT', '/sessions', { sessions: sessionsPayload() });
 };
 
 export const deleteRemoteSession = async (clientId) => {
-  if (prefs.getStorageMode() !== 'cloud' || !clientId) return;
-  await register();
+  if (prefs.getStorageMode() !== 'cloud' || !clientId || isCloudDown()) return;
+  await ensureRegistered();
   await request('DELETE', `/sessions/${encodeURIComponent(clientId)}`);
 };
 
 export const clearRemoteSessions = async () => {
-  if (prefs.getStorageMode() !== 'cloud') return;
-  await register();
+  if (prefs.getStorageMode() !== 'cloud' || isCloudDown()) return;
+  await ensureRegistered();
   await request('POST', '/sessions/clear', {});
 };
 
 export const enableCloud = async (hooks) => {
   prefs.setStorageMode('cloud');
+  cloudDownUntil = 0;
+  registeredOk = false;
   try {
     await syncNow(hooks);
   } catch (e) {
@@ -240,6 +286,9 @@ export const enableCloud = async (hooks) => {
 export const disableCloud = () => {
   prefs.setStorageMode('local');
   prefs.clearDeviceCredentials();
+  registeredOk = false;
+  cloudDownUntil = 0;
+  httpFailStreak = 0;
 };
 
 /**
@@ -256,6 +305,8 @@ export const restoreWithCode = async (code, hooks) => {
   }
   prefs.setDeviceCredentials(parsed.deviceId, parsed.deviceSecret);
   prefs.setStorageMode('cloud');
+  cloudDownUntil = 0;
+  registeredOk = false;
   try {
     await syncNow(hooks);
   } catch (e) {

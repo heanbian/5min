@@ -20,6 +20,7 @@ const FINISH_NOTIFY_KEY = '5min.finish_notify';
 const STORAGE_MODE_KEY = '5min.storage_mode';
 const DEVICE_ID_KEY = '5min.device_id';
 const DEVICE_SECRET_KEY = '5min.device_secret';
+const WARN_MINUTE_KEY = '5min.warn_minute';
 
 const lsGet = (key) => {
   try {
@@ -109,6 +110,13 @@ export const getFinishNotify = () => {
 
 export const setFinishNotify = (on) => {
   lsSet(FINISH_NOTIFY_KEY, on ? '1' : '0');
+};
+
+/** One-minute remaining cue; default on. */
+export const getWarnMinute = () => readBool(WARN_MINUTE_KEY, true);
+
+export const setWarnMinute = (on) => {
+  lsSet(WARN_MINUTE_KEY, on ? '1' : '0');
 };
 
 export const getStorageMode = () => {

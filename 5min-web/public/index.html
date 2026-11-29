@@ -26,6 +26,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <title>如厕计时器</title>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 <meta name="description" content="如厕计时器：端侧倒计时工具。默认「如厕 · 5 分钟」，支持分组与自定义场景、近 14 日记录、结束提醒与可选云端同步；可添加至主屏幕。官网 https://5min.chat。仅供习惯提醒。">
@@ -154,6 +155,19 @@
  <p class="status" id="status">请点击「开始」</p>
  <div class="cue-meta" id="dailyStats" aria-live="polite"></div>
  </div>
+ <aside class="inline-banner" id="persistHint" hidden>
+ <p id="persistHintText"></p>
+ <button type="button" class="inline-banner-dismiss" id="persistHintDismiss"></button>
+ </aside>
+ <aside class="inline-banner" id="alertWizard" hidden>
+ <p class="inline-banner-title" id="alertWizardTitle"></p>
+ <ol class="inline-banner-steps">
+ <li id="alertWizardStep1"></li>
+ <li id="alertWizardStep2"></li>
+ <li id="alertWizardStep3"></li>
+ </ol>
+ <button type="button" class="inline-banner-dismiss" id="alertWizardDismiss"></button>
+ </aside>
  </section>
 
  <section class="actions" id="actionsSection" aria-label="操作">
@@ -222,7 +236,6 @@
  <button type="button" class="sheet-close" id="settingsClose" aria-label="关闭"><svg class="sheet-close-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
  </header>
  <div class="sheet-body settings-body">
- <section class="settings-section">
  <div class="settings-group">
  <label class="settings-row">
  <span class="settings-label" id="settingsLangLabel"></span>
@@ -233,6 +246,10 @@
  <select class="settings-value" id="alertProfileSelect"></select>
  </label>
  <p class="sheet-hint settings-row-hint" id="alertProfileHint"></p>
+ <label class="settings-row settings-toggle">
+ <span class="settings-label" id="warnMinutePrefLabel"></span>
+ <input type="checkbox" id="warnMinuteToggle">
+ </label>
  <label class="settings-row">
  <span class="settings-label" id="standRitualLabel"></span>
  <select class="settings-value" id="standRitualSelect"></select>
@@ -245,8 +262,7 @@
  <span class="settings-label" id="storageModeLabel"></span>
  <select class="settings-value" id="storageModeSelect"></select>
  </label>
- </div>
- <p class="sheet-hint" id="storageModeHint"></p>
+ <p class="sheet-hint settings-row-hint" id="storageModeHint"></p>
  <p class="sheet-hint" id="storageSyncStatus" hidden></p>
  <div class="settings-drawer" id="storageBackupBlock" hidden>
  <button type="button" class="settings-drawer-toggle" id="storageBackupShowBtn" aria-expanded="false">
@@ -271,7 +287,19 @@
  <button type="button" class="primary sheet-btn" id="storageRestoreBtn"></button>
  </div>
  </div>
- </section>
+ <button type="button" class="settings-drawer-toggle" id="localBackupExportBtn">
+ <span id="localBackupExportLabel"></span>
+ <span class="settings-drawer-chevron" aria-hidden="true">›</span>
+ </button>
+ <p class="sheet-hint settings-row-hint" id="localBackupExportHint"></p>
+ <button type="button" class="settings-drawer-toggle" id="localBackupImportBtn">
+ <span id="localBackupImportLabel"></span>
+ <span class="settings-drawer-chevron" aria-hidden="true">›</span>
+ </button>
+ <p class="sheet-hint settings-row-hint" id="localBackupImportHint"></p>
+ <input type="file" id="localBackupFile" accept="application/json,.json" hidden>
+ <p class="sheet-hint" id="localBackupStatus" hidden role="status" aria-live="polite"></p>
+ </div>
  </div>
  </div>
 </div>
