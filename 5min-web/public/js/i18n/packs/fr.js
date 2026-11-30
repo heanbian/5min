@@ -264,7 +264,7 @@ export default Object.freeze({
     "storageRestoreOk": "Restauré et synchronisé",
     "storageRestoreFail": "Échec de la restauration — vérifiez le code et le réseau",
     "storageRestoreInvalid": "Format de code de données invalide",
-    "persistHintIos": "Ajoutez cette page à l’écran d’accueil pour mieux conserver les 14 derniers jours (le système peut effacer les données du navigateur).",
+    "persistHintIos": "Ajoutez à l’écran d’accueil pour conserver les 14 derniers jours.",
     "persistHintDismiss": "Compris",
         "localBackupSection": "Sauvegarde locale",
 "localBackupExport": "Exporter la sauvegarde locale",

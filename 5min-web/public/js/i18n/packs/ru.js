@@ -264,7 +264,7 @@ export default Object.freeze({
     "storageRestoreOk": "Восстановлено и синхронизировано",
     "storageRestoreFail": "Ошибка восстановления — проверьте код и сеть",
     "storageRestoreInvalid": "Неверный формат кода данных",
-    "persistHintIos": "Добавьте страницу на домашний экран, чтобы лучше сохранить записи за 14 дней (система может очищать данные браузера).",
+    "persistHintIos": "Добавьте на домашний экран, чтобы сохранить записи за 14 дней.",
     "persistHintDismiss": "Понятно",
         "localBackupSection": "Локальная копия",
 "localBackupExport": "Экспорт локальной копии",

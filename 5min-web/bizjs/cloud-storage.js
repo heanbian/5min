@@ -18,6 +18,42 @@ function pool() {
   return require('./db');
 }
 
+/** null = unknown / not yet probed; true/false after ensureCloudStorageTables */
+let cloudReady = null;
+
+function isCloudReady() {
+  return cloudReady === true;
+}
+
+/** Only true after a failed probe/connect — unknown (null) still allows a try. */
+function isCloudUnavailable() {
+  return cloudReady === false;
+}
+
+function isDbConnectivityError(err) {
+  const code = String((err && err.code) || '');
+  const msg = String((err && err.message) || err || '');
+  return (
+    code === 'ECONNREFUSED' ||
+    code === 'ETIMEDOUT' ||
+    code === 'ECONNRESET' ||
+    code === 'ENOTFOUND' ||
+    code === 'EAI_AGAIN' ||
+    code === 'EPERM' ||
+    code === '57P01' ||
+    code === '57P03' ||
+    /connect |EPERM|timeout|Connection terminated|not yet available/i.test(msg)
+  );
+}
+
+function mapDbError(err, fallbackMessage) {
+  if (isDbConnectivityError(err)) {
+    cloudReady = false;
+    return { ok: false, status: 503, message: '云存储暂时不可用' };
+  }
+  return { ok: false, status: 500, message: fallbackMessage || '服务异常' };
+}
+
 const DEV_PEPPER = '5min-dev-pepper-change-me';
 
 function pepper() {
@@ -54,7 +90,8 @@ function cutoffMs() {
 
 async function ensureCloudStorageTables() {
   const db = pool();
-  await db.query(`
+  try {
+    await db.query(`
     CREATE TABLE IF NOT EXISTS fivemin_devices (
       device_id          TEXT PRIMARY KEY,
       device_secret_hash TEXT NOT NULL,
@@ -62,14 +99,14 @@ async function ensureCloudStorageTables() {
       updated_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
-  await db.query(`
+    await db.query(`
     CREATE TABLE IF NOT EXISTS fivemin_cloud_prefs (
       device_id  TEXT PRIMARY KEY REFERENCES fivemin_devices(device_id) ON DELETE CASCADE,
       payload    JSONB NOT NULL DEFAULT '{}'::jsonb,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
-  await db.query(`
+    await db.query(`
     CREATE TABLE IF NOT EXISTS fivemin_cloud_sessions (
       device_id  TEXT NOT NULL REFERENCES fivemin_devices(device_id) ON DELETE CASCADE,
       client_id  TEXT NOT NULL,
@@ -82,10 +119,15 @@ async function ensureCloudStorageTables() {
       PRIMARY KEY (device_id, client_id)
     )
   `);
-  await db.query(`
+    await db.query(`
     CREATE INDEX IF NOT EXISTS idx_fivemin_cloud_sessions_device_at
       ON fivemin_cloud_sessions (device_id, at_ms DESC)
   `);
+    cloudReady = true;
+  } catch (err) {
+    cloudReady = false;
+    throw err;
+  }
 }
 
 function readAuth(req) {
@@ -104,29 +146,36 @@ function validateCredentials(deviceId, deviceSecret) {
 async function registerDevice(deviceId, deviceSecret) {
   const err = validateCredentials(deviceId, deviceSecret);
   if (err) return { ok: false, status: 400, message: err };
+  if (cloudReady === false) return { ok: false, status: 503, message: '云存储暂时不可用' };
   const hash = hashSecret(deviceSecret);
   const db = pool();
-  const existing = await db.query(
-    'SELECT device_secret_hash FROM fivemin_devices WHERE device_id = $1',
-    [deviceId]
-  );
-  if (existing.rowCount > 0) {
-    if (!hashesEqual(existing.rows[0].device_secret_hash, hash)) {
-      return { ok: false, status: 403, message: '设备凭证不匹配' };
+  try {
+    const existing = await db.query(
+      'SELECT device_secret_hash FROM fivemin_devices WHERE device_id = $1',
+      [deviceId]
+    );
+    if (existing.rowCount > 0) {
+      if (!hashesEqual(existing.rows[0].device_secret_hash, hash)) {
+        return { ok: false, status: 403, message: '设备凭证不匹配' };
+      }
+      await db.query('UPDATE fivemin_devices SET updated_at = NOW() WHERE device_id = $1', [deviceId]);
+      cloudReady = true;
+      return { ok: true, data: { deviceId, created: false } };
     }
-    await db.query('UPDATE fivemin_devices SET updated_at = NOW() WHERE device_id = $1', [deviceId]);
-    return { ok: true, data: { deviceId, created: false } };
-  }
-  await db.query(
-    `INSERT INTO fivemin_devices (device_id, device_secret_hash) VALUES ($1, $2)`,
-    [deviceId, hash]
-  );
-  await db.query(
-    `INSERT INTO fivemin_cloud_prefs (device_id, payload) VALUES ($1, '{}'::jsonb)
+    await db.query(
+      `INSERT INTO fivemin_devices (device_id, device_secret_hash) VALUES ($1, $2)`,
+      [deviceId, hash]
+    );
+    await db.query(
+      `INSERT INTO fivemin_cloud_prefs (device_id, payload) VALUES ($1, '{}'::jsonb)
      ON CONFLICT (device_id) DO NOTHING`,
-    [deviceId]
-  );
-  return { ok: true, data: { deviceId, created: true } };
+      [deviceId]
+    );
+    cloudReady = true;
+    return { ok: true, data: { deviceId, created: true } };
+  } catch (e) {
+    return mapDbError(e, '注册失败');
+  }
 }
 
 async function authenticate(req) {
@@ -325,6 +374,9 @@ async function clearSessions(deviceId) {
 module.exports = {
   HISTORY_DAYS,
   ensureCloudStorageTables,
+  isCloudReady,
+  isCloudUnavailable,
+  isDbConnectivityError,
   registerDevice,
   authenticate,
   getSnapshot,

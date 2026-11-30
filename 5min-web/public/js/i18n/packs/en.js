@@ -264,7 +264,7 @@ export default Object.freeze({
     "storageRestoreOk": "Restored and synced",
     "storageRestoreFail": "Restore failed — check the code and network",
     "storageRestoreInvalid": "Invalid data code format",
-    "persistHintIos": "Add this page to your Home Screen to help keep the last 14 days of records (the system may periodically clear browser data).",
+    "persistHintIos": "Add to Home Screen to keep recent 14-day records.",
     "persistHintDismiss": "Got it",
         "localBackupSection": "On-device backup",
 "localBackupExport": "Export on-device backup",

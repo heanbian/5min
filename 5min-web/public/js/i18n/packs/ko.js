@@ -264,7 +264,7 @@ export default Object.freeze({
     "storageRestoreOk": "복원 및 동기화됨",
     "storageRestoreFail": "복원 실패 — 코드와 네트워크를 확인하세요",
     "storageRestoreInvalid": "데이터 코드 형식이 올바르지 않음",
-    "persistHintIos": "이 페이지를 홈 화면에 추가하면 최근 14일 기록을 유지하기 쉽습니다(시스템이 브라우저 데이터를 지울 수 있습니다).",
+    "persistHintIos": "홈 화면에 추가하면 최근 14일 기록을 유지하기 쉽습니다.",
     "persistHintDismiss": "확인",
         "localBackupSection": "기기 백업",
 "localBackupExport": "기기 백업 내보내기",

@@ -16,17 +16,49 @@ import { setAmbientMode, getAmbientMode } from './ambient.js';
 const API_BASE = '/api/v1/storage';
 /** Skip further cloud fetches after a transport failure (e.g. server down, SW-cached page). */
 const CLOUD_DOWN_MS = 5 * 60 * 1000;
+/** Align with server register window (10/min) so reloads do not keep hammering. */
+const RATE_LIMIT_MS = 65 * 1000;
+const RATE_LIMIT_KEY = '5min_cloud_rl_until';
 const HTTP_FAIL_TRIP = 3;
 let cloudDownUntil = 0;
 let registeredOk = false;
 let httpFailStreak = 0;
+/** @type {Promise<void> | null} */
+let registerInflight = null;
 
-const isCloudDown = () => Date.now() < cloudDownUntil;
+const readRateLimitUntil = () => {
+  try {
+    const n = Number(sessionStorage.getItem(RATE_LIMIT_KEY) || 0);
+    return Number.isFinite(n) ? n : 0;
+  } catch {
+    return 0;
+  }
+};
 
-const markCloudDown = () => {
-  cloudDownUntil = Date.now() + CLOUD_DOWN_MS;
+const isCloudDown = () => Date.now() < cloudDownUntil || Date.now() < readRateLimitUntil();
+
+const markCloudDown = (ms = CLOUD_DOWN_MS) => {
+  cloudDownUntil = Math.max(cloudDownUntil, Date.now() + ms);
   registeredOk = false;
   httpFailStreak = 0;
+};
+
+const markRateLimited = () => {
+  const until = Date.now() + RATE_LIMIT_MS;
+  try {
+    sessionStorage.setItem(RATE_LIMIT_KEY, String(until));
+  } catch {
+    /* ignore */
+  }
+  markCloudDown(RATE_LIMIT_MS);
+};
+
+const clearRateLimit = () => {
+  try {
+    sessionStorage.removeItem(RATE_LIMIT_KEY);
+  } catch {
+    /* ignore */
+  }
 };
 
 const requireWebCrypto = () => {
@@ -106,9 +138,12 @@ const request = async (method, path, body) => {
     return data.data;
   }
   const status = res.status;
-  if (status >= 500 || status === 429) {
+  if (status === 429) {
+    markRateLimited();
+  } else if (status >= 500) {
     httpFailStreak += 1;
-    if (status === 502 || status === 503 || httpFailStreak >= HTTP_FAIL_TRIP) {
+    // 503 = cloud/DB unavailable; trip circuit immediately. Other 5xx after a few tries.
+    if (status === 502 || status === 503 || status === 500 || httpFailStreak >= HTTP_FAIL_TRIP) {
       markCloudDown();
     }
   }
@@ -219,20 +254,45 @@ export const register = async () => {
 
 const ensureRegistered = async () => {
   if (registeredOk) return;
-  await register();
+  if (!registerInflight) {
+    registerInflight = register().finally(() => {
+      registerInflight = null;
+    });
+  }
+  await registerInflight;
 };
 
-export const pushSnapshot = async () => {
-  await ensureRegistered();
-  return request('PUT', '/snapshot', {
-    prefs: prefsPayload(),
-    sessions: sessionsPayload(),
-  });
+/**
+ * Run a cloud write/read. If the device is not registered yet (401), register once and retry.
+ * Avoids calling /register on every page load when the device already exists.
+ * @param {() => Promise<unknown>} op
+ */
+const withDeviceAuth = async (op) => {
+  ensureDeviceCredentials();
+  try {
+    const out = await op();
+    registeredOk = true;
+    return out;
+  } catch (err) {
+    const status = Number(err && err.status) || 0;
+    if (status !== 401) throw err;
+    await ensureRegistered();
+    const out = await op();
+    registeredOk = true;
+    return out;
+  }
 };
+
+export const pushSnapshot = async () =>
+  withDeviceAuth(() =>
+    request('PUT', '/snapshot', {
+      prefs: prefsPayload(),
+      sessions: sessionsPayload(),
+    })
+  );
 
 export const pullAndMerge = async (hooks) => {
-  await ensureRegistered();
-  const snap = await request('GET', '/snapshot');
+  const snap = await withDeviceAuth(() => request('GET', '/snapshot'));
   if (snap && snap.prefs) applyRemotePrefs(snap.prefs, hooks);
   if (snap && Array.isArray(snap.sessions)) mergeRemoteSessions(snap.sessions);
   return snap;
@@ -248,33 +308,31 @@ export const syncNow = async (hooks) => {
 
 export const pushPrefsOnly = async () => {
   if (prefs.getStorageMode() !== 'cloud' || isCloudDown()) return;
-  await ensureRegistered();
-  await request('PUT', '/prefs', { prefs: prefsPayload() });
+  await withDeviceAuth(() => request('PUT', '/prefs', { prefs: prefsPayload() }));
 };
 
 export const pushSessionsOnly = async () => {
   if (prefs.getStorageMode() !== 'cloud' || isCloudDown()) return;
-  await ensureRegistered();
-  await request('PUT', '/sessions', { sessions: sessionsPayload() });
+  await withDeviceAuth(() => request('PUT', '/sessions', { sessions: sessionsPayload() }));
 };
 
 export const deleteRemoteSession = async (clientId) => {
   if (prefs.getStorageMode() !== 'cloud' || !clientId || isCloudDown()) return;
-  await ensureRegistered();
-  await request('DELETE', `/sessions/${encodeURIComponent(clientId)}`);
+  await withDeviceAuth(() => request('DELETE', `/sessions/${encodeURIComponent(clientId)}`));
 };
 
 export const clearRemoteSessions = async () => {
   if (prefs.getStorageMode() !== 'cloud' || isCloudDown()) return;
-  await ensureRegistered();
-  await request('POST', '/sessions/clear', {});
+  await withDeviceAuth(() => request('POST', '/sessions/clear', {}));
 };
 
 export const enableCloud = async (hooks) => {
   prefs.setStorageMode('cloud');
   cloudDownUntil = 0;
   registeredOk = false;
+  clearRateLimit();
   try {
+    await ensureRegistered();
     await syncNow(hooks);
   } catch (e) {
     prefs.setStorageMode('local');
@@ -289,6 +347,7 @@ export const disableCloud = () => {
   registeredOk = false;
   cloudDownUntil = 0;
   httpFailStreak = 0;
+  clearRateLimit();
 };
 
 /**
@@ -307,6 +366,7 @@ export const restoreWithCode = async (code, hooks) => {
   prefs.setStorageMode('cloud');
   cloudDownUntil = 0;
   registeredOk = false;
+  clearRateLimit();
   try {
     await syncNow(hooks);
   } catch (e) {

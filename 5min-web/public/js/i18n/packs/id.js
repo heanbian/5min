@@ -264,7 +264,7 @@ export default Object.freeze({
     "storageRestoreOk": "Dipulihkan dan disinkronkan",
     "storageRestoreFail": "Pemulihan gagal — periksa kode dan jaringan",
     "storageRestoreInvalid": "Format kode data tidak valid",
-    "persistHintIos": "Tambahkan halaman ini ke layar Utama agar catatan 14 hari lebih awet (sistem dapat menghapus data peramban).",
+    "persistHintIos": "Tambahkan ke layar Utama agar catatan 14 hari lebih awet.",
     "persistHintDismiss": "Mengerti",
         "localBackupSection": "Cadangan perangkat",
 "localBackupExport": "Ekspor cadangan perangkat",

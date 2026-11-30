@@ -265,7 +265,7 @@ export default Object.freeze({
     "storageRestoreOk": "تمت الاستعادة والمزامنة",
     "storageRestoreFail": "فشلت الاستعادة — تحقق من الرمز والشبكة",
     "storageRestoreInvalid": "تنسيق رمز البيانات غير صالح",
-    "persistHintIos": "أضيفوا هذه الصفحة إلى الشاشة الرئيسية للمساعدة في الإبقاء على سجلات 14 يومًا (قد يمسح النظام بيانات المتصفح).",
+    "persistHintIos": "أضيفوا إلى الشاشة الرئيسية للاحتفاظ بسجلات 14 يومًا.",
     "persistHintDismiss": "حسنًا",
         "localBackupSection": "نسخة الجهاز",
 "localBackupExport": "تصدير نسخة الجهاز",

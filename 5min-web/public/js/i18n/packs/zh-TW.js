@@ -264,7 +264,7 @@ export default Object.freeze({
     "storageRestoreOk": "已恢復並同步",
     "storageRestoreFail": "恢復失敗，請檢查資料碼與網路",
     "storageRestoreInvalid": "資料碼格式無效",
-    "persistHintIos": "將本頁加入主畫面，有助於保留近 14 日紀錄（系統可能定期清除瀏覽器資料）。",
+    "persistHintIos": "加入主畫面，便於保留近 14 日紀錄。",
     "persistHintDismiss": "知道了",
         "localBackupSection": "本機備份",
 "localBackupExport": "匯出本機備份",

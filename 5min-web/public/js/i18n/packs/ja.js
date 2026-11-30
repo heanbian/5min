@@ -264,7 +264,7 @@ export default Object.freeze({
     "storageRestoreOk": "復元して同期しました",
     "storageRestoreFail": "復元に失敗しました。コードとネットワークを確認してください",
     "storageRestoreInvalid": "データコードの形式が無効です",
-    "persistHintIos": "このページをホーム画面に追加すると、直近14日の記録を保ちやすくなります（システムがブラウザデータを消すことがあります）。",
+    "persistHintIos": "ホーム画面に追加すると、直近14日の記録を保ちやすくなります。",
     "persistHintDismiss": "閉じる",
         "localBackupSection": "端末バックアップ",
 "localBackupExport": "端末バックアップを書き出す",

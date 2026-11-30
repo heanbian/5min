@@ -68,6 +68,23 @@ function rejectBodyAuth(req, res, next) {
   return next();
 }
 
+function sendStorageErr(res, err, fallbackMessage) {
+  if (cloud.isDbConnectivityError(err)) {
+    console.error('storage unavailable', err && err.message ? err.message : err);
+    return sendErr(res, 503, '云存储暂时不可用');
+  }
+  console.error('storage error', err && err.message ? err.message : err);
+  return sendErr(res, 500, fallbackMessage);
+}
+
+function requireCloud(res) {
+  if (cloud.isCloudUnavailable()) {
+    sendErr(res, 503, '云存储暂时不可用');
+    return false;
+  }
+  return true;
+}
+
 function registerStorageRoutes(app) {
   const router = express.Router();
   router.use(express.json({ limit: '256kb' }));
@@ -76,59 +93,60 @@ function registerStorageRoutes(app) {
   router.post('/register', async (req, res) => {
     try {
       if (!allowRegister(req) || !allowWrite(req)) return sendErr(res, 429, '请求过于频繁');
+      if (!requireCloud(res)) return;
       const deviceId = String(req.get('X-Device-Id') || '');
       const deviceSecret = String(req.get('X-Device-Secret') || '');
       const result = await cloud.registerDevice(deviceId, deviceSecret);
       if (!result.ok) return sendErr(res, result.status, result.message);
       return sendOk(res, result.data);
     } catch (err) {
-      console.error('storage register', err && err.message ? err.message : err);
-      return sendErr(res, 500, '注册失败');
+      return sendStorageErr(res, err, '注册失败');
     }
   });
 
   router.get('/snapshot', async (req, res) => {
     try {
       if (!allowRead(req)) return sendErr(res, 429, '请求过于频繁');
+      if (!requireCloud(res)) return;
       const auth = await cloud.authenticate(req);
       if (!auth.ok) return sendErr(res, auth.status, auth.message);
       const data = await cloud.getSnapshot(auth.deviceId);
       return sendOk(res, data);
     } catch (err) {
-      console.error('storage snapshot get', err && err.message ? err.message : err);
-      return sendErr(res, 500, '读取失败');
+      return sendStorageErr(res, err, '读取失败');
     }
   });
 
   router.put('/prefs', async (req, res) => {
     try {
       if (!allowWrite(req)) return sendErr(res, 429, '请求过于频繁');
+      if (!requireCloud(res)) return;
       const auth = await cloud.authenticate(req);
       if (!auth.ok) return sendErr(res, auth.status, auth.message);
       const prefs = await cloud.putPrefs(auth.deviceId, req.body?.prefs || req.body || {});
       return sendOk(res, { prefs });
     } catch (err) {
-      console.error('storage prefs put', err && err.message ? err.message : err);
-      return sendErr(res, 500, '保存失败');
+      return sendStorageErr(res, err, '保存失败');
     }
   });
 
   router.put('/sessions', async (req, res) => {
     try {
       if (!allowWrite(req)) return sendErr(res, 429, '请求过于频繁');
+      if (!requireCloud(res)) return;
       const auth = await cloud.authenticate(req);
       if (!auth.ok) return sendErr(res, auth.status, auth.message);
       const result = await cloud.upsertSessions(auth.deviceId, req.body?.sessions || []);
       return sendOk(res, result);
     } catch (err) {
-      console.error('storage sessions put', err && err.message ? err.message : err);
-      return sendErr(res, 500, '同步失败');
+      return sendStorageErr(res, err, '同步失败');
     }
   });
 
   router.put('/snapshot', async (req, res) => {
     try {
       if (!allowWrite(req)) return sendErr(res, 429, '请求过于频繁');
+      if (!requireCloud(res)) return;
       const auth = await cloud.authenticate(req);
       if (!auth.ok) return sendErr(res, auth.status, auth.message);
       let prefs = null;
@@ -142,35 +160,34 @@ function registerStorageRoutes(app) {
       const snap = await cloud.getSnapshot(auth.deviceId);
       return sendOk(res, { ...snap, written: { prefs: !!prefs, sessions } });
     } catch (err) {
-      console.error('storage snapshot put', err && err.message ? err.message : err);
-      return sendErr(res, 500, '同步失败');
+      return sendStorageErr(res, err, '同步失败');
     }
   });
 
   router.delete('/sessions/:clientId', async (req, res) => {
     try {
       if (!allowWrite(req)) return sendErr(res, 429, '请求过于频繁');
+      if (!requireCloud(res)) return;
       const auth = await cloud.authenticate(req);
       if (!auth.ok) return sendErr(res, auth.status, auth.message);
       const result = await cloud.deleteSession(auth.deviceId, req.params.clientId);
       if (!result.ok) return sendErr(res, result.status, result.message);
       return sendOk(res, { deleted: true });
     } catch (err) {
-      console.error('storage session delete', err && err.message ? err.message : err);
-      return sendErr(res, 500, '删除失败');
+      return sendStorageErr(res, err, '删除失败');
     }
   });
 
   router.post('/sessions/clear', async (req, res) => {
     try {
       if (!allowWrite(req)) return sendErr(res, 429, '请求过于频繁');
+      if (!requireCloud(res)) return;
       const auth = await cloud.authenticate(req);
       if (!auth.ok) return sendErr(res, auth.status, auth.message);
       await cloud.clearSessions(auth.deviceId);
       return sendOk(res, { cleared: true });
     } catch (err) {
-      console.error('storage sessions clear', err && err.message ? err.message : err);
-      return sendErr(res, 500, '清空失败');
+      return sendStorageErr(res, err, '清空失败');
     }
   });
 

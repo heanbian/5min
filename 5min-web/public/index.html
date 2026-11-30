@@ -155,9 +155,14 @@
  <p class="status" id="status">请点击「开始」</p>
  <div class="cue-meta" id="dailyStats" aria-live="polite"></div>
  </div>
- <aside class="inline-banner" id="persistHint" hidden>
- <p id="persistHintText"></p>
- <button type="button" class="inline-banner-dismiss" id="persistHintDismiss"></button>
+ <aside class="persist-hint" id="persistHint" hidden role="note">
+ <p class="persist-hint-copy">
+ <svg class="persist-hint-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+ <path fill="currentColor" d="M7 2h7a2 2 0 0 1 2 2v3h-1.5V4H7v16h7.5v-3H16v3a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm9.75 7.25h1.5v2.5H21v1.5h-2.75v2.5h-1.5v-2.5H14.5v-1.5h2.25v-2.5z"/>
+ </svg>
+ <span id="persistHintText"></span>
+ </p>
+ <button type="button" class="persist-hint-dismiss" id="persistHintDismiss"></button>
  </aside>
  <aside class="inline-banner" id="alertWizard" hidden>
  <p class="inline-banner-title" id="alertWizardTitle"></p>

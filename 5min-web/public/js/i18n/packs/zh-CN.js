@@ -264,7 +264,7 @@ export default Object.freeze({
     "storageRestoreOk": "已恢复并同步",
     "storageRestoreFail": "恢复失败，请检查数据码与网络",
     "storageRestoreInvalid": "数据码格式无效",
-    "persistHintIos": "将本页添加到主屏幕，有助于保留近 14 日记录（系统可能定期清理浏览器数据）。",
+    "persistHintIos": "添加到主屏幕，便于保留近 14 日记录。",
     "persistHintDismiss": "知道了",
         "localBackupSection": "本机备份",
 "localBackupExport": "导出本机备份",

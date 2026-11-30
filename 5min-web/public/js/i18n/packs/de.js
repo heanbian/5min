@@ -264,7 +264,7 @@ export default Object.freeze({
     "storageRestoreOk": "Wiederhergestellt und synchronisiert",
     "storageRestoreFail": "Wiederherstellung fehlgeschlagen — Code und Netzwerk prüfen",
     "storageRestoreInvalid": "Ungültiges Format des Datencodes",
-    "persistHintIos": "Zum Home-Bildschirm hinzufügen, damit die letzten 14 Tage eher erhalten bleiben (das System kann Browserdaten löschen).",
+    "persistHintIos": "Zum Home-Bildschirm hinzufügen, um die letzten 14 Tage zu behalten.",
     "persistHintDismiss": "Verstanden",
         "localBackupSection": "Lokales Backup",
 "localBackupExport": "Lokales Backup exportieren",
