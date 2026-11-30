@@ -8,7 +8,7 @@
  </url>
  <url>
  <loc>https://5min.chat/knowledge.html</loc>
- <lastmod>2026-11-28</lastmod>
+ <lastmod>2026-11-30</lastmod>
  <changefreq>monthly</changefreq>
  <priority>0.8</priority>
  </url>
@@ -39,6 +39,42 @@
  <url>
  <loc>https://5min.chat/knowledge/myths.html</loc>
  <lastmod>2026-11-28</lastmod>
+ <changefreq>monthly</changefreq>
+ <priority>0.7</priority>
+ </url>
+ <url>
+ <loc>https://5min.chat/knowledge/start-timer-first.html</loc>
+ <lastmod>2026-11-30</lastmod>
+ <changefreq>monthly</changefreq>
+ <priority>0.7</priority>
+ </url>
+ <url>
+ <loc>https://5min.chat/knowledge/phone-aside.html</loc>
+ <lastmod>2026-11-30</lastmod>
+ <changefreq>monthly</changefreq>
+ <priority>0.7</priority>
+ </url>
+ <url>
+ <loc>https://5min.chat/knowledge/short-scene-practice.html</loc>
+ <lastmod>2026-11-30</lastmod>
+ <changefreq>monthly</changefreq>
+ <priority>0.7</priority>
+ </url>
+ <url>
+ <loc>https://5min.chat/knowledge/handwash-as-end.html</loc>
+ <lastmod>2026-11-30</lastmod>
+ <changefreq>monthly</changefreq>
+ <priority>0.7</priority>
+ </url>
+ <url>
+ <loc>https://5min.chat/knowledge/choose-reminder.html</loc>
+ <lastmod>2026-11-30</lastmod>
+ <changefreq>monthly</changefreq>
+ <priority>0.7</priority>
+ </url>
+ <url>
+ <loc>https://5min.chat/knowledge/watch-the-trend.html</loc>
+ <lastmod>2026-11-30</lastmod>
  <changefreq>monthly</changefreq>
  <priority>0.7</priority>
  </url>
