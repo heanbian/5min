@@ -33,3 +33,4 @@ fivemin-win-x64.exe
 .tools-venv/
 yarn.lock
 package-lock.json
+public.zip
