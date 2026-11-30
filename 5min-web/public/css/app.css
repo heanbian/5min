@@ -66,8 +66,24 @@
     display:flex;
     flex-direction:column;
     align-items:stretch;
-    justify-content:space-between;
+    justify-content:center;
+    gap:clamp(16px, 3.2vh, 28px);
+  }
+
+  /* 计时 + 操作：主区域；页头/页脚随主体收拢，多余空白分到外侧 */
+  .main-panel{
+    flex:0 0 auto;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
     gap:var(--space-3);
+  }
+
+  .topbar,
+  .site-foot{
+    flex:0 0 auto;
   }
 
   .topbar{
@@ -280,16 +296,15 @@
   }
 
   .stage{
-    flex:1 1 auto;
+    flex:0 0 auto;
     width:100%;
     min-height:0;
     display:flex;
     flex-direction:column;
     align-items:center;
-    /* 贴向操作区，避免状态文案与按钮之间留出大块空白 */
-    justify-content:flex-end;
+    justify-content:center;
     gap:var(--space-2);
-    padding:max(8px, 3vh) 0 6px;
+    padding:0;
   }
   .dial{
     position:relative;
@@ -552,7 +567,7 @@
     flex-direction:column;
     gap:12px;
     flex-shrink:0;
-    padding-top:4px;
+    padding:0;
   }
   .controls{
     display:grid;
@@ -740,9 +755,15 @@
     background:color-mix(in srgb, var(--brand-soft) 55%, transparent);
   }
 
+  .site-foot{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+  }
   .footnote{
-    margin:8px 0 0;
-    flex-shrink:0;
+    margin:0;
+    padding:0;
     display:flex;
     flex-wrap:wrap;
     justify-content:center;
@@ -765,8 +786,7 @@
     justify-content:center;
     align-items:center;
     gap:6px 14px;
-    margin:2px 0 0;
-    flex-shrink:0;
+    margin:0;
     font-size:var(--fs-xs);
     color:var(--muted);
     text-align:center;
@@ -796,8 +816,9 @@
       --app-pad-x:24px;
       --app-pad-y:24px;
       --dial-size:min(62vw, 320px);
-      gap:var(--space-4);
+      gap:clamp(18px, 3.4vh, 32px);
     }
+    .main-panel{gap:var(--space-4)}
     .brand h1{font-size:var(--fs-xl)}
     .brand img{height:26px}
     .topbar{grid-template-columns:1fr auto}
@@ -820,10 +841,10 @@
       --dial-size:min(42vh, 360px);
       --control-h:48px;
       --chip-h:38px;
-      justify-content:center;
-      gap:var(--space-5);
+      gap:clamp(20px, 3.6vh, 36px);
     }
-    .stage{flex:0 0 auto; justify-content:center; padding:6px 0; gap:var(--space-3)}
+    .main-panel{gap:var(--space-4)}
+    .stage{gap:var(--space-3)}
     .brand{gap:12px}
     .brand h1{font-size:var(--fs-2xl)}
     .brand img{height:28px}
@@ -872,8 +893,9 @@
       --app-pad-y:12px;
       gap:var(--space-2);
     }
-    .stage{gap:10px; padding:0}
-    .actions{gap:10px; padding-top:0}
+    .main-panel{gap:10px}
+    .stage{gap:10px}
+    .actions{gap:10px}
     .controls{gap:10px}
   }
 
@@ -881,12 +903,12 @@
     .app{
       --dial-size:min(42vh, 200px);
       --app-pad-y:8px;
-      justify-content:flex-start;
       gap:var(--space-2);
     }
     .brand h1{font-size:1rem}
     .brand img{height:20px}
-    .stage{padding:0; gap:var(--space-2); flex:0 0 auto}
+    .main-panel{gap:var(--space-2)}
+    .stage{padding:0; gap:var(--space-2)}
     .time{width:min(58%, 160px)}
     .cue,
     .setup,
