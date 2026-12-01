@@ -1,311 +1,269 @@
 <!--
  Copyright 2026 学记宝 / xuejibao.com
  Licensed under the Apache License, Version 2.0
- 对齐鸿蒙 MineTab
+ Native navigationBar + WeUI cells / picker / switch
 -->
-<view class="shell" style="padding-top: {{navPadTop}}px;">
-  <view class="titlebar" style="height: {{navBarHeight}}px; padding-right: {{navPadRight}}px;">
-    <view class="titlebar-row">
-      <text class="title">{{tabTitle}}</text>
-    </view>
-  </view>
-  <view class="title-line"></view>
-
-  <!-- 勿用 enhanced：原生滚动层会挡住普通 fixed 弹层点击 -->
+<view class="shell weui-page">
   <scroll-view scroll-y class="body" show-scrollbar="{{false}}">
-    <view class="section-label">{{mineSectionPrefs}}</view>
-    <view class="card">
-      <view class="row" catchtap="onOpenLang">
-        <text class="row-title">{{langLabel}}</text>
-        <text class="row-value">{{localeName}}</text>
-        <text class="chev">›</text>
-      </view>
-      <view class="row-line"></view>
-      <view class="row" catchtap="onOpenSound">
-        <text class="row-title">{{ambientLabel}}</text>
-        <text class="row-value">{{ambientName}}</text>
-        <text class="chev">›</text>
-      </view>
-      <view class="row-line"></view>
-      <view class="row" catchtap="onOpenCustomScenes">
-        <text class="row-title">{{customScenesLabel}}</text>
-        <text class="row-value">{{customScenesValue}}</text>
-        <text class="chev">›</text>
-      </view>
-    </view>
-
-    <view class="section-label section-gap">{{prefAlertsSection}}</view>
-    <view class="card">
-      <view class="row row-switch">
-        <text class="row-title">{{prefFinishTone}}</text>
-        <switch checked="{{finishTone}}" color="#2f9a68" bindchange="onToggleFinishTone" />
-      </view>
-      <view class="row-line"></view>
-      <view class="row row-switch">
-        <text class="row-title">{{prefFinishVibrate}}</text>
-        <switch checked="{{finishVibrate}}" color="#2f9a68" bindchange="onToggleFinishVibrate" />
-      </view>
-      <view class="row-line"></view>
-      <view class="row row-switch">
-        <text class="row-title">{{prefFinishNotify}}</text>
-        <switch checked="{{finishNotify}}" color="#2f9a68" bindchange="onToggleFinishNotify" />
-      </view>
-      <view class="row-line"></view>
-      <view class="row row-switch">
-        <text class="row-title">{{prefOvertimeInsight}}</text>
-        <switch checked="{{overtimeInsight}}" color="#2f9a68" bindchange="onToggleOvertimeInsight" />
-      </view>
-      <view class="row-line"></view>
-      <view class="row" catchtap="onOpenAlertProfile">
-        <text class="row-title">{{alertProfileLabel}}</text>
-        <text class="row-value">{{alertProfileName}}</text>
-        <text class="chev">›</text>
-      </view>
-    </view>
-    <view class="hint" wx:if="{{alertProfileHint}}">{{alertProfileHint}}</view>
-
-    <view class="section-label section-gap">{{standRitualSection}}</view>
-    <view class="card">
-      <view class="row" catchtap="onOpenRitual">
-        <text class="row-title">{{standRitualLabel}}</text>
-        <text class="row-value">{{standRitualName}}</text>
-        <text class="chev">›</text>
-      </view>
-    </view>
-
-    <view class="section-label section-gap">{{storageSection}}</view>
-    <view class="card">
-      <view class="row" catchtap="onOpenStorage">
-        <text class="row-title">{{storageModeLabel}}</text>
-        <text class="row-value">{{storageModeName}}</text>
-        <text class="chev">›</text>
-      </view>
-    </view>
-    <view class="hint" wx:if="{{storageModeHint}}">{{storageModeHint}}</view>
-    <view class="sync-status" wx:if="{{storageSyncStatus}}">{{storageSyncStatus}}</view>
-
-    <view class="card storage-extra">
-      <block wx:if="{{showBackupBlock}}">
-        <view class="row" catchtap="onShowRecoveryCode">
-          <text class="row-title">{{storageBackupShow}}</text>
-          <text class="chev">›</text>
+    <view class="weui-cells__title">{{mineSectionPrefs}}</view>
+    <view class="weui-cells">
+      <picker
+        mode="selector"
+        range="{{localeOptions}}"
+        range-key="label"
+        value="{{localeIndex}}"
+        bindchange="onLocaleChange"
+      >
+        <view class="weui-cell weui-cell_access weui-cell_line">
+          <view class="weui-cell__bd">{{langLabel}}</view>
+          <view class="weui-cell__ft">{{localeName}}</view>
         </view>
-        <view class="row-line"></view>
-      </block>
-      <view class="row" catchtap="onOpenRestore">
-        <text class="row-title">{{storageRestoreLabel}}</text>
-        <text class="chev">›</text>
+      </picker>
+      <picker
+        mode="selector"
+        range="{{soundOptions}}"
+        range-key="label"
+        value="{{ambientIndex}}"
+        bindchange="onAmbientChange"
+      >
+        <view class="weui-cell weui-cell_access weui-cell_line">
+          <view class="weui-cell__bd">{{ambientLabel}}</view>
+          <view class="weui-cell__ft">{{ambientName}}</view>
+        </view>
+      </picker>
+      <view class="weui-cell weui-cell_access" catchtap="onOpenCustomScenes">
+        <view class="weui-cell__bd">{{customScenesLabel}}</view>
+        <view class="weui-cell__ft">{{customScenesValue}}</view>
       </view>
     </view>
 
-    <view class="section-label section-gap">{{mineSectionSupport}}</view>
-    <view class="card">
-      <view class="row" catchtap="onOpenPrivacy">
-        <text class="row-title">{{privacyLink}}</text>
-        <text class="chev">›</text>
+    <view class="weui-cells__title">{{prefAlertsSection}}</view>
+    <view class="weui-cells">
+      <view class="weui-cell weui-cell_line">
+        <view class="weui-cell__bd">{{prefFinishTone}}</view>
+        <switch checked="{{finishTone}}" color="#07c160" bindchange="onToggleFinishTone" />
       </view>
-      <view class="row-line"></view>
-      <view class="row" catchtap="onOpenTerms">
-        <text class="row-title">{{termsLink}}</text>
-        <text class="chev">›</text>
+      <view class="weui-cell weui-cell_line">
+        <view class="weui-cell__bd">{{prefFinishVibrate}}</view>
+        <switch checked="{{finishVibrate}}" color="#07c160" bindchange="onToggleFinishVibrate" />
       </view>
-      <view class="row-line"></view>
-      <view class="row" catchtap="onOpenAbout">
-        <text class="row-title">{{aboutLabel}}</text>
-        <text class="chev">›</text>
+      <view class="weui-cell weui-cell_line">
+        <view class="weui-cell__bd">{{prefFinishNotify}}</view>
+        <switch checked="{{finishNotify}}" color="#07c160" bindchange="onToggleFinishNotify" />
       </view>
-      <view class="row-line"></view>
-      <view class="row" catchtap="onFeedback">
-        <text class="row-title">{{feedbackLabel}}</text>
-        <text class="chev">›</text>
+      <view class="weui-cell weui-cell_line">
+        <view class="weui-cell__bd">{{prefOvertimeInsight}}</view>
+        <switch checked="{{overtimeInsight}}" color="#07c160" bindchange="onToggleOvertimeInsight" />
       </view>
-      <view class="row-line"></view>
-      <view class="row" catchtap="onOpenBeian">
-        <text class="row-title">{{beianEntry}}</text>
-        <text class="chev">›</text>
+      <picker
+        mode="selector"
+        range="{{alertProfileOptions}}"
+        range-key="label"
+        value="{{alertProfileIndex}}"
+        bindchange="onAlertProfileChange"
+      >
+        <view class="weui-cell weui-cell_access">
+          <view class="weui-cell__bd">{{alertProfileLabel}}</view>
+          <view class="weui-cell__ft">{{alertProfileName}}</view>
+        </view>
+      </picker>
+    </view>
+    <view class="weui-cells__tips" wx:if="{{alertProfileHint}}">{{alertProfileHint}}</view>
+
+    <view class="weui-cells__title">{{standRitualSection}}</view>
+    <view class="weui-cells">
+      <picker
+        mode="selector"
+        range="{{ritualOptions}}"
+        range-key="label"
+        value="{{ritualIndex}}"
+        bindchange="onRitualChange"
+      >
+        <view class="weui-cell weui-cell_access">
+          <view class="weui-cell__bd">{{standRitualLabel}}</view>
+          <view class="weui-cell__ft">{{standRitualName}}</view>
+        </view>
+      </picker>
+    </view>
+
+    <view class="weui-cells__title">{{storageSection}}</view>
+    <view class="weui-cells">
+      <picker
+        mode="selector"
+        range="{{storageOptions}}"
+        range-key="label"
+        value="{{storageIndex}}"
+        bindchange="onStorageChange"
+      >
+        <view class="weui-cell weui-cell_access">
+          <view class="weui-cell__bd">{{storageModeLabel}}</view>
+          <view class="weui-cell__ft">{{storageModeName}}</view>
+        </view>
+      </picker>
+    </view>
+    <view class="weui-cells__tips" wx:if="{{storageModeHint}}">{{storageModeHint}}</view>
+    <view class="weui-cells__tips sync-ok" wx:if="{{storageSyncStatus}}">{{storageSyncStatus}}</view>
+
+    <view class="weui-cells storage-extra">
+      <block wx:if="{{showBackupBlock}}">
+        <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onShowRecoveryCode">
+          <view class="weui-cell__bd">{{storageBackupShow}}</view>
+          <view class="weui-cell__ft"></view>
+        </view>
+      </block>
+      <view class="weui-cell weui-cell_access" catchtap="onOpenRestore">
+        <view class="weui-cell__bd">{{storageRestoreLabel}}</view>
+        <view class="weui-cell__ft"></view>
       </view>
     </view>
-    <view class="safe-bottom"></view>
+
+    <view class="weui-cells__title">{{mineSectionSupport}}</view>
+    <view class="weui-cells">
+      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenPrivacy">
+        <view class="weui-cell__bd">{{privacyLink}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
+      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenTerms">
+        <view class="weui-cell__bd">{{termsLink}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
+      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenAbout">
+        <view class="weui-cell__bd">{{aboutLabel}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
+      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onFeedback">
+        <view class="weui-cell__bd">{{feedbackLabel}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
+      <view class="weui-cell weui-cell_access" catchtap="onOpenBeian">
+        <view class="weui-cell__bd">{{beianEntry}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
+    </view>
+    <view class="weui-safe-bottom"></view>
   </scroll-view>
 
-  <!-- root-portal 脱离页面层级，避免被 scroll-view / 原生组件遮挡 -->
   <root-portal wx:if="{{dialog}}" enable="{{true}}">
-  <view
-    class="sheet-mask"
-    catchtouchmove="noop"
-    bindtap="onMaskClose"
-  >
-    <view class="sheet" catchtap="noop">
-      <view class="sheet-head">
-        <text class="sheet-title">{{dialogTitle}}</text>
-        <!-- 空态用下方「添加场景」；有列表时才显示标题栏 ＋，避免重复入口 -->
-        <text
-          wx:if="{{dialog === 'scenes' && sceneRows.length > 0 && canAddScene}}"
-          class="sheet-add"
-          catchtap="onAddScene"
-        >＋</text>
-        <text class="sheet-close" catchtap="onCloseDialog">✕</text>
-      </view>
-
-      <block wx:if="{{dialog === 'lang'}}">
-        <view
-          wx:for="{{localeOptions}}"
-          wx:key="code"
-          class="sheet-item {{item.code === locale ? 'sheet-item-on' : ''}}"
-          data-code="{{item.code}}"
-          catchtap="onPickLocale"
-        >{{item.label}}</view>
-      </block>
-
-      <block wx:if="{{dialog === 'sound'}}">
-        <view
-          wx:for="{{soundOptions}}"
-          wx:key="id"
-          class="sheet-item {{item.id === ambient ? 'sheet-item-on' : ''}}"
-          data-id="{{item.id}}"
-          catchtap="onPickAmbient"
-        >{{item.label}}</view>
-      </block>
-
-      <block wx:if="{{dialog === 'storage'}}">
-        <view
-          wx:for="{{storageOptions}}"
-          wx:key="id"
-          class="sheet-item {{item.id === storageMode ? 'sheet-item-on' : ''}}"
-          data-id="{{item.id}}"
-          catchtap="onPickStorage"
-        >{{item.label}}</view>
-      </block>
-
-      <block wx:if="{{dialog === 'ritual'}}">
-        <view
-          wx:for="{{ritualOptions}}"
-          wx:key="id"
-          class="sheet-item {{item.id === standRitual ? 'sheet-item-on' : ''}}"
-          data-id="{{item.id}}"
-          catchtap="onPickRitual"
-        >{{item.label}}</view>
-      </block>
-
-      <block wx:if="{{dialog === 'alertProfile'}}">
-        <view
-          wx:for="{{alertProfileOptions}}"
-          wx:key="id"
-          class="sheet-item {{item.id === alertProfile ? 'sheet-item-on' : ''}}"
-          data-id="{{item.id}}"
-          catchtap="onPickAlertProfile"
-        >{{item.label}}</view>
-      </block>
-
-      <block wx:if="{{dialog === 'scenes'}}">
-        <view class="scenes-box" wx:if="{{sceneRows.length === 0}}">
-          <text class="scenes-empty-hint">{{customScenesEmptyHint}}</text>
-          <view class="btn-ok scenes-add-btn" catchtap="onAddScene">{{customSceneAdd}}</view>
+    <view class="sheet-mask" catchtouchmove="noop" bindtap="onMaskClose">
+      <view class="sheet" catchtap="noop">
+        <view class="sheet-head">
+          <text class="sheet-title">{{dialogTitle}}</text>
+          <text
+            wx:if="{{dialog === 'scenes' && sceneRows.length > 0 && canAddScene}}"
+            class="sheet-add"
+            catchtap="onAddScene"
+          >＋</text>
+          <text class="sheet-close" catchtap="onCloseDialog">✕</text>
         </view>
-        <view class="scenes-list" wx:else>
-          <view
-            wx:for="{{sceneRows}}"
-            wx:key="id"
-            class="scene-row"
-          >
+
+        <block wx:if="{{dialog === 'scenes'}}">
+          <view class="scenes-box" wx:if="{{sceneRows.length === 0}}">
+            <text class="scenes-empty-hint">{{customScenesEmptyHint}}</text>
+            <button class="weui-btn weui-btn_primary" catchtap="onAddScene">{{customSceneAdd}}</button>
+          </view>
+          <view class="weui-cells scenes-list" wx:else>
             <view
-              class="scene-main"
-              data-id="{{item.id}}"
-              catchtap="onEditScene"
+              wx:for="{{sceneRows}}"
+              wx:key="id"
+              class="weui-cell {{index < sceneRows.length - 1 ? 'weui-cell_line' : ''}}"
             >
-              <text class="scene-name">{{item.name}}</text>
-              <text class="scene-min">{{item.minLabel}}</text>
+              <view class="weui-cell__bd" data-id="{{item.id}}" catchtap="onEditScene">
+                <text class="scene-name">{{item.name}}</text>
+                <text class="weui-cell__desc">{{item.minLabel}}</text>
+              </view>
+              <view class="scene-use" data-id="{{item.id}}" catchtap="onUseScene">{{customSceneUse}}</view>
+              <view class="scene-del" data-id="{{item.id}}" catchtap="onDeleteScene">✕</view>
             </view>
-            <view
-              class="scene-use"
-              data-id="{{item.id}}"
-              catchtap="onUseScene"
-            >{{customSceneUse}}</view>
-            <view
-              class="scene-del"
-              data-id="{{item.id}}"
-              catchtap="onDeleteScene"
-            >✕</view>
           </view>
-        </view>
-      </block>
+        </block>
 
-      <block wx:if="{{dialog === 'sceneEditor'}}">
-        <view class="editor-box">
-          <text class="editor-label">{{customSceneNameLabel}}</text>
-          <input
-            class="editor-name-input"
-            maxlength="{{24}}"
-            value="{{editorName}}"
-            placeholder="{{customSceneNamePlaceholder}}"
-            bindinput="onEditorNameInput"
-          />
-          <text class="editor-label editor-label-gap">{{customMinutesLabel}}</text>
-          <view class="editor-min-row">
-            <view class="nudge-btn" data-delta="-1" catchtap="onNudgeMinutes">−</view>
-            <input
-              class="editor-min-input"
-              type="number"
-              maxlength="3"
-              value="{{editorMinutes}}"
-              bindinput="onEditorMinutesInput"
-            />
-            <view class="nudge-btn" data-delta="1" catchtap="onNudgeMinutes">＋</view>
+        <block wx:if="{{dialog === 'sceneEditor'}}">
+          <view class="editor-box">
+            <view class="weui-cells">
+              <view class="weui-cell weui-cell_line">
+                <view class="weui-cell__bd">
+                  <input
+                    class="editor-input"
+                    maxlength="{{24}}"
+                    value="{{editorName}}"
+                    placeholder="{{customSceneNamePlaceholder}}"
+                    bindinput="onEditorNameInput"
+                  />
+                </view>
+              </view>
+              <view class="weui-cell">
+                <view class="weui-cell__bd">{{customMinutesLabel}}</view>
+                <view class="weui-cell__ft editor-stepper">
+                  <button class="weui-btn weui-btn_mini weui-btn_default" data-delta="-1" catchtap="onNudgeMinutes">−</button>
+                  <input
+                    class="editor-min-input"
+                    type="number"
+                    maxlength="3"
+                    value="{{editorMinutes}}"
+                    bindinput="onEditorMinutesInput"
+                  />
+                  <button class="weui-btn weui-btn_mini weui-btn_default" data-delta="1" catchtap="onNudgeMinutes">＋</button>
+                </view>
+              </view>
+            </view>
+            <view class="quick-row">
+              <view
+                wx:for="{{quickMins}}"
+                wx:key="*this"
+                class="weui-tag"
+                data-min="{{item}}"
+                catchtap="onQuickMin"
+              >{{item}}</view>
+            </view>
+            <view class="weui-flex editor-actions">
+              <button class="weui-btn weui-btn_default weui-flex__item" catchtap="onCloseSceneEditor">{{cancelLabel}}</button>
+              <button
+                class="weui-btn weui-btn_primary weui-flex__item"
+                disabled="{{editorConfirmDisabled}}"
+                catchtap="onConfirmSceneEditor"
+              >{{confirmLabel}}</button>
+            </view>
           </view>
-          <view class="quick-row">
-            <view
-              wx:for="{{quickMins}}"
-              wx:key="*this"
-              class="quick-chip"
-              data-min="{{item}}"
-              catchtap="onQuickMin"
-            >{{item}}</view>
-          </view>
-          <view class="duration-actions">
-            <view class="btn-cancel" catchtap="onCloseSceneEditor">{{cancelLabel}}</view>
-            <view
-              class="btn-ok {{editorConfirmDisabled ? 'btn-ok-off' : ''}}"
-              catchtap="onConfirmSceneEditor"
-            >{{confirmLabel}}</view>
-          </view>
-        </view>
-      </block>
+        </block>
 
-      <block wx:if="{{dialog === 'feedback'}}">
-        <view class="feedback-box">
-          <text class="feedback-hint">{{feedbackHint}}</text>
-          <text class="feedback-email" user-select="{{true}}">{{feedbackEmail}}</text>
-          <view class="duration-actions">
-            <view class="btn-ok" catchtap="onCopyFeedbackEmail">{{copyEmailLabel}}</view>
+        <block wx:if="{{dialog === 'feedback'}}">
+          <view class="feedback-box">
+            <text class="feedback-hint">{{feedbackHint}}</text>
+            <text class="feedback-email" user-select="{{true}}">{{feedbackEmail}}</text>
+            <button class="weui-btn weui-btn_primary" catchtap="onCopyFeedbackEmail">{{copyEmailLabel}}</button>
           </view>
-        </view>
-      </block>
+        </block>
 
-      <block wx:if="{{dialog === 'backup'}}">
-        <view class="backup-sheet">
-          <view class="backup-code-wrap">
-            <text class="backup-code" user-select="{{true}}">{{backupCode}}</text>
+        <block wx:if="{{dialog === 'backup'}}">
+          <view class="backup-sheet">
+            <view class="backup-code-wrap">
+              <text class="backup-code" user-select="{{true}}">{{backupCode}}</text>
+            </view>
+            <text class="restore-hint">{{storageBackupHint}}</text>
+            <button class="weui-btn weui-btn_primary" catchtap="onCopyRecoveryCode">{{storageBackupCopy}}</button>
           </view>
-          <text class="restore-hint">{{storageBackupHint}}</text>
-          <view class="storage-btn" catchtap="onCopyRecoveryCode">{{storageBackupCopy}}</view>
-        </view>
-      </block>
+        </block>
 
-      <block wx:if="{{dialog === 'restore'}}">
-        <view class="backup-sheet">
-          <input
-            class="restore-input"
-            value="{{restoreCode}}"
-            placeholder="{{storageRestorePlaceholder}}"
-            bindinput="onRestoreInput"
-            confirm-type="done"
-          />
-          <text class="restore-hint">{{storageRestoreHint}}</text>
-          <view class="storage-btn" catchtap="onRestoreWithCode">{{storageRestoreAction}}</view>
-        </view>
-      </block>
-
+        <block wx:if="{{dialog === 'restore'}}">
+          <view class="backup-sheet">
+            <view class="weui-cells">
+              <view class="weui-cell">
+                <view class="weui-cell__bd">
+                  <input
+                    class="editor-input"
+                    value="{{restoreCode}}"
+                    placeholder="{{storageRestorePlaceholder}}"
+                    bindinput="onRestoreInput"
+                    confirm-type="done"
+                  />
+                </view>
+              </view>
+            </view>
+            <text class="restore-hint">{{storageRestoreHint}}</text>
+            <button class="weui-btn weui-btn_primary" catchtap="onRestoreWithCode">{{storageRestoreAction}}</button>
+          </view>
+        </block>
+      </view>
     </view>
-  </view>
   </root-portal>
 </view>

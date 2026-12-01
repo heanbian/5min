@@ -16,7 +16,6 @@ const cloudSync = require('../../utils/cloudSync');
 const { DEFAULT_MIN } = require('../../utils/catalog');
 const { setAmbientMode, getAmbientMode, initAmbient } = require('../../utils/ambient');
 const privacyGuard = require('../../behaviors/privacyGuard');
-const navChrome = require('../../behaviors/navChrome');
 const { updateTabBarLabels } = require('../../utils/tabBar');
 const { openLegal } = require('../../utils/legalDocs');
 
@@ -51,7 +50,7 @@ function sceneRowsFromPrefs() {
 }
 
 Page({
-  behaviors: [privacyGuard, navChrome],
+  behaviors: [privacyGuard],
   data: {
     tabTitle: '',
     mineSectionPrefs: '',
@@ -67,8 +66,10 @@ Page({
     beianEntry: '',
     locale: 'zh-CN',
     localeName: '',
+    localeIndex: 0,
     ambient: 'off',
     ambientName: '',
+    ambientIndex: 0,
     customMin: 5,
     customUnit: '',
     dialog: '',
@@ -106,11 +107,13 @@ Page({
     standRitualName: '',
     standRitual: p0.RITUAL_BASIC,
     ritualOptions: [],
+    ritualIndex: 0,
     alertProfileLabel: '',
     alertProfileName: '',
     alertProfile: p0.PROFILE_NORMAL,
     alertProfileHint: '',
     alertProfileOptions: [],
+    alertProfileIndex: 0,
     prefOvertimeInsight: '',
     overtimeInsight: true,
     storageSection: '',
@@ -120,6 +123,7 @@ Page({
     storageModeHint: '',
     storageSyncStatus: '',
     storageOptions: [],
+    storageIndex: 0,
     showBackupBlock: false,
     backupCode: '',
     storageBackupShow: '',
@@ -184,6 +188,55 @@ Page({
       scenes.length <= 0
         ? t('customScenesEmpty')
         : t('customScenesCount', { n: scenes.length });
+    const localeOptions = appLocaleCodes().map((code) => ({
+      code,
+      label: nativeName(code),
+    }));
+    const soundOptions = SOUND_IDS.map((id) => ({
+      id,
+      label: t(ambientKeyOf(id)),
+    }));
+    const ritualOptions = [
+      { id: p0.RITUAL_OFF, label: t('standRitualOff') },
+      { id: p0.RITUAL_BASIC, label: t('standRitualBasic') },
+    ];
+    const alertProfileOptions = [
+      { id: p0.PROFILE_NORMAL, label: t('alertProfileNormal') },
+      { id: p0.PROFILE_QUIET, label: t('alertProfileQuiet') },
+      { id: p0.PROFILE_SILENT, label: t('alertProfileSilent') },
+    ];
+    const storageOptions = [
+      { id: 'local', label: t('storageModeLocal') },
+      { id: 'cloud', label: t('storageModeCloud') },
+    ];
+    const standRitual = p0.getStandRitual();
+    const alertProfile = p0.getAlertProfile();
+    const storageMode = prefs.getStorageMode();
+    const localeIndex = Math.max(
+      0,
+      localeOptions.findIndex((o) => o.code === locale),
+    );
+    const ambientIndex = Math.max(
+      0,
+      soundOptions.findIndex((o) => o.id === ambient),
+    );
+    const ritualIndex = Math.max(
+      0,
+      ritualOptions.findIndex((o) => o.id === standRitual),
+    );
+    const alertProfileIndex = Math.max(
+      0,
+      alertProfileOptions.findIndex((o) => o.id === alertProfile),
+    );
+    const storageIndex = Math.max(
+      0,
+      storageOptions.findIndex((o) => o.id === storageMode),
+    );
+    try {
+      wx.setNavigationBarTitle({ title: t('tabMine') });
+    } catch (e) {
+      /* ignore */
+    }
     this.setData({
       tabTitle: t('tabMine'),
       mineSectionPrefs: t('mineSectionPrefs'),
@@ -199,8 +252,10 @@ Page({
       beianEntry: t('beianEntry'),
       locale,
       localeName: nativeName(locale),
+      localeIndex,
       ambient,
       ambientName: t(ambientKeyOf(ambient)),
+      ambientIndex,
       customMin,
       customUnit: t('customUnit'),
       cancelLabel: t('cancelLabel'),
@@ -220,27 +275,27 @@ Page({
       finishNotify: prefs.getFinishNotify(),
       standRitualSection: t('standRitualSection'),
       standRitualLabel: t('standRitualLabel'),
-      standRitual: p0.getStandRitual(),
-      standRitualName: ritualLabel(p0.getStandRitual()),
+      standRitual,
+      standRitualName: ritualLabel(standRitual),
+      ritualOptions,
+      ritualIndex,
       alertProfileLabel: t('alertProfileLabel'),
-      alertProfile: p0.getAlertProfile(),
-      alertProfileName: alertProfileLabel(p0.getAlertProfile()),
+      alertProfile,
+      alertProfileName: alertProfileLabel(alertProfile),
       alertProfileHint: t('alertProfileHint'),
+      alertProfileOptions,
+      alertProfileIndex,
       prefOvertimeInsight: t('prefOvertimeInsight'),
       overtimeInsight: p0.getShowOvertimeInsight(),
       storageSection: t('storageSection'),
       storageModeLabel: t('storageModeLabel'),
-      storageMode: prefs.getStorageMode(),
+      storageMode,
       storageModeName:
-        prefs.getStorageMode() === 'cloud'
-          ? t('storageModeCloud')
-          : t('storageModeLocal'),
+        storageMode === 'cloud' ? t('storageModeCloud') : t('storageModeLocal'),
       storageModeHint: t('storageModeHint'),
-      storageOptions: [
-        { id: 'local', label: t('storageModeLocal') },
-        { id: 'cloud', label: t('storageModeCloud') },
-      ],
-      showBackupBlock: prefs.getStorageMode() === 'cloud',
+      storageOptions,
+      storageIndex,
+      showBackupBlock: storageMode === 'cloud',
       storageBackupShow: t('storageBackupShow'),
       storageBackupHint: t('storageBackupHint'),
       storageBackupCopy: t('storageBackupCopy'),
@@ -248,14 +303,8 @@ Page({
       storageRestoreHint: t('storageRestoreHint'),
       storageRestorePlaceholder: t('storageRestorePlaceholder'),
       storageRestoreAction: t('storageRestoreAction'),
-      localeOptions: appLocaleCodes().map((code) => ({
-        code,
-        label: nativeName(code),
-      })),
-      soundOptions: SOUND_IDS.map((id) => ({
-        id,
-        label: t(ambientKeyOf(id)),
-      })),
+      localeOptions,
+      soundOptions,
     });
     if (prefs.getStorageMode() !== 'cloud') {
       this.setData({ backupCode: '' });
@@ -348,26 +397,21 @@ Page({
     });
   },
 
-  onOpenStorage() {
-    this.openSheet('storage', {
-      dialogTitle: t('storageModeLabel'),
-      storageOptions: [
-        { id: 'local', label: t('storageModeLocal') },
-        { id: 'cloud', label: t('storageModeCloud') },
-      ],
-    });
-  },
-
-  onPickStorage(e) {
-    const id = e.currentTarget.dataset.id;
-    if (id === 'cloud') {
+  onStorageChange(e) {
+    const idx = Number(e.detail.value);
+    const opt = (this.data.storageOptions || [])[idx];
+    if (!opt) return;
+    if (opt.id === 'cloud') {
       wx.showModal({
         title: t('storageModeCloud'),
         content: t('storageCloudConfirm'),
         confirmText: t('confirmLabel'),
         cancelText: t('cancelLabel'),
         success: (res) => {
-          if (!res.confirm) return;
+          if (!res.confirm) {
+            this.refresh();
+            return;
+          }
           this.applyStorageMode('cloud');
         },
       });
@@ -410,26 +454,6 @@ Page({
       return;
     }
     this.setData({ dialog: '', maskClosable: true });
-  },
-
-  onOpenLang() {
-    this.openSheet('lang', {
-      dialogTitle: t('langLabel'),
-      localeOptions: appLocaleCodes().map((code) => ({
-        code,
-        label: nativeName(code),
-      })),
-    });
-  },
-
-  onOpenSound() {
-    this.openSheet('sound', {
-      dialogTitle: t('ambientLabel'),
-      soundOptions: SOUND_IDS.map((id) => ({
-        id,
-        label: t(ambientKeyOf(id)),
-      })),
-    });
   },
 
   onOpenCustomScenes() {
@@ -585,20 +609,22 @@ Page({
     openLegal('about');
   },
 
-  onPickLocale(e) {
-    const code = e.currentTarget.dataset.code;
-    setLocale(code);
+  onLocaleChange(e) {
+    const idx = Number(e.detail.value);
+    const opt = (this.data.localeOptions || [])[idx];
+    if (!opt || !opt.code) return;
+    setLocale(opt.code);
     updateTabBarLabels();
-    this.setData({ dialog: '' });
     this.refresh();
     cloudSync.pushPrefsOnly().catch(() => {});
   },
 
-  onPickAmbient(e) {
-    const id = e.currentTarget.dataset.id;
-    setAmbientMode(id);
-    prefs.setAmbient(id);
-    this.setData({ dialog: '' });
+  onAmbientChange(e) {
+    const idx = Number(e.detail.value);
+    const opt = (this.data.soundOptions || [])[idx];
+    if (!opt || !opt.id) return;
+    setAmbientMode(opt.id);
+    prefs.setAmbient(opt.id);
     this.refresh();
     cloudSync.pushPrefsOnly().catch(() => {});
   },
@@ -624,39 +650,20 @@ Page({
     cloudSync.pushPrefsOnly().catch(() => {});
   },
 
-  onOpenRitual() {
-    this.openSheet('ritual', {
-      dialogTitle: t('standRitualLabel'),
-      ritualOptions: [
-        { id: p0.RITUAL_OFF, label: t('standRitualOff') },
-        { id: p0.RITUAL_BASIC, label: t('standRitualBasic') },
-      ],
-    });
-  },
-
-  onPickRitual(e) {
-    const id = e.currentTarget.dataset.id;
-    p0.setStandRitual(id);
-    this.setData({ dialog: '' });
+  onRitualChange(e) {
+    const idx = Number(e.detail.value);
+    const opt = (this.data.ritualOptions || [])[idx];
+    if (!opt) return;
+    p0.setStandRitual(opt.id);
     this.refresh();
     cloudSync.pushPrefsOnly().catch(() => {});
   },
 
-  onOpenAlertProfile() {
-    this.openSheet('alertProfile', {
-      dialogTitle: t('alertProfileLabel'),
-      alertProfileOptions: [
-        { id: p0.PROFILE_NORMAL, label: t('alertProfileNormal') },
-        { id: p0.PROFILE_QUIET, label: t('alertProfileQuiet') },
-        { id: p0.PROFILE_SILENT, label: t('alertProfileSilent') },
-      ],
-    });
-  },
-
-  onPickAlertProfile(e) {
-    const id = e.currentTarget.dataset.id;
-    p0.setAlertProfile(id);
-    this.setData({ dialog: '' });
+  onAlertProfileChange(e) {
+    const idx = Number(e.detail.value);
+    const opt = (this.data.alertProfileOptions || [])[idx];
+    if (!opt) return;
+    p0.setAlertProfile(opt.id);
     this.refresh();
     cloudSync.pushPrefsOnly().catch(() => {});
   },

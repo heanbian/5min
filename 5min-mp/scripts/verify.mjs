@@ -293,15 +293,17 @@ check('mine sheets use root-portal and global sheet styles', () => {
   const wxml = fs.readFileSync(path.join(root, 'pages/mine/mine.wxml'), 'utf8');
   assert.ok(wxml.includes('<root-portal'), 'root-portal required for sheets');
   assert.ok(!/<scroll-view[^>]*\benhanced\b/.test(wxml), 'no enhanced scroll-view');
-  assert.ok(wxml.includes('catchtap="onOpenLang"'), 'openers should use catchtap');
+  assert.ok(wxml.includes('catchtap="onOpenCustomScenes"'), 'scene opener uses catchtap');
+  assert.ok(wxml.includes('bindchange="onLocaleChange"'), 'locale uses native picker');
+  assert.ok(wxml.includes('bindchange="onAmbientChange"'), 'ambient uses native picker');
   const portalIdx = wxml.indexOf('<root-portal');
   const sheetIdx = wxml.indexOf('class="sheet-mask"');
   assert.ok(sheetIdx > portalIdx, 'sheet-mask inside root-portal');
   // root-portal ignores page wxss — sheet chrome must be in app.wxss
   const appCss = fs.readFileSync(path.join(root, 'app.wxss'), 'utf8');
   assert.ok(appCss.includes('.sheet-mask'), 'sheet-mask styles in app.wxss');
-  assert.ok(appCss.includes('.sheet-item'), 'sheet-item styles in app.wxss');
-  assert.ok(appCss.includes('background: #ffffff'), 'sheet solid background');
+  assert.ok(appCss.includes('.sheet-head'), 'sheet-head styles in app.wxss');
+  assert.ok(/background:\s*#fff(?:fff)?\b/.test(appCss), 'sheet solid background');
   const mineCss = fs.readFileSync(path.join(root, 'pages/mine/mine.wxss'), 'utf8');
   assert.ok(!mineCss.includes('.sheet-mask'), 'do not keep sheet-mask only in page wxss');
 });

@@ -149,29 +149,23 @@ function makePageHarness() {
       }
       this.setData({ dialog: '', maskClosable: true });
     },
-    onOpenLang() {
-      this.openSheet('lang', {
-        dialogTitle: '语言',
-        localeOptions: [{ code: 'zh-CN', label: '简体中文' }],
+    onOpenCustomScenes() {
+      this.openSheet('scenes', {
+        dialogTitle: '自定义场景',
+        sceneRows: [],
       });
     },
-    onOpenSound() {
-      this.openSheet('sound', {
-        dialogTitle: '环境音',
-        soundOptions: [{ id: 'off', label: '关闭' }],
+    onFeedback() {
+      this.openSheet('feedback', {
+        dialogTitle: '反馈',
+        feedbackEmail: 'hi@example.com',
       });
     },
-    onOpenStorage() {
-      this.openSheet('storage', {
-        dialogTitle: '存储方式',
-        storageOptions: [
-          { id: 'local', label: '本机' },
-          { id: 'cloud', label: '云端' },
-        ],
+    onShowRecoveryCode() {
+      this.openSheet('backup', {
+        dialogTitle: '备份码',
+        backupCode: 'AAAA-BBBB',
       });
-    },
-    onPickLocale() {
-      this.setData({ dialog: '', locale: 'en' });
     },
   };
 }
@@ -187,41 +181,40 @@ await check('mine WXML uses root-portal and non-enhanced scroll-view', () => {
   const portalIdx = wxml.indexOf('<root-portal');
   const sheetIdx = wxml.indexOf('class="sheet-mask"');
   assert.ok(portalIdx > 0 && sheetIdx > portalIdx, 'sheet-mask must be inside root-portal');
-  assert.ok(wxml.includes('catchtap="onOpenLang"'));
-  assert.ok(wxml.includes('catchtap="onOpenStorage"'));
-  assert.ok(wxml.includes('catchtap="onOpenRitual"'));
+  assert.ok(wxml.includes('catchtap="onOpenCustomScenes"'));
   assert.ok(wxml.includes('catchtap="onShowRecoveryCode"'));
+  assert.ok(wxml.includes('bindchange="onLocaleChange"'));
+  assert.ok(wxml.includes('bindchange="onStorageChange"'));
+  assert.ok(wxml.includes('bindchange="onRitualChange"'));
   const appCss = fs.readFileSync(path.join(root, 'app.wxss'), 'utf8');
-  assert.ok(appCss.includes('.sheet-mask') && appCss.includes('.sheet-item'));
+  assert.ok(appCss.includes('.sheet-mask') && appCss.includes('.sheet-head'));
 });
 
 await check('mine sheet open / tap-through guard / pick close', async () => {
   const page = makePageHarness();
-  page.onOpenLang();
-  assert.equal(page.data.dialog, 'lang');
+  page.onOpenCustomScenes();
+  assert.equal(page.data.dialog, 'scenes');
   assert.equal(page.data.maskClosable, false);
-  assert.equal(page.data.dialogTitle, '语言');
-  assert.ok(page.data.localeOptions.length >= 1);
+  assert.equal(page.data.dialogTitle, '自定义场景');
 
   page.onMaskClose();
-  assert.equal(page.data.dialog, 'lang', 'tap-through must not close sheet');
+  assert.equal(page.data.dialog, 'scenes', 'tap-through must not close sheet');
 
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(page.data.maskClosable, true);
 
-  page.onPickLocale();
+  page.onCloseDialog();
   assert.equal(page.data.dialog, '');
-  assert.equal(page.data.locale, 'en');
 
-  page.onOpenSound();
-  assert.equal(page.data.dialog, 'sound');
+  page.onFeedback();
+  assert.equal(page.data.dialog, 'feedback');
   await new Promise((r) => setTimeout(r, 30));
   page.onMaskClose();
   assert.equal(page.data.dialog, '');
 
-  page.onOpenStorage();
-  assert.equal(page.data.dialog, 'storage');
-  assert.ok(page.data.storageOptions.length === 2);
+  page.onShowRecoveryCode();
+  assert.equal(page.data.dialog, 'backup');
+  assert.equal(page.data.backupCode, 'AAAA-BBBB');
 });
 
 await check('privacy boot routing + consent accept', () => {
@@ -355,18 +348,22 @@ await check('https allowlist still rejects open redirects', () => {
   assert.equal(isAllowedHttps('https://evil.com/?u=https://5min.chat'), false);
 });
 
-await check('mine.js defines openSheet and sheet openers', () => {
+await check('mine.js uses native pickers + sheets for complex flows', () => {
   const js = fs.readFileSync(path.join(root, 'pages/mine/mine.js'), 'utf8');
+  const wxml = fs.readFileSync(path.join(root, 'pages/mine/mine.wxml'), 'utf8');
   assert.ok(js.includes('openSheet(dialog, extra)'));
-  assert.ok(js.includes("openSheet('lang'"));
-  assert.ok(js.includes("openSheet('sound'"));
-  assert.ok(js.includes("openSheet('storage'"));
-  assert.ok(js.includes("openSheet('ritual'"));
-  assert.ok(js.includes("openSheet('alertProfile'"));
   assert.ok(js.includes("openSheet('backup'"));
   assert.ok(js.includes("openSheet('feedback'"));
+  assert.ok(js.includes("openSheet('scenes'"));
+  assert.ok(js.includes('onLocaleChange'));
+  assert.ok(js.includes('onAmbientChange'));
+  assert.ok(js.includes('onStorageChange'));
+  assert.ok(js.includes('onRitualChange'));
+  assert.ok(js.includes('onAlertProfileChange'));
   assert.ok(js.includes('privacyGuard'));
-  assert.ok(js.includes('navChrome'));
+  assert.ok(!js.includes('navChrome'));
+  assert.ok(wxml.includes('mode="selector"'));
+  assert.ok(wxml.includes('bindchange="onLocaleChange"'));
   assert.ok(js.includes('onOpenPrivacy'));
   assert.ok(js.includes('onOpenTerms'));
   assert.ok(js.includes('onOpenAbout'));

@@ -8,17 +8,16 @@
     "pages/webview/webview"
   ],
   "window": {
-    "navigationStyle": "custom",
     "navigationBarTitleText": "如厕计时器",
-    "navigationBarBackgroundColor": "#eef6f1",
+    "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#eef6f1",
+    "backgroundColor": "#ededed",
     "backgroundTextStyle": "dark",
     "handleWebviewPreload": "auto"
   },
   "tabBar": {
-    "color": "#5F6F66",
-    "selectedColor": "#248556",
+    "color": "#7A7E83",
+    "selectedColor": "#07C160",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "black",
     "list": [

@@ -1,4 +1,7 @@
 {
-  "navigationStyle": "custom",
+  "navigationBarTitleText": "我的",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#ededed",
   "usingComponents": {}
 }

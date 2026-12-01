@@ -1,0 +1,480 @@
+/**
+ * Copyright 2026 学记宝 / xuejibao.com
+ * Licensed under the Apache License, Version 2.0
+ *
+ * WeUI-aligned primitives (cells / buttons / dialog / tags).
+ * Primary green follows WeChat #07c160.
+ */
+
+.weui-page {
+  min-height: 100%;
+  background: #ededed;
+  box-sizing: border-box;
+}
+
+.weui-cells__title {
+  margin: 0;
+  padding: 28rpx 32rpx 12rpx;
+  font-size: 26rpx;
+  color: #888;
+  line-height: 1.4;
+}
+
+.weui-cells__tips {
+  margin: 0;
+  padding: 12rpx 32rpx 0;
+  font-size: 24rpx;
+  color: #888;
+  line-height: 1.45;
+}
+
+.weui-cells {
+  margin-top: 0;
+  background: #fff;
+  overflow: hidden;
+  position: relative;
+}
+
+.weui-cells + .weui-cells {
+  margin-top: 16rpx;
+}
+
+.weui-cells::before,
+.weui-cells::after {
+  content: " ";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scaleY(0.5);
+  z-index: 1;
+}
+
+.weui-cells::before {
+  top: 0;
+}
+
+.weui-cells::after {
+  bottom: 0;
+}
+
+.weui-cell {
+  padding: 20rpx 32rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  position: relative;
+  background: #fff;
+  min-height: 104rpx;
+  box-sizing: border-box;
+}
+
+.weui-cell_access .weui-cell__ft {
+  padding-right: 26rpx;
+  position: relative;
+}
+
+.weui-cell_access .weui-cell__ft::after {
+  content: " ";
+  display: inline-block;
+  height: 12rpx;
+  width: 12rpx;
+  border-width: 2rpx 2rpx 0 0;
+  border-color: #c8c8cd;
+  border-style: solid;
+  transform: matrix(0.71, 0.71, -0.71, 0.71, 0, 0);
+  position: absolute;
+  top: 50%;
+  margin-top: -8rpx;
+  right: 2rpx;
+}
+
+.weui-cell__hd {
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.weui-cell__bd {
+  flex: 1;
+  min-width: 0;
+  font-size: 34rpx;
+  color: #191919;
+  line-height: 1.4;
+}
+
+.weui-cell__ft {
+  font-size: 30rpx;
+  color: #999;
+  text-align: right;
+  padding-left: 16rpx;
+  flex-shrink: 0;
+}
+
+.weui-cell__desc {
+  display: block;
+  font-size: 26rpx;
+  color: #999;
+  margin-top: 8rpx;
+  line-height: 1.4;
+}
+
+.weui-cell_line::after {
+  content: " ";
+  position: absolute;
+  left: 32rpx;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scaleY(0.5);
+}
+
+button.weui-btn,
+.weui-btn {
+  margin: 0 !important;
+  padding: 0 28rpx !important;
+  height: 88rpx;
+  min-height: 88rpx;
+  max-height: 88rpx;
+  font-size: 34rpx;
+  font-weight: 500;
+  /* Prefer flex centering; avoid line-height drift on native button */
+  line-height: normal !important;
+  text-align: center;
+  border-radius: 8rpx;
+  overflow: hidden;
+  box-sizing: border-box !important;
+  width: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+}
+
+.weui-btn::after {
+  border: none;
+}
+
+.weui-btn_primary {
+  background: #07c160;
+  color: #fff;
+  border-color: #07c160;
+}
+
+.weui-btn_primary[disabled],
+.weui-btn_primary.button-hover[disabled] {
+  background: #9ed99f;
+  border-color: #9ed99f;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.weui-btn_default {
+  background: #f2f2f2;
+  color: #191919;
+  border-color: #f2f2f2;
+}
+
+.weui-btn_default[disabled] {
+  color: rgba(0, 0, 0, 0.3);
+  background: #f7f7f7;
+  border-color: #f7f7f7;
+}
+
+.weui-btn_warn {
+  background: #fff;
+  color: #fa5151;
+  border-color: #fa5151;
+}
+
+.weui-btn_plain-default {
+  background: #fff;
+  color: #353535;
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+.weui-btn_plain-default[disabled] {
+  color: rgba(0, 0, 0, 0.3);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.weui-btn_plain-primary {
+  background: #fff;
+  color: #07c160;
+  border-color: #07c160;
+}
+
+.weui-btn_mini {
+  height: 60rpx !important;
+  min-height: 60rpx !important;
+  max-height: 60rpx !important;
+  padding: 0 20rpx !important;
+  font-size: 26rpx;
+  line-height: normal !important;
+  border-radius: 8rpx;
+}
+
+.weui-btn_active {
+  opacity: 0.9;
+}
+
+.weui-btn_cell {
+  width: 100% !important;
+  border-radius: 0 !important;
+  background: #fff;
+  color: #191919;
+  border-color: transparent;
+  font-size: 34rpx;
+  height: 104rpx !important;
+  min-height: 104rpx !important;
+  max-height: 104rpx !important;
+  line-height: 104rpx !important;
+  position: relative;
+}
+
+.weui-btn_cell.weui-cell_line::after {
+  content: " ";
+  position: absolute;
+  left: 32rpx;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scaleY(0.5);
+}
+
+.weui-btn_cell.weui-btn_primary {
+  color: #07c160;
+  background: #fff;
+}
+
+.weui-btn_cell.weui-btn_warn {
+  color: #fa5151;
+  background: #fff;
+  border-color: transparent;
+}
+
+.weui-flex {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.weui-flex__item {
+  flex: 1;
+  min-width: 0;
+}
+
+.weui-panel {
+  background: #fff;
+  margin-top: 20rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.weui-panel::before,
+.weui-panel::after {
+  content: " ";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scaleY(0.5);
+  z-index: 1;
+}
+
+.weui-panel::before {
+  top: 0;
+}
+
+.weui-panel::after {
+  bottom: 0;
+}
+
+.weui-panel__hd {
+  padding: 28rpx 32rpx 12rpx;
+  color: #191919;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.weui-panel__bd {
+  padding: 0 32rpx 28rpx;
+}
+
+.weui-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52rpx;
+  padding: 0 20rpx;
+  margin-right: 12rpx;
+  font-size: 24rpx;
+  line-height: 1;
+  color: #07c160;
+  background: #eafff0;
+  border-radius: 6rpx;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.weui-tag_on {
+  color: #fff;
+  background: #07c160;
+}
+
+.weui-tag_disabled {
+  opacity: 0.45;
+}
+
+.weui-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  box-sizing: border-box;
+}
+
+.weui-dialog {
+  width: 100%;
+  max-width: 580rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.weui-dialog__hd {
+  padding: 40rpx 32rpx 16rpx;
+  text-align: center;
+}
+
+.weui-dialog__title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #191919;
+  line-height: 1.4;
+}
+
+.weui-dialog__bd {
+  padding: 0 32rpx 24rpx;
+  min-height: 40rpx;
+}
+
+.weui-dialog__ft {
+  display: flex;
+  flex-direction: row;
+  position: relative;
+}
+
+.weui-dialog__ft::before {
+  content: " ";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scaleY(0.5);
+}
+
+.weui-dialog__btn {
+  flex: 1;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 96rpx !important;
+  min-height: 96rpx !important;
+  max-height: 96rpx !important;
+  line-height: 96rpx !important;
+  font-size: 34rpx;
+  background: #fff;
+  border: none;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.weui-dialog__btn::after {
+  border: none;
+}
+
+.weui-dialog__btn_default {
+  color: #353535;
+}
+
+.weui-dialog__btn_primary {
+  color: #07c160;
+  font-weight: 500;
+}
+
+.weui-dialog__btn + .weui-dialog__btn {
+  position: relative;
+}
+
+.weui-dialog__btn + .weui-dialog__btn::before {
+  content: " ";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scaleX(0.5);
+}
+
+.weui-safe-bottom {
+  height: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.weui-article {
+  padding: 32rpx;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.weui-article__h1 {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #191919;
+  margin-bottom: 12rpx;
+  line-height: 1.3;
+}
+
+.weui-article__meta {
+  display: block;
+  font-size: 24rpx;
+  color: #888;
+  margin-bottom: 28rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  line-height: 1.5;
+}
+
+.weui-article__h2 {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #191919;
+  margin: 28rpx 0 12rpx;
+  line-height: 1.35;
+}
+
+.weui-article__p {
+  display: block;
+  font-size: 28rpx;
+  color: #353535;
+  line-height: 1.65;
+  margin-bottom: 16rpx;
+}

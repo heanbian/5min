@@ -2,17 +2,17 @@
  Copyright 2026 学记宝 / xuejibao.com
  Licensed under the Apache License, Version 2.0
 -->
-<scroll-view scroll-y class="legal" show-scrollbar="{{false}}">
-  <view class="legal-inner">
-    <text class="legal-title">{{title}}</text>
-    <text class="legal-meta">{{meta}}</text>
+<scroll-view scroll-y class="legal weui-page" show-scrollbar="{{false}}">
+  <view class="weui-article">
+    <text class="weui-article__h1">{{title}}</text>
+    <text class="weui-article__meta">{{meta}}</text>
 
     <block wx:for="{{blocks}}" wx:key="index">
-      <text wx:if="{{item.type === 'h2'}}" class="legal-h2">{{item.text}}</text>
+      <text wx:if="{{item.type === 'h2'}}" class="weui-article__h2">{{item.text}}</text>
 
       <rich-text
         wx:elif="{{item.type === 'lede' || item.type === 'p'}}"
-        class="legal-{{item.type}}"
+        class="weui-article__p"
         nodes="{{item.nodes}}"
       />
 
@@ -30,9 +30,6 @@
         </view>
       </view>
     </block>
-
-    <!-- Explicit spacer: rich-text often collapses parent padding -->
-    <view class="legal-card-pad"></view>
   </view>
-  <view class="legal-bottom-space"></view>
+  <view class="weui-safe-bottom"></view>
 </scroll-view>

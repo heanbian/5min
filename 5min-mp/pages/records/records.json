@@ -1,4 +1,7 @@
 {
-  "navigationStyle": "custom",
+  "navigationBarTitleText": "记录",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#ededed",
   "usingComponents": {}
 }

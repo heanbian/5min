@@ -1,4 +1,7 @@
 {
-  "navigationStyle": "custom",
+  "navigationBarTitleText": "如厕计时器",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#ededed",
   "usingComponents": {}
 }

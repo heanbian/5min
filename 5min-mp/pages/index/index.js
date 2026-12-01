@@ -37,7 +37,6 @@ const {
 const prefs = require('../../utils/prefs');
 const p0 = require('../../utils/p0Features');
 const privacyGuard = require('../../behaviors/privacyGuard');
-const navChrome = require('../../behaviors/navChrome');
 const privacy = require('../../services/privacy');
 const {
   formatTime,
@@ -53,7 +52,7 @@ function visualPhase(remainMs, running, finished) {
 }
 
 Page({
-  behaviors: [privacyGuard, navChrome],
+  behaviors: [privacyGuard],
   data: {
     brandTitle: '',
     stageLabel: '',
@@ -531,6 +530,11 @@ Page({
       const title = resolveSceneTitle(this.activeSceneId);
       if (title) brandTitle = title;
     }
+    try {
+      wx.setNavigationBarTitle({ title: brandTitle || t('brandTitle') });
+    } catch (e) {
+      /* ignore */
+    }
 
     const dialProgress = this.inOvertime ? 0 : (this.totalMs > 0 ? remain / this.totalMs : 0);
 
@@ -550,10 +554,6 @@ Page({
     });
 
     this.drawDial(dialProgress, timeText, phase);
-  },
-
-  onOpenMine() {
-    wx.switchTab({ url: '/pages/mine/mine' });
   },
 
   onDialTap() {

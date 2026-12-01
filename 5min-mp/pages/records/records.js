@@ -10,7 +10,6 @@ const { resolveSceneTitle } = require('../../utils/catalog');
 const prefs = require('../../utils/prefs');
 const p0 = require('../../utils/p0Features');
 const privacyGuard = require('../../behaviors/privacyGuard');
-const navChrome = require('../../behaviors/navChrome');
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -24,8 +23,19 @@ function formatDateTime(at) {
   );
 }
 
+/** Swipe-open width in px (WeChat delete slab ≈ 150rpx). */
+function deleteWidthPx() {
+  try {
+    const sys = wx.getSystemInfoSync();
+    const w = Number(sys.windowWidth) || 375;
+    return Math.round((150 * w) / 750);
+  } catch (e) {
+    return 75;
+  }
+}
+
 Page({
-  behaviors: [privacyGuard, navChrome],
+  behaviors: [privacyGuard],
   data: {
     tabTitle: '',
     weekStatsLabel: '',
@@ -56,10 +66,19 @@ Page({
     rows: [],
   },
 
+  _swipe: null,
+  _openIndex: -1,
+  _deleteW: 75,
+
   noop() {},
+
+  onLoad() {
+    this._deleteW = deleteWidthPx();
+  },
 
   onShow() {
     if (!this.guardPrivacy()) return;
+    this._openIndex = -1;
     this.reload();
   },
 
@@ -113,6 +132,8 @@ Page({
         sceneLine: t('historySceneLine', { scene }),
         durationLine: t('historyDurationLine', { n: item.minutes }),
         timeLine: t('historyTimeLine', { time: formatDateTime(item.at) }),
+        x: 0,
+        anim: false,
       };
     });
     let filterIndex = filterOptions.findIndex((o) => o.id === filterSceneId);
@@ -129,6 +150,11 @@ Page({
     const streak = getStreak(all);
     const streakText =
       streak > 0 ? t('streakDays', { n: streak }) : t('streakNone');
+    try {
+      wx.setNavigationBarTitle({ title: t('tabRecords') });
+    } catch (e) {
+      /* ignore */
+    }
     this.setData({
       tabTitle: t('tabRecords'),
       weekStatsLabel: t('weekStatsLabel'),
@@ -285,8 +311,79 @@ Page({
     const idx = Number(e.detail.value) || 0;
     const opt = this.data.filterOptions[idx];
     if (!opt) return;
+    this._openIndex = -1;
     this.setData({ filterSceneId: opt.id, filterIndex: idx });
     this.reload();
+  },
+
+  closeOpenSwipe() {
+    const open = this._openIndex;
+    if (open < 0) return;
+    this.setData({
+      [`rows[${open}].x`]: 0,
+      [`rows[${open}].anim`]: true,
+    });
+    this._openIndex = -1;
+  },
+
+  onSwipeStart(e) {
+    const index = Number(e.currentTarget.dataset.index);
+    if (Number.isNaN(index)) return;
+    const touch = e.touches && e.touches[0];
+    if (!touch) return;
+    if (this._openIndex >= 0 && this._openIndex !== index) {
+      this.closeOpenSwipe();
+    }
+    const row = this.data.rows[index];
+    const startX = row && typeof row.x === 'number' ? row.x : 0;
+    this.setData({ [`rows[${index}].anim`]: false });
+    this._swipe = {
+      index,
+      startPageX: touch.pageX,
+      startPageY: touch.pageY,
+      startX,
+      moved: false,
+      horizontal: null,
+    };
+  },
+
+  onSwipeMove(e) {
+    const s = this._swipe;
+    if (!s) return;
+    const touch = e.touches && e.touches[0];
+    if (!touch) return;
+    const dx = touch.pageX - s.startPageX;
+    const dy = touch.pageY - s.startPageY;
+    if (s.horizontal === null) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      s.horizontal = Math.abs(dx) > Math.abs(dy);
+    }
+    if (!s.horizontal) return;
+    s.moved = true;
+    const max = this._deleteW || 75;
+    let next = s.startX + dx;
+    if (next > 0) next = 0;
+    if (next < -max) next = -max;
+    this.setData({ [`rows[${s.index}].x`]: next });
+  },
+
+  onSwipeEnd() {
+    const s = this._swipe;
+    this._swipe = null;
+    if (!s) return;
+    if (!s.horizontal) {
+      this.setData({ [`rows[${s.index}].anim`]: false });
+      return;
+    }
+    const max = this._deleteW || 75;
+    const cur = (this.data.rows[s.index] && this.data.rows[s.index].x) || 0;
+    const open = cur <= -max * 0.45;
+    const x = open ? -max : 0;
+    this.setData({
+      [`rows[${s.index}].x`]: x,
+      [`rows[${s.index}].anim`]: true,
+    });
+    this._openIndex = open ? s.index : -1;
   },
 
   onDeleteRow(e) {
@@ -297,10 +394,14 @@ Page({
       content: t('historyDeleteConfirm'),
       confirmText: t('historyDelete'),
       cancelText: t('cancelLabel'),
-      confirmColor: '#d2554a',
+      confirmColor: '#fa5151',
       success: (res) => {
-        if (!res.confirm) return;
+        if (!res.confirm) {
+          this.closeOpenSwipe();
+          return;
+        }
         history.deleteSession(id);
+        this._openIndex = -1;
         this.reload();
       },
     });

@@ -1,214 +1,50 @@
 /**
  * Copyright 2026 学记宝 / xuejibao.com
  * Licensed under the Apache License, Version 2.0
- * 视觉 token 对齐 5min-android-app FiveMinColors / FiveMinDimens
+ * WeChat gray canvas + WeUI controls; dial is the only custom visual.
  */
 
 .page {
-  --brand: #2f9a68;
-  --brand-strong: #248556;
-  --brand-soft: #e5f5ec;
-  --brand-lift: #36a872;
-  --bg: #eef6f1;
-  --bg-2: #f2f5f3;
-  --bg-bottom: #f4f8f5;
-  --surface: #ffffff;
-  --ink: #1f2a24;
-  --muted: #5f6f66;
-  --line: #d7e5dc;
-  --ring: #cfe0d6;
-  --ghost-bg: #e8ecea;
-  --ghost-ink: #6b7570;
-  --ghost-line: #d5dbd7;
-  --warn: #c9862d;
-  --warn-soft: #fff6e8;
-  --danger: #d2554a;
-  --danger-soft: #ffefed;
-  /* 与 app.wxss 全局 token 对齐；首页按钮保持略大圆角 */
-  --radius: 44rpx;
-  --control-h: 96rpx;
-  --btn-h: 88rpx;
-  --row-h: 96rpx;
-  --pad-x: 40rpx;
-  --pad-y: 36rpx;
-  --section-gap: 32rpx;
-  --stage-gap: 36rpx;
-  --dial-size: 520rpx;
-  --title-size: 36rpx;
-  --body-size: 28rpx;
-  --row-title-size: 30rpx;
-  --label-size: 24rpx;
-  --hint-size: 24rpx;
-
   box-sizing: border-box;
   min-height: 100vh;
-  padding-left: var(--pad-x);
-  padding-right: var(--pad-x);
-  padding-bottom: calc(var(--pad-y) + env(safe-area-inset-bottom));
+  padding: 16rpx 0 calc(24rpx + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(900rpx 420rpx at 50% -8%, #dff0e6 0%, transparent 60%),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 52%, var(--bg-bottom) 100%);
+  background: #ededed;
 }
 
-.page.page-warn {
-  background:
-    radial-gradient(900rpx 420rpx at 50% -8%, #ffe9c8 0%, transparent 60%),
-    linear-gradient(180deg, var(--warn-soft) 0%, #fffaf2 100%);
+.page.page-warn .status {
+  color: #c9862d;
 }
 
-.page.page-done {
-  background:
-    radial-gradient(900rpx 420rpx at 50% -8%, #ffd7d2 0%, transparent 60%),
-    linear-gradient(180deg, var(--danger-soft) 0%, #fff7f6 100%);
-}
-
-.topbar {
-  position: relative;
-  z-index: 30;
-  width: 100%;
-  margin-bottom: var(--section-gap);
-  padding-left: var(--pad-x);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.topbar-row {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-}
-
-.brand {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 20rpx;
-  min-width: 0;
-  flex: 1;
-  height: 100%;
-  margin-right: 16rpx;
-}
-
-.brand-logo {
-  width: 48rpx;
-  height: 48rpx;
-  max-height: 100%;
-  flex-shrink: 0;
-}
-
-.brand-title {
-  min-width: 0;
-  flex: 1;
-  font-size: var(--title-size);
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--ink);
-  line-height: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.top-tools {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-left: auto;
-  flex-shrink: 0;
-  height: 100%;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-}
-
-.tool-wrap {
-  position: relative;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-
-.icon-btn {
-  width: 64rpx;
-  height: 100%;
-  max-height: 64rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: -8rpx;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  border-radius: 0;
-  box-sizing: border-box;
-}
-
-.icon-btn:active {
-  background: transparent;
-  opacity: 0.7;
-}
-
-.icon-volume {
-  width: 40rpx;
-  height: 40rpx;
-  opacity: 1;
-}
-
-.icon-btn-muted .icon-volume {
-  opacity: 0.45;
-}
-
-.dial-placeholder {
-  border-radius: 50%;
-  border: 16rpx solid var(--ring);
-  box-sizing: border-box;
-  background: transparent;
+.page.page-done .status,
+.page.page-done .status-done {
+  color: #fa5151;
 }
 
 .stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--stage-gap);
-  margin-bottom: var(--section-gap);
+  gap: 20rpx;
+  margin: 8rpx 0 28rpx;
+  padding: 0 32rpx;
 }
 
 .dial {
   position: relative;
-  width: var(--dial-size);
-  height: var(--dial-size);
+  width: 500rpx;
+  height: 500rpx;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-@keyframes dial-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.018);
-    opacity: 0.92;
-  }
-}
-
-.page-warn .dial {
-  animation: dial-pulse 1.8s ease-in-out infinite;
-}
-
-.page-done .dial {
-  animation: dial-pulse 1.25s ease-in-out infinite;
+.dial-placeholder {
+  border-radius: 50%;
+  border: 16rpx solid #d9d9d9;
+  box-sizing: border-box;
+  background: transparent;
 }
 
 .dial-canvas {
@@ -220,37 +56,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12rpx;
-  padding: 0 24rpx;
+  gap: 8rpx;
   width: 100%;
 }
 
 .status {
-  width: 90%;
+  width: 92%;
   text-align: center;
   font-size: 28rpx;
-  font-weight: 500;
   line-height: 1.5;
-  color: var(--muted);
-}
-
-.status-done {
-  font-weight: 600;
-  color: var(--danger);
-}
-
-.page-warn .status {
-  color: var(--warn);
-}
-
-.page-done .status {
-  color: var(--danger);
+  color: #888;
 }
 
 .stats {
   font-size: 24rpx;
-  font-weight: 500;
-  color: var(--muted);
+  color: #888;
   text-align: center;
 }
 
@@ -259,346 +79,103 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 12rpx;
+  gap: 8rpx;
 }
 
-.stats-label {
-  color: var(--muted);
-  font-weight: 500;
+.stats-label,
+.stats-sep {
+  color: #888;
 }
 
 .stats-val {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* 实心圆分隔点：比 · 更粗、品牌色更醒目 */
-.stats-sep-dot {
-  width: 9rpx;
-  height: 9rpx;
-  border-radius: 50%;
-  background: var(--brand-strong);
-  flex-shrink: 0;
+  color: #191919;
+  font-weight: 500;
 }
 
 .actions {
   display: flex;
   flex-direction: column;
   gap: 20rpx;
-  margin-bottom: var(--section-gap);
 }
 
 .controls {
-  display: flex;
-  gap: 20rpx;
+  gap: 16rpx;
+  width: auto;
+  padding: 0 32rpx;
 }
 
-/* 三级操作：主按钮抬升 → 次按钮描边 → 忽略为弱化文字动作 */
-.btn {
-  flex: 1;
-  box-sizing: border-box;
-  height: var(--control-h);
-  line-height: var(--control-h);
-  margin: 0;
-  padding: 0;
-  border-radius: var(--radius);
-  font-size: 32rpx;
-  font-weight: 600;
+.scene-cells {
+  margin: 0 32rpx;
+  border-radius: 8rpx;
+  overflow: hidden;
 }
 
-.btn::after {
-  border: none;
+.scene-cells::before,
+.scene-cells::after {
+  display: none;
 }
 
-.btn-primary {
-  color: #fff;
-  background: linear-gradient(180deg, var(--brand-lift) 0%, var(--brand) 55%, var(--brand-strong) 100%);
-  box-shadow: 0 10rpx 24rpx rgba(47, 154, 104, 0.32);
+.scene-cells .is-placeholder {
+  color: #888;
 }
 
-.btn-primary:active {
-  background: var(--brand-strong);
-  box-shadow: 0 4rpx 12rpx rgba(47, 154, 104, 0.22);
+.scene-cells .is-disabled {
+  opacity: 0.45;
 }
 
-.btn-ghost {
-  color: var(--muted);
-  background: var(--surface);
-  border: 2rpx solid var(--line);
-  line-height: calc(var(--control-h) - 4rpx);
-  box-shadow: 0 4rpx 12rpx rgba(31, 42, 36, 0.04);
+.ignore-wrap {
+  padding: 0 32rpx;
 }
 
-.btn-ghost:active {
-  background: var(--brand-soft);
-  border-color: rgba(47, 154, 104, 0.35);
-  color: var(--brand-strong);
-}
-
-.btn-ghost-disabled,
-.btn-ghost[disabled] {
-  color: rgba(95, 111, 102, 0.38);
-  background: rgba(255, 255, 255, 0.65);
-  border-color: var(--line);
-  box-shadow: none;
-}
-
-.btn-ignore {
-  display: block;
-  width: 100% !important;
-  box-sizing: border-box;
-  margin: 0 !important;
-  padding: 0;
-  height: var(--control-h);
-  line-height: calc(var(--control-h) - 4rpx);
-  border-radius: var(--radius);
-  font-size: 30rpx;
-  font-weight: 500;
-  color: var(--danger);
-  background: rgba(255, 255, 255, 0.82);
-  border: 2rpx solid rgba(210, 85, 74, 0.35);
-}
-
-.btn-ignore::after {
-  border: none;
-}
-
-.btn-ignore:active {
-  background: var(--danger-soft);
-  border-color: rgba(210, 85, 74, 0.55);
-  color: var(--danger);
-}
-
-/* 快捷芯片：小一号于主按钮（96rpx），小圆角 */
 .suggested-chips {
   width: 100%;
   white-space: nowrap;
-  height: auto;
-  padding: 8rpx;
+  padding: 0 32rpx;
   box-sizing: border-box;
-  border-radius: var(--radius-sm, 24rpx);
-  background: rgba(229, 245, 236, 0.72);
-  border: 2rpx solid rgba(47, 154, 104, 0.12);
-}
-
-.suggested-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 56rpx;
-  padding: 0 22rpx;
-  margin-right: 10rpx;
-  border-radius: var(--radius-sm, 24rpx);
-  border: 2rpx solid rgba(47, 154, 104, 0.18);
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--brand-strong);
-  font-size: 24rpx;
-  font-weight: 600;
-  box-sizing: border-box;
-  box-shadow: 0 2rpx 8rpx rgba(47, 154, 104, 0.06);
 }
 
 .suggested-chip-tail {
   display: inline-block;
-  width: 8rpx;
+  width: 24rpx;
   height: 1rpx;
   vertical-align: middle;
 }
 
-.suggested-chip.is-active {
-  border-color: transparent;
-  background: linear-gradient(180deg, var(--brand-lift) 0%, var(--brand) 100%);
-  color: #fff;
-  box-shadow: 0 6rpx 14rpx rgba(47, 154, 104, 0.28);
-}
-
-.suggested-chip:active {
-  opacity: 0.88;
-}
-
-.suggested-chip.disabled {
-  opacity: 0.4;
-  pointer-events: none;
-  box-shadow: none;
-}
-
-.scene-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16rpx;
-  height: 80rpx;
-  padding: 0 24rpx;
-  border-radius: var(--radius-sm, 24rpx);
-  border: 2rpx solid var(--line);
-  background: var(--surface);
-  box-shadow: 0 4rpx 16rpx rgba(31, 42, 36, 0.04);
-}
-
-.scene-trigger:active {
-  background: rgba(229, 245, 236, 0.55);
-  border-color: rgba(47, 154, 104, 0.28);
-}
-
-.scene-trigger.disabled {
-  opacity: 0.4;
-}
-
-.scene-value {
-  flex: 1;
-  min-width: 0;
-  font-size: 26rpx;
-  font-weight: 600;
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.scene-trigger.is-placeholder .scene-value {
-  color: var(--muted);
-}
-
-.scene-caret {
-  flex-shrink: 0;
-  font-size: 22rpx;
-  line-height: 1;
-  color: var(--muted);
-}
-
-.ritual-mask {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  z-index: 90;
-  background: rgba(31, 42, 36, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48rpx;
-  box-sizing: border-box;
-}
-
-.ritual-card {
-  width: 100%;
-  max-width: 620rpx;
-  background: linear-gradient(180deg, rgba(229, 245, 236, 0.55) 0%, var(--surface) 42%);
-  border: 2rpx solid rgba(215, 229, 220, 0.95);
-  border-radius: var(--radius-dialog, 32rpx);
-  padding: 36rpx 32rpx 28rpx;
-  box-sizing: border-box;
-  box-shadow: 0 16rpx 40rpx rgba(31, 42, 36, 0.14);
-}
-
-.ritual-title {
-  display: block;
-  font-size: 36rpx;
-  font-weight: 600;
-  color: var(--ink);
-  margin-bottom: 28rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .ritual-steps {
-  max-height: 440rpx;
+  max-height: 420rpx;
   width: 100%;
 }
 
-.ritual-step {
-  display: flex;
-  align-items: center;
-  gap: 20rpx;
+.weui-check__label {
+  padding-left: 0;
+  padding-right: 0;
   min-height: 88rpx;
-  padding: 16rpx 18rpx;
-  margin-bottom: 12rpx;
-  border: 2rpx solid rgba(215, 229, 220, 0.95);
-  border-radius: var(--radius-sm, 24rpx);
-  background: rgba(248, 252, 249, 0.9);
-  box-sizing: border-box;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.ritual-step:last-child {
-  margin-bottom: 0;
-}
-
-.ritual-step.is-on {
-  border-color: rgba(47, 154, 104, 0.35);
-  background: rgba(229, 245, 236, 0.72);
-}
-
-.ritual-check {
+.weui-check-mark {
   width: 40rpx;
   height: 40rpx;
   border-radius: 50%;
-  border: 2rpx solid var(--line);
-  background: var(--surface);
-  color: #fff;
-  font-size: 24rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  border: 2rpx solid #c8c8cd;
+  box-sizing: border-box;
+  position: relative;
 }
 
-.ritual-check.on {
-  background: var(--brand);
-  border-color: var(--brand);
+.weui-check-mark.is-on {
+  border-color: #07c160;
+  background: #07c160;
 }
 
-.ritual-step-label {
-  flex: 1;
-  font-size: 28rpx;
-  color: var(--ink);
-  font-weight: 500;
-  line-height: 1.4;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  word-break: break-word;
-}
-
-.ritual-actions {
-  display: flex;
-  gap: 16rpx;
-  margin-top: 28rpx;
-}
-
-.ritual-btn {
-  flex: 1;
-  height: var(--control-h, 104rpx);
-  border-radius: var(--radius, 44rpx);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32rpx;
-  font-weight: 600;
-}
-
-.ritual-btn-ghost {
-  background: var(--surface);
-  color: var(--muted);
-  border: 2rpx solid rgba(215, 229, 220, 0.95);
+.weui-check-mark.is-on::after {
+  content: "";
+  position: absolute;
+  left: 12rpx;
+  top: 6rpx;
+  width: 10rpx;
+  height: 18rpx;
+  border: 4rpx solid #fff;
+  border-top: 0;
+  border-left: 0;
+  transform: rotate(45deg);
   box-sizing: border-box;
 }
-
-.ritual-btn-ghost:active {
-  background: rgba(229, 245, 236, 0.55);
-  color: var(--ink);
-}
-
-.ritual-btn-primary {
-  background: linear-gradient(180deg, var(--brand-lift) 0%, var(--brand) 55%, var(--brand-strong) 100%);
-  color: #fff;
-  box-shadow: 0 8rpx 20rpx rgba(47, 154, 104, 0.22);
-}
-
-.ritual-btn-primary:active {
-  opacity: 0.92;
-}
-
