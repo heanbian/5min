@@ -32,7 +32,15 @@ from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from brand_mark import BG, BRAND, GLOW, draw_mark, save_png, write_logo_svg  # noqa: E402
+from brand_mark import (  # noqa: E402
+    BG,
+    BRAND,
+    GLOW,
+    draw_mark,
+    resize_mark,
+    save_png,
+    write_logo_svg,
+)
 
 WEB = ROOT / "5min-web" / "public"
 ANDROID = ROOT / "5min-android-app"
@@ -56,7 +64,8 @@ def round_mask(src: Image.Image) -> Image.Image:
     hi = size * ssaa
     mask_hi = Image.new("L", (hi, hi), 0)
     ImageDraw.Draw(mask_hi).ellipse((0, 0, hi - 1, hi - 1), fill=255)
-    mask = mask_hi.resize((size, size), Image.Resampling.LANCZOS)
+    # BOX on integer SSAA — Lanczos rings into dark edge spikes on the circle.
+    mask = mask_hi.resize((size, size), Image.Resampling.BOX)
     out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     out.paste(src, (0, 0))
     # Preserve existing alpha under the soft circle
@@ -86,13 +95,13 @@ def sync_web(icon: Image.Image, logo: Image.Image) -> None:
     img = WEB / "img"
     img.mkdir(parents=True, exist_ok=True)
     write_logo_svg(img / "logo.svg")
-    save_png(logo.resize((512, 512), Image.Resampling.LANCZOS), img / "logo.png")
+    save_png(resize_mark(logo, 512), img / "logo.png")
     # OG / PWA often prefer the filled icon
-    save_png(icon.resize((512, 512), Image.Resampling.LANCZOS), img / "logo-icon.png")
-    fav16 = icon.resize((16, 16), Image.Resampling.LANCZOS)
-    fav32 = icon.resize((32, 32), Image.Resampling.LANCZOS)
+    save_png(resize_mark(icon, 512), img / "logo-icon.png")
+    fav16 = resize_mark(icon, 16)
+    fav32 = resize_mark(icon, 32)
     save_png(fav32, img / "favicon-32.png")
-    save_png(icon.resize((180, 180), Image.Resampling.LANCZOS), img / "apple-touch-icon.png")
+    save_png(resize_mark(icon, 180), img / "apple-touch-icon.png")
     from io import BytesIO
 
     def png_bytes(im: Image.Image) -> bytes:
@@ -110,7 +119,7 @@ def sync_android(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
     play = ANDROID / "store" / "artwork"
     res = ANDROID / "app" / "src" / "main" / "res"
     save_png(icon, play / "ic_launcher_1024.png")
-    save_png(icon.resize((512, 512), Image.Resampling.LANCZOS), play / "ic_launcher_512.png")
+    save_png(resize_mark(icon, 512), play / "ic_launcher_512.png")
     save_png(fg, play / "ic_launcher_foreground_1080.png")
 
     nodpi = res / "drawable-nodpi"
@@ -120,12 +129,13 @@ def sync_android(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
     if fg_xml.exists():
         fg_xml.unlink()
 
+    # Draw each density natively (avoids downsample ringing at gap ends).
     for folder, px in LEGACY_MIPMAP.items():
-        square = icon.resize((px, px), Image.Resampling.LANCZOS)
+        square = draw_mark(px, mode="icon")
         save_png(square, res / folder / "ic_launcher.png")
         save_png(round_mask(square), res / folder / "ic_launcher_round.png")
 
-    save_png(logo.resize((512, 512), Image.Resampling.LANCZOS), res / "drawable" / "logo.png")
+    save_png(resize_mark(logo, 512), res / "drawable" / "logo.png")
 
 
 def sync_ios(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
@@ -153,7 +163,7 @@ def sync_ios(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
 """,
         encoding="utf-8",
     )
-    logo512 = logo.resize((512, 512), Image.Resampling.LANCZOS)
+    logo512 = resize_mark(logo, 512)
     save_png(logo512, logoset / "logo.png")
     (logoset / "Contents.json").write_text(
         """{
@@ -167,7 +177,7 @@ def sync_ios(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
 """,
         encoding="utf-8",
     )
-    save_png(icon.resize((512, 512), Image.Resampling.LANCZOS), store / "ic_launcher_512.png")
+    save_png(resize_mark(icon, 512), store / "ic_launcher_512.png")
     save_png(icon, store / "ic_launcher_1024.png")
     save_png(fg, store / "ic_launcher_foreground_1080.png")
     save_png(logo512, store / "logo.png")
@@ -185,19 +195,19 @@ def sync_harmony(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
     # Supersampled glow disc — avoids jagged adaptive-icon background edges.
     glow = Image.new("RGBA", (1080 * 4, 1080 * 4), (0, 0, 0, 0))
     ImageDraw.Draw(glow).ellipse((180 * 4, 180 * 4, 900 * 4, 900 * 4), fill=GLOW)
-    glow = glow.resize((1080, 1080), Image.Resampling.LANCZOS)
+    glow = resize_mark(glow, 1080)
     bg.alpha_composite(glow)
-    save_png(bg.resize((512, 512), Image.Resampling.LANCZOS), app_media / "background.png")
-    save_png(fg.resize((512, 512), Image.Resampling.LANCZOS), app_media / "foreground.png")
+    save_png(resize_mark(bg, 512), app_media / "background.png")
+    save_png(resize_mark(fg, 512), app_media / "foreground.png")
     (app_media / "layered_image.json").write_text(
         '{\n  "layered-image": {\n    "background": "$media:background",\n'
         '    "foreground": "$media:foreground"\n  }\n}\n',
         encoding="utf-8",
     )
-    icon512 = icon.resize((512, 512), Image.Resampling.LANCZOS)
+    icon512 = resize_mark(icon, 512)
     save_png(icon512, app_media / "app_icon.png")
     save_png(icon512, entry_media / "icon.png")
-    logo512 = logo.resize((512, 512), Image.Resampling.LANCZOS)
+    logo512 = resize_mark(logo, 512)
     save_png(logo512, entry_media / "logo.png")
     save_png(logo512, app_media / "logo.png")
 
@@ -205,14 +215,14 @@ def sync_harmony(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
     save_png(icon, store / "ic_launcher_1024.png")
     save_png(fg, store / "ic_launcher_foreground_1080.png")
     # Harmony small icon variant
-    save_png(icon.resize((216, 216), Image.Resampling.LANCZOS), store / "ic_launcher_216.png")
+    save_png(resize_mark(icon, 216), store / "ic_launcher_216.png")
 
 
 def sync_mp(logo: Image.Image, icon: Image.Image) -> None:
     assets = MP / "assets"
     assets.mkdir(parents=True, exist_ok=True)
-    logo512 = logo.resize((512, 512), Image.Resampling.LANCZOS)
-    icon512 = icon.resize((512, 512), Image.Resampling.LANCZOS)
+    logo512 = resize_mark(logo, 512)
+    icon512 = resize_mark(icon, 512)
     save_png(logo512, assets / "logo.png")
     # mini-program share / legacy icon slot — same circular mark (drop old wordmark)
     save_png(icon512, assets / "share.png")

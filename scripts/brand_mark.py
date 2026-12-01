@@ -334,10 +334,14 @@ def _path_to_polygons(d: str) -> list[list[tuple[float, float]]]:
 GLYPH_SSAA = 4
 
 
-def _cover_edge(signed_dist: float) -> float:
-    """1px analytical coverage from signed distance (inside negative / outside positive)."""
-    # Smoothstep-ish linear ramp across ~1 device pixel.
-    return 0.0 if signed_dist >= 0.5 else (1.0 if signed_dist <= -0.5 else 0.5 - signed_dist)
+def _cover_edge(signed_dist: float, width: float = 0.65) -> float:
+    """Analytical coverage from signed distance (inside negative / outside positive)."""
+    if signed_dist >= width:
+        return 0.0
+    if signed_dist <= -width:
+        return 1.0
+    t = 0.5 - 0.5 * (signed_dist / width)  # width..-width → 0..1
+    return t * t * (3.0 - 2.0 * t)
 
 
 def _blend_pixel(
@@ -403,6 +407,11 @@ def _cw_delta(start: float, ang: float) -> float:
     return (ang - start) % 360.0
 
 
+def _sd_annulus(dist: float, r_mid: float, half: float) -> float:
+    """Signed distance to a full ring band (inside negative)."""
+    return abs(dist - r_mid) - half
+
+
 def _draw_aa_annulus(
     px: object,
     size: int,
@@ -411,11 +420,8 @@ def _draw_aa_annulus(
     r_mid: float,
     stroke: float,
     color: tuple[int, int, int, int],
-    *,
-    arc_start: float | None = None,
-    arc_end: float | None = None,
 ) -> None:
-    """Filled ring (optionally a CW arc from arc_start→arc_end). Round gap via separate caps."""
+    """Filled full ring (track under the progress arc)."""
     half = stroke * 0.5
     r_out = r_mid + half
     pad = 1.5
@@ -423,24 +429,120 @@ def _draw_aa_annulus(
     x1 = min(size - 1, int(math.ceil(cx + r_out + pad)))
     y0 = max(0, int(math.floor(cy - r_out - pad)))
     y1 = min(size - 1, int(math.ceil(cy + r_out + pad)))
-    span = None if arc_start is None else (arc_end - arc_start) % 360.0  # type: ignore[operator]
     for y in range(y0, y1 + 1):
         py = y + 0.5 - cy
         for x in range(x0, x1 + 1):
             px_ = x + 0.5 - cx
-            dist = math.hypot(px_, py)
-            # signed distance to annulus band (inside band → negative)
-            sd = abs(dist - r_mid) - half
-            cov = _cover_edge(sd)
-            if cov <= 0:
-                continue
-            if span is not None:
-                ang = _angle_deg(px_, py)
-                d = _cw_delta(arc_start, ang)  # type: ignore[arg-type]
-                # Soften only near angular cuts; caps will cover the ends.
-                if d > span:
-                    continue
-            _blend_pixel(px, x, y, color, cov)
+            cov = _cover_edge(_sd_annulus(math.hypot(px_, py), r_mid, half))
+            if cov > 0:
+                _blend_pixel(px, x, y, color, cov)
+
+
+def _sd_round_cap_arc(
+    px: float,
+    py: float,
+    cx: float,
+    cy: float,
+    r_mid: float,
+    half: float,
+    arc_start: float,
+    arc_end: float,
+) -> float:
+    """Signed distance to a thick CW arc with round linecaps (inside negative)."""
+    span = (arc_end - arc_start) % 360.0
+    r0 = math.radians(arc_start)
+    c0x = cx + r_mid * math.cos(r0)
+    c0y = cy + r_mid * math.sin(r0)
+    if span <= 0.001:
+        return math.hypot(px - c0x, py - c0y) - half
+    r1 = math.radians(arc_end)
+    c1x = cx + r_mid * math.cos(r1)
+    c1y = cy + r_mid * math.sin(r1)
+    sd = min(
+        math.hypot(px - c0x, py - c0y) - half,
+        math.hypot(px - c1x, py - c1y) - half,
+    )
+    dx = px - cx
+    dy = py - cy
+    dist = math.hypot(dx, dy)
+    ang = math.degrees(math.atan2(dy, dx))
+    if (ang - arc_start) % 360.0 <= span:
+        sd = min(sd, abs(dist - r_mid) - half)
+    return sd
+
+
+def _draw_round_cap_arc(
+    px: object,
+    size: int,
+    cx: float,
+    cy: float,
+    r_mid: float,
+    stroke: float,
+    color: tuple[int, int, int, int],
+    arc_start: float,
+    arc_end: float,
+) -> None:
+    """Analytical AA stroke arc with true round caps (no stamp scallops / Lanczos tips)."""
+    half = stroke * 0.5
+    span = (arc_end - arc_start) % 360.0
+    if span <= 0.001 and stroke <= 0:
+        return
+    r_out = r_mid + half
+    pad = 1.5
+    x0 = max(0, int(math.floor(cx - r_out - pad)))
+    x1 = min(size - 1, int(math.ceil(cx + r_out + pad)))
+    y0 = max(0, int(math.floor(cy - r_out - pad)))
+    y1 = min(size - 1, int(math.ceil(cy + r_out + pad)))
+    for y in range(y0, y1 + 1):
+        py = y + 0.5
+        for x in range(x0, x1 + 1):
+            cov = _cover_edge(
+                _sd_round_cap_arc(x + 0.5, py, cx, cy, r_mid, half, arc_start, arc_end)
+            )
+            if cov > 0:
+                _blend_pixel(px, x, y, color, cov)
+
+
+def resize_mark(img: Image.Image, size: int) -> Image.Image:
+    """Downscale brand bitmaps without Lanczos ringing (dark tip spikes).
+
+    Integer factors use BOX (area average). Otherwise premultiply alpha, bicubic,
+    then unpremultiply so transparent fringes cannot bleed dark RGB.
+    """
+    if size <= 0:
+        raise ValueError("size must be positive")
+    w, h = img.size
+    if w == size and h == size:
+        return img
+    if w == h and w % size == 0 and w // size >= 2:
+        return img.resize((size, size), Image.Resampling.BOX)
+    rgba = img.convert("RGBA")
+    r, g, b, a = rgba.split()
+    rgb = Image.merge("RGB", (r, g, b))
+    premul = Image.composite(rgb, Image.new("RGB", rgba.size, (0, 0, 0)), a)
+    premul = premul.resize((size, size), Image.Resampling.BICUBIC)
+    a_small = a.resize((size, size), Image.Resampling.BICUBIC)
+    out = Image.new("RGBA", (size, size))
+    op = out.load()
+    cp = premul.load()
+    ap = a_small.load()
+    for y in range(size):
+        for x in range(size):
+            al = ap[x, y]
+            if al <= 0:
+                op[x, y] = (0, 0, 0, 0)
+            elif al >= 255:
+                cr, cg, cb = cp[x, y]
+                op[x, y] = (cr, cg, cb, 255)
+            else:
+                cr, cg, cb = cp[x, y]
+                op[x, y] = (
+                    min(255, (cr * 255) // al),
+                    min(255, (cg * 255) // al),
+                    min(255, (cb * 255) // al),
+                    al,
+                )
+    return out
 
 
 def _render_five_layer(
@@ -449,7 +551,7 @@ def _render_five_layer(
     cy: float,
     five_h: float,
 ) -> Image.Image:
-    """Supersample the filled SF glyph, then Lanczos-down for smooth outlines."""
+    """Supersample the filled SF glyph, then BOX-down (no Lanczos dark edges)."""
     hi = size * GLYPH_SSAA
     layer = Image.new("RGBA", (hi, hi), (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
@@ -457,13 +559,11 @@ def _render_five_layer(
     for poly in _path_to_polygons(five_d):
         if len(poly) >= 3:
             draw.polygon([(x, y) for x, y in poly], fill=INK)
-    return layer.resize((size, size), Image.Resampling.LANCZOS)
+    return resize_mark(layer, size)
 
 
-def draw_mark(size: int, *, mode: str = "icon") -> Image.Image:
-    """Analytical AA rings/discs + supersampled glyph — clean on every end."""
-    if size <= 0:
-        raise ValueError("size must be positive")
+def _draw_mark_raw(size: int, *, mode: str = "icon") -> Image.Image:
+    """Rasterize mark at exact pixel size (no downsample)."""
     scale = 0.90 if mode == "adaptive" else 1.0
     s = size * scale
     geo = MarkGeometry(s)
@@ -479,11 +579,12 @@ def draw_mark(size: int, *, mode: str = "icon") -> Image.Image:
     if mode == "icon":
         _draw_aa_disc(px, size, cx, cy, geo.glow_r, GLOW)
 
+    # Full track ring first, then brand progress with analytical round caps.
+    # Continuous track under the gap removes dual-cap junctions that read as 尖刺.
     track = SOFT if mode == "logo" else TRACK
     a_12, a_11 = geo.gap_end_angles()
-    # Full track, then brand progress (long CW arc), then round caps.
     _draw_aa_annulus(px, size, cx, cy, geo.r_mid, geo.stroke, track)
-    _draw_aa_annulus(
+    _draw_round_cap_arc(
         px,
         size,
         cx,
@@ -491,19 +592,9 @@ def draw_mark(size: int, *, mode: str = "icon") -> Image.Image:
         geo.r_mid,
         geo.stroke,
         BRAND,
-        arc_start=a_12,
-        arc_end=a_11 + 360.0,
+        a_12,
+        a_11 + 360.0,  # long CW progress; round caps sit on the track
     )
-    cap_r = geo.stroke * 0.5
-    for deg in (a_12, a_11):
-        _draw_aa_disc(
-            px,
-            size,
-            cx + geo.r_mid * math.cos(math.radians(deg)),
-            cy + geo.r_mid * math.sin(math.radians(deg)),
-            cap_r,
-            BRAND,
-        )
 
     if mode == "adaptive":
         disc = (255, 255, 255, 255)
@@ -515,6 +606,18 @@ def draw_mark(size: int, *, mode: str = "icon") -> Image.Image:
 
     img.alpha_composite(_render_five_layer(size, cx, cy, geo.five_h))
     return img
+
+
+def draw_mark(size: int, *, mode: str = "icon") -> Image.Image:
+    """Draw mark at native size; tiny icons get 4× SSAA + BOX (never Lanczos)."""
+    if size <= 0:
+        raise ValueError("size must be positive")
+    # Analytical coverage already AA-smooths rings; only tiny mipmaps need SSAA,
+    # and BOX avoids the Lanczos dark-fringe spikes at round gap caps.
+    if size < 64:
+        hi = size * 4
+        return resize_mark(_draw_mark_raw(hi, mode=mode), size)
+    return _draw_mark_raw(size, mode=mode)
 
 
 def _arc_svg(
@@ -545,10 +648,8 @@ def write_logo_svg(path: Path, size: int = 32) -> None:
     geo = MarkGeometry(float(size))
     cx, cy, r, w = geo.cx, geo.cy, geo.r_mid, geo.stroke
     a_12, a_11 = geo.gap_end_angles()
-    # Soft mint: short arc 11-side → 12-side (screen-CW across the gap)
-    soft = _arc_svg(cx, cy, r, a_11, a_12, screen_cw=True)
-    # Brand progress: long arc the other way
-    prog = _arc_svg(cx, cy, r, a_11, a_12, screen_cw=False)
+    # Full soft track under brand (same as raster) — gap shows track, no dual-cap junction.
+    prog = _arc_svg(cx, cy, r, a_12, a_11 + 360.0, screen_cw=True)
     five, _ = transform_five_path(cx, cy, geo.five_h)
 
     svg = (
@@ -558,8 +659,8 @@ def write_logo_svg(path: Path, size: int = 32) -> None:
         f'centerline gap={geo.gap_centerline_deg:.2f}°  five=SFNS Semibold upright  R=3/8 S  W=1/16 S -->\n'
         f'  <circle cx="{cx:.3f}" cy="{cy:.3f}" r="{geo.disc_r:.3f}" '
         f'fill="#FFFFFF" fill-opacity="0.92"/>\n'
-        f'  <path d="{soft}" fill="none" stroke="#B7DFC8" stroke-width="{w:.3f}" '
-        f'stroke-linecap="round"/>\n'
+        f'  <circle cx="{cx:.3f}" cy="{cy:.3f}" r="{r:.3f}" fill="none" '
+        f'stroke="#B7DFC8" stroke-width="{w:.3f}"/>\n'
         f'  <path d="{prog}" fill="none" stroke="#2F9A68" stroke-width="{w:.3f}" '
         f'stroke-linecap="round"/>\n'
         f'  <path fill="#1A1A1A" d="{five}"/>\n'
