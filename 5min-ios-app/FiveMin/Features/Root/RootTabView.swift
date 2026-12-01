@@ -55,7 +55,7 @@ struct RootTabView: View {
                             .resizable()
                             .renderingMode(.original)
                             .scaledToFit()
-                            .frame(width: 28 * 108 / 32, height: 28)
+                            .frame(width: 32, height: 32)
                         Text(model.t("brandTitle"))
                             .font(FiveMinFont.ui(20, weight: .semibold))
                             .foregroundStyle(FiveMinColor.ink)

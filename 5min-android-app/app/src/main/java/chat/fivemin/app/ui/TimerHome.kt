@@ -195,8 +195,7 @@ fun TimerHome(
                         painter = painterResource(R.drawable.logo),
                         contentDescription = vm.t("brandTitle"),
                         modifier = Modifier
-                            .height(24.dp)
-                            .width(24.dp * 108f / 32f),
+                            .size(26.dp),
                         contentScale = ContentScale.Fit,
                     )
                     Text(

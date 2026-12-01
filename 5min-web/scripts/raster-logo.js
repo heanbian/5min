@@ -16,7 +16,8 @@
 'use strict';
 
 /**
- * 从 Android 同款 App 图标生成 Web favicon / apple-touch / logo.png。
+ * Web-only favicon 快刷（从已有 App 图标缩放）。
+ * 五端统一品牌请优先：python3 scripts/sync_brand_assets.py
  * 依赖本机 `sips`（macOS）。运行：node scripts/raster-logo.js
  */
 const fs = require('fs');

@@ -109,8 +109,8 @@
   }
   .brand img{
     height:26px;
-    width:auto;
-    aspect-ratio:86 / 32;
+    width:26px;
+    aspect-ratio:1;
     display:block;
     flex-shrink:0;
   }

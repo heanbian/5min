@@ -173,7 +173,7 @@ struct TimerView: View {
                     .resizable()
                     .renderingMode(.original)
                     .scaledToFit()
-                    .frame(width: 24 * 108 / 32, height: 24)
+                    .frame(width: 26, height: 26)
                     .accessibilityLabel("5min")
                 Text(model.brandTitle)
                     .font(FiveMinFont.ui(19, weight: .semibold))

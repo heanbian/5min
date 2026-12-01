@@ -68,7 +68,7 @@ body::before{
 .brand-row a:hover{text-decoration:none}
 .brand-row img{
   height:1.5rem;
-  width:auto;
+  width:1.5rem;
   display:block;
   flex-shrink:0;
 }

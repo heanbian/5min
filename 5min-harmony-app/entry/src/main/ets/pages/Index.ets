@@ -1638,7 +1638,8 @@ struct Index {
         Row() {
           Row({ space: 10 }) {
             Image($r('app.media.logo'))
-              .height(24)
+              .width(26)
+              .height(26)
               .objectFit(ImageFit.Contain)
             Text(this.brandTitle)
               .fontSize(19)

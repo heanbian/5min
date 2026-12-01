@@ -80,7 +80,8 @@
 ├── scripts/
 │   ├── export-shared.mjs     # 导出场景 / 文案到 Android · 鸿蒙 · iOS · 小程序
 │   ├── subset-fonts.py       # 按站点文案子集化 Noto Sans SC
-│   └── raster-logo.js        # SVG → PNG / ICO
+│   ├── raster-logo.js        # Web-only favicon 快刷（优先用仓库 scripts/sync_brand_assets.py）
+│   └── build-wordmark.py     # 已弃用，转调五端品牌同步
 ├── shared-export/            # 导出中间产物（勿当长期编辑源）
 ├── test/
 │   ├── http-security-perf.test.js

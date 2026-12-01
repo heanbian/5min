@@ -69,7 +69,7 @@ a:hover{text-decoration:underline}
 }
 .brand img{
   height:1.5rem;
-  width:auto;
+  width:1.5rem;
   display:block;
 }
 .brand:hover{text-decoration:none}

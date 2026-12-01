@@ -97,8 +97,8 @@
 }
 
 .brand-logo {
-  width: 148rpx;
-  height: 44rpx;
+  width: 48rpx;
+  height: 48rpx;
   max-height: 100%;
   flex-shrink: 0;
 }
