@@ -330,28 +330,140 @@ def _path_to_polygons(d: str) -> list[list[tuple[float, float]]]:
     return polys
 
 
-def _draw_ring(
-    draw: ImageDraw.ImageDraw,
+# Glyph path fill is supersampled; circles/rings use analytical coverage AA.
+GLYPH_SSAA = 4
+
+
+def _cover_edge(signed_dist: float) -> float:
+    """1px analytical coverage from signed distance (inside negative / outside positive)."""
+    # Smoothstep-ish linear ramp across ~1 device pixel.
+    return 0.0 if signed_dist >= 0.5 else (1.0 if signed_dist <= -0.5 else 0.5 - signed_dist)
+
+
+def _blend_pixel(
+    px: object,
+    x: int,
+    y: int,
+    rgba: tuple[int, int, int, int],
+    cov: float,
+) -> None:
+    if cov <= 0.001:
+        return
+    cr, cg, cb, ca = rgba
+    src_a = (ca / 255.0) * cov
+    if src_a >= 0.999:
+        px[x, y] = (cr, cg, cb, ca)
+        return
+    dr, dg, db, da = px[x, y]
+    dst_a = da / 255.0
+    out_a = src_a + dst_a * (1.0 - src_a)
+    if out_a <= 0.001:
+        px[x, y] = (0, 0, 0, 0)
+        return
+    inv = 1.0 / out_a
+    px[x, y] = (
+        int(round((cr * src_a + dr * dst_a * (1.0 - src_a)) * inv)),
+        int(round((cg * src_a + dg * dst_a * (1.0 - src_a)) * inv)),
+        int(round((cb * src_a + db * dst_a * (1.0 - src_a)) * inv)),
+        int(round(out_a * 255.0)),
+    )
+
+
+def _draw_aa_disc(
+    px: object,
+    size: int,
     cx: float,
     cy: float,
-    geo: MarkGeometry,
-    track_color: tuple[int, int, int, int],
+    radius: float,
+    color: tuple[int, int, int, int],
 ) -> None:
-    r, w = geo.r_mid, geo.stroke
-    bbox = (cx - r, cy - r, cx + r, cy + r)
-    tw = max(1, int(round(w)))
-    draw.arc(bbox, start=0, end=360, fill=track_color, width=tw)
-    # Gap from 12 o'clock CCW toward 11; PIL angles 0=east, CW+
-    a_12, a_11 = geo.gap_end_angles()
-    draw.arc(bbox, start=a_12, end=a_11 + 360.0, fill=BRAND, width=tw)
-    cap = w * 0.5
-    for deg in (a_12, a_11):
-        px = cx + r * math.cos(math.radians(deg))
-        py = cy + r * math.sin(math.radians(deg))
-        draw.ellipse((px - cap, py - cap, px + cap, py + cap), fill=BRAND)
+    if radius <= 0:
+        return
+    pad = 1.5
+    x0 = max(0, int(math.floor(cx - radius - pad)))
+    x1 = min(size - 1, int(math.ceil(cx + radius + pad)))
+    y0 = max(0, int(math.floor(cy - radius - pad)))
+    y1 = min(size - 1, int(math.ceil(cy + radius + pad)))
+    for y in range(y0, y1 + 1):
+        py = y + 0.5 - cy
+        for x in range(x0, x1 + 1):
+            px_ = x + 0.5 - cx
+            dist = math.hypot(px_, py) - radius
+            cov = _cover_edge(dist)
+            if cov > 0:
+                _blend_pixel(px, x, y, color, cov)
+
+
+def _angle_deg(dx: float, dy: float) -> float:
+    """Screen degrees: 0=east, increasing clockwise (y grows down)."""
+    return math.degrees(math.atan2(dy, dx))
+
+
+def _cw_delta(start: float, ang: float) -> float:
+    return (ang - start) % 360.0
+
+
+def _draw_aa_annulus(
+    px: object,
+    size: int,
+    cx: float,
+    cy: float,
+    r_mid: float,
+    stroke: float,
+    color: tuple[int, int, int, int],
+    *,
+    arc_start: float | None = None,
+    arc_end: float | None = None,
+) -> None:
+    """Filled ring (optionally a CW arc from arc_start→arc_end). Round gap via separate caps."""
+    half = stroke * 0.5
+    r_out = r_mid + half
+    pad = 1.5
+    x0 = max(0, int(math.floor(cx - r_out - pad)))
+    x1 = min(size - 1, int(math.ceil(cx + r_out + pad)))
+    y0 = max(0, int(math.floor(cy - r_out - pad)))
+    y1 = min(size - 1, int(math.ceil(cy + r_out + pad)))
+    span = None if arc_start is None else (arc_end - arc_start) % 360.0  # type: ignore[operator]
+    for y in range(y0, y1 + 1):
+        py = y + 0.5 - cy
+        for x in range(x0, x1 + 1):
+            px_ = x + 0.5 - cx
+            dist = math.hypot(px_, py)
+            # signed distance to annulus band (inside band → negative)
+            sd = abs(dist - r_mid) - half
+            cov = _cover_edge(sd)
+            if cov <= 0:
+                continue
+            if span is not None:
+                ang = _angle_deg(px_, py)
+                d = _cw_delta(arc_start, ang)  # type: ignore[arg-type]
+                # Soften only near angular cuts; caps will cover the ends.
+                if d > span:
+                    continue
+            _blend_pixel(px, x, y, color, cov)
+
+
+def _render_five_layer(
+    size: int,
+    cx: float,
+    cy: float,
+    five_h: float,
+) -> Image.Image:
+    """Supersample the filled SF glyph, then Lanczos-down for smooth outlines."""
+    hi = size * GLYPH_SSAA
+    layer = Image.new("RGBA", (hi, hi), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    five_d, _ = transform_five_path(cx * GLYPH_SSAA, cy * GLYPH_SSAA, five_h * GLYPH_SSAA)
+    for poly in _path_to_polygons(five_d):
+        if len(poly) >= 3:
+            draw.polygon([(x, y) for x, y in poly], fill=INK)
+    return layer.resize((size, size), Image.Resampling.LANCZOS)
 
 
 def draw_mark(size: int, *, mode: str = "icon") -> Image.Image:
+    """Analytical AA rings/discs + supersampled glyph — clean on every end."""
+    if size <= 0:
+        raise ValueError("size must be positive")
     scale = 0.90 if mode == "adaptive" else 1.0
     s = size * scale
     geo = MarkGeometry(s)
@@ -362,27 +474,46 @@ def draw_mark(size: int, *, mode: str = "icon") -> Image.Image:
         img = Image.new("RGBA", (size, size), BG)
     else:
         img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
+    px = img.load()
 
     if mode == "icon":
-        gr = geo.glow_r
-        draw.ellipse((cx - gr, cy - gr, cx + gr, cy + gr), fill=GLOW)
+        _draw_aa_disc(px, size, cx, cy, geo.glow_r, GLOW)
 
-    _draw_ring(draw, cx, cy, geo, SOFT if mode == "logo" else TRACK)
+    track = SOFT if mode == "logo" else TRACK
+    a_12, a_11 = geo.gap_end_angles()
+    # Full track, then brand progress (long CW arc), then round caps.
+    _draw_aa_annulus(px, size, cx, cy, geo.r_mid, geo.stroke, track)
+    _draw_aa_annulus(
+        px,
+        size,
+        cx,
+        cy,
+        geo.r_mid,
+        geo.stroke,
+        BRAND,
+        arc_start=a_12,
+        arc_end=a_11 + 360.0,
+    )
+    cap_r = geo.stroke * 0.5
+    for deg in (a_12, a_11):
+        _draw_aa_disc(
+            px,
+            size,
+            cx + geo.r_mid * math.cos(math.radians(deg)),
+            cy + geo.r_mid * math.sin(math.radians(deg)),
+            cap_r,
+            BRAND,
+        )
 
-    dr = geo.disc_r
     if mode == "adaptive":
         disc = (255, 255, 255, 255)
     elif mode == "logo":
         disc = DISC_LOGO
     else:
         disc = DISC_ICON
-    draw.ellipse((cx - dr, cy - dr, cx + dr, cy + dr), fill=disc)
+    _draw_aa_disc(px, size, cx, cy, geo.disc_r, disc)
 
-    five_d, _ = transform_five_path(cx, cy, geo.five_h)
-    for poly in _path_to_polygons(five_d):
-        if len(poly) >= 3:
-            draw.polygon([(round(x), round(y)) for x, y in poly], fill=INK)
+    img.alpha_composite(_render_five_layer(size, cx, cy, geo.five_h))
     return img
 
 

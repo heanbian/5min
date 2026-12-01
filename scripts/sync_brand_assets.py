@@ -28,11 +28,11 @@ import sys
 import zlib
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from brand_mark import BG, BRAND, draw_mark, save_png, write_logo_svg  # noqa: E402
+from brand_mark import BG, BRAND, GLOW, draw_mark, save_png, write_logo_svg  # noqa: E402
 
 WEB = ROOT / "5min-web" / "public"
 ANDROID = ROOT / "5min-android-app"
@@ -50,12 +50,19 @@ LEGACY_MIPMAP = {
 
 
 def round_mask(src: Image.Image) -> Image.Image:
+    """Circular crop with supersampled mask (avoids jagged round-launcher edges)."""
     size = src.size[0]
+    ssaa = 4
+    hi = size * ssaa
+    mask_hi = Image.new("L", (hi, hi), 0)
+    ImageDraw.Draw(mask_hi).ellipse((0, 0, hi - 1, hi - 1), fill=255)
+    mask = mask_hi.resize((size, size), Image.Resampling.LANCZOS)
     out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
     out.paste(src, (0, 0))
-    out.putalpha(mask)
+    # Preserve existing alpha under the soft circle
+    src_a = src.getchannel("A")
+    soft = ImageChops.multiply(src_a, mask)
+    out.putalpha(soft)
     return out
 
 
@@ -175,8 +182,11 @@ def sync_harmony(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
     store.mkdir(parents=True, exist_ok=True)
 
     bg = Image.new("RGBA", (1080, 1080), BG)
-    g = ImageDraw.Draw(bg)
-    g.ellipse((180, 180, 900, 900), fill=(0xDF, 0xF0, 0xE6, 255))
+    # Supersampled glow disc — avoids jagged adaptive-icon background edges.
+    glow = Image.new("RGBA", (1080 * 4, 1080 * 4), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse((180 * 4, 180 * 4, 900 * 4, 900 * 4), fill=GLOW)
+    glow = glow.resize((1080, 1080), Image.Resampling.LANCZOS)
+    bg.alpha_composite(glow)
     save_png(bg.resize((512, 512), Image.Resampling.LANCZOS), app_media / "background.png")
     save_png(fg.resize((512, 512), Image.Resampling.LANCZOS), app_media / "foreground.png")
     (app_media / "layered_image.json").write_text(
