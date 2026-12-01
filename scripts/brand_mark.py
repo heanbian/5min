@@ -54,8 +54,6 @@ INV_PHI = 1.0 / PHI
 # Visible open arc = five minutes on a 60-minute clock face.
 FIVE_MINUTES_DEG = 360.0 * 5.0 / 60.0  # 30°
 SHEAR = 0.0  # upright 苹果体 — no italic
-# Back-compat alias used in comments / older call sites
-GAP_DEG = FIVE_MINUTES_DEG
 
 # Upright 苹果体 "5" from SF NS Semibold @ display opsz (y-down outline).
 FIVE_RAW = (
@@ -396,15 +394,6 @@ def _draw_aa_disc(
             cov = _cover_edge(dist)
             if cov > 0:
                 _blend_pixel(px, x, y, color, cov)
-
-
-def _angle_deg(dx: float, dy: float) -> float:
-    """Screen degrees: 0=east, increasing clockwise (y grows down)."""
-    return math.degrees(math.atan2(dy, dx))
-
-
-def _cw_delta(start: float, ang: float) -> float:
-    return (ang - start) % 360.0
 
 
 def _sd_annulus(dist: float, r_mid: float, half: float) -> float:

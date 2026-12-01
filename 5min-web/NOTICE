@@ -15,10 +15,15 @@ https://github.com/heanbian/5min.
 
 ---
 
-Third-party fonts:
+Third-party fonts (see public/fonts/):
 
 Noto Sans SC
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 Portions copyright Google Inc.
 Licensed under the SIL Open Font License, Version 1.1.
-See fonts/OFL.txt and https://scripts.sil.org/OFL
+See public/fonts/OFL.txt and https://scripts.sil.org/OFL
+
+Plus Jakarta Sans
+Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
+Licensed under the SIL Open Font License, Version 1.1.
+See public/fonts/OFL-PlusJakartaSans.txt and https://scripts.sil.org/OFL

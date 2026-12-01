@@ -31,6 +31,7 @@ fivemin-linux-x64
 fivemin-macos-arm64
 fivemin-win-x64.exe
 .tools-venv/
+.doc-venv/
 yarn.lock
 package-lock.json
 public.zip

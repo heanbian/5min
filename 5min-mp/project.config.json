@@ -41,6 +41,14 @@
       {
         "type": "glob",
         "value": "assets/*.svg"
+      },
+      {
+        "type": "glob",
+        "value": "fonts/**"
+      },
+      {
+        "type": "glob",
+        "value": "scripts/**"
       }
     ],
     "include": []

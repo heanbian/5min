@@ -15,7 +15,7 @@
 | 场景预设 | 多列选择器（分组）；默认「如厕 · 5 分钟」 |
 | 近 14 日记录 | 默认本机 `wx.storage`（`5min.chat.history.v1`）；可选云端同步存放于中国境内 |
 | 今日累计 | 主页展示当日完成次数与累计时长 |
-| 环境音 | 雨声 / 海浪 / 钟声 / 关闭；主页喇叭入口进入「我的」 |
+| 环境音 | 雨声 / 海浪 / 钟声 / 关闭；在「我的」中设置 |
 | 隐私同意 | 首次启动门禁；隐私政策 / 用户协议为小程序内原生页（不依赖业务域名） |
 | 计时控制 | 开始、暂停、重置；绝对时间戳结算 |
 | 到期提醒 | 振动 + Toast；计时中尝试保持屏幕常亮 |
@@ -60,13 +60,13 @@ node scripts/functional-verify.mjs
 ├── utils/          # i18n、prefs、history、提醒、环境音…
 ├── shared/         # scenes + locales（zh-CN / zh-TW / en / de / ru / fr / bo）
 ├── scripts/        # 本地校验
-└── assets/         # logo / 喇叭 / tab 图标
+└── assets/         # logo / tab 图标 / 分享图
 ```
 
 ## 同步共享文案
 
 ```bash
-# 以 5min-web/public/js/i18n/locales.js 为源；会同步 Android / 鸿蒙 / iOS，并生成小程序 JSON + .js
+# 以 5min-web 导出脚本为源；会同步 Android / 鸿蒙 / iOS，并生成小程序 JSON + .js
 cd ../5min-web && npm run export-shared
 ```
 

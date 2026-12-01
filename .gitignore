@@ -37,6 +37,7 @@ captures/
 node_modules/
 oh_modules/
 .tools-venv/
+.doc-venv/
 .venv/
 .venv-*/
 __pycache__/

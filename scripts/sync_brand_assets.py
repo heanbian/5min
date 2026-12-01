@@ -96,8 +96,6 @@ def sync_web(icon: Image.Image, logo: Image.Image) -> None:
     img.mkdir(parents=True, exist_ok=True)
     write_logo_svg(img / "logo.svg")
     save_png(resize_mark(logo, 512), img / "logo.png")
-    # OG / PWA often prefer the filled icon
-    save_png(resize_mark(icon, 512), img / "logo-icon.png")
     fav16 = resize_mark(icon, 16)
     fav32 = resize_mark(icon, 32)
     save_png(fav32, img / "favicon-32.png")
@@ -205,16 +203,14 @@ def sync_harmony(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
         encoding="utf-8",
     )
     icon512 = resize_mark(icon, 512)
-    save_png(icon512, app_media / "app_icon.png")
     save_png(icon512, entry_media / "icon.png")
     logo512 = resize_mark(logo, 512)
     save_png(logo512, entry_media / "logo.png")
-    save_png(logo512, app_media / "logo.png")
 
     save_png(icon512, store / "ic_launcher_512.png")
     save_png(icon, store / "ic_launcher_1024.png")
     save_png(fg, store / "ic_launcher_foreground_1080.png")
-    # Harmony small icon variant
+    # AppGallery small icon slot
     save_png(resize_mark(icon, 216), store / "ic_launcher_216.png")
 
 
