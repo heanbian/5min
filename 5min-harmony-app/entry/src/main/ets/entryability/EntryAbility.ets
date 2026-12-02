@@ -2,6 +2,12 @@ import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { font, window } from '@kit.ArkUI';
 
+/** App Linking query: ?scene=&start= (ArkTS forbids object-literal types). */
+class AppLinkQuery {
+  scene: string = '';
+  start: boolean = false;
+}
+
 export default class EntryAbility extends UIAbility {
   private applyLaunchWant(want: Want): void {
     // Store marketing: hdc shell aa start -a EntryAbility -b chat.5min.app
@@ -40,8 +46,8 @@ export default class EntryAbility extends UIAbility {
   }
 
   /** Parse ?scene= / ?start= from an App Linking URI (web query param parity). */
-  private static parseAppLinkQuery(uri: string): { scene: string; start: boolean } {
-    const out = { scene: '', start: false };
+  private static parseAppLinkQuery(uri: string): AppLinkQuery {
+    const out: AppLinkQuery = new AppLinkQuery();
     const q = uri.indexOf('?');
     if (q < 0) {
       return out;

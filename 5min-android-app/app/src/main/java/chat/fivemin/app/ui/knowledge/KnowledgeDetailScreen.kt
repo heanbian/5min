@@ -177,10 +177,10 @@ fun KnowledgeDetailScreen(
                     colors = CardDefaults.cardColors(
                         containerColor = FiveMinColors.surface.copy(alpha = 0.96f),
                     ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
-                        FiveMinColors.line.copy(alpha = 0.9f),
+                        FiveMinColors.line.copy(alpha = 0.72f),
                     ),
                 ) {
                     related.forEachIndexed { index, item ->

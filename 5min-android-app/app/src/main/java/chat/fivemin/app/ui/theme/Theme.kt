@@ -56,15 +56,17 @@ object FiveMinColors {
 
 object FiveMinDimens {
     val radiusSm = 12.dp
-    /** 首页操作按钮 / 场景选择 / 芯片统一大圆角 */
-    val radius = 22.dp
+    /** 首页操作按钮 — aligned with iOS/MP radius 20 */
+    val radius = 20.dp
     /** 列表卡片 / 统计卡 */
-    val radiusCard = 14.dp
+    val radiusCard = 16.dp
     /** 弹层卡片（Material 3 dialog ≈ 28.dp） */
     val radiusDialog = 28.dp
     /** 底部 sheet 顶角 */
     val radiusSheet = 28.dp
     val controlH = 52.dp
+    /** Scene menu / filter trigger — hierarchy under primary CTA */
+    val secondaryControlH = 40.dp
     val fieldH = 52.dp
     val rowH = 40.dp
     /** Records / Mine sticky title bar (matches Harmony headerH) */
@@ -72,16 +74,19 @@ object FiveMinDimens {
     /** 筛选胶囊 / 快捷分钟芯片高度 */
     val chipH = 40.dp
     val filterChipH = 40.dp
-    /** 首页推荐场景胶囊 */
-    val suggestedChipH = 32.dp
+    /** 首页推荐场景胶囊 — quieter tertiary control */
+    val suggestedChipH = 28.dp
     val padX = 20.dp
     val padY = 18.dp
     val padBody = 16.dp
-    val stageGap = 18.dp
+    /** Fibonacci rhythm (MP 13 / 21 / 34) */
+    val spaceSm = 13.dp
+    val spaceMd = 21.dp
+    val stageGap = 13.dp
     val sectionGap = 20.dp
     val listSectionGap = 16.dp
     val controlGap = 10.dp
-    val chipGap = 8.dp
+    val chipGap = 6.dp
     val dialSize = 260.dp
     /** Records scene-filter bottom sheet max height */
     val sheetMaxH = 360.dp

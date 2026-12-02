@@ -23,9 +23,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chat.fivemin.app.ui.theme.FiveMinColors
@@ -44,17 +47,30 @@ fun MaterialPrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(FiveMinDimens.controlH),
+        modifier = modifier
+            .height(FiveMinDimens.controlH)
+            .then(
+                if (enabled) {
+                    Modifier.shadow(
+                        elevation = 8.dp,
+                        shape = BtnShape,
+                        ambientColor = FiveMinColors.brand.copy(alpha = 0.18f),
+                        spotColor = FiveMinColors.brand.copy(alpha = 0.22f),
+                    )
+                } else {
+                    Modifier
+                },
+            ),
         shape = BtnShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = FiveMinColors.brand,
-            contentColor = androidx.compose.ui.graphics.Color.White,
+            contentColor = Color.White,
             disabledContainerColor = FiveMinColors.brandSoft,
             disabledContentColor = FiveMinColors.muted,
         ),
         elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 2.dp,
-            pressedElevation = 4.dp,
+            defaultElevation = 0.dp,
+            pressedElevation = 0.dp,
             disabledElevation = 0.dp,
         ),
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -126,17 +142,17 @@ fun MaterialFilledWideButton(
         shape = RoundedCornerShape(FiveMinDimens.radiusSm),
         colors = ButtonDefaults.buttonColors(
             containerColor = FiveMinColors.brand,
-            contentColor = androidx.compose.ui.graphics.Color.White,
+            contentColor = Color.White,
             disabledContainerColor = FiveMinColors.brandSoft,
             disabledContentColor = FiveMinColors.muted,
         ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
     ) {
         Text(text = text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
-/** Outlined dropdown-style trigger (scene / filter pickers). */
+/** Ghost dropdown trigger (scene / filter) — quieter than primary CTA. */
 @Composable
 fun MaterialOutlinedTrigger(
     value: String,
@@ -146,7 +162,7 @@ fun MaterialOutlinedTrigger(
     expanded: Boolean = false,
     placeholder: Boolean = false,
     leadingLabel: String? = null,
-    height: androidx.compose.ui.unit.Dp = 48.dp,
+    height: Dp = FiveMinDimens.secondaryControlH,
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -158,18 +174,18 @@ fun MaterialOutlinedTrigger(
         border = BorderStroke(
             1.dp,
             when {
-                !enabled -> FiveMinColors.line.copy(alpha = 0.5f)
-                expanded -> FiveMinColors.brand.copy(alpha = 0.45f)
-                else -> FiveMinColors.line
+                !enabled -> FiveMinColors.ghostLine.copy(alpha = 0.35f)
+                expanded -> FiveMinColors.brand.copy(alpha = 0.28f)
+                else -> Color.Transparent
             },
         ),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = FiveMinColors.surface,
+            containerColor = FiveMinColors.ghostBg.copy(alpha = 0.85f),
             contentColor = FiveMinColors.ink,
-            disabledContainerColor = FiveMinColors.surface,
+            disabledContainerColor = FiveMinColors.ghostBg.copy(alpha = 0.45f),
             disabledContentColor = FiveMinColors.muted.copy(alpha = 0.4f),
         ),
-        contentPadding = PaddingValues(horizontal = 14.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp),
     ) {
         if (leadingLabel != null) {
             Text(
@@ -191,8 +207,8 @@ fun MaterialOutlinedTrigger(
                 placeholder -> FiveMinColors.muted
                 else -> FiveMinColors.ink
             },
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            fontSize = 13.sp,
         )
         Icon(
             imageVector = Icons.Default.KeyboardArrowDown,
@@ -200,9 +216,9 @@ fun MaterialOutlinedTrigger(
             tint = when {
                 !enabled -> FiveMinColors.muted.copy(alpha = 0.4f)
                 expanded -> FiveMinColors.brandStrong
-                else -> FiveMinColors.muted
+                else -> FiveMinColors.muted.copy(alpha = 0.7f)
             },
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(16.dp),
         )
     }
 }

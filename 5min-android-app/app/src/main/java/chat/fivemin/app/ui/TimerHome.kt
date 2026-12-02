@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,8 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -68,14 +69,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.max
 import kotlin.math.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import chat.fivemin.app.FiveMinApp
 import chat.fivemin.app.R
 import chat.fivemin.app.timer.TimerPhase
 import chat.fivemin.app.timer.TimerViewModel
 import chat.fivemin.app.ui.theme.FiveMinColors
 import chat.fivemin.app.ui.theme.FiveMinDimens
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimerHome(
     vm: TimerViewModel,
@@ -170,7 +174,19 @@ fun TimerHome(
         }
 
         val configuration = LocalConfiguration.current
-        val dialSize = min(configuration.screenWidthDp * 0.618f, FiveMinDimens.dialSize.value).dp
+        val screenW = configuration.screenWidthDp.toFloat()
+        val screenH = configuration.screenHeightDp.toFloat()
+        val phiDial = min(screenW * 0.618f, FiveMinDimens.dialSize.value)
+        val dialSize = max(
+            160f,
+            min(phiDial, min(screenW - FiveMinDimens.padX.value * 2f, screenH * 0.42f)),
+        ).dp
+        /** φ panel ≈ width × 0.618 × φ, matching iOS/MP action rhythm */
+        val panelMax = min(screenW * 0.618f * 1.618f, 560f).dp
+        val showStreakRecover = remember(state.recordsEpoch, state.statsCount) {
+            val history = FiveMinApp.instance.history.getHistory()
+            FiveMinApp.instance.prefs.retention.canRecoverStreakToday(history)
+        }
 
         Column(
             modifier = Modifier
@@ -244,7 +260,7 @@ fun TimerHome(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(FiveMinDimens.sectionGap, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceSm, Alignment.CenterVertically),
             ) {
             if (state.showNudgeBanner && !state.running) {
                 Surface(
@@ -336,6 +352,14 @@ fun TimerHome(
                 }
             }
 
+            // Dial + actions as one φ composition
+            Column(
+                modifier = Modifier
+                    .widthIn(max = panelMax)
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceMd),
+            ) {
             // —— stage: dial + cue ——
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -353,6 +377,11 @@ fun TimerHome(
                     ),
                     label = "dialScale",
                 )
+                val dialGlow = when (state.phase) {
+                    TimerPhase.Warn -> FiveMinColors.warnSoft
+                    TimerPhase.Done -> FiveMinColors.dangerSoft
+                    else -> FiveMinColors.brandSoft
+                }
                 Box(
                     modifier = Modifier
                         .size(dialSize)
@@ -362,6 +391,20 @@ fun TimerHome(
                 ) {
                     val progress = state.progress
                     Canvas(modifier = Modifier.fillMaxSize()) {
+                        // Soft radial fill — mirrors iOS/MP dial inner glow
+                        val glowR = size.minDimension * 0.42f
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    dialGlow.copy(alpha = 0.95f),
+                                    dialGlow.copy(alpha = 0f),
+                                ),
+                                center = Offset(size.width / 2f, size.height * 0.42f),
+                                radius = glowR,
+                            ),
+                            radius = glowR,
+                            center = Offset(size.width / 2f, size.height * 0.42f),
+                        )
                         // Match web stroke-width 8.5 on viewBox 120
                         val stroke = size.minDimension * (8.5f / 120f)
                         drawArc(
@@ -439,10 +482,20 @@ fun TimerHome(
                             )
                         }
                     }
+                    if (showStreakRecover && !state.running) {
+                        Text(
+                            text = vm.t("streakRecoverHint"),
+                            color = FiveMinColors.brandStrong,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                        )
+                    }
                 }
             }
 
-            // —— actions ——
+            // —— actions: primary 52 → scene 40 → chips 28 ——
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(FiveMinDimens.controlGap),
@@ -493,59 +546,66 @@ fun TimerHome(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(FiveMinDimens.radiusSm),
-                        color = FiveMinColors.brandSoft.copy(alpha = 0.72f),
-                        border = androidx.compose.foundation.BorderStroke(
+                        color = FiveMinColors.brandSoft.copy(alpha = 0.55f),
+                        border = BorderStroke(
                             1.dp,
-                            FiveMinColors.brand.copy(alpha = 0.12f),
+                            FiveMinColors.brand.copy(alpha = 0.10f),
                         ),
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(6.dp)
+                                .padding(horizontal = 6.dp, vertical = 5.dp)
                                 .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(FiveMinDimens.chipGap),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             chipIds.forEach { id ->
                                 val active = id == state.activeSceneId
-                                FilterChip(
-                                    selected = active,
+                                Surface(
                                     onClick = { if (setupEnabled) vm.selectScene(id) },
                                     enabled = setupEnabled,
-                                    label = {
+                                    shape = RoundedCornerShape(percent = 50),
+                                    color = if (active) {
+                                        FiveMinColors.brandSoft
+                                    } else {
+                                        FiveMinColors.surface.copy(alpha = 0.72f)
+                                    },
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (active) {
+                                            FiveMinColors.brand.copy(alpha = 0.28f)
+                                        } else {
+                                            FiveMinColors.line.copy(alpha = 0.7f)
+                                        },
+                                    ),
+                                    modifier = Modifier.height(FiveMinDimens.suggestedChipH),
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.fillMaxHeight(),
+                                    ) {
                                         Text(
                                             text = vm.sceneTitle(id) ?: id,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            fontSize = 12.sp,
+                                            color = if (active) {
+                                                FiveMinColors.brandStrong
+                                            } else {
+                                                FiveMinColors.muted
+                                            },
+                                            modifier = Modifier.padding(horizontal = 11.dp),
                                         )
-                                    },
-                                    shape = RoundedCornerShape(FiveMinDimens.radiusSm),
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        containerColor = FiveMinColors.surface.copy(alpha = 0.55f),
-                                        labelColor = FiveMinColors.brandStrong,
-                                        disabledContainerColor = FiveMinColors.surface.copy(alpha = 0.35f),
-                                        disabledLabelColor = FiveMinColors.muted.copy(alpha = 0.4f),
-                                        selectedContainerColor = FiveMinColors.brand,
-                                        disabledSelectedContainerColor = FiveMinColors.brandSoft,
-                                        selectedLabelColor = Color.White,
-                                    ),
-                                    border = FilterChipDefaults.filterChipBorder(
-                                        enabled = setupEnabled,
-                                        selected = active,
-                                        borderColor = FiveMinColors.brand.copy(alpha = 0.18f),
-                                        selectedBorderColor = FiveMinColors.brand,
-                                        disabledBorderColor = FiveMinColors.line.copy(alpha = 0.4f),
-                                        disabledSelectedBorderColor = FiveMinColors.line.copy(alpha = 0.4f),
-                                    ),
-                                )
+                                    }
+                                }
                             }
-                            Spacer(modifier = Modifier.width(4.dp))
+                            Spacer(modifier = Modifier.width(2.dp))
                         }
                     }
                 }
+            }
             }
             }
         }

@@ -306,15 +306,16 @@ fun RecordsScreen(vm: TimerViewModel) {
                     ) {
                         Text(
                             text = vm.t("weekInsightTitle"),
-                            color = FiveMinColors.ink,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            color = FiveMinColors.muted,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp,
                         )
                         Text(
                             text = weekInsightLine,
                             color = if (weekFilled) FiveMinColors.ink else FiveMinColors.muted,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontSize = 15.sp,
+                            fontWeight = if (weekFilled) FontWeight.SemiBold else FontWeight.Medium,
                         )
                     }
                 }
@@ -357,15 +358,16 @@ fun RecordsScreen(vm: TimerViewModel) {
                         ) {
                             Text(
                                 text = vm.t("overtimeInsightTitle"),
-                                color = FiveMinColors.ink,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                color = FiveMinColors.muted,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.5.sp,
                             )
                             Text(
                                 text = insightLine,
-                                color = FiveMinColors.ink,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium,
+                                color = if (overtimeStats.count > 0) FiveMinColors.ink else FiveMinColors.muted,
+                                fontSize = 15.sp,
+                                fontWeight = if (overtimeStats.count > 0) FontWeight.SemiBold else FontWeight.Medium,
                             )
                             Text(
                                 text = insightNote,
@@ -412,10 +414,10 @@ fun RecordsScreen(vm: TimerViewModel) {
                     colors = CardDefaults.cardColors(
                         containerColor = FiveMinColors.surface.copy(alpha = 0.96f),
                     ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
-                        FiveMinColors.line.copy(alpha = 0.9f),
+                        FiveMinColors.line.copy(alpha = 0.72f),
                     ),
                 ) {
                     if (rows.isEmpty()) {
