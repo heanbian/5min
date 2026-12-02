@@ -498,15 +498,15 @@ const colonPaths = (ox, oy) => {
   );
 };
 
-/** 固定 MM:SS 五槽布局，切换 3/5/10 分钟时尺寸不变 */
+/** 固定 MM:SS 五槽布局，切换 3/5/10 分钟时尺寸不变；槽位在 144 宽内左右对称（边距 6） */
 const WATCH_W = 144;
 const WATCH_H = 48;
 const WATCH_SLOTS = Object.freeze([
-  { kind: 'digit', x: 2 },
-  { kind: 'digit', x: 34 },
-  { kind: 'colon', x: 64 },
-  { kind: 'digit', x: 78 },
-  { kind: 'digit', x: 110 },
+  { kind: 'digit', x: 6 },
+  { kind: 'digit', x: 38 },
+  { kind: 'colon', x: 66 },
+  { kind: 'digit', x: 82 },
+  { kind: 'digit', x: 114 },
 ]);
 
 /** 计时数字：现代七段风格（恒定画布） */

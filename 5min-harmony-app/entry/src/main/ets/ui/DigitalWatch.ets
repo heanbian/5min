@@ -9,9 +9,14 @@ const ALL_SEGS = 'abcdefg';
 const CHASSIS = '#E4ECE8';
 const WATCH_W = 144;
 const WATCH_H = 48;
-/** Fixed digit origins (ox) at oy=5 — cache Path2D once */
-const DIGIT_OX: number[] = [2, 34, 78, 110];
+/**
+ * Digit origins centered in viewBox (glyphs span x≈6…138, y=5…43).
+ * Prior [2,34,78,110] left-biased by ~4px vs 144-wide canvas.
+ */
+const DIGIT_OX: number[] = [6, 38, 82, 114];
 const DIGIT_OY = 5;
+/** Colon / digit slot x — keep in sync with DIGIT_OX */
+const SLOT_XS: number[] = [6, 38, 66, 82, 114];
 
 @Component
 export struct DigitalWatchTime {
@@ -95,11 +100,10 @@ export struct DigitalWatchTime {
       Number.parseInt(raw.charAt(3), 10)
     ];
     const slotKinds: string[] = ['digit', 'digit', 'colon', 'digit', 'digit'];
-    const slotXs: number[] = [2, 34, 64, 78, 110];
     let di = 0;
     for (let i = 0; i < slotKinds.length; i++) {
       if (slotKinds[i] === 'colon') {
-        this.drawColon(slotXs[i], DIGIT_OY, color, colonAlpha);
+        this.drawColon(SLOT_XS[i], DIGIT_OY, color, colonAlpha);
       } else {
         this.drawDigit(digits[di], di, color);
         di += 1;
@@ -195,16 +199,23 @@ export struct DigitalWatchTime {
   }
 
   build() {
-    // 尺寸由父级给定（拨盘的 ~64% 宽），此处 100% 填满，避免二次缩放导致偏小/偏左
+    // Fill parent; redraw scales viewBox 144×48 into the canvas and centers glyphs.
     Canvas(this.ctx)
       .width('100%')
       .height('100%')
       .onReady(() => {
+        this.areaW = this.ctx.width;
+        this.areaH = this.ctx.height;
         this.redraw();
       })
       .onAreaChange((_old: Area, area: Area) => {
-        this.areaW = Number(area.width);
-        this.areaH = Number(area.height);
+        const w = Number(area.width);
+        const h = Number(area.height);
+        if (w <= 0 || h <= 0) {
+          return;
+        }
+        this.areaW = w;
+        this.areaH = h;
         this.redraw();
       })
   }

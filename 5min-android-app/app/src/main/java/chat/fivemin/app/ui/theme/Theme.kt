@@ -98,6 +98,9 @@ private val LightColors = lightColorScheme(
     primaryContainer = FiveMinColors.brandSoft,
     onPrimaryContainer = FiveMinColors.brandStrong,
     secondary = FiveMinColors.brandStrong,
+    /** FilledTonal* defaults here — must be brand, not Material purple seed */
+    secondaryContainer = FiveMinColors.brandSoft,
+    onSecondaryContainer = FiveMinColors.brandStrong,
     background = FiveMinColors.bg,
     onBackground = FiveMinColors.ink,
     surface = FiveMinColors.surface,
@@ -106,6 +109,8 @@ private val LightColors = lightColorScheme(
     outline = FiveMinColors.line,
     error = FiveMinColors.danger,
     tertiary = FiveMinColors.warn,
+    tertiaryContainer = FiveMinColors.warnSoft,
+    onTertiaryContainer = FiveMinColors.warn,
 )
 
 private fun TextStyle.withAppFont(): TextStyle = copy(fontFamily = FiveMinFontFamily)

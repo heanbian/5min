@@ -34,11 +34,11 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.OutlinedTextField
@@ -735,13 +735,12 @@ fun MineScreen(vm: TimerViewModel) {
                             textAlign = TextAlign.Center,
                             lineHeight = 20.sp,
                         )
-                        FilledTonalButton(
+                        MaterialFilledWideButton(
+                            text = vm.t("customSceneAdd"),
                             onClick = { openSceneEditor(null) },
                             enabled = canAdd,
                             modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(vm.t("customSceneAdd"), fontWeight = FontWeight.SemiBold)
-                        }
+                        )
                     }
                 } else {
                     Row(
@@ -851,7 +850,13 @@ fun MineScreen(vm: TimerViewModel) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(FiveMinDimens.controlGap),
                         ) {
-                            FilledTonalIconButton(onClick = { nudgeEditor(-1) }) {
+                            FilledTonalIconButton(
+                                onClick = { nudgeEditor(-1) },
+                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor = FiveMinColors.brandSoft,
+                                    contentColor = FiveMinColors.brandStrong,
+                                ),
+                            ) {
                                 Icon(Icons.Default.Remove, contentDescription = null)
                             }
                             OutlinedTextField(
@@ -876,7 +881,13 @@ fun MineScreen(vm: TimerViewModel) {
                                     cursorColor = FiveMinColors.brand,
                                 ),
                             )
-                            FilledTonalIconButton(onClick = { nudgeEditor(1) }) {
+                            FilledTonalIconButton(
+                                onClick = { nudgeEditor(1) },
+                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor = FiveMinColors.brandSoft,
+                                    contentColor = FiveMinColors.brandStrong,
+                                ),
+                            ) {
                                 Icon(Icons.Default.Add, contentDescription = null)
                             }
                         }

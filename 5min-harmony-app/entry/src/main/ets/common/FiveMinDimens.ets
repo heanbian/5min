@@ -32,18 +32,24 @@ export class FiveMinDimens {
   static readonly padX: number = 20;
   static readonly padY: number = 18;
   static readonly padBody: number = 16;
-  /** Fibonacci rhythm (MP 13 / 21 / 34) */
+  /**
+   * Fibonacci rhythm for 数学之美 (aligned with MP 13 / 21 / 34).
+   * Home: stage↔actions = spaceLg; dial↔cue = spaceMd; control clusters = spaceSm.
+   */
+  static readonly spaceXs: number = 8;
   static readonly spaceSm: number = 13;
   static readonly spaceMd: number = 21;
-  static readonly stageGap: number = 13;
+  static readonly spaceLg: number = 34;
+  static readonly stageGap: number = 21;
   static readonly sectionGap: number = 20;
   static readonly listSectionGap: number = 16;
   static readonly controlGap: number = 10;
-  static readonly chipGap: number = 6;
+  static readonly chipGap: number = 8;
 
   /** φ dial: ~61.8% of parent width, capped here (vp). */
   static readonly dialWidthPct: string = '61.8%';
   static readonly dialSize: number = 260;
+  /** Digital watch ≈ dial × 0.64 × φ proportions (viewBox 144×48) */
   static readonly dialTimeW: number = 166;
   static readonly dialTimeH: number = 55;
   /** φ action panel ≈ width × 0.618 × φ, capped */

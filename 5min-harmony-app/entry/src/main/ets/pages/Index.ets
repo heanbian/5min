@@ -1764,101 +1764,107 @@ struct Index {
 
   @Builder
   HomePane() {
-    Scroll() {
-      Column({ space: FiveMinDimens.spaceSm }) {
-        Row() {
-          Row({ space: 10 }) {
-            Image($r('app.media.logo'))
-              .width(26)
-              .height(26)
-              .objectFit(ImageFit.Contain)
-            Text(this.brandTitle)
-              .fontSize(19)
-              .fontFamily(FiveMinFont.semiBold)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.ink'))
-              .layoutWeight(1)
-              .maxLines(1)
-              .textOverflow({ overflow: TextOverflow.Ellipsis })
-          }
-          .layoutWeight(1)
-          .height(36)
-          .alignItems(VerticalAlign.Center)
-
-          Button() {
-            Image(this.ambient === 'off' ? $r('app.media.ic_volume_mute') : $r('app.media.ic_volume'))
-              .width(FiveMinDimens.iconSm)
-              .height(FiveMinDimens.iconSm)
-              .objectFit(ImageFit.Contain)
-              .fillColor(this.ambient === 'off' ?
-                $r('app.color.muted') : $r('app.color.muted'))
-              .opacity(this.ambient === 'off' ? 0.45 : 1)
-          }
-          .type(ButtonType.Circle)
-          .width(FiveMinDimens.iconTap)
-          .height(FiveMinDimens.iconTap)
-          .backgroundColor(Color.Transparent)
-          .accessibilityText(this.t('tabMine'))
-          .onClick(() => {
-            this.onTabChange(2);
-          })
+    // 数学之美：顶栏固定；表盘+操作为一块 φ 主面板，短屏垂直居中，高内容可滚。
+    Column() {
+      Row() {
+        Row({ space: 10 }) {
+          Image($r('app.media.logo'))
+            .width(26)
+            .height(26)
+            .objectFit(ImageFit.Contain)
+          Text(this.brandTitle)
+            .fontSize(19)
+            .fontFamily(FiveMinFont.semiBold)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.ink'))
+            .layoutWeight(1)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
         }
-        .width('100%')
-        .height(FiveMinDimens.iconTap)
+        .layoutWeight(1)
+        .height(36)
         .alignItems(VerticalAlign.Center)
 
-        if (this.showNudgeBanner) {
-          Column({ space: 8 }) {
-            Text(this.t('nudgeBannerTitle'))
-              .fontSize(15)
+        Button() {
+          Image(this.ambient === 'off' ? $r('app.media.ic_volume_mute') : $r('app.media.ic_volume'))
+            .width(FiveMinDimens.iconSm)
+            .height(FiveMinDimens.iconSm)
+            .objectFit(ImageFit.Contain)
+            .fillColor($r('app.color.muted'))
+            .opacity(this.ambient === 'off' ? 0.45 : 1)
+        }
+        .type(ButtonType.Circle)
+        .width(FiveMinDimens.iconTap)
+        .height(FiveMinDimens.iconTap)
+        .backgroundColor(Color.Transparent)
+        .accessibilityText(this.t('tabMine'))
+        .onClick(() => {
+          this.onTabChange(2);
+        })
+      }
+      .width('100%')
+      .height(FiveMinDimens.iconTap)
+      .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.padY })
+      .alignItems(VerticalAlign.Center)
+
+      if (this.showNudgeBanner) {
+        Column({ space: FiveMinDimens.spaceXs }) {
+          Text(this.t('nudgeBannerTitle'))
+            .fontSize(15)
+            .fontFamily(FiveMinFont.semiBold)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.ink'))
+            .width('100%')
+          Text(this.t('nudgeBannerBody'))
+            .fontSize(13)
+            .fontColor($r('app.color.muted'))
+            .width('100%')
+            .lineHeight(19)
+          Row({ space: FiveMinDimens.spaceXs }) {
+            Button(this.t('nudgeBannerAction'))
+              .type(ButtonType.Normal)
+              .layoutWeight(1)
+              .height(FiveMinDimens.secondaryControlH)
+              .fontSize(14)
               .fontFamily(FiveMinFont.semiBold)
               .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.ink'))
-              .width('100%')
-            Text(this.t('nudgeBannerBody'))
-              .fontSize(13)
+              .fontColor(Color.White)
+              .backgroundColor($r('app.color.brand'))
+              .borderRadius(FiveMinDimens.radiusSm)
+              .onClick(() => this.startFromNudgeBanner())
+            Button(this.t('nudgeBannerDismiss'))
+              .type(ButtonType.Normal)
+              .layoutWeight(1)
+              .height(FiveMinDimens.secondaryControlH)
+              .fontSize(14)
+              .fontFamily(FiveMinFont.medium)
+              .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.muted'))
-              .width('100%')
-              .lineHeight(19)
-            Row({ space: 8 }) {
-              Button(this.t('nudgeBannerAction'))
-                .type(ButtonType.Normal)
-                .layoutWeight(1)
-                .height(40)
-                .fontSize(14)
-                .fontFamily(FiveMinFont.semiBold)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(Color.White)
-                .backgroundColor($r('app.color.brand'))
-                .borderRadius(FiveMinDimens.radiusSm)
-                .onClick(() => this.startFromNudgeBanner())
-              Button(this.t('nudgeBannerDismiss'))
-                .type(ButtonType.Normal)
-                .layoutWeight(1)
-                .height(40)
-                .fontSize(14)
-                .fontFamily(FiveMinFont.medium)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.muted'))
-                .backgroundColor($r('app.color.surface'))
-                .border({ width: 1, color: $r('app.color.line') })
-                .borderRadius(FiveMinDimens.radiusSm)
-                .onClick(() => this.dismissNudgeBanner())
-            }
-            .width('100%')
+              .backgroundColor($r('app.color.surface'))
+              .border({ width: 1, color: $r('app.color.line') })
+              .borderRadius(FiveMinDimens.radiusSm)
+              .onClick(() => this.dismissNudgeBanner())
           }
           .width('100%')
-          .padding(FiveMinDimens.padBody)
-          .alignItems(HorizontalAlign.Start)
-          .backgroundColor(FiveMinDimens.brandSoftStat)
-          .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
-          .borderRadius(FiveMinDimens.radiusCard)
         }
+        .width('100%')
+        .margin({
+          left: FiveMinDimens.padX,
+          right: FiveMinDimens.padX,
+          top: FiveMinDimens.spaceSm
+        })
+        .padding(FiveMinDimens.padBody)
+        .alignItems(HorizontalAlign.Start)
+        .backgroundColor(FiveMinDimens.brandSoftStat)
+        .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
+        .borderRadius(FiveMinDimens.radiusCard)
+      }
 
-        // Dial + actions as one φ composition
-        Column({ space: FiveMinDimens.spaceMd }) {
+      Scroll() {
+        Column({ space: FiveMinDimens.spaceLg }) {
+          // —— stage: dial + cue ——
           Column({ space: FiveMinDimens.stageGap }) {
-            Stack({ alignContent: Alignment.Center }) {
+            Stack() {
               DialRing({
                 progress: this.progress,
                 ringColor: this.ringColor,
@@ -1866,13 +1872,20 @@ struct Index {
               })
                 .width('100%')
                 .height('100%')
-              DigitalWatchTime({
-                text: this.clock,
-                color: this.timeColor,
-                blinking: this.running || this.inOvertime
-              })
-                .width(FiveMinDimens.dialTimeW)
-                .height(FiveMinDimens.dialTimeH)
+              // Full-bleed center host — fixed vp size was off-center in Stack
+              Column() {
+                DigitalWatchTime({
+                  text: this.clock,
+                  color: this.timeColor,
+                  blinking: this.running || this.inOvertime
+                })
+                  .width('64%')
+                  .aspectRatio(144 / 48)
+              }
+              .width('100%')
+              .height('100%')
+              .justifyContent(FlexAlign.Center)
+              .alignItems(HorizontalAlign.Center)
             }
             .width(FiveMinDimens.dialWidthPct)
             .aspectRatio(1)
@@ -1884,7 +1897,7 @@ struct Index {
               }
             })
 
-            Column({ space: 6 }) {
+            Column({ space: FiveMinDimens.spaceXs }) {
               Text(this.status)
                 .fontSize(14)
                 .fontFamily(FiveMinFont.medium)
@@ -1892,7 +1905,7 @@ struct Index {
                 .fontColor(this.statusColor)
                 .textAlign(TextAlign.Center)
                 .lineHeight(21)
-                .width('90%')
+                .width('92%')
               if (this.statsEmpty) {
                 Text(this.statsText)
                   .fontSize(12)
@@ -1901,7 +1914,7 @@ struct Index {
                   .fontColor($r('app.color.muted'))
                   .textAlign(TextAlign.Center)
               } else {
-                Row({ space: 6 }) {
+                Row({ space: FiveMinDimens.spaceXs }) {
                   Text(this.t('dailyStatsLabel'))
                     .fontSize(12)
                     .fontFamily(FiveMinFont.medium)
@@ -1945,178 +1958,189 @@ struct Index {
           .width('100%')
           .alignItems(HorizontalAlign.Center)
 
-          // Actions: primary 52 → scene 40 → chips 28
-          Column({ space: FiveMinDimens.controlGap }) {
-            Row({ space: FiveMinDimens.controlGap }) {
-            Button(this.startLabel)
-              .type(ButtonType.Normal)
-              .layoutWeight(1)
-              .height(FiveMinDimens.controlH)
-              .fontSize(16)
-              .fontFamily(FiveMinFont.semiBold)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(Color.White)
-              .backgroundColor($r('app.color.brand'))
-              .borderRadius(FiveMinDimens.radius)
-              .shadow({
-                radius: 8,
-                color: 'rgba(47, 154, 104, 0.22)',
-                offsetX: 0,
-                offsetY: 4
-              })
-              .stateEffect(true)
-              .accessibilityText(this.startLabel)
-              .onClick(() => this.toggleStart())
-            Button(this.t('reset'))
-              .type(ButtonType.Normal)
-              .layoutWeight(1)
-              .height(FiveMinDimens.controlH)
-              .fontSize(16)
-              .fontFamily(FiveMinFont.semiBold)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.muted'))
-              .backgroundColor($r('app.color.surface'))
-              .border({ width: 1, color: $r('app.color.line') })
-              .borderRadius(FiveMinDimens.radius)
-              .enabled(this.resetEnabled)
-              .opacity(this.resetEnabled ? 1 : 0.4)
-              .stateEffect(true)
-              .onClick(() => {
-                if (this.resetEnabled) {
-                  this.reset();
-                }
-              })
-          }
-          .width('100%')
+          // —— actions: 52 → 40 → 28 ——
+          Column({ space: FiveMinDimens.spaceSm }) {
+            Column({ space: FiveMinDimens.spaceXs }) {
+              Row({ space: FiveMinDimens.controlGap }) {
+                Button(this.startLabel)
+                  .type(ButtonType.Normal)
+                  .layoutWeight(1)
+                  .height(FiveMinDimens.controlH)
+                  .fontSize(16)
+                  .fontFamily(FiveMinFont.semiBold)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(Color.White)
+                  .backgroundColor($r('app.color.brand'))
+                  .borderRadius(FiveMinDimens.radius)
+                  .shadow({
+                    radius: 6,
+                    color: 'rgba(47, 154, 104, 0.18)',
+                    offsetX: 0,
+                    offsetY: 3
+                  })
+                  .stateEffect(true)
+                  .accessibilityText(this.startLabel)
+                  .onClick(() => this.toggleStart())
+                Button(this.t('reset'))
+                  .type(ButtonType.Normal)
+                  .layoutWeight(1)
+                  .height(FiveMinDimens.controlH)
+                  .fontSize(16)
+                  .fontFamily(FiveMinFont.semiBold)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.muted'))
+                  .backgroundColor($r('app.color.surface'))
+                  .border({ width: 1, color: $r('app.color.line') })
+                  .borderRadius(FiveMinDimens.radius)
+                  .enabled(this.resetEnabled)
+                  .opacity(this.resetEnabled ? 1 : 0.4)
+                  .stateEffect(true)
+                  .onClick(() => {
+                    if (this.resetEnabled) {
+                      this.reset();
+                    }
+                  })
+              }
+              .width('100%')
 
-          if (this.showIgnore) {
-            Button(this.t('finishIgnore'))
+              if (this.showIgnore) {
+                Button(this.t('finishIgnore'))
+                  .type(ButtonType.Normal)
+                  .width('100%')
+                  .height(FiveMinDimens.controlH)
+                  .fontSize(15)
+                  .fontFamily(FiveMinFont.medium)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.danger'))
+                  .backgroundColor($r('app.color.surface'))
+                  .border({
+                    width: 1,
+                    color: 'rgba(210, 85, 74, 0.4)',
+                    style: BorderStyle.Solid
+                  })
+                  .borderRadius(FiveMinDimens.radius)
+                  .stateEffect(true)
+                  .onClick(() => this.ignoreLastSession())
+              }
+            }
+            .width('100%')
+
+            Column({ space: FiveMinDimens.spaceXs }) {
+              Button() {
+                Row() {
+                  Text(this.sceneLabel)
+                    .layoutWeight(1)
+                    .fontSize(13)
+                    .fontFamily(FiveMinFont.medium)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor(this.scenePlaceholder ? $r('app.color.muted') : $r('app.color.ink'))
+                    .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .textAlign(TextAlign.Start)
+                  Text('▾')
+                    .fontSize(11)
+                    .fontFamily(FiveMinFont.medium)
+                    .fontColor(this.showScenes ? $r('app.color.brand_strong') : $r('app.color.muted'))
+                    .opacity(this.showScenes ? 1 : 0.7)
+                    .rotate({ angle: this.showScenes ? 180 : 0 })
+                }
+                .width('100%')
+                .padding({ left: 2, right: 2 })
+              }
               .type(ButtonType.Normal)
               .width('100%')
-              .height(FiveMinDimens.controlH)
-              .fontSize(15)
-              .fontFamily(FiveMinFont.medium)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.danger'))
-              .backgroundColor($r('app.color.surface'))
+              .height(HarmonyChrome.triggerH)
+              .backgroundColor(FiveMinDimens.ghostBg)
               .border({
                 width: 1,
-                color: 'rgba(210, 85, 74, 0.4)',
-                style: BorderStyle.Solid
+                color: this.showScenes ? FiveMinDimens.brandBorderOpen : Color.Transparent
               })
-              .borderRadius(FiveMinDimens.radius)
+              .borderRadius(FiveMinDimens.radiusSm)
+              .enabled(this.setupEnabled)
+              .opacity(this.setupEnabled ? 1 : 0.55)
               .stateEffect(true)
-              .onClick(() => this.ignoreLastSession())
-          }
+              .onClick(() => {
+                if (this.setupEnabled) {
+                  if (!this.showScenes) {
+                    this.reloadCustomScenes();
+                  }
+                  this.showScenes = !this.showScenes;
+                }
+              })
 
-          Button() {
-            Row() {
-              Text(this.sceneLabel)
-                .layoutWeight(1)
-                .fontSize(13)
-                .fontFamily(FiveMinFont.medium)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(this.scenePlaceholder ? $r('app.color.muted') : $r('app.color.ink'))
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
-                .textAlign(TextAlign.Start)
-              Text('▾')
-                .fontSize(11)
-                .fontFamily(FiveMinFont.medium)
-                .fontColor(this.showScenes ? $r('app.color.brand_strong') : $r('app.color.muted'))
-                .opacity(this.showScenes ? 1 : 0.7)
-                .rotate({ angle: this.showScenes ? 180 : 0 })
+              if (this.chipSceneIds.length > 0) {
+                Scroll() {
+                  Row({ space: FiveMinDimens.chipGap }) {
+                    ForEach(this.chipSceneIds, (id: string) => {
+                      Button(this.sceneTitle(id) || id)
+                        .type(ButtonType.Normal)
+                        .fontSize(12)
+                        .fontWeight(FontWeight.Medium)
+                        .fontColor(id === this.activeSceneId ?
+                          $r('app.color.brand_strong') : $r('app.color.muted'))
+                        .height(FiveMinDimens.suggestedChipH)
+                        .padding({ left: 11, right: 11 })
+                        .constraintSize({ minHeight: FiveMinDimens.suggestedChipH, maxWidth: 160 })
+                        .flexShrink(0)
+                        .backgroundColor(id === this.activeSceneId ?
+                          $r('app.color.brand_soft') : FiveMinDimens.chipIdleFill)
+                        .border({
+                          width: 1,
+                          color: id === this.activeSceneId ?
+                            FiveMinDimens.chipActiveBorder : FiveMinDimens.chipIdleBorder
+                        })
+                        .borderRadius(50)
+                        .enabled(this.setupEnabled)
+                        .opacity(this.setupEnabled ? 1 : 0.4)
+                        .stateEffect(true)
+                        .onClick(() => {
+                          if (this.setupEnabled) {
+                            this.selectScene(id);
+                          }
+                        })
+                    }, (id: string) => `${id}|${id === this.activeSceneId ? '1' : '0'}`)
+                  }
+                  .justifyContent(FlexAlign.Start)
+                  .alignItems(VerticalAlign.Center)
+                  .padding({ left: 6, right: 6, top: 5, bottom: 5 })
+                }
+                .scrollable(ScrollDirection.Horizontal)
+                .scrollBar(BarState.Off)
+                .edgeEffect(EdgeEffect.Spring)
+                .nestedScroll({
+                  scrollForward: NestedScrollMode.SELF_FIRST,
+                  scrollBackward: NestedScrollMode.SELF_FIRST
+                })
+                .align(Alignment.Start)
+                .width('100%')
+                .backgroundColor(FiveMinDimens.brandSoftRail)
+                .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
+                .borderRadius(FiveMinDimens.radiusSm)
+                .clip(true)
+              }
             }
             .width('100%')
-            .padding({ left: 2, right: 2 })
           }
-          .type(ButtonType.Normal)
           .width('100%')
-          .height(HarmonyChrome.triggerH)
-          .backgroundColor(FiveMinDimens.ghostBg)
-          .border({
-            width: 1,
-            color: this.showScenes ? FiveMinDimens.brandBorderOpen : Color.Transparent
-          })
-          .borderRadius(FiveMinDimens.radiusSm)
-          .enabled(this.setupEnabled)
-          .opacity(this.setupEnabled ? 1 : 0.55)
-          .stateEffect(true)
-          .onClick(() => {
-            if (this.setupEnabled) {
-              if (!this.showScenes) {
-                this.reloadCustomScenes();
-              }
-              this.showScenes = !this.showScenes;
-            }
-          })
-
-          if (this.chipSceneIds.length > 0) {
-            // Row must size to content (no width 100%), otherwise trailing chips like 外卖等候 clip.
-            Scroll() {
-              Row({ space: FiveMinDimens.chipGap }) {
-                ForEach(this.chipSceneIds, (id: string) => {
-                  Button(this.sceneTitle(id) || id)
-                    .type(ButtonType.Normal)
-                    .fontSize(12)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor(id === this.activeSceneId ?
-                      $r('app.color.brand_strong') : $r('app.color.muted'))
-                    .height(FiveMinDimens.suggestedChipH)
-                    .padding({ left: 11, right: 11 })
-                    .constraintSize({ minHeight: FiveMinDimens.suggestedChipH, maxWidth: 160 })
-                    .flexShrink(0)
-                    .backgroundColor(id === this.activeSceneId ?
-                      $r('app.color.brand_soft') : FiveMinDimens.chipIdleFill)
-                    .border({
-                      width: 1,
-                      color: id === this.activeSceneId ?
-                        FiveMinDimens.chipActiveBorder : FiveMinDimens.chipIdleBorder
-                    })
-                    .borderRadius(50)
-                    .enabled(this.setupEnabled)
-                    .opacity(this.setupEnabled ? 1 : 0.4)
-                    .stateEffect(true)
-                    .onClick(() => {
-                      if (this.setupEnabled) {
-                        this.selectScene(id);
-                      }
-                    })
-                }, (id: string) => `${id}|${id === this.activeSceneId ? '1' : '0'}`)
-              }
-              .justifyContent(FlexAlign.Start)
-              .alignItems(VerticalAlign.Center)
-              .padding({ left: 6, right: 6, top: 5, bottom: 5 })
-            }
-            .scrollable(ScrollDirection.Horizontal)
-            .scrollBar(BarState.Off)
-            .edgeEffect(EdgeEffect.Spring)
-            .nestedScroll({
-              scrollForward: NestedScrollMode.SELF_FIRST,
-              scrollBackward: NestedScrollMode.SELF_FIRST
-            })
-            .align(Alignment.Start)
-            .width('100%')
-            .backgroundColor(FiveMinDimens.brandSoftRail)
-            .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
-            .borderRadius(FiveMinDimens.radiusSm)
-            .clip(true)
-          }
-        }
-        .width('100%')
         }
         .width('100%')
         .constraintSize({ maxWidth: FiveMinDimens.panelMax })
+        .padding({
+          left: FiveMinDimens.padX,
+          right: FiveMinDimens.padX,
+          top: FiveMinDimens.spaceSm,
+          bottom: FiveMinDimens.spaceLg
+        })
         .alignItems(HorizontalAlign.Center)
-        .alignSelf(ItemAlign.Center)
       }
+      .layoutWeight(1)
       .width('100%')
-      .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.padY, bottom: FiveMinDimens.padBody })
+      .align(Alignment.Center)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
     }
     .width('100%')
     .height('100%')
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
     .linearGradient({
       angle: 180,
       colors: this.bgGradient

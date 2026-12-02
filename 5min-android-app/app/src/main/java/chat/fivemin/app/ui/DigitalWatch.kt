@@ -6,10 +6,13 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -20,6 +23,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 
 /**
  * 七段电子表：现代细段 + 鼠尾草绿底盘，几何与各端对齐（viewBox 144×48）。
+ * Glyphs centered in viewBox (x margins 6 / 6); host Box centers in dial.
  */
 private val DigitSegs = arrayOf(
     "abcdef", "bc", "abged", "abgcd", "fgbc",
@@ -30,12 +34,13 @@ private const val AllSegs = "abcdefg"
 private val Chassis = Color(0xFFE4ECE8)
 private const val WatchW = 144f
 private const val WatchH = 48f
+/** Centered slots — prior [2,34,64,78,110] left-biased ~4 units */
 private val WatchSlots = listOf(
-    Slot("digit", 2f),
-    Slot("digit", 34f),
-    Slot("colon", 64f),
-    Slot("digit", 78f),
-    Slot("digit", 110f),
+    Slot("digit", 6f),
+    Slot("digit", 38f),
+    Slot("colon", 66f),
+    Slot("digit", 82f),
+    Slot("digit", 114f),
 )
 
 private data class Slot(val kind: String, val x: Float)
@@ -59,17 +64,24 @@ fun DigitalWatchTime(
     )
     val resolvedColon = if (blinking) colonAlpha else 1f
 
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth(0.64f)
-            .aspectRatio(WatchW / WatchH),
+    // Fill dial, then center the φ-width watch — avoids fillMaxWidth(0.64) alone sitting off-axis
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
     ) {
-        val scale = minOf(size.width / WatchW, size.height / WatchH)
-        val dx = (size.width - WatchW * scale) / 2f
-        val dy = (size.height - WatchH * scale) / 2f
-        translate(dx, dy) {
-            scale(scale, scale, pivot = Offset.Zero) {
-                drawDigitalWatch(text, color, resolvedColon)
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth(0.64f)
+                .aspectRatio(WatchW / WatchH),
+        ) {
+            val scale = minOf(size.width / WatchW, size.height / WatchH)
+            val dx = (size.width - WatchW * scale) / 2f
+            // Optical nudge: 7-seg mass reads high; +2% of viewBox height toward geometric center
+            val dy = (size.height - WatchH * scale) / 2f + WatchH * scale * 0.02f
+            translate(dx, dy) {
+                scale(scale, scale, pivot = Offset.Zero) {
+                    drawDigitalWatch(text, color, resolvedColon)
+                }
             }
         }
     }
