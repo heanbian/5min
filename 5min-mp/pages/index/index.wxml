@@ -4,121 +4,112 @@
  Native navigationBar + WeUI controls; dial remains product canvas.
 -->
 <view class="page page-{{phase}} weui-page">
-  <view class="stage" aria-label="{{stageLabel}}">
-    <view class="dial" bindtap="onDialTap">
-      <canvas
-        wx:if="{{!showRitual}}"
-        type="2d"
-        id="progressCanvas"
-        class="dial-canvas"
-        style="width: {{canvasCss}}px; height: {{canvasCss}}px;"
-      ></canvas>
-      <view
-        wx:else
-        class="dial-placeholder"
-        style="width: {{canvasCss}}px; height: {{canvasCss}}px;"
-      ></view>
-    </view>
-    <view class="cue">
-      <text class="status {{phase === 'done' ? 'status-done' : ''}}">{{statusText}}</text>
-      <text wx:if="{{statsEmpty}}" class="stats">{{statsText}}</text>
-      <view wx:else class="stats stats-row">
-        <text class="stats-label">{{statsLabel}}</text>
-        <text class="stats-sep">·</text>
-        <text class="stats-val">{{statsCountText}}{{statsCountUnit}}</text>
-        <text class="stats-sep">·</text>
-        <text class="stats-val">{{statsMinutesText}}{{statsMinutesUnit}}</text>
+  <!-- φ layout: dial + actions as one centered composition -->
+  <view class="main-panel">
+    <view class="stage" aria-label="{{stageLabel}}">
+      <view class="dial" bindtap="onDialTap">
+        <canvas
+          wx:if="{{!showRitual}}"
+          type="2d"
+          id="progressCanvas"
+          class="dial-canvas"
+          style="width: {{canvasCss}}px; height: {{canvasCss}}px;"
+        ></canvas>
+        <view
+          wx:else
+          class="dial-placeholder"
+          style="width: {{canvasCss}}px; height: {{canvasCss}}px;"
+        ></view>
       </view>
-      <view wx:if="{{streakRecoverVisible}}" class="streak-recover">
-        <text>{{streakRecoverHint}}</text>
-      </view>
-      <view wx:if="{{weekInsightVisible}}" class="week-insight">
-        <text class="week-insight-title">{{weekInsightTitle}}</text>
-        <text class="week-insight-line">{{weekInsightLine}}</text>
-      </view>
-    </view>
-  </view>
-
-  <view class="stage-banners" wx:if="{{showNudgeBanner || showMilestone}}">
-    <view class="inline-banner nudge-banner" wx:if="{{showNudgeBanner}}">
-      <text class="inline-banner-title">{{nudgeBannerTitle}}</text>
-      <text class="inline-banner-body">{{nudgeBannerBody}}</text>
-      <view class="inline-banner-actions">
-        <text class="inline-banner-action" bindtap="onNudgeBannerAction">{{nudgeBannerAction}}</text>
-        <text class="inline-banner-dismiss" bindtap="onNudgeBannerDismiss">{{nudgeBannerDismiss}}</text>
-      </view>
-    </view>
-    <view class="inline-banner milestone-banner" wx:if="{{showMilestone}}">
-      <text class="inline-banner-title">{{milestoneTitle}}</text>
-      <view class="inline-banner-actions">
-        <text class="inline-banner-dismiss" bindtap="onMilestoneDismiss">{{nudgeBannerDismiss}}</text>
-      </view>
-    </view>
-  </view>
-
-  <view class="actions" aria-label="{{actionsLabel}}">
-    <view class="weui-flex controls">
-      <button
-        class="weui-btn weui-btn_primary weui-flex__item"
-        hover-class="weui-btn_active"
-        bindtap="onToggle"
-      >{{primaryLabel}}</button>
-      <button
-        class="weui-btn weui-btn_plain-default weui-flex__item"
-        hover-class="weui-btn_active"
-        bindtap="onReset"
-        disabled="{{!canReset}}"
-      >{{resetLabel}}</button>
-    </view>
-
-    <view class="ignore-wrap" wx:if="{{showIgnore}}">
-      <button
-        class="weui-btn weui-btn_warn"
-        hover-class="weui-btn_active"
-        bindtap="onIgnoreFinish"
-      >{{finishIgnoreLabel}}</button>
-    </view>
-
-    <view class="weui-cells scene-cells">
-      <picker
-        mode="multiSelector"
-        range="{{sceneRange}}"
-        range-key="label"
-        value="{{sceneIndex}}"
-        bindchange="onSceneChange"
-        bindcolumnchange="onSceneColumnChange"
-        disabled="{{running}}"
-      >
-        <view class="weui-cell weui-cell_access {{running ? 'is-disabled' : ''}}">
-          <view class="weui-cell__bd {{scenePlaceholder ? 'is-placeholder' : ''}}">{{sceneTriggerLabel}}</view>
-          <view class="weui-cell__ft"></view>
+      <view class="cue">
+        <text class="status {{phase === 'done' ? 'status-done' : ''}}">{{statusText}}</text>
+        <text wx:if="{{statsEmpty}}" class="stats">{{statsText}}</text>
+        <view wx:else class="stats stats-row">
+          <text class="stats-label">{{statsLabel}}</text>
+          <text class="stats-sep">·</text>
+          <text class="stats-val">{{statsCountText}}{{statsCountUnit}}</text>
+          <text class="stats-sep">·</text>
+          <text class="stats-val">{{statsMinutesText}}{{statsMinutesUnit}}</text>
         </view>
-      </picker>
+        <view wx:if="{{streakRecoverVisible}}" class="streak-recover">
+          <text>{{streakRecoverHint}}</text>
+        </view>
+      </view>
     </view>
 
-    <scroll-view
-      wx:if="{{suggestedChips.length}}"
-      class="suggested-chips"
-      scroll-x
-      enable-flex
-      show-scrollbar="{{false}}"
-    >
-      <view
-        wx:for="{{suggestedChips}}"
-        wx:key="id"
-        class="weui-tag {{item.active ? 'weui-tag_on' : ''}} {{running ? 'weui-tag_disabled' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="onSuggestedChip"
-      >{{item.title}}</view>
-      <view class="suggested-chip-tail"></view>
-    </scroll-view>
-
-    <view class="daily-tip" bindtap="onOpenDailyTip">
-      <view class="daily-tip-head">
-        <text class="daily-tip-label">{{dailyTipLabel}}</text>
-        <text class="daily-tip-more">{{dailyTipMore}}</text>
+    <view class="stage-banners" wx:if="{{showNudgeBanner || showMilestone}}">
+      <view class="inline-banner nudge-banner" wx:if="{{showNudgeBanner}}">
+        <text class="inline-banner-title">{{nudgeBannerTitle}}</text>
+        <text class="inline-banner-body">{{nudgeBannerBody}}</text>
+        <view class="inline-banner-actions">
+          <text class="inline-banner-action" bindtap="onNudgeBannerAction">{{nudgeBannerAction}}</text>
+          <text class="inline-banner-dismiss" bindtap="onNudgeBannerDismiss">{{nudgeBannerDismiss}}</text>
+        </view>
       </view>
-      <text class="daily-tip-title">{{dailyTipTitle}}</text>
+      <view class="inline-banner milestone-banner" wx:if="{{showMilestone}}">
+        <text class="inline-banner-title">{{milestoneTitle}}</text>
+        <view class="inline-banner-actions">
+          <text class="inline-banner-dismiss" bindtap="onMilestoneDismiss">{{nudgeBannerDismiss}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="actions" aria-label="{{actionsLabel}}">
+      <view class="weui-flex controls">
+        <button
+          class="weui-btn weui-btn_primary weui-flex__item"
+          hover-class="weui-btn_active"
+          bindtap="onToggle"
+        >{{primaryLabel}}</button>
+        <button
+          class="weui-btn weui-btn_plain-default weui-flex__item"
+          hover-class="weui-btn_active"
+          bindtap="onReset"
+          disabled="{{!canReset}}"
+        >{{resetLabel}}</button>
+      </view>
+
+      <view class="ignore-wrap" wx:if="{{showIgnore}}">
+        <button
+          class="weui-btn weui-btn_warn"
+          hover-class="weui-btn_active"
+          bindtap="onIgnoreFinish"
+        >{{finishIgnoreLabel}}</button>
+      </view>
+
+      <view class="weui-cells scene-cells">
+        <picker
+          mode="multiSelector"
+          range="{{sceneRange}}"
+          range-key="label"
+          value="{{sceneIndex}}"
+          bindchange="onSceneChange"
+          bindcolumnchange="onSceneColumnChange"
+          disabled="{{running}}"
+        >
+          <view class="weui-cell weui-cell_access {{running ? 'is-disabled' : ''}}">
+            <view class="weui-cell__bd {{scenePlaceholder ? 'is-placeholder' : ''}}">{{sceneTriggerLabel}}</view>
+            <view class="weui-cell__ft"></view>
+          </view>
+        </picker>
+      </view>
+
+      <scroll-view
+        wx:if="{{suggestedChips.length}}"
+        class="suggested-chips"
+        scroll-x
+        enable-flex
+        show-scrollbar="{{false}}"
+      >
+        <view
+          wx:for="{{suggestedChips}}"
+          wx:key="id"
+          class="weui-tag {{item.active ? 'weui-tag_on' : ''}} {{running ? 'weui-tag_disabled' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onSuggestedChip"
+        >{{item.title}}</view>
+        <view class="suggested-chip-tail"></view>
+      </scroll-view>
     </view>
   </view>
 

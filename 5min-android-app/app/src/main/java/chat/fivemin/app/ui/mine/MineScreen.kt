@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -84,14 +85,18 @@ import chat.fivemin.app.data.RetentionFeatures
 import chat.fivemin.app.data.UpdateCheckResult
 import chat.fivemin.app.timer.TimerViewModel
 import chat.fivemin.app.ui.theme.FiveMinColors
+import chat.fivemin.app.ui.knowledge.KnowledgeDetailScreen
+import chat.fivemin.app.ui.knowledge.KnowledgeListScreen
 import chat.fivemin.app.ui.theme.FiveMinDimens
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private enum class MineDialog {
     None, Lang, Sound, CustomScenes, SceneEditor, Feedback, Beian, Storage, StandRitual, AlertProfile,
-    UpdateAvailable, NudgeHour, NudgeDays,
+    UpdateAvailable, NudgeHour, NudgeDays, KnowledgeList, KnowledgeDetail,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,6 +107,7 @@ fun MineScreen(vm: TimerViewModel) {
     val catalog = FiveMinApp.instance.catalog
     val scope = rememberCoroutineScope()
     var dialog by remember { mutableStateOf(MineDialog.None) }
+    var knowledgeSlug by remember { mutableStateOf("") }
     var confirmCloud by remember { mutableStateOf(false) }
     var editingSceneId by remember { mutableStateOf<String?>(null) }
     var editorName by remember { mutableStateOf("") }
@@ -497,6 +503,37 @@ fun MineScreen(vm: TimerViewModel) {
                             },
                         )
                     }
+                }
+            }
+
+            SectionTitle(vm.t("knowledgeSection"))
+            CardBlock {
+                ListItem(
+                    onClick = { dialog = MineDialog.KnowledgeList },
+                    modifier = Modifier.fillMaxWidth(),
+                    supportingContent = {
+                        Text(
+                            text = vm.t("knowledgeHint"),
+                            color = FiveMinColors.muted,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                        )
+                    },
+                    trailingContent = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = FiveMinColors.muted,
+                        )
+                    },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                ) {
+                    Text(
+                        text = vm.t("knowledgeTitle"),
+                        color = FiveMinColors.ink,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
             }
 
@@ -915,6 +952,40 @@ fun MineScreen(vm: TimerViewModel) {
             confirmLabel = vm.t("confirmLabel"),
             onConfirm = { dialog = MineDialog.None },
         )
+        MineDialog.KnowledgeList, MineDialog.KnowledgeDetail -> {
+            Dialog(
+                onDismissRequest = {
+                    dialog = when (dialog) {
+                        MineDialog.KnowledgeDetail -> MineDialog.KnowledgeList
+                        else -> MineDialog.None
+                    }
+                },
+                properties = DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false,
+                ),
+            ) {
+                Surface(modifier = Modifier.fillMaxSize(), color = FiveMinColors.bg) {
+                    when (dialog) {
+                        MineDialog.KnowledgeList -> KnowledgeListScreen(
+                            vm = vm,
+                            onBack = { dialog = MineDialog.None },
+                            onOpenArticle = { slug ->
+                                knowledgeSlug = slug
+                                dialog = MineDialog.KnowledgeDetail
+                            },
+                        )
+                        MineDialog.KnowledgeDetail -> KnowledgeDetailScreen(
+                            vm = vm,
+                            slug = knowledgeSlug,
+                            onBack = { dialog = MineDialog.KnowledgeList },
+                            onOpenRelated = { slug -> knowledgeSlug = slug },
+                        )
+                        else -> Unit
+                    }
+                }
+            }
+        }
         MineDialog.UpdateAvailable -> {
             val latest = pendingUpdate
             MaterialAlert(

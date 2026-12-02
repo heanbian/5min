@@ -1,19 +1,20 @@
 /**
  * Copyright 2026 学记宝 / xuejibao.com
  * Licensed under the Apache License, Version 2.0
- * Curated knowledge tips (habit-only, no medical claims).
+ *
+ * Native knowledge catalog: directory groups → article list.
  */
 
 const { t } = require('../../utils/i18n');
-const retention = require('../../utils/retention');
+const knowledge = require('../../utils/knowledge');
 const privacyGuard = require('../../behaviors/privacyGuard');
 
 Page({
   behaviors: [privacyGuard],
   data: {
-    sectionTitle: '',
+    intro: '',
     habitNote: '',
-    tips: [],
+    groups: [],
   },
 
   onShow() {
@@ -22,9 +23,16 @@ Page({
   },
 
   refresh() {
-    const tips = retention.CURATED_TIPS.map((tip) => ({
-      slug: tip.slug,
-      title: t(tip.titleKey),
+    const groups = knowledge.listGroups().map((group) => ({
+      id: group.id,
+      title: t(group.titleKey),
+      articles: group.slugs
+        .map((slug) => knowledge.getArticle(slug))
+        .filter(Boolean)
+        .map((article) => ({
+          slug: article.slug,
+          title: t(article.titleKey),
+        })),
     }));
     try {
       wx.setNavigationBarTitle({ title: t('knowledgeTitle') });
@@ -32,13 +40,13 @@ Page({
       /* ignore */
     }
     this.setData({
-      sectionTitle: t('knowledgeTitle'),
+      intro: t('knowledgeIntro'),
       habitNote: t('footnote'),
-      tips,
+      groups,
     });
   },
 
-  onOpenTip(e) {
+  onOpenArticle(e) {
     const slug = e.currentTarget.dataset.slug;
     if (!slug) return;
     wx.navigateTo({

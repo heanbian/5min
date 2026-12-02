@@ -74,7 +74,7 @@ struct TimerView: View {
                     if wide {
                         wideContent(dial: dial, size: geo.size)
                     } else {
-                        compactContent(dial: dial)
+                        compactContent(dial: dial, size: geo.size)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -123,7 +123,7 @@ struct TimerView: View {
                 .font(FiveMinFont.ui(13))
                 .foregroundStyle(FiveMinColor.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 12) {
+            HStack(spacing: 16) {
                 Button {
                     model.dismissInAppNudge()
                     if !model.running {
@@ -131,7 +131,7 @@ struct TimerView: View {
                     }
                 } label: {
                     Text(model.t("nudgeBannerAction"))
-                        .font(FiveMinFont.ui(13, weight: .semibold))
+                        .font(FiveMinFont.ui(13, weight: .bold))
                         .foregroundStyle(FiveMinColor.brandStrong)
                 }
                 .buttonStyle(.plain)
@@ -139,7 +139,7 @@ struct TimerView: View {
                     model.dismissInAppNudge()
                 } label: {
                     Text(model.t("nudgeBannerDismiss"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
+                        .font(FiveMinFont.ui(13, weight: .semibold))
                         .foregroundStyle(FiveMinColor.muted)
                 }
                 .buttonStyle(.plain)
@@ -147,8 +147,16 @@ struct TimerView: View {
             .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 2)
-        .padding(.vertical, 4)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: FiveMinDimens.radiusSm, style: .continuous)
+                .fill(FiveMinColor.brandSoft.opacity(0.85))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: FiveMinDimens.radiusSm, style: .continuous)
+                .strokeBorder(FiveMinColor.brand.opacity(0.14), lineWidth: 1)
+        )
         .accessibilityElement(children: .combine)
     }
 
@@ -176,26 +184,41 @@ struct TimerView: View {
             let side = min(size.height * 0.62, size.width * 0.42, 320)
             return max(180, side)
         }
-        let side = min(size.width - FiveMinDimens.padX * 2, size.height * 0.38, FiveMinDimens.dialSize)
+        let phiDial = min(size.width * 0.618, FiveMinDimens.dialSize)
+        let side = min(phiDial, size.width - FiveMinDimens.padX * 2, size.height * 0.42)
         return max(160, side)
     }
 
     // MARK: - Compact (outer display / portrait phone)
 
-    private func compactContent(dial: CGFloat) -> some View {
-        ScrollView {
-            VStack(spacing: FiveMinDimens.sectionGap) {
-                topBar
-                if model.showInAppNudge {
-                    inAppNudgeBanner
-                }
-                stage(dial: dial)
-                actions
+    private func compactContent(dial: CGFloat, size: CGSize) -> some View {
+        /// φ panel ≈ width × 0.618 × φ, matching MP `--action-max` rhythm.
+        let panelWidth = min(size.width * 0.618 * 1.618, 560)
+        let topReserve: CGFloat = model.showInAppNudge ? 148 : 72
+        return VStack(spacing: 0) {
+            topBar
+                .padding(.horizontal, FiveMinDimens.padX)
+                .padding(.top, FiveMinDimens.padY)
+
+            if model.showInAppNudge {
+                inAppNudgeBanner
+                    .padding(.horizontal, FiveMinDimens.padX)
+                    .padding(.top, 10)
             }
-            .padding(.horizontal, FiveMinDimens.padX)
-            .padding(.vertical, FiveMinDimens.padY)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
+
+            // Dial + actions as one composition; short screens center, tall content scrolls.
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 21) {
+                    stage(dial: dial)
+                    actions
+                }
+                .frame(maxWidth: panelWidth)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: max(0, size.height - topReserve), alignment: .center)
+                .padding(.horizontal, FiveMinDimens.padX)
+                .padding(.vertical, 13)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -269,8 +292,27 @@ struct TimerView: View {
 
     private func stage(dial: CGFloat) -> some View {
         let stroke = dial * (8.5 / 120)
-        return VStack(spacing: FiveMinDimens.stageGap) {
+        let dialGlow: Color = {
+            switch model.phase {
+            case .warn: return FiveMinColor.warnSoft
+            case .done: return FiveMinColor.dangerSoft
+            default: return FiveMinColor.brandSoft
+            }
+        }()
+        return VStack(spacing: 13) {
             ZStack {
+                // Soft radial fill — mirrors MP `.dial::before`
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [dialGlow.opacity(0.95), dialGlow.opacity(0)],
+                            center: UnitPoint(x: 0.5, y: 0.42),
+                            startRadius: 0,
+                            endRadius: dial * 0.42
+                        )
+                    )
+                    .frame(width: dial * 0.84, height: dial * 0.84)
+                    .allowsHitTesting(false)
                 Circle()
                     .stroke(FiveMinColor.ring, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
                 Circle()
@@ -307,9 +349,22 @@ struct TimerView: View {
                     .padding(.horizontal, 12)
 
                 statsRow
+
+                if showStreakRecoverHint {
+                    Text(model.t("streakRecoverHint"))
+                        .font(FiveMinFont.ui(12, weight: .medium))
+                        .foregroundStyle(FiveMinColor.brandStrong)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 16)
+                }
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// Match MP: soft recover cue under stats when yesterday counted but today has not.
+    private var showStreakRecoverHint: Bool {
+        RetentionFeatures.canRecoverStreakToday()
     }
 
     /// 统计行分隔点：加粗、品牌色更醒目（· 字重几乎无效，用实心圆点）

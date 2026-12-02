@@ -4,19 +4,28 @@
 -->
 <view class="shell weui-page">
   <scroll-view scroll-y class="body" show-scrollbar="{{false}}">
-    <view class="weui-cells__title">{{sectionTitle}}</view>
-    <view class="weui-cells">
-      <view
-        wx:for="{{tips}}"
-        wx:key="slug"
-        class="weui-cell weui-cell_access {{index < tips.length - 1 ? 'weui-cell_line' : ''}}"
-        data-slug="{{item.slug}}"
-        bindtap="onOpenTip"
-      >
-        <view class="weui-cell__bd">{{item.title}}</view>
-        <view class="weui-cell__ft"></view>
+    <view class="catalog-intro" wx:if="{{intro}}">{{intro}}</view>
+
+    <block wx:for="{{groups}}" wx:key="id">
+      <view class="weui-cells__title">
+        <text>{{item.title}}</text>
+        <text class="group-count" wx:if="{{item.articles.length}}">{{item.articles.length}}</text>
       </view>
-    </view>
+      <view class="weui-cells">
+        <view
+          wx:for="{{item.articles}}"
+          wx:for-item="article"
+          wx:key="slug"
+          class="weui-cell weui-cell_access {{index < item.articles.length - 1 ? 'weui-cell_line' : ''}}"
+          data-slug="{{article.slug}}"
+          bindtap="onOpenArticle"
+        >
+          <view class="weui-cell__bd">{{article.title}}</view>
+          <view class="weui-cell__ft"></view>
+        </view>
+      </view>
+    </block>
+
     <view class="weui-cells__tips">{{habitNote}}</view>
     <view class="weui-safe-bottom"></view>
   </scroll-view>

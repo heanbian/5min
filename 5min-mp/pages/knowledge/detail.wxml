@@ -6,15 +6,37 @@
   <scroll-view scroll-y class="body" show-scrollbar="{{false}}">
     <view class="article">
       <text class="article-title">{{title}}</text>
-      <text class="article-body">{{body}}</text>
+      <text class="article-lede" wx:if="{{lede}}">{{lede}}</text>
+      <block wx:for="{{sections}}" wx:key="heading">
+        <view class="article-section">
+          <text class="article-heading" wx:if="{{item.heading}}">{{item.heading}}</text>
+          <text
+            wx:for="{{item.paragraphs}}"
+            wx:for-item="para"
+            wx:key="*this"
+            class="article-para"
+          >{{para}}</text>
+        </view>
+      </block>
       <text class="article-note">{{habitNote}}</text>
-      <button
-        wx:if="{{fullUrl}}"
-        class="weui-btn weui-btn_default article-full"
-        hover-class="weui-btn_active"
-        bindtap="onOpenFull"
-      >{{fullLabel}}</button>
     </view>
+
+    <view class="related-wrap" wx:if="{{related.length}}">
+      <view class="weui-cells__title">{{relatedTitle}}</view>
+      <view class="weui-cells">
+        <view
+          wx:for="{{related}}"
+          wx:key="slug"
+          class="weui-cell weui-cell_access {{index < related.length - 1 ? 'weui-cell_line' : ''}}"
+          data-slug="{{item.slug}}"
+          bindtap="onOpenRelated"
+        >
+          <view class="weui-cell__bd">{{item.title}}</view>
+          <view class="weui-cell__ft"></view>
+        </view>
+      </view>
+    </view>
+
     <view class="weui-safe-bottom"></view>
   </scroll-view>
 </view>

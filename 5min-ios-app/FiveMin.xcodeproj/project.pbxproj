@@ -16,6 +16,9 @@
 		B10000000000000000000003 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* RootTabView.swift */; };
 		B10000000000000000000004 /* RecordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* RecordsView.swift */; };
 		B10000000000000000000005 /* MineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* MineView.swift */; };
+		B1000000000000000000000C /* KnowledgeCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C /* KnowledgeCatalog.swift */; };
+		B1000000000000000000000D /* KnowledgeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* KnowledgeListView.swift */; };
+		B1000000000000000000000E /* KnowledgeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000E /* KnowledgeDetailView.swift */; };
 		43792D06AA234887BEDE1E43 /* shared in Resources */ = {isa = PBXBuildFile; fileRef = CBB26D8D4A3F4970A417872E /* shared */; };
 		F2A3B4C5D6E7489A0B1C2D3E /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D64789A0B1C2D3 /* Fonts */; };
 		4B2A469DED8F439E8A35DDD6 /* I18n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335D646AD96E42DDBDB9959B /* I18n.swift */; };
@@ -86,6 +89,9 @@
 		A10000000000000000000003 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
 		A10000000000000000000004 /* RecordsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordsView.swift; sourceTree = "<group>"; };
 		A10000000000000000000005 /* MineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MineView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000C /* KnowledgeCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeCatalog.swift; sourceTree = "<group>"; };
+		A1000000000000000000000D /* KnowledgeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeListView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000E /* KnowledgeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeDetailView.swift; sourceTree = "<group>"; };
 		2DB3123630D7407CA4D6CE8D /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		30FFFF9EB0C34F948554807E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		335D646AD96E42DDBDB9959B /* I18n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = I18n.swift; sourceTree = "<group>"; };
@@ -173,9 +179,19 @@
 				611D0ABC6745493D9098E99B /* Timer */,
 				C10000000000000000000001 /* Records */,
 				C10000000000000000000002 /* Mine */,
+				C10000000000000000000004 /* Knowledge */,
 				C10000000000000000000003 /* Root */,
 			);
 			path = Features;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000004 /* Knowledge */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000000D /* KnowledgeListView.swift */,
+				A1000000000000000000000E /* KnowledgeDetailView.swift */,
+			);
+			path = Knowledge;
 			sourceTree = "<group>";
 		};
 		C10000000000000000000001 /* Records */ = {
@@ -224,6 +240,7 @@
 			isa = PBXGroup;
 			children = (
 				8AB465B7139E4F758C77DB68 /* SharedCatalog.swift */,
+				A1000000000000000000000C /* KnowledgeCatalog.swift */,
 				4FC1599ED8C6463BAFDB37F9 /* PrefsStore.swift */,
 				A10000000000000000000008 /* P0Features.swift */,
 				A1000000000000000000000B /* RetentionFeatures.swift */,
@@ -428,6 +445,9 @@
 				B10000000000000000000003 /* RootTabView.swift in Sources */,
 				B10000000000000000000004 /* RecordsView.swift in Sources */,
 				B10000000000000000000005 /* MineView.swift in Sources */,
+				B1000000000000000000000C /* KnowledgeCatalog.swift in Sources */,
+				B1000000000000000000000D /* KnowledgeListView.swift in Sources */,
+				B1000000000000000000000E /* KnowledgeDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

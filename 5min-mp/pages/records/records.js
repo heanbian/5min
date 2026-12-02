@@ -75,6 +75,7 @@ Page({
     streakLabel: '',
     streakText: '',
     weekInsightVisible: false,
+    weekInsightEmpty: true,
     weekInsightTitle: '',
     weekInsightLine: '',
     shareLabel: '',
@@ -168,7 +169,8 @@ Page({
     const streakText =
       streak > 0 ? t('streakDays', { n: streak }) : t('streakNone');
     const week = retention.weekInsight(all);
-    const weekLine = formatWeekInsightLine(week);
+    const weekFilled = formatWeekInsightLine(week);
+    const weekLine = weekFilled || t('weekInsightEmpty');
     try {
       wx.setNavigationBarTitle({ title: t('tabRecords') });
     } catch (e) {
@@ -199,7 +201,8 @@ Page({
       showOvertimeInsight: showInsight,
       streakLabel: t('streakLabel'),
       streakText,
-      weekInsightVisible: !!weekLine,
+      weekInsightVisible: true,
+      weekInsightEmpty: !weekFilled,
       weekInsightTitle: t('weekInsightTitle'),
       weekInsightLine: weekLine,
       shareLabel: t('shareLabel'),

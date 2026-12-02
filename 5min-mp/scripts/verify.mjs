@@ -524,8 +524,6 @@ check('retention prefs + milestones + knowledge pages', () => {
   assert.equal(retention.nextMilestone(7), 14);
   assert.equal(retention.consumeNewMilestone(7), 7);
   assert.equal(retention.consumeNewMilestone(7), null);
-  assert.equal(retention.CURATED_TIPS.length, 5);
-  assert.ok(retention.tipBodyZh('why-5-minutes').length > 10);
   const tip = retention.dailyTipForToday();
   assert.ok(tip && tip.slug && tip.titleKey);
   const payload = retention.retentionPrefsPayload();
@@ -539,10 +537,20 @@ check('retention prefs + milestones + knowledge pages', () => {
   assert.equal(retention.getNudgeEnabled(), false);
   assert.equal(retention.getNudgeHour(), 11);
 
+  const knowledge = require('../utils/knowledge.js');
+  assert.equal(knowledge.listGroups().length, 3);
+  assert.ok(knowledge.listArticles().length >= 12);
+  assert.ok(knowledge.getArticle('why-5-minutes'));
+  assert.ok(knowledge.getArticle('myths'));
+  assert.ok(knowledge.getArticle('when-to-see-doctor'));
+  assert.ok(knowledge.getArticle('why-5-minutes').sections.length > 0);
+  assert.ok(knowledge.relatedSlugs('why-5-minutes').length > 0);
+
   const app = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
   assert.ok(app.pages.includes('pages/knowledge/list'));
   assert.ok(app.pages.includes('pages/knowledge/detail'));
   assert.ok(fs.existsSync(path.join(root, 'utils/retention.js')));
+  assert.ok(fs.existsSync(path.join(root, 'utils/knowledge.js')));
   assert.ok(fs.existsSync(path.join(root, 'pages/knowledge/list.js')));
   assert.ok(fs.existsSync(path.join(root, 'pages/knowledge/detail.js')));
 
@@ -559,15 +567,36 @@ check('retention prefs + milestones + knowledge pages', () => {
   );
   assert.ok(mineWxml.includes('onToggleNudge'));
   assert.ok(mineWxml.includes('onOpenKnowledge'));
+  assert.ok(mineWxml.includes('knowledgeSection'));
   assert.ok(mineWxml.includes('onRequestSubscribe'));
 
   const indexWxml = fs.readFileSync(
     path.join(root, 'pages/index/index.wxml'),
     'utf8',
   );
-  assert.ok(indexWxml.includes('daily-tip'));
+  assert.ok(!indexWxml.includes('daily-tip'));
+  assert.ok(!indexWxml.includes('week-insight'));
   assert.ok(indexWxml.includes('nudge-banner'));
   assert.ok(indexWxml.includes('milestone-banner'));
+
+  const knowledgeListJs = fs.readFileSync(
+    path.join(root, 'pages/knowledge/list.js'),
+    'utf8',
+  );
+  assert.ok(knowledgeListJs.includes("require('../../utils/knowledge')"));
+  const knowledgeDetailJs = fs.readFileSync(
+    path.join(root, 'pages/knowledge/detail.js'),
+    'utf8',
+  );
+  assert.ok(knowledgeDetailJs.includes("require('../../utils/knowledge')"));
+  assert.ok(!knowledgeDetailJs.includes('openHttps'));
+  assert.ok(!knowledgeDetailJs.includes('5min.chat/knowledge'));
+  const knowledgeDetailWxml = fs.readFileSync(
+    path.join(root, 'pages/knowledge/detail.wxml'),
+    'utf8',
+  );
+  assert.ok(!knowledgeDetailWxml.includes('onOpenFull'));
+  assert.ok(knowledgeDetailWxml.includes('article-section'));
 
   const recordsJs = fs.readFileSync(
     path.join(root, 'pages/records/records.js'),
@@ -575,6 +604,44 @@ check('retention prefs + milestones + knowledge pages', () => {
   );
   assert.ok(recordsJs.includes('imageUrl'));
   assert.ok(recordsJs.includes('milestoneToast'));
+  assert.ok(recordsJs.includes('weekInsightEmpty'));
+  assert.ok(recordsJs.includes('weekInsightVisible: true'));
+
+  const recordsWxml = fs.readFileSync(
+    path.join(root, 'pages/records/records.wxml'),
+    'utf8',
+  );
+  assert.ok(recordsWxml.includes('insight-card'));
+  assert.ok(recordsWxml.includes('weekInsightTitle'));
+  assert.ok(recordsWxml.includes('weekInsightLine'));
+
+  const mineWxmlPolish = fs.readFileSync(
+    path.join(root, 'pages/mine/mine.wxml'),
+    'utf8',
+  );
+  assert.ok(mineWxmlPolish.includes('knowledge-entry'));
+
+  const knowledgeDetailWxss = fs.readFileSync(
+    path.join(root, 'pages/knowledge/detail.wxss'),
+    'utf8',
+  );
+  assert.ok(knowledgeDetailWxss.includes('article-heading'));
+  assert.ok(knowledgeDetailWxss.includes('border-left'));
+
+  for (const key of [
+    'knowledgeSection',
+    'knowledgeHint',
+    'knowledgeIntro',
+    'knowledgeRelated',
+    'knowledgeGroupUnderstand',
+    'knowledgeGroupSkills',
+    'knowledgeGroupBoundary',
+    'tipMyths',
+    'tipDoctor',
+  ]) {
+    assert.ok(zhCN[key], `zh_CN missing ${key}`);
+    assert.ok(en[key], `en missing ${key}`);
+  }
 });
 
 if (failed) {

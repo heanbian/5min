@@ -1,15 +1,26 @@
 /**
  * Copyright 2026 学记宝 / xuejibao.com
  * Licensed under the Apache License, Version 2.0
- * WeChat gray canvas + WeUI controls; dial is the only custom visual.
+ *
+ * 数学之美：φ≈1.618 构图。计时与操作合成一块居中主面板；
+ * 表盘边长 ≈ 屏宽×0.618；间距取斐波那契近似 13 / 21 / 34。
  */
 
 .page {
+  --phi: 1.618;
+  --space-xs: 13rpx;
+  --space-sm: 21rpx;
+  --space-md: 34rpx;
+  --dial-size: 61.8vw;
+  --action-max: 686rpx; /* ≈ 750 × 0.618 × φ */
+
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 24rpx 0 calc(28rpx + env(safe-area-inset-bottom));
+  padding: var(--space-sm) 0 calc(var(--space-md) + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
   background: var(--bg);
   transition: background-color 0.28s ease;
 }
@@ -43,24 +54,69 @@
   font-weight: 600;
 }
 
+.main-panel {
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 0;
+}
+
 .stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24rpx;
-  margin: 12rpx 0 32rpx;
+  gap: var(--space-sm);
+  width: 100%;
   padding: 0 var(--pad-x);
+  flex-shrink: 0;
 }
 
 .dial {
   position: relative;
-  width: 520rpx;
-  height: 520rpx;
-  max-width: 78vw;
-  max-height: 78vw;
+  width: var(--dial-size);
+  max-width: 464rpx; /* 750 × 0.618 */
+  aspect-ratio: 1;
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
+  isolation: isolate;
+}
+
+.dial::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  top: 8%;
+  right: 8%;
+  bottom: 8%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(234, 255, 240, 0.95) 0%,
+    transparent 72%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+.page-warn .dial::before {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 246, 232, 0.95) 0%,
+    transparent 72%
+  );
+}
+
+.page-done .dial::before {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 239, 237, 0.95) 0%,
+    transparent 72%
+  );
 }
 
 .dial-placeholder {
@@ -68,18 +124,22 @@
   border: 16rpx solid var(--brand-track);
   box-sizing: border-box;
   background: transparent;
+  position: relative;
+  z-index: 1;
 }
 
 .dial-canvas {
   width: 100%;
   height: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .cue {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10rpx;
+  gap: var(--space-xs);
   width: 100%;
 }
 
@@ -119,19 +179,25 @@
 }
 
 .actions {
+  width: 100%;
+  max-width: var(--action-max);
+  align-self: center;
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+  padding: 0 var(--pad-x);
+  box-sizing: border-box;
 }
 
 .controls {
-  gap: 16rpx;
-  width: auto;
-  padding: 0 var(--pad-x);
+  gap: var(--space-xs);
+  width: 100%;
+  padding: 0;
 }
 
 .scene-cells {
-  margin: 0 var(--pad-x);
+  margin: 0;
   border-radius: var(--radius);
   overflow: hidden;
 }
@@ -150,19 +216,19 @@
 }
 
 .ignore-wrap {
-  padding: 0 var(--pad-x);
+  padding: 0;
 }
 
 .suggested-chips {
   width: 100%;
   white-space: nowrap;
-  padding: 4rpx var(--pad-x) 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
 .suggested-chip-tail {
   display: inline-block;
-  width: 24rpx;
+  width: var(--space-md);
   height: 1rpx;
   vertical-align: middle;
 }
@@ -207,7 +273,7 @@
 }
 
 .streak-recover {
-  margin-top: 4rpx;
+  margin-top: 2rpx;
   font-size: 24rpx;
   color: var(--brand-strong, #06ad56);
   text-align: center;
@@ -215,46 +281,31 @@
   max-width: 92%;
 }
 
-.week-insight {
-  margin-top: 6rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4rpx;
-  max-width: 92%;
-}
-
-.week-insight-title {
-  font-size: 22rpx;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.week-insight-line {
-  font-size: 24rpx;
-  color: var(--ink);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
 .stage-banners {
   width: 100%;
-  padding: 0 var(--pad-x) 16rpx;
+  max-width: var(--action-max);
+  padding: 0 var(--pad-x);
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
+  gap: var(--space-xs);
   box-sizing: border-box;
+  flex-shrink: 0;
+  align-self: center;
 }
 
 .inline-banner {
-  padding: 20rpx 24rpx;
-  background: var(--brand-soft);
-  border: 1px solid var(--line);
+  padding: var(--space-sm) 26rpx;
+  background: #f3faf6;
+  border: 1px solid rgba(7, 193, 96, 0.14);
   border-radius: var(--radius);
   display: flex;
   flex-direction: column;
   gap: 8rpx;
+}
+
+.milestone-banner {
+  background: #fff8ef;
+  border-color: rgba(201, 134, 45, 0.18);
 }
 
 .inline-banner-title {
@@ -273,8 +324,8 @@
 .inline-banner-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 24rpx;
-  margin-top: 4rpx;
+  gap: var(--space-md);
+  margin-top: 2rpx;
 }
 
 .inline-banner-action {
@@ -287,41 +338,4 @@
   font-size: 26rpx;
   font-weight: 600;
   color: var(--muted);
-}
-
-.daily-tip {
-  margin: 8rpx var(--pad-x) 0;
-  padding: 20rpx 24rpx;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-
-.daily-tip-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16rpx;
-}
-
-.daily-tip-label {
-  font-size: 22rpx;
-  font-weight: 600;
-  color: var(--brand-strong);
-}
-
-.daily-tip-more {
-  font-size: 22rpx;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.daily-tip-title {
-  font-size: 26rpx;
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.4;
 }

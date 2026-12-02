@@ -346,18 +346,23 @@
     transform:rotate(-90deg);
     z-index:1;
   }
-  .track{fill:none;stroke:var(--ring);stroke-width:8}
+  .track{
+    fill:none;
+    stroke:var(--ring);
+    stroke-width:7.5;
+    stroke-linecap:round;
+  }
   .progress{
     fill:none;
     stroke:var(--safe);
-    stroke-width:8.5;
+    stroke-width:8.25;
     stroke-linecap:round;
-    transition:stroke .35s ease;
-    filter:drop-shadow(0 1px 0 color-mix(in srgb, var(--safe) 22%, transparent));
+    transition:stroke .35s ease, filter .35s ease;
+    filter:drop-shadow(0 1px 1px color-mix(in srgb, var(--safe) 18%, transparent));
   }
   @keyframes dial-pulse{
     0%,100%{transform:scale(1);opacity:1}
-    50%{transform:scale(1.018);opacity:0.92}
+    50%{transform:scale(1.014);opacity:0.94}
   }
   body.warn .dial,
   body.danger .dial{
@@ -390,8 +395,14 @@
   .time.is-running .watch-colon{
     animation:colon-blink 1s steps(1, end) infinite;
   }
-  .progress.is-warn{stroke:var(--warn)}
-  .progress.is-danger{stroke:var(--danger)}
+  .progress.is-warn{
+    stroke:var(--warn);
+    filter:drop-shadow(0 1px 1px color-mix(in srgb, var(--warn) 20%, transparent));
+  }
+  .progress.is-danger{
+    stroke:var(--danger);
+    filter:drop-shadow(0 1px 1px color-mix(in srgb, var(--danger) 18%, transparent));
+  }
   .progress.is-safe{stroke:var(--safe)}
 
   /* 状态区：无卡片，居中短文案 + 一行统计 */

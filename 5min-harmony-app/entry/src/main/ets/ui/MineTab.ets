@@ -31,6 +31,7 @@ import {
   cancelHabitNudge
 } from '../notify/FinishNotifier';
 import { i18n } from '@kit.LocalizationKit';
+import { router } from '@kit.ArkUI';
 
 const NUDGE_DAY_IDS: string[] = [NUDGE_DAYS_EVERYDAY, NUDGE_DAYS_WEEKDAYS, NUDGE_DAYS_WEEKENDS];
 const NUDGE_HOUR_IDS: number[] = [
@@ -698,6 +699,10 @@ export struct MineTab {
       this.getUIContext().getPromptAction().showToast({ message: this.t('customApplied'), duration: 2000 });
     } catch (_) {
     }
+  }
+
+  openKnowledge(): void {
+    router.pushUrl({ url: 'ui/KnowledgeList' });
   }
 
   openFeedback(): void {
@@ -1390,6 +1395,57 @@ export struct MineTab {
                 .borderRadius(FiveMinDimens.radiusCard)
                 .margin({ top: 8 })
                 .clip(true)
+              }
+              .width('100%')
+
+              Column({ space: 8 }) {
+                Text(this.t('knowledgeSection'))
+                  .fontSize(13)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.muted'))
+                  .width('100%')
+                  .padding({ left: 4 })
+
+                Column({ space: 0 }) {
+                  Row({ space: 8 }) {
+                    Column({ space: 4 }) {
+                      Text(this.t('knowledgeTitle'))
+                        .fontSize(15)
+                        .fontColor($r('app.color.ink'))
+                        .width('100%')
+                      Text(this.t('knowledgeHint'))
+                        .fontSize(12)
+                        .fontColor($r('app.color.muted'))
+                        .width('100%')
+                        .lineHeight(18)
+                    }
+                    .layoutWeight(1)
+                    .alignItems(HorizontalAlign.Start)
+                    SymbolGlyph($r('sys.symbol.chevron_right'))
+                      .fontSize(16)
+                      .fontColor([$r('app.color.muted')])
+                      .flexShrink(0)
+                  }
+                  .width('100%')
+                  .padding({
+                    left: FiveMinDimens.padBody,
+                    right: FiveMinDimens.padBody,
+                    top: 14,
+                    bottom: 14
+                  })
+                  .onClick(() => this.openKnowledge())
+                }
+                .width('100%')
+                .backgroundColor(HarmonyChrome.cardSurface)
+                .border({ width: 1, color: FiveMinDimens.cardBorder })
+                .borderRadius(FiveMinDimens.radiusCard)
+                .clip(true)
+                .shadow({
+                  radius: 8,
+                  color: 'rgba(31, 42, 36, 0.04)',
+                  offsetX: 0,
+                  offsetY: 2
+                })
               }
               .width('100%')
 

@@ -3,6 +3,7 @@
  * Export scenes + locales for Android / Harmony / iOS / WeChat mini program.
  */
 import { writeFileSync, mkdirSync, cpSync, existsSync, readFileSync } from 'fs';
+import { createRequire } from 'module';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { LOCALE_CODES } from '../public/js/i18n/locales.js';
@@ -11,9 +12,22 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const packsDir = join(root, 'public', 'js', 'i18n', 'packs');
 const exportDir = join(root, 'shared-export');
 const scenesPath = join(exportDir, 'scenes.json');
+const knowledgeCatalogPath = join(exportDir, 'knowledge-catalog.json');
+const mpKnowledgeJs = join(root, '..', '5min-mp', 'utils', 'knowledge.js');
 if (!existsSync(scenesPath)) {
   console.error('missing shared-export/scenes.json');
   process.exit(1);
+}
+
+/** Refresh catalog from 5min-mp/utils/knowledge.js when present. */
+if (existsSync(mpKnowledgeJs)) {
+  const require = createRequire(import.meta.url);
+  const knowledge = require(mpKnowledgeJs);
+  writeFileSync(
+    knowledgeCatalogPath,
+    `${JSON.stringify({ groups: knowledge.GROUPS, articles: knowledge.ARTICLES }, null, 2)}\n`,
+  );
+  console.log('wrote', knowledgeCatalogPath);
 }
 
 const LOCALES = Object.create(null);
@@ -72,6 +86,9 @@ for (const t of targets) {
   mkdirSync(join(t, 'locales'), { recursive: true });
   cpSync(scenesPath, join(t, 'scenes.json'));
   cpSync(profilesPath, join(t, 'locale-scene-profiles.json'));
+  if (existsSync(knowledgeCatalogPath)) {
+    cpSync(knowledgeCatalogPath, join(t, 'knowledge-catalog.json'));
+  }
   for (const code of LOCALE_CODES) {
     writeFileSync(join(t, 'locales', `${code}.json`), localeJsonWithBeian(code, BEIAN_ICP_NATIVE));
   }
@@ -84,6 +101,9 @@ if (existsSync(dirname(mpShared))) {
   mkdirSync(join(mpShared, 'locales'), { recursive: true });
   cpSync(scenesPath, join(mpShared, 'scenes.json'));
   cpSync(profilesPath, join(mpShared, 'locale-scene-profiles.json'));
+  if (existsSync(knowledgeCatalogPath)) {
+    cpSync(knowledgeCatalogPath, join(mpShared, 'knowledge-catalog.json'));
+  }
   for (const code of LOCALE_CODES) {
     writeFileSync(
       join(mpShared, 'locales', `${code}.json`),

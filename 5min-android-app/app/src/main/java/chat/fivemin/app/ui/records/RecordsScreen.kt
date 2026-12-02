@@ -263,7 +263,8 @@ fun RecordsScreen(vm: TimerViewModel) {
                     }
                 }
 
-                if (week.thisCount > 0 || week.lastCount > 0) {
+                val weekFilled = week.thisCount > 0 || week.lastCount > 0
+                val weekInsightLine = if (weekFilled) {
                     val base = vm.t(
                         "weekInsightLine",
                         mapOf(
@@ -283,21 +284,35 @@ fun RecordsScreen(vm: TimerViewModel) {
                         week.lastCount > 0 -> " · " + vm.t("weekInsightFlat")
                         else -> ""
                     }
+                    base + delta
+                } else {
+                    vm.t("weekInsightEmpty")
+                }
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(FiveMinDimens.radiusCard),
+                    colors = CardDefaults.cardColors(
+                        containerColor = FiveMinColors.brandSoft.copy(alpha = 0.72f),
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        FiveMinColors.brand.copy(alpha = 0.16f),
+                    ),
+                ) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.padding(FiveMinDimens.padBody),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
                             text = vm.t("weekInsightTitle"),
-                            color = FiveMinColors.muted,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
+                            color = FiveMinColors.ink,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = base + delta,
-                            color = FiveMinColors.ink,
+                            text = weekInsightLine,
+                            color = if (weekFilled) FiveMinColors.ink else FiveMinColors.muted,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                         )

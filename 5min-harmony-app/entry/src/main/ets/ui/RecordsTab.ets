@@ -59,7 +59,8 @@ export struct RecordsTab {
   @State streakMilestoneLine: string = '';
   @State weekInsightTitle: string = '';
   @State weekInsightLine: string = '';
-  @State showWeekInsight: boolean = false;
+  @State showWeekInsight: boolean = true;
+  @State weekInsightEmpty: boolean = false;
 
   private catalog: SharedCatalog = new SharedCatalog();
   private prefs: PrefsStore = new PrefsStore();
@@ -169,14 +170,14 @@ export struct RecordsTab {
     }
 
     const week: WeekInsight = weekInsight(list);
-    if (week.thisCount <= 0 && week.lastCount <= 0) {
-      this.showWeekInsight = false;
-      this.weekInsightTitle = '';
-      this.weekInsightLine = '';
-      return;
-    }
     this.showWeekInsight = true;
     this.weekInsightTitle = this.t('weekInsightTitle');
+    if (week.thisCount <= 0 && week.lastCount <= 0) {
+      this.weekInsightEmpty = true;
+      this.weekInsightLine = this.t('weekInsightEmpty');
+      return;
+    }
+    this.weekInsightEmpty = false;
     const lineVars: Record<string, string> = {};
     lineVars['this'] = `${week.thisCount}`;
     lineVars['last'] = `${week.lastCount}`;
@@ -537,16 +538,16 @@ export struct RecordsTab {
               if (this.showWeekInsight) {
                 Column({ space: 8 }) {
                   Text(this.weekInsightTitle)
-                    .fontSize(15)
-                    .fontFamily(FiveMinFont.semiBold)
+                    .fontSize(12)
+                    .fontFamily(FiveMinFont.medium)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.ink'))
+                    .fontColor($r('app.color.muted'))
                     .width('100%')
                   Text(this.weekInsightLine)
                     .fontSize(14)
                     .fontFamily(FiveMinFont.medium)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.ink'))
+                    .fontWeight(this.weekInsightEmpty ? FontWeight.Regular : FontWeight.Medium)
+                    .fontColor(this.weekInsightEmpty ? $r('app.color.muted') : $r('app.color.ink'))
                     .width('100%')
                     .lineHeight(20)
                 }

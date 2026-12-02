@@ -1851,87 +1851,88 @@ struct Index {
           .borderRadius(FiveMinDimens.radiusCard)
         }
 
-        Column({ space: FiveMinDimens.stageGap }) {
-          Stack({ alignContent: Alignment.Center }) {
-            DialRing({
-              progress: this.progress,
-              ringColor: this.ringColor,
-              syncKey: this.dialKey
-            })
-              .width(FiveMinDimens.dialSize)
-              .height(FiveMinDimens.dialSize)
-            DigitalWatchTime({
-              text: this.clock,
-              color: this.timeColor,
-              blinking: this.running || this.inOvertime
-            })
-              .width(FiveMinDimens.dialTimeW)
-              .height(FiveMinDimens.dialTimeH)
-          }
-          .width(FiveMinDimens.dialSize)
-          .height(FiveMinDimens.dialSize)
-          .alignSelf(ItemAlign.Center)
-          .onClick(() => {
-            if (this.state.finished) {
-              this.realert();
+        Column({ space: FiveMinDimens.sectionGap }) {
+          Column({ space: FiveMinDimens.stageGap }) {
+            Stack({ alignContent: Alignment.Center }) {
+              DialRing({
+                progress: this.progress,
+                ringColor: this.ringColor,
+                syncKey: this.dialKey
+              })
+                .width('100%')
+                .height('100%')
+              DigitalWatchTime({
+                text: this.clock,
+                color: this.timeColor,
+                blinking: this.running || this.inOvertime
+              })
+                .width(FiveMinDimens.dialTimeW)
+                .height(FiveMinDimens.dialTimeH)
             }
-          })
+            .width(FiveMinDimens.dialWidthPct)
+            .aspectRatio(1)
+            .constraintSize({ maxWidth: FiveMinDimens.dialSize, maxHeight: FiveMinDimens.dialSize })
+            .alignSelf(ItemAlign.Center)
+            .onClick(() => {
+              if (this.state.finished) {
+                this.realert();
+              }
+            })
 
-          Column({ space: 6 }) {
-            Text(this.status)
-              .fontSize(14)
-              .fontFamily(FiveMinFont.medium)
-              .fontWeight(this.state.phase === 'done' ? FontWeight.Medium : FontWeight.Regular)
-              .fontColor(this.statusColor)
-              .textAlign(TextAlign.Center)
-              .lineHeight(21)
-              .width('90%')
-            if (this.statsEmpty) {
-              Text(this.statsText)
-                .fontSize(12)
+            Column({ space: 6 }) {
+              Text(this.status)
+                .fontSize(14)
                 .fontFamily(FiveMinFont.medium)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.muted'))
+                .fontWeight(this.state.phase === 'done' ? FontWeight.Medium : FontWeight.Regular)
+                .fontColor(this.statusColor)
                 .textAlign(TextAlign.Center)
-            } else {
-              Row({ space: 6 }) {
-                Text(this.t('dailyStatsLabel'))
+                .lineHeight(21)
+                .width('90%')
+              if (this.statsEmpty) {
+                Text(this.statsText)
                   .fontSize(12)
                   .fontFamily(FiveMinFont.medium)
                   .fontWeight(FontWeight.Medium)
                   .fontColor($r('app.color.muted'))
-                // 实心圆分隔点：加粗、品牌色更醒目
-                Row()
-                  .width(4.5)
-                  .height(4.5)
-                  .borderRadius(50)
-                  .backgroundColor($r('app.color.brand_strong'))
-                Text(`${this.state.statsCount}${this.t('dailyStatsCountUnit')}`)
-                  .fontSize(12)
-                  .fontFamily(FiveMinFont.semiBold)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.ink'))
-                Row()
-                  .width(4.5)
-                  .height(4.5)
-                  .borderRadius(50)
-                  .backgroundColor($r('app.color.brand_strong'))
-                Text(`${this.statsMinutesText}${this.t('dailyStatsMinutesUnit')}`)
-                  .fontSize(12)
-                  .fontFamily(FiveMinFont.semiBold)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.ink'))
+                  .textAlign(TextAlign.Center)
+              } else {
+                Row({ space: 6 }) {
+                  Text(this.t('dailyStatsLabel'))
+                    .fontSize(12)
+                    .fontFamily(FiveMinFont.medium)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor($r('app.color.muted'))
+                  Row()
+                    .width(4.5)
+                    .height(4.5)
+                    .borderRadius(50)
+                    .backgroundColor($r('app.color.brand_strong'))
+                  Text(`${this.state.statsCount}${this.t('dailyStatsCountUnit')}`)
+                    .fontSize(12)
+                    .fontFamily(FiveMinFont.semiBold)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor($r('app.color.ink'))
+                  Row()
+                    .width(4.5)
+                    .height(4.5)
+                    .borderRadius(50)
+                    .backgroundColor($r('app.color.brand_strong'))
+                  Text(`${this.statsMinutesText}${this.t('dailyStatsMinutesUnit')}`)
+                    .fontSize(12)
+                    .fontFamily(FiveMinFont.semiBold)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor($r('app.color.ink'))
+                }
               }
             }
+            .width('100%')
+            .alignItems(HorizontalAlign.Center)
           }
           .width('100%')
           .alignItems(HorizontalAlign.Center)
-        }
-        .width('100%')
-        .alignItems(HorizontalAlign.Center)
 
-        Column({ space: FiveMinDimens.controlGap }) {
-          Row({ space: FiveMinDimens.controlGap }) {
+          Column({ space: FiveMinDimens.controlGap }) {
+            Row({ space: FiveMinDimens.controlGap }) {
             Button(this.startLabel)
               .type(ButtonType.Normal)
               .layoutWeight(1)
@@ -2085,6 +2086,9 @@ struct Index {
           }
         }
         .width('100%')
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Center)
       }
       .width('100%')
       .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.padY, bottom: FiveMinDimens.padBody })

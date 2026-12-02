@@ -34,30 +34,6 @@ export class WeekInsight {
   delta: number = 0;
 }
 
-export class DailyTip {
-  slug: string = '';
-  titleKey: string = '';
-
-  constructor(slug: string, titleKey: string) {
-    this.slug = slug;
-    this.titleKey = titleKey;
-  }
-}
-
-/** Knowledge tips for homepage rotation. */
-export const DAILY_TIPS: DailyTip[] = [
-  new DailyTip('why-5-minutes', 'tipWhy5'),
-  new DailyTip('phone-and-time', 'tipPhoneTime'),
-  new DailyTip('stand-up-habit', 'tipStandUp'),
-  new DailyTip('start-timer-first', 'tipStartFirst'),
-  new DailyTip('phone-aside', 'tipPhoneAside'),
-  new DailyTip('short-scene-practice', 'tipShortScene'),
-  new DailyTip('handwash-as-end', 'tipHandwash'),
-  new DailyTip('choose-reminder', 'tipReminder'),
-  new DailyTip('watch-the-trend', 'tipTrend'),
-  new DailyTip('scene-beyond-toilet', 'tipBeyond')
-];
-
 export function normalizeNudgeDays(mode: string): string {
   if (mode === NUDGE_DAYS_WEEKDAYS || mode === NUDGE_DAYS_WEEKENDS) {
     return mode;
@@ -159,14 +135,6 @@ export function weekInsight(list: HistoryItem[]): WeekInsight {
   }
   out.delta = out.thisCount - out.lastCount;
   return out;
-}
-
-export function dailyTipForToday(nowMs?: number): DailyTip {
-  const d = new Date(nowMs !== undefined ? nowMs : Date.now());
-  const start = new Date(d.getFullYear(), 0, 0);
-  const day = Math.floor((d.getTime() - start.getTime()) / 86_400_000);
-  const tip = DAILY_TIPS[day % DAILY_TIPS.length];
-  return tip ? tip : DAILY_TIPS[0];
 }
 
 /** Whether today is a nudge day given mode (JS getDay: 0=Sun). */

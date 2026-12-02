@@ -212,6 +212,39 @@ struct MineView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        KnowledgeListView()
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(model.t("knowledgeTitle"))
+                                .font(FiveMinFont.ui(16, weight: .semibold))
+                                .foregroundStyle(FiveMinColor.ink)
+                            Text(model.t("knowledgeHint"))
+                                .font(FiveMinFont.ui(12))
+                                .foregroundStyle(FiveMinColor.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 4)
+                    }
+                    .listRowBackground(
+                        LinearGradient(
+                            colors: [
+                                FiveMinColor.brandSoft.opacity(0.55),
+                                FiveMinColor.surface,
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                } header: {
+                    Text(model.t("knowledgeSection"))
+                        .font(FiveMinFont.ui(13, weight: .medium))
+                        .foregroundStyle(FiveMinColor.muted)
+                        .textCase(nil)
+                }
+
+                Section {
                     linkRow(model.t("privacyLink")) {
                         openTrusted("https://5min.chat/privacy.html")
                     }

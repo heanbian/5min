@@ -38,3 +38,28 @@
 .body > .weui-cells__title:first-child {
   padding-top: 24rpx;
 }
+
+.knowledge-cells {
+  overflow: hidden;
+}
+
+.knowledge-entry {
+  min-height: 120rpx;
+  background: linear-gradient(180deg, #f7fcf8 0%, #ffffff 72%);
+}
+
+.knowledge-entry-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--ink, #191919);
+  line-height: 1.35;
+}
+
+.knowledge-entry .weui-cell__desc {
+  margin-top: 6rpx;
+  color: #8a8a8a;
+}
+
+.knowledge-entry:active {
+  background: #f3faf6;
+}

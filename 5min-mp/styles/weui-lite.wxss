@@ -22,7 +22,7 @@
 
 .weui-cells__tips {
   margin: 0;
-  padding: 12rpx 32rpx 0;
+  padding: 12rpx 32rpx 8rpx;
   font-size: 24rpx;
   color: #888;
   line-height: 1.45;
@@ -321,14 +321,15 @@ button.weui-btn,
   align-items: center;
   justify-content: center;
   height: 56rpx;
-  padding: 0 22rpx;
+  padding: 0 24rpx;
   margin-right: 12rpx;
   font-size: 24rpx;
+  font-weight: 500;
   line-height: 1;
   color: var(--brand, #07c160);
   background: var(--brand-soft, #eafff0);
   border-radius: var(--radius-sm, 8rpx);
-  border: 1px solid transparent;
+  border: 1px solid rgba(7, 193, 96, 0.08);
   box-sizing: border-box;
   flex-shrink: 0;
   vertical-align: middle;
@@ -337,6 +338,8 @@ button.weui-btn,
 .weui-tag_on {
   color: #fff;
   background: var(--brand, #07c160);
+  border-color: transparent;
+  font-weight: 600;
 }
 
 .weui-tag_disabled {

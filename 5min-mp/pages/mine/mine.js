@@ -173,7 +173,9 @@ Page({
     nudgeHint: '',
     subscribeNudgeTitle: '',
     subscribeAuthLabel: '',
+    knowledgeSection: '',
     knowledgeTitle: '',
+    knowledgeHint: '',
   },
 
   onLoad() {
@@ -377,7 +379,9 @@ Page({
       nudgeHint: t('nudgeHint'),
       subscribeNudgeTitle: t('subscribeNudgeTitle'),
       subscribeAuthLabel: subscribeAuthLabelOf(),
+      knowledgeSection: t('knowledgeSection'),
       knowledgeTitle: t('knowledgeTitle'),
+      knowledgeHint: t('knowledgeHint'),
     });
     if (prefs.getStorageMode() !== 'cloud') {
       this.setData({ backupCode: '' });

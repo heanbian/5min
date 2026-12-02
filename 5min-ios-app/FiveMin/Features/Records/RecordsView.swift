@@ -56,19 +56,36 @@ struct RecordsView: View {
                     streakFooter
                 }
 
-                if weekInsight.thisCount > 0 || weekInsight.lastCount > 0 {
-                    Section {
-                        weekInsightContent
-                    } header: {
-                        sectionHeader(model.t("weekInsightTitle"))
+                // Separate sections so insetGrouped applies the same continuous corners as stats/history.
+                Section {
+                    insightBody {
+                        insightKicker(model.t("weekInsightTitle"))
+                        Text(weekInsightLineText)
+                            .font(FiveMinFont.ui(15, weight: weekInsightHasData ? .semibold : .medium))
+                            .foregroundStyle(weekInsightHasData ? FiveMinColor.ink : FiveMinColor.muted)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                    .listRowBackground(insightFill(tone: .brand, isEmpty: !weekInsightHasData))
+                    .listRowSeparator(.hidden)
                 }
 
                 if P0Features.getShowOvertimeInsight() {
                     Section {
-                        overtimeInsightContent
-                    } header: {
-                        sectionHeader(model.t("overtimeInsightTitle"))
+                        insightBody {
+                            insightKicker(model.t("overtimeInsightTitle"))
+                            Text(overtimeLineText)
+                                .font(FiveMinFont.ui(15, weight: overtimeStats.count > 0 ? .semibold : .medium))
+                                .foregroundStyle(overtimeStats.count > 0 ? FiveMinColor.ink : FiveMinColor.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(overtimeNoteText)
+                                .font(FiveMinFont.ui(13))
+                                .foregroundStyle(FiveMinColor.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        .listRowBackground(insightFill(tone: .warn, isEmpty: overtimeStats.count <= 0))
+                        .listRowSeparator(.hidden)
                     }
                 }
 
@@ -234,7 +251,12 @@ struct RecordsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var weekInsightContent: some View {
+    private var weekInsightHasData: Bool {
+        weekInsight.thisCount > 0 || weekInsight.lastCount > 0
+    }
+
+    private var weekInsightLineText: String {
+        guard weekInsightHasData else { return model.t("weekInsightEmpty") }
         let base = model.t("weekInsightLine", [
             "this": "\(weekInsight.thisCount)",
             "last": "\(weekInsight.lastCount)",
@@ -249,37 +271,55 @@ struct RecordsView: View {
         } else {
             delta = ""
         }
-        return Text(base + delta)
-            .font(FiveMinFont.ui(15))
-            .foregroundStyle(FiveMinColor.ink)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 2)
+        return base + delta
     }
 
-    private var overtimeInsightContent: some View {
-        let stats = P0Features.readOvertimeStats()
-        let line: String
+    private var overtimeStats: P0Features.OvertimeStats {
+        P0Features.readOvertimeStats()
+    }
+
+    private var overtimeLineText: String {
+        let stats = overtimeStats
         if stats.count > 0 {
-            line = model.t("overtimeInsightLine", [
+            return model.t("overtimeInsightLine", [
                 "count": "\(stats.count)",
                 "mins": "\(P0Features.insightMinutes(stats.ms))",
             ])
-        } else {
-            line = model.t("overtimeInsightEmpty")
         }
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(line)
-                .font(FiveMinFont.ui(15))
-                .foregroundStyle(FiveMinColor.ink)
-            Text(model.t("overtimeInsightHint"))
-                .font(FiveMinFont.ui(13))
-                .foregroundStyle(FiveMinColor.muted)
-            Text(model.t("overtimeInsightTip"))
-                .font(FiveMinFont.ui(13))
-                .foregroundStyle(FiveMinColor.muted)
+        return model.t("overtimeInsightEmpty")
+    }
+
+    private var overtimeNoteText: String {
+        overtimeStats.count > 0
+            ? model.t("overtimeInsightTip")
+            : model.t("overtimeInsightHint")
+    }
+
+    private enum InsightTone {
+        case brand, warn
+    }
+
+    private func insightFill(tone: InsightTone, isEmpty: Bool) -> Color {
+        switch tone {
+        case .brand:
+            return FiveMinColor.brandSoft.opacity(isEmpty ? 0.5 : 0.72)
+        case .warn:
+            return FiveMinColor.warnSoft.opacity(isEmpty ? 0.55 : 0.78)
+        }
+    }
+
+    private func insightKicker(_ text: String) -> some View {
+        Text(text)
+            .font(FiveMinFont.ui(12, weight: .bold))
+            .foregroundStyle(FiveMinColor.muted)
+            .kerning(0.5)
+    }
+
+    private func insightBody<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 4)
     }
 
     private func historyRow(_ item: HistoryItem) -> some View {

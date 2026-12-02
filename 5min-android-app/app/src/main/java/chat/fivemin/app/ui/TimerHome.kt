@@ -65,8 +65,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import chat.fivemin.app.R
 import chat.fivemin.app.timer.TimerPhase
@@ -167,13 +169,14 @@ fun TimerHome(
             )
         }
 
+        val configuration = LocalConfiguration.current
+        val dialSize = min(configuration.screenWidthDp * 0.618f, FiveMinDimens.dialSize.value).dp
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .padding(horizontal = FiveMinDimens.padX, vertical = FiveMinDimens.padY)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(FiveMinDimens.sectionGap),
+                .padding(horizontal = FiveMinDimens.padX, vertical = FiveMinDimens.padY),
         ) {
             // —— topbar（与 web .topbar 等高 36dp、纵向居中）——
             val topbarH = 36.dp
@@ -235,6 +238,14 @@ fun TimerHome(
                 }
             }
 
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(FiveMinDimens.sectionGap, Alignment.CenterVertically),
+            ) {
             if (state.showNudgeBanner && !state.running) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -344,7 +355,7 @@ fun TimerHome(
                 )
                 Box(
                     modifier = Modifier
-                        .size(FiveMinDimens.dialSize)
+                        .size(dialSize)
                         .scale(if (pulsePhase) dialScale else 1f)
                         .clickable(enabled = state.finished) { vm.realert() },
                     contentAlignment = Alignment.Center,
@@ -535,6 +546,7 @@ fun TimerHome(
                         }
                     }
                 }
+            }
             }
         }
     }

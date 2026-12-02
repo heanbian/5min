@@ -156,12 +156,19 @@
       </view>
     </view>
 
-    <view class="weui-cells__title">{{mineSectionSupport}}</view>
-    <view class="weui-cells">
-      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenKnowledge">
-        <view class="weui-cell__bd">{{knowledgeTitle}}</view>
+    <view class="weui-cells__title">{{knowledgeSection}}</view>
+    <view class="weui-cells knowledge-cells">
+      <view class="weui-cell weui-cell_access knowledge-entry" catchtap="onOpenKnowledge">
+        <view class="weui-cell__bd">
+          <view class="knowledge-entry-title">{{knowledgeTitle}}</view>
+          <view class="weui-cell__desc" wx:if="{{knowledgeHint}}">{{knowledgeHint}}</view>
+        </view>
         <view class="weui-cell__ft"></view>
       </view>
+    </view>
+
+    <view class="weui-cells__title">{{mineSectionSupport}}</view>
+    <view class="weui-cells">
       <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenPrivacy">
         <view class="weui-cell__bd">{{privacyLink}}</view>
         <view class="weui-cell__ft"></view>

@@ -35,6 +35,8 @@ export class FiveMinDimens {
   static readonly controlGap: number = 10;
   static readonly chipGap: number = 8;
 
+  /** φ dial: ~61.8% of parent width, capped here (vp). */
+  static readonly dialWidthPct: string = '61.8%';
   static readonly dialSize: number = 260;
   static readonly dialTimeW: number = 166;
   static readonly dialTimeH: number = 55;

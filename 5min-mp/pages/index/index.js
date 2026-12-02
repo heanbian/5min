@@ -46,19 +46,6 @@ const {
   phaseColor,
 } = require('../../services/timer');
 
-function formatWeekInsightLine(week) {
-  if (!week || (week.thisCount <= 0 && week.lastCount <= 0)) return '';
-  const base = t('weekInsightLine', {
-    this: String(week.thisCount),
-    last: String(week.lastCount),
-  });
-  let delta = '';
-  if (week.delta > 0) delta = ` · ${t('weekInsightUp', { n: String(week.delta) })}`;
-  else if (week.delta < 0) delta = ` · ${t('weekInsightDown', { n: String(-week.delta) })}`;
-  else if (week.lastCount > 0) delta = ` · ${t('weekInsightFlat')}`;
-  return base + delta;
-}
-
 const WARN_MS = 60 * 1000;
 
 function visualPhase(remainMs, running, finished) {
@@ -108,9 +95,6 @@ Page({
     ritualLeave: false,
     streakRecoverVisible: false,
     streakRecoverHint: '',
-    weekInsightVisible: false,
-    weekInsightTitle: '',
-    weekInsightLine: '',
     showNudgeBanner: false,
     nudgeBannerTitle: '',
     nudgeBannerBody: '',
@@ -118,10 +102,6 @@ Page({
     nudgeBannerDismiss: '',
     showMilestone: false,
     milestoneTitle: '',
-    dailyTipLabel: '',
-    dailyTipMore: '',
-    dailyTipTitle: '',
-    dailyTipSlug: '',
     showSubscribePrompt: false,
     subscribeNudgeTitle: '',
     subscribeNudgeBody: '',
@@ -455,8 +435,6 @@ Page({
 
   refreshRetentionUi() {
     const snap = retention.retentionSnapshot();
-    const weekLine = formatWeekInsightLine(snap.week);
-    const tip = snap.tip || retention.dailyTipForToday();
     const hit = retention.consumeNewMilestone(snap.streak);
     if (hit) {
       this._milestoneHit = hit;
@@ -465,9 +443,6 @@ Page({
     this.setData({
       streakRecoverVisible: !!snap.recover && snap.streak <= 0,
       streakRecoverHint: t('streakRecoverHint'),
-      weekInsightVisible: !!weekLine,
-      weekInsightTitle: t('weekInsightTitle'),
-      weekInsightLine: weekLine,
       showNudgeBanner: !!snap.showNudge,
       nudgeBannerTitle: t('nudgeBannerTitle'),
       nudgeBannerBody: t('nudgeBannerBody'),
@@ -477,10 +452,6 @@ Page({
       milestoneTitle: milestone
         ? t('milestoneToast', { n: String(milestone) })
         : '',
-      dailyTipLabel: t('dailyTipLabel'),
-      dailyTipMore: t('dailyTipMore'),
-      dailyTipTitle: t(tip.titleKey),
-      dailyTipSlug: tip.slug,
       subscribeNudgeTitle: t('subscribeNudgeTitle'),
       subscribeNudgeBody: t('subscribeNudgeBody'),
       subscribeLater: t('subscribeLater'),
@@ -503,17 +474,6 @@ Page({
   onMilestoneDismiss() {
     this._milestoneHit = 0;
     this.setData({ showMilestone: false, milestoneTitle: '' });
-  },
-
-  onOpenDailyTip() {
-    const slug = this.data.dailyTipSlug;
-    if (slug) {
-      wx.navigateTo({
-        url: `/pages/knowledge/detail?slug=${encodeURIComponent(slug)}`,
-      });
-      return;
-    }
-    wx.navigateTo({ url: '/pages/knowledge/list' });
   },
 
   maybePromptSubscribeNudge() {
