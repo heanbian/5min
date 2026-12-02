@@ -362,7 +362,7 @@ Page({
 
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.strokeStyle = '#cfe0d6';
+    ctx.strokeStyle = '#c8ebd8';
     ctx.lineWidth = stroke;
     ctx.lineCap = 'round';
     ctx.stroke();

@@ -32,8 +32,9 @@ function visualPhase(remainMs, running, finished, warnMs) {
 
 function phaseColor(phase, kind) {
   if (phase === 'warn') return '#c9862d';
-  if (phase === 'done') return '#d2554a';
-  if (kind === 'ring') return '#2f9a68';
+  if (phase === 'done') return '#fa5151';
+  // Align with WeUI / app brand primary (#07c160), not web --brand.
+  if (kind === 'ring') return '#07c160';
   return '#000000';
 }
 
