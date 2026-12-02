@@ -611,7 +611,7 @@ check('retention prefs + milestones + knowledge pages', () => {
     path.join(root, 'pages/records/records.wxml'),
     'utf8',
   );
-  assert.ok(recordsWxml.includes('insight-card'));
+  assert.ok(recordsWxml.includes('insight-cell'));
   assert.ok(recordsWxml.includes('weekInsightTitle'));
   assert.ok(recordsWxml.includes('weekInsightLine'));
 

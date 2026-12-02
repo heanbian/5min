@@ -116,7 +116,10 @@ struct KnowledgeDetailView: View {
         .background(
             RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
                 .fill(FiveMinColor.surface)
-                .shadow(color: Color.black.opacity(0.03), radius: 6, y: 2)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
+                .stroke(FiveMinColor.line.opacity(0.72), lineWidth: 1)
         )
     }
 
@@ -139,8 +142,7 @@ struct KnowledgeDetailView: View {
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 8)
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(FiveMinColor.muted.opacity(0.55))
+                                .foregroundStyle(.tertiary)
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 14)

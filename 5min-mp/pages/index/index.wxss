@@ -245,17 +245,18 @@
 }
 
 .weui-check-mark {
-  width: 40rpx;
+  width: 40rpx; /* 20px — WeUI checkbox size */
   height: 40rpx;
-  border-radius: 50%;
+  border-radius: 6rpx;
   border: 2rpx solid #c8c8cd;
   box-sizing: border-box;
   position: relative;
+  background: #fff;
 }
 
 .weui-check-mark.is-on {
-  border-color: var(--brand);
-  background: var(--brand);
+  border-color: var(--brand, #07c160);
+  background: var(--brand, #07c160);
 }
 
 .weui-check-mark.is-on::after {

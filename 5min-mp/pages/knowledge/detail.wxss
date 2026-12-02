@@ -18,14 +18,33 @@
 }
 
 .article {
-  margin: 24rpx 32rpx 8rpx;
+  margin: 24rpx 0 8rpx;
   padding: 36rpx 32rpx;
   background: #fff;
-  border-radius: var(--radius, 12rpx);
   display: flex;
   flex-direction: column;
   gap: 22rpx;
-  box-shadow: 0 2rpx 12rpx rgba(25, 25, 25, 0.03);
+  position: relative;
+}
+
+.article::before,
+.article::after {
+  content: " ";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scaleY(0.5);
+  z-index: 1;
+}
+
+.article::before {
+  top: 0;
+}
+
+.article::after {
+  bottom: 0;
 }
 
 .article-title {

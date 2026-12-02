@@ -15,8 +15,8 @@ export class HarmonyChrome {
   static readonly handleTop: number = 10;
   /** Soft surface for list cards (near-opaque). */
   static readonly cardSurface: string = 'rgba(255, 255, 255, 0.96)';
-  /** Outlined trigger height (scene / filter). */
-  static readonly triggerH: number = 48;
+  /** Ghost trigger height (scene / filter) — under primary CTA. */
+  static readonly triggerH: number = 40;
 }
 
 /**

@@ -31,15 +31,19 @@
     </view>
     <view class="weui-cells__tips" wx:if="{{streakText}}">{{streakText}}</view>
 
-    <view class="insight-stack">
-      <view class="insight-card {{weekInsightEmpty ? 'is-empty' : ''}}">
-        <text class="insight-kicker">{{weekInsightTitle}}</text>
-        <text class="insight-line">{{weekInsightLine}}</text>
+    <view class="weui-cells insight-cells">
+      <view class="weui-cell insight-cell {{weekInsightEmpty ? 'is-empty' : ''}} {{showOvertimeInsight ? 'weui-cell_line' : ''}}">
+        <view class="weui-cell__bd">
+          <text class="insight-kicker">{{weekInsightTitle}}</text>
+          <text class="insight-line">{{weekInsightLine}}</text>
+        </view>
       </view>
-      <view class="insight-card" wx:if="{{showOvertimeInsight}}">
-        <text class="insight-kicker">{{overtimeInsightTitle}}</text>
-        <text class="insight-line">{{overtimeInsightLine}}</text>
-        <text class="insight-hint" wx:if="{{overtimeInsightHint}}">{{overtimeInsightHint}}</text>
+      <view class="weui-cell insight-cell" wx:if="{{showOvertimeInsight}}">
+        <view class="weui-cell__bd">
+          <text class="insight-kicker">{{overtimeInsightTitle}}</text>
+          <text class="insight-line">{{overtimeInsightLine}}</text>
+          <text class="insight-hint" wx:if="{{overtimeInsightHint}}">{{overtimeInsightHint}}</text>
+        </view>
       </view>
     </view>
 

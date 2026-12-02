@@ -23,7 +23,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,20 +46,7 @@ fun MaterialPrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier
-            .height(FiveMinDimens.controlH)
-            .then(
-                if (enabled) {
-                    Modifier.shadow(
-                        elevation = 8.dp,
-                        shape = BtnShape,
-                        ambientColor = FiveMinColors.brand.copy(alpha = 0.18f),
-                        spotColor = FiveMinColors.brand.copy(alpha = 0.22f),
-                    )
-                } else {
-                    Modifier
-                },
-            ),
+        modifier = modifier.height(FiveMinDimens.controlH),
         shape = BtnShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = FiveMinColors.brand,
@@ -69,8 +55,8 @@ fun MaterialPrimaryButton(
             disabledContentColor = FiveMinColors.muted,
         ),
         elevation = ButtonDefaults.buttonElevation(
-            defaultElevation = 0.dp,
-            pressedElevation = 0.dp,
+            defaultElevation = 2.dp,
+            pressedElevation = 4.dp,
             disabledElevation = 0.dp,
         ),
         contentPadding = PaddingValues(horizontal = 16.dp),

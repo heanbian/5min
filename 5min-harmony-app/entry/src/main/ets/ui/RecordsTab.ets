@@ -539,17 +539,18 @@ export struct RecordsTab {
                 Column({ space: 8 }) {
                   Text(this.weekInsightTitle)
                     .fontSize(12)
-                    .fontFamily(FiveMinFont.medium)
-                    .fontWeight(FontWeight.Medium)
+                    .fontFamily(FiveMinFont.semiBold)
+                    .fontWeight(FontWeight.Bold)
                     .fontColor($r('app.color.muted'))
+                    .letterSpacing(0.5)
                     .width('100%')
                   Text(this.weekInsightLine)
-                    .fontSize(14)
-                    .fontFamily(FiveMinFont.medium)
-                    .fontWeight(this.weekInsightEmpty ? FontWeight.Regular : FontWeight.Medium)
+                    .fontSize(15)
+                    .fontFamily(this.weekInsightEmpty ? FiveMinFont.medium : FiveMinFont.semiBold)
+                    .fontWeight(FontWeight.Medium)
                     .fontColor(this.weekInsightEmpty ? $r('app.color.muted') : $r('app.color.ink'))
                     .width('100%')
-                    .lineHeight(20)
+                    .lineHeight(21)
                 }
                 .width('100%')
                 .padding(FiveMinDimens.padBody)
@@ -562,13 +563,14 @@ export struct RecordsTab {
               if (this.showOvertimeInsight) {
                 Column({ space: 8 }) {
                   Text(this.t('overtimeInsightTitle'))
-                    .fontSize(15)
+                    .fontSize(12)
                     .fontFamily(FiveMinFont.semiBold)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.ink'))
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor($r('app.color.muted'))
+                    .letterSpacing(0.5)
                     .width('100%')
                   Text(this.overtimeInsightLine)
-                    .fontSize(14)
+                    .fontSize(15)
                     .fontFamily(FiveMinFont.medium)
                     .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.ink'))
@@ -629,10 +631,10 @@ export struct RecordsTab {
               .width('100%')
               .height(HarmonyChrome.triggerH)
               .padding({ left: 12, right: 12 })
-              .backgroundColor($r('app.color.surface'))
+              .backgroundColor(FiveMinDimens.ghostBg)
               .border({
                 width: 1,
-                color: this.showFilter ? FiveMinDimens.brandBorderOpen : $r('app.color.line')
+                color: this.showFilter ? FiveMinDimens.brandBorderOpen : Color.Transparent
               })
               .borderRadius(FiveMinDimens.radiusSm)
               .stateEffect(true)
@@ -697,12 +699,6 @@ export struct RecordsTab {
               .border({ width: 1, color: FiveMinDimens.cardBorder })
               .borderRadius(FiveMinDimens.radiusCard)
               .clip(true)
-              .shadow({
-                radius: 6,
-                color: 'rgba(31, 42, 36, 0.06)',
-                offsetX: 0,
-                offsetY: 2
-              })
             }
             .width('100%')
             .padding({
@@ -802,10 +798,10 @@ export struct RecordsTab {
           .backgroundColor($r('app.color.surface'))
           .borderRadius({ topLeft: FiveMinDimens.radiusSheet, topRight: FiveMinDimens.radiusSheet })
           .shadow({
-            radius: 24,
-            color: 'rgba(31, 42, 36, 0.12)',
+            radius: 12,
+            color: 'rgba(31, 42, 36, 0.08)',
             offsetX: 0,
-            offsetY: -4
+            offsetY: -2
           })
         }
         .width('100%')

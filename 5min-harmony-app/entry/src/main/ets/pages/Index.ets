@@ -35,7 +35,8 @@ import { HarmonyChrome, HarmonySheetHandle } from '../common/HarmonyChrome';
 import { WidgetGlance } from '../common/WidgetGlance';
 import {
   dayKeyNow,
-  shouldShowInAppNudge
+  shouldShowInAppNudge,
+  canRecoverStreakToday
 } from '../common/RetentionFeatures';
 import { i18n } from '@kit.LocalizationKit';
 import BuildProfile from 'BuildProfile';
@@ -152,6 +153,7 @@ struct Index {
   @State ritualStep3Key: string = 'standRitualStepLeave';
   @State showNudgeBanner: boolean = false;
   @State streakDays: number = 0;
+  @State showStreakRecover: boolean = false;
 
   private catalog: SharedCatalog = new SharedCatalog();
   private prefs: PrefsStore = new PrefsStore();
@@ -344,6 +346,8 @@ struct Index {
     }
     const streak = await this.history.streakDays();
     this.streakDays = streak;
+    const hist = await this.history.getHistory();
+    this.showStreakRecover = canRecoverStreakToday(hist) && !this.state.running;
     const hit = await this.prefs.consumeNewMilestone(streak);
     if (hit > 0) {
       const vars: Record<string, string> = {};
@@ -1585,10 +1589,10 @@ struct Index {
       .backgroundColor($r('app.color.surface'))
       .borderRadius({ topLeft: FiveMinDimens.radiusSheet, topRight: FiveMinDimens.radiusSheet })
       .shadow({
-        radius: 24,
-        color: 'rgba(31, 42, 36, 0.14)',
+        radius: 12,
+        color: 'rgba(31, 42, 36, 0.08)',
         offsetX: 0,
-        offsetY: -4
+        offsetY: -2
       })
     }
     .width('100%')
@@ -1761,7 +1765,7 @@ struct Index {
   @Builder
   HomePane() {
     Scroll() {
-      Column({ space: FiveMinDimens.sectionGap }) {
+      Column({ space: FiveMinDimens.spaceSm }) {
         Row() {
           Row({ space: 10 }) {
             Image($r('app.media.logo'))
@@ -1851,7 +1855,8 @@ struct Index {
           .borderRadius(FiveMinDimens.radiusCard)
         }
 
-        Column({ space: FiveMinDimens.sectionGap }) {
+        // Dial + actions as one φ composition
+        Column({ space: FiveMinDimens.spaceMd }) {
           Column({ space: FiveMinDimens.stageGap }) {
             Stack({ alignContent: Alignment.Center }) {
               DialRing({
@@ -1924,6 +1929,15 @@ struct Index {
                     .fontColor($r('app.color.ink'))
                 }
               }
+              if (this.showStreakRecover && !this.running) {
+                Text(this.t('streakRecoverHint'))
+                  .fontSize(12)
+                  .fontFamily(FiveMinFont.medium)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.brand_strong'))
+                  .textAlign(TextAlign.Center)
+                  .padding({ left: 4, right: 4 })
+              }
             }
             .width('100%')
             .alignItems(HorizontalAlign.Center)
@@ -1931,6 +1945,7 @@ struct Index {
           .width('100%')
           .alignItems(HorizontalAlign.Center)
 
+          // Actions: primary 52 → scene 40 → chips 28
           Column({ space: FiveMinDimens.controlGap }) {
             Row({ space: FiveMinDimens.controlGap }) {
             Button(this.startLabel)
@@ -1945,7 +1960,7 @@ struct Index {
               .borderRadius(FiveMinDimens.radius)
               .shadow({
                 radius: 8,
-                color: 'rgba(47, 154, 104, 0.28)',
+                color: 'rgba(47, 154, 104, 0.22)',
                 offsetX: 0,
                 offsetY: 4
               })
@@ -1998,17 +2013,18 @@ struct Index {
             Row() {
               Text(this.sceneLabel)
                 .layoutWeight(1)
-                .fontSize(14)
-                .fontFamily(FiveMinFont.semiBold)
+                .fontSize(13)
+                .fontFamily(FiveMinFont.medium)
                 .fontWeight(FontWeight.Medium)
                 .fontColor(this.scenePlaceholder ? $r('app.color.muted') : $r('app.color.ink'))
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
                 .textAlign(TextAlign.Start)
               Text('▾')
-                .fontSize(12)
+                .fontSize(11)
                 .fontFamily(FiveMinFont.medium)
                 .fontColor(this.showScenes ? $r('app.color.brand_strong') : $r('app.color.muted'))
+                .opacity(this.showScenes ? 1 : 0.7)
                 .rotate({ angle: this.showScenes ? 180 : 0 })
             }
             .width('100%')
@@ -2017,14 +2033,14 @@ struct Index {
           .type(ButtonType.Normal)
           .width('100%')
           .height(HarmonyChrome.triggerH)
-          .backgroundColor($r('app.color.surface'))
+          .backgroundColor(FiveMinDimens.ghostBg)
           .border({
             width: 1,
-            color: this.showScenes ? FiveMinDimens.brandBorderOpen : $r('app.color.line')
+            color: this.showScenes ? FiveMinDimens.brandBorderOpen : Color.Transparent
           })
           .borderRadius(FiveMinDimens.radiusSm)
           .enabled(this.setupEnabled)
-          .opacity(this.setupEnabled ? 1 : 0.4)
+          .opacity(this.setupEnabled ? 1 : 0.55)
           .stateEffect(true)
           .onClick(() => {
             if (this.setupEnabled) {
@@ -2042,20 +2058,22 @@ struct Index {
                 ForEach(this.chipSceneIds, (id: string) => {
                   Button(this.sceneTitle(id) || id)
                     .type(ButtonType.Normal)
-                    .fontSize(13)
+                    .fontSize(12)
                     .fontWeight(FontWeight.Medium)
-                    .fontColor(id === this.activeSceneId ? Color.White : $r('app.color.brand_strong'))
+                    .fontColor(id === this.activeSceneId ?
+                      $r('app.color.brand_strong') : $r('app.color.muted'))
                     .height(FiveMinDimens.suggestedChipH)
-                    .padding({ left: 14, right: 14 })
+                    .padding({ left: 11, right: 11 })
                     .constraintSize({ minHeight: FiveMinDimens.suggestedChipH, maxWidth: 160 })
                     .flexShrink(0)
                     .backgroundColor(id === this.activeSceneId ?
-                      $r('app.color.brand') : FiveMinDimens.chipIdleFill)
-                    .border(id === this.activeSceneId ? { width: 0, color: Color.Transparent } : {
+                      $r('app.color.brand_soft') : FiveMinDimens.chipIdleFill)
+                    .border({
                       width: 1,
-                      color: FiveMinDimens.chipIdleBorder
+                      color: id === this.activeSceneId ?
+                        FiveMinDimens.chipActiveBorder : FiveMinDimens.chipIdleBorder
                     })
-                    .borderRadius(FiveMinDimens.radiusSm)
+                    .borderRadius(50)
                     .enabled(this.setupEnabled)
                     .opacity(this.setupEnabled ? 1 : 0.4)
                     .stateEffect(true)
@@ -2068,7 +2086,7 @@ struct Index {
               }
               .justifyContent(FlexAlign.Start)
               .alignItems(VerticalAlign.Center)
-              .padding(6)
+              .padding({ left: 6, right: 6, top: 5, bottom: 5 })
             }
             .scrollable(ScrollDirection.Horizontal)
             .scrollBar(BarState.Off)
@@ -2088,7 +2106,9 @@ struct Index {
         .width('100%')
         }
         .width('100%')
+        .constraintSize({ maxWidth: FiveMinDimens.panelMax })
         .alignItems(HorizontalAlign.Center)
+        .alignSelf(ItemAlign.Center)
       }
       .width('100%')
       .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.padY, bottom: FiveMinDimens.padBody })

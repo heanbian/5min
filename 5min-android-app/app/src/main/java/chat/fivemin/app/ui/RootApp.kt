@@ -1,6 +1,7 @@
 package chat.fivemin.app.ui
 
 import android.app.Activity
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -204,7 +205,8 @@ private fun PrivacyConsentPane(
                 .widthIn(max = 360.dp),
             shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(containerColor = FiveMinColors.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            border = BorderStroke(1.dp, FiveMinColors.line.copy(alpha = 0.72f)),
         ) {
             Column(
                 modifier = Modifier.padding(

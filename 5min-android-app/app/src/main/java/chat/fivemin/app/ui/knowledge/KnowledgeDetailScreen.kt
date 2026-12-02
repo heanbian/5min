@@ -100,7 +100,6 @@ fun KnowledgeDetailScreen(
             ),
             modifier = Modifier.statusBarsPadding(),
         )
-        HorizontalDivider(color = FiveMinColors.line.copy(alpha = 0.85f), thickness = 1.dp)
 
         Column(
             modifier = Modifier

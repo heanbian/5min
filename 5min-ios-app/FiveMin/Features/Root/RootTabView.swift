@@ -117,12 +117,8 @@ struct RootTabView: View {
                             model.acceptPrivacy()
                         } label: {
                             Text(model.t("privacyAgree"))
-                                .font(FiveMinFont.ui(16, weight: .semibold))
-                                .frame(maxWidth: .infinity)
-                                .frame(height: FiveMinDimens.controlH)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(FiveMinColor.brand)
+                        .buttonStyle(PrimaryButtonStyle())
                         .disabled(!privacyChecked)
                         .opacity(privacyChecked ? 1 : 0.55)
                         .padding(.top, 4)

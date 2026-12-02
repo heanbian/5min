@@ -930,12 +930,6 @@ export struct MineTab {
                 .border({ width: 1, color: FiveMinDimens.cardBorder })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
-                .shadow({
-                  radius: 8,
-                  color: 'rgba(31, 42, 36, 0.04)',
-                  offsetX: 0,
-                  offsetY: 2
-                })
               }
               .width('100%')
 
@@ -1036,12 +1030,6 @@ export struct MineTab {
                 .border({ width: 1, color: FiveMinDimens.cardBorder })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
-                .shadow({
-                  radius: 8,
-                  color: 'rgba(31, 42, 36, 0.04)',
-                  offsetX: 0,
-                  offsetY: 2
-                })
 
                 Text(this.t('alertProfileHint'))
                   .fontSize(12)
@@ -1089,12 +1077,6 @@ export struct MineTab {
                 .border({ width: 1, color: FiveMinDimens.cardBorder })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
-                .shadow({
-                  radius: 8,
-                  color: 'rgba(31, 42, 36, 0.04)',
-                  offsetX: 0,
-                  offsetY: 2
-                })
               }
               .width('100%')
 
@@ -1187,12 +1169,6 @@ export struct MineTab {
                 .border({ width: 1, color: FiveMinDimens.cardBorder })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
-                .shadow({
-                  radius: 8,
-                  color: 'rgba(31, 42, 36, 0.04)',
-                  offsetX: 0,
-                  offsetY: 2
-                })
 
                 Text(this.t('nudgeHint'))
                   .fontSize(12)
@@ -1240,12 +1216,6 @@ export struct MineTab {
                 .border({ width: 1, color: FiveMinDimens.cardBorder })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
-                .shadow({
-                  radius: 8,
-                  color: 'rgba(31, 42, 36, 0.04)',
-                  offsetX: 0,
-                  offsetY: 2
-                })
 
                 Text(this.t('storageModeHint'))
                   .fontSize(12)
@@ -1440,12 +1410,6 @@ export struct MineTab {
                 .border({ width: 1, color: FiveMinDimens.cardBorder })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
-                .shadow({
-                  radius: 8,
-                  color: 'rgba(31, 42, 36, 0.04)',
-                  offsetX: 0,
-                  offsetY: 2
-                })
               }
               .width('100%')
 
@@ -1567,12 +1531,6 @@ export struct MineTab {
                 .border({ width: 1, color: FiveMinDimens.cardBorder })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
-                .shadow({
-                  radius: 8,
-                  color: 'rgba(31, 42, 36, 0.04)',
-                  offsetX: 0,
-                  offsetY: 2
-                })
               }
               .width('100%')
             }

@@ -41,25 +41,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-.insight-stack {
-  margin: 20rpx 32rpx 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16rpx;
+.insight-cells {
+  margin-top: 20rpx;
 }
 
-.insight-card {
-  padding: 24rpx 28rpx;
+.insight-cell {
+  align-items: flex-start;
+  min-height: 0;
+  padding-top: 24rpx;
+  padding-bottom: 24rpx;
   background: #f3faf6;
-  border: 1px solid rgba(7, 193, 96, 0.14);
-  border-radius: var(--radius, 12rpx);
+}
+
+.insight-cell .weui-cell__bd {
   display: flex;
   flex-direction: column;
   gap: 8rpx;
-  box-sizing: border-box;
 }
 
 .insight-kicker {
+  display: block;
   font-size: 22rpx;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -75,7 +76,7 @@
   line-height: 1.45;
 }
 
-.insight-card.is-empty .insight-line {
+.insight-cell.is-empty .insight-line {
   color: var(--muted, #888);
   font-weight: 500;
 }

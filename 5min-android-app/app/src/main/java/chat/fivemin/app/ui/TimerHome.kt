@@ -289,25 +289,20 @@ fun TimerHome(
                             lineHeight = 18.sp,
                         )
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
+                            MaterialTextAction(
                                 text = vm.t("nudgeBannerAction"),
-                                color = FiveMinColors.brandStrong,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.clickable {
+                                onClick = {
                                     vm.dismissNudgeBanner()
                                     ensureStartPermissions { vm.toggleStart() }
                                 },
+                                emphatic = true,
                             )
-                            Text(
+                            MaterialTextAction(
                                 text = vm.t("nudgeBannerDismiss"),
-                                color = FiveMinColors.muted,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.clickable { vm.dismissNudgeBanner() },
+                                onClick = { vm.dismissNudgeBanner() },
                             )
                         }
                     }
@@ -341,12 +336,9 @@ fun TimerHome(
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
                         )
-                        Text(
+                        MaterialTextAction(
                             text = vm.t("nudgeBannerDismiss"),
-                            color = FiveMinColors.muted,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            modifier = Modifier.clickable { vm.dismissMilestoneToast() },
+                            onClick = { vm.dismissMilestoneToast() },
                         )
                     }
                 }

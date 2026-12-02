@@ -210,12 +210,14 @@ struct KnowledgeList {
         }
         .layoutWeight(1)
         .width('100%')
+        .align(Alignment.TopStart)
         .scrollBar(BarState.Off)
         .edgeEffect(EdgeEffect.Spring)
       }
     }
     .width('100%')
     .height('100%')
+    .justifyContent(FlexAlign.Start)
     .linearGradient({
       angle: 180,
       colors: [[$r('app.color.bg'), 0], [$r('app.color.bg2'), 0.48], [$r('app.color.bg_bottom'), 1]]

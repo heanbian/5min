@@ -241,7 +241,6 @@ fun MineScreen(vm: TimerViewModel) {
             ),
             modifier = Modifier.statusBarsPadding(),
         )
-        HorizontalDivider(color = FiveMinColors.line.copy(alpha = 0.85f))
 
         Column(
             modifier = Modifier

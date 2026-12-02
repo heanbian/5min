@@ -5,7 +5,7 @@
 export class FiveMinDimens {
   /** Small controls / inner chips */
   static readonly radiusSm: number = 12;
-  /** Home actions / scene trigger / suggested chips */
+  /** Home actions / scene trigger — aligned with iOS/Android 20 */
   static readonly radius: number = 20;
   /** List cards / stats cards */
   static readonly radiusCard: number = 16;
@@ -15,10 +15,13 @@ export class FiveMinDimens {
   static readonly radiusSheet: number = 28;
 
   static readonly controlH: number = 52;
+  /** Scene menu / filter trigger — hierarchy under primary CTA */
+  static readonly secondaryControlH: number = 40;
   static readonly fieldH: number = 52;
   static readonly rowH: number = 40;
   static readonly chipH: number = 40;
-  static readonly suggestedChipH: number = 32;
+  /** Quieter tertiary suggested chips */
+  static readonly suggestedChipH: number = 28;
   static readonly tabBarH: number = 58;
   static readonly headerH: number = 52;
   static readonly iconTap: number = 36;
@@ -29,17 +32,22 @@ export class FiveMinDimens {
   static readonly padX: number = 20;
   static readonly padY: number = 18;
   static readonly padBody: number = 16;
-  static readonly stageGap: number = 18;
+  /** Fibonacci rhythm (MP 13 / 21 / 34) */
+  static readonly spaceSm: number = 13;
+  static readonly spaceMd: number = 21;
+  static readonly stageGap: number = 13;
   static readonly sectionGap: number = 20;
   static readonly listSectionGap: number = 16;
   static readonly controlGap: number = 10;
-  static readonly chipGap: number = 8;
+  static readonly chipGap: number = 6;
 
   /** φ dial: ~61.8% of parent width, capped here (vp). */
   static readonly dialWidthPct: string = '61.8%';
   static readonly dialSize: number = 260;
   static readonly dialTimeW: number = 166;
   static readonly dialTimeH: number = 55;
+  /** φ action panel ≈ width × 0.618 × φ, capped */
+  static readonly panelMax: number = 560;
 
   static readonly sheetMaxH: number = 360;
   static readonly customScenesMaxH: number = 420;
@@ -48,14 +56,16 @@ export class FiveMinDimens {
   static readonly ritualWPct: string = '86%';
 
   /** Soft card border used on Records / Mine list cards */
-  static readonly cardBorder: string = 'rgba(215, 229, 220, 0.9)';
+  static readonly cardBorder: string = 'rgba(215, 229, 220, 0.72)';
   static readonly cardSurface: string = 'rgba(255, 255, 255, 0.96)';
-  static readonly brandSoftRail: string = 'rgba(229, 245, 236, 0.72)';
+  static readonly brandSoftRail: string = 'rgba(229, 245, 236, 0.55)';
   static readonly brandSoftStat: string = 'rgba(229, 245, 236, 0.55)';
-  static readonly brandBorderSoft: string = 'rgba(47, 154, 104, 0.12)';
-  static readonly brandBorderOpen: string = 'rgba(47, 154, 104, 0.45)';
-  static readonly chipIdleBorder: string = 'rgba(47, 154, 104, 0.18)';
-  static readonly chipIdleFill: string = 'rgba(255, 255, 255, 0.55)';
+  static readonly brandBorderSoft: string = 'rgba(47, 154, 104, 0.10)';
+  static readonly brandBorderOpen: string = 'rgba(47, 154, 104, 0.28)';
+  static readonly chipIdleBorder: string = 'rgba(215, 229, 220, 0.7)';
+  static readonly chipIdleFill: string = 'rgba(255, 255, 255, 0.72)';
+  static readonly chipActiveBorder: string = 'rgba(47, 154, 104, 0.28)';
+  static readonly ghostBg: string = 'rgba(232, 236, 234, 0.85)';
   static readonly headerBg: string = 'rgba(255, 255, 255, 0.92)';
   static readonly headerLine: string = 'rgba(215, 229, 220, 0.85)';
   static readonly overlayDim: string = '#00000066';
