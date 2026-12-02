@@ -70,6 +70,19 @@
      "type": "image/png"
     }
    ]
+  },
+  {
+   "name": "洗手 · 3 分钟",
+   "short_name": "洗手",
+   "description": "较短场景：洗手计时",
+   "url": "/?scene=washHands&start=1",
+   "icons": [
+    {
+     "src": "/img/logo.png",
+     "sizes": "512x512",
+     "type": "image/png"
+    }
+   ]
   }
  ]
 }

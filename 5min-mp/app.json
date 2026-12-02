@@ -5,7 +5,9 @@
     "pages/records/records",
     "pages/mine/mine",
     "pages/legal/legal",
-    "pages/webview/webview"
+    "pages/webview/webview",
+    "pages/knowledge/list",
+    "pages/knowledge/detail"
   ],
   "window": {
     "navigationBarTitleText": "如厕计时器",

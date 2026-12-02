@@ -31,6 +31,10 @@ data class TimerUiState(
     val standRitual: String = "basic",
     val alertProfile: String = "normal",
     val showStandRitual: Boolean = false,
+    /** Milestone days just hit after a session; 0 = none. */
+    val milestoneToastDays: Int = 0,
+    val showNudgeBanner: Boolean = false,
+    val showBatteryOptDialog: Boolean = false,
 ) {
     val progress: Float
         get() = if (totalMs <= 0L) 0f else (remainMs.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f)

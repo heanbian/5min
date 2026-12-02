@@ -3,4 +3,6 @@
     <string name="widget_description">今日次數與快速開始如廁</string>
     <string name="widget_today_count">今日 %1$d 次</string>
     <string name="widget_start_toilet">開始如廁</string>
+    <string name="widget_streak">連續 %1$d 天</string>
+    <string name="widget_start_brush">開始刷牙</string>
 </resources>

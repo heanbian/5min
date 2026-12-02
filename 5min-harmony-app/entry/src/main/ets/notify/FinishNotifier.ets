@@ -4,15 +4,18 @@ import { reminderAgentManager } from '@kit.BackgroundTasksKit';
 import { PromptAction, promptAction } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { clampNudgeHour, nudgeDaysOfWeek } from '../common/RetentionFeatures';
 
 const TAG = '5minNotify';
 const FINISH_NOTIF_ID = 3001;
+const HABIT_NUDGE_NOTIF_ID = 3002;
 const BUNDLE = 'chat.5min.app';
 const ABILITY = 'EntryAbility';
 /** rawfile name — used as notification / reminder custom ringtone. */
 const ALERT_RAW = 'alert.wav';
 
 let scheduledReminderId: number = -1;
+let scheduledHabitNudgeId: number = -1;
 /** Avoid reopening banner settings on every Start in the same process. */
 let bannerGuidedThisProcess: boolean = false;
 
@@ -214,5 +217,72 @@ export async function cancelFinishReminder(): Promise<void> {
   try {
     await reminderAgentManager.cancelReminder(id);
   } catch (_) {
+  }
+}
+
+/**
+ * Schedule a recurring habit nudge at nudgeHour on matching daysOfWeek.
+ * Uses ReminderRequestAlarm so the system can fire even when the app is frozen.
+ * Title/body should already be localized by the caller.
+ * @returns published reminder id, or -1 on failure / when disabled path cancels only.
+ */
+export async function scheduleHabitNudge(
+  hour: number,
+  daysMode: string,
+  title: string,
+  body: string,
+  previousReminderId: number = -1
+): Promise<number> {
+  await cancelHabitNudge(previousReminderId);
+  const h = clampNudgeHour(hour);
+  const days = nudgeDaysOfWeek(daysMode);
+  try {
+    try {
+      await notificationManager.addSlot(notificationManager.SlotType.SOCIAL_COMMUNICATION);
+    } catch (_) {
+    }
+    const reminder: reminderAgentManager.ReminderRequestAlarm = {
+      reminderType: reminderAgentManager.ReminderType.REMINDER_TYPE_ALARM,
+      hour: h,
+      minute: 0,
+      daysOfWeek: days,
+      title: title,
+      content: body,
+      expiredContent: body,
+      notificationId: HABIT_NUDGE_NOTIF_ID,
+      slotType: notificationManager.SlotType.SOCIAL_COMMUNICATION,
+      wantAgent: {
+        pkgName: BUNDLE,
+        abilityName: ABILITY,
+        uri: 'https://5min.chat/5min-harmony-app?scene=toilet'
+      },
+      ringDuration: 0,
+      tapDismissed: true
+    };
+    scheduledHabitNudgeId = await reminderAgentManager.publishReminder(reminder);
+    hilog.info(0x0000, TAG, `habit nudge scheduled id=${scheduledHabitNudgeId} hour=${h}`);
+    return scheduledHabitNudgeId;
+  } catch (e) {
+    const err = e as BusinessError;
+    hilog.warn(0x0000, TAG, `scheduleHabitNudge failed: ${err.code} ${err.message}`);
+    scheduledHabitNudgeId = -1;
+    return -1;
+  }
+}
+
+export async function cancelHabitNudge(previousReminderId: number = -1): Promise<void> {
+  const ids: number[] = [];
+  if (scheduledHabitNudgeId >= 0) {
+    ids.push(scheduledHabitNudgeId);
+  }
+  if (previousReminderId >= 0 && ids.indexOf(previousReminderId) < 0) {
+    ids.push(previousReminderId);
+  }
+  scheduledHabitNudgeId = -1;
+  for (let i = 0; i < ids.length; i++) {
+    try {
+      await reminderAgentManager.cancelReminder(ids[i]);
+    } catch (_) {
+    }
   }
 }

@@ -202,6 +202,9 @@ final class CloudSync: @unchecked Sendable {
             "standRitual": P0Features.getStandRitual(),
             "alertProfile": P0Features.getAlertProfile(),
             "overtimeInsight": P0Features.getShowOvertimeInsight(),
+            "nudgeEnabled": RetentionFeatures.getNudgeEnabled(),
+            "nudgeHour": RetentionFeatures.getNudgeHour(),
+            "nudgeDays": RetentionFeatures.getNudgeDays(),
             "customMin": prefs.customMin(),
             "customScenes": scenes,
         ]
@@ -253,6 +256,7 @@ final class CloudSync: @unchecked Sendable {
         } else if let insight = remote["overtimeInsight"] as? NSNumber {
             P0Features.setShowOvertimeInsight(insight.boolValue)
         }
+        RetentionFeatures.applyRetentionPrefs(remote)
         if let customMin = remote["customMin"] as? Int {
             prefs.setCustomMin(customMin)
         } else if let customMin = remote["customMin"] as? NSNumber {

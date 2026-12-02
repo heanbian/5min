@@ -94,6 +94,62 @@ struct TimerView: View {
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(FiveMinDimens.radiusSheet)
         }
+        .alert(
+            model.milestoneToastN.map { model.t("milestoneToast", ["n": "\($0)"]) } ?? "",
+            isPresented: milestoneAlertBinding
+        ) {
+            Button(model.t("nudgeBannerDismiss"), role: .cancel) {
+                model.dismissMilestoneToast()
+            }
+        }
+        .onAppear {
+            model.refreshInAppNudge()
+        }
+    }
+
+    private var milestoneAlertBinding: Binding<Bool> {
+        Binding(
+            get: { model.milestoneToastN != nil },
+            set: { if !$0 { model.dismissMilestoneToast() } }
+        )
+    }
+
+    private var inAppNudgeBanner: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(model.t("nudgeBannerTitle"))
+                .font(FiveMinFont.ui(14, weight: .semibold))
+                .foregroundStyle(FiveMinColor.ink)
+            Text(model.t("nudgeBannerBody"))
+                .font(FiveMinFont.ui(13))
+                .foregroundStyle(FiveMinColor.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                Button {
+                    model.dismissInAppNudge()
+                    if !model.running {
+                        model.toggleStart()
+                    }
+                } label: {
+                    Text(model.t("nudgeBannerAction"))
+                        .font(FiveMinFont.ui(13, weight: .semibold))
+                        .foregroundStyle(FiveMinColor.brandStrong)
+                }
+                .buttonStyle(.plain)
+                Button {
+                    model.dismissInAppNudge()
+                } label: {
+                    Text(model.t("nudgeBannerDismiss"))
+                        .font(FiveMinFont.ui(13, weight: .medium))
+                        .foregroundStyle(FiveMinColor.muted)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 2)
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 
     private var ritualPresented: Binding<Bool> {
@@ -130,6 +186,9 @@ struct TimerView: View {
         ScrollView {
             VStack(spacing: FiveMinDimens.sectionGap) {
                 topBar
+                if model.showInAppNudge {
+                    inAppNudgeBanner
+                }
                 stage(dial: dial)
                 actions
             }
@@ -148,6 +207,12 @@ struct TimerView: View {
                 .padding(.horizontal, FiveMinDimens.padX)
                 .padding(.top, FiveMinDimens.padY)
                 .padding(.bottom, 12)
+
+            if model.showInAppNudge {
+                inAppNudgeBanner
+                    .padding(.horizontal, FiveMinDimens.padX)
+                    .padding(.bottom, 10)
+            }
 
             HStack(alignment: .center, spacing: 28) {
                 stage(dial: dial)

@@ -116,6 +116,11 @@
  <path fill="currentColor" d="M7 4h10a2 2 0 0 1 2 2v14l-7-3-7 3V6a2 2 0 0 1 2-2zm0 2v11.2l5-2.1 5 2.1V6H7z"/>
  </svg>
  </button>
+ <button type="button" class="icon-btn" id="analysisBtn" aria-expanded="false" aria-controls="analysisSheet" aria-label="分析">
+ <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+ <path fill="currentColor" d="M4.5 18.25h2.2V10.5H4.5v7.75zm6.4 0h2.2V5.75h-2.2v12.5zm6.4 0h2.2v-5.5h-2.2v5.5z"/>
+ </svg>
+ </button>
  <button type="button" class="icon-btn" id="customScenesBtn" aria-expanded="false" aria-controls="customScenesSheet" aria-label="自定义场景">
  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
  <path fill="currentColor" d="M12 5a1 1 0 0 1 1 1v5h5a1 1 0 1 1 0 2h-5v5a1 1 0 1 1-2 0v-5H6a1 1 0 1 1 0-2h5V6a1 1 0 0 1 1-1z"/>
@@ -160,6 +165,18 @@
  </div>
  </div>
  <div class="stage-banners">
+ <aside class="inline-banner nudge-banner" id="nudgeBanner" hidden>
+ <p class="inline-banner-title" id="nudgeBannerTitle"></p>
+ <p class="inline-banner-body" id="nudgeBannerBody"></p>
+ <div class="inline-banner-actions">
+ <button type="button" class="inline-banner-action" id="nudgeBannerAction"></button>
+ <button type="button" class="inline-banner-dismiss" id="nudgeBannerDismiss"></button>
+ </div>
+ </aside>
+ <aside class="inline-banner milestone-banner" id="milestoneBanner" hidden>
+ <p class="inline-banner-title" id="milestoneBannerTitle"></p>
+ <button type="button" class="inline-banner-dismiss" id="milestoneBannerDismiss"></button>
+ </aside>
  <aside class="inline-banner" id="alertWizard" hidden>
  <p class="inline-banner-title" id="alertWizardTitle"></p>
  <ol class="inline-banner-steps">
@@ -226,6 +243,30 @@
  </footer>
 </main>
 
+<div class="sheet" id="analysisSheet" hidden>
+ <button type="button" class="sheet-backdrop" id="analysisBackdrop" tabindex="-1" aria-hidden="true"></button>
+ <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="analysisTitle">
+ <header class="sheet-head">
+ <h2 class="sheet-title" id="analysisTitle">分析</h2>
+ <button type="button" class="sheet-close" id="analysisClose" aria-label="关闭"><svg class="sheet-close-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+ </header>
+ <div class="sheet-body analysis-body">
+ <section class="insight-card analysis-card" id="weekInsight" aria-labelledby="weekInsightTitle">
+ <div class="insight-title" id="weekInsightTitle"></div>
+ <div class="insight-line" id="weekInsightLine"></div>
+ </section>
+ <a class="daily-tip analysis-tip" id="dailyTip" href="/knowledge.html">
+ <span class="daily-tip-kicker">
+ <span class="daily-tip-label" id="dailyTipLabel"></span>
+ <span class="daily-tip-more" id="dailyTipMore"></span>
+ </span>
+ <span class="daily-tip-title" id="dailyTipTitle"></span>
+ <span class="daily-tip-chevron" aria-hidden="true">›</span>
+ </a>
+ </div>
+ </div>
+</div>
+
 <div class="sheet" id="recordsSheet" hidden>
  <button type="button" class="sheet-backdrop" id="recordsBackdrop" tabindex="-1" aria-hidden="true"></button>
  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="recordsTitle">
@@ -234,6 +275,10 @@
  <button type="button" class="sheet-close" id="recordsClose" aria-label="关闭"><svg class="sheet-close-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
  </header>
  <div class="sheet-body">
+ <div class="insight-card" id="recordsWeekInsight" hidden>
+ <div class="insight-title" id="recordsWeekInsightTitle"></div>
+ <div class="insight-line" id="recordsWeekInsightLine"></div>
+ </div>
  <div class="insight-card" id="overtimeInsight" hidden>
  <div class="insight-title" id="overtimeInsightTitle"></div>
  <div class="insight-line" id="overtimeInsightLine"></div>
@@ -289,6 +334,20 @@
  <span class="settings-label" id="overtimeInsightPrefLabel"></span>
  <input type="checkbox" id="overtimeInsightToggle">
  </label>
+ <p class="settings-section-title" id="nudgeSectionTitle"></p>
+ <label class="settings-row settings-toggle">
+ <span class="settings-label" id="nudgeEnabledLabel"></span>
+ <input type="checkbox" id="nudgeEnabledToggle">
+ </label>
+ <label class="settings-row">
+ <span class="settings-label" id="nudgeHourLabel"></span>
+ <select class="settings-value" id="nudgeHourSelect"></select>
+ </label>
+ <label class="settings-row">
+ <span class="settings-label" id="nudgeDaysLabel"></span>
+ <select class="settings-value" id="nudgeDaysSelect"></select>
+ </label>
+ <p class="sheet-hint settings-row-hint" id="nudgeHint"></p>
  <label class="settings-row">
  <span class="settings-label" id="storageModeLabel"></span>
  <select class="settings-value" id="storageModeSelect"></select>

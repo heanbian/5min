@@ -83,6 +83,7 @@ import {
 import { SCENE_GROUPS, SCENES } from './scenes-data.js';
 import { rank as rankScenes, TOP_N as SUGGESTED_TOP_N, LABEL_KEY as SUGGESTED_LABEL_KEY } from './scene-ranker.js';
 import * as p0 from './p0Features.js';
+import * as retention from './retention.js';
 import * as prefs from './prefs.js';
 import * as cloudSync from './cloudSync.js';
 import {
@@ -156,6 +157,10 @@ const recordsBtn = document.querySelector('#recordsBtn');
 const recordsSheet = document.querySelector('#recordsSheet');
 const recordsClose = document.querySelector('#recordsClose');
 const recordsTitle = document.querySelector('#recordsTitle');
+const analysisBtn = document.querySelector('#analysisBtn');
+const analysisSheet = document.querySelector('#analysisSheet');
+const analysisClose = document.querySelector('#analysisClose');
+const analysisTitle = document.querySelector('#analysisTitle');
 const recordsPeriod = document.querySelector('#recordsPeriod');
 const recordsStreak = document.querySelector('#recordsStreak');
 const historyFilter = document.querySelector('#historyFilter');
@@ -170,6 +175,9 @@ const overtimeInsightEl = document.querySelector('#overtimeInsight');
 const overtimeInsightTitle = document.querySelector('#overtimeInsightTitle');
 const overtimeInsightLine = document.querySelector('#overtimeInsightLine');
 const overtimeInsightHint = document.querySelector('#overtimeInsightHint');
+const recordsWeekInsightEl = document.querySelector('#recordsWeekInsight');
+const recordsWeekInsightTitle = document.querySelector('#recordsWeekInsightTitle');
+const recordsWeekInsightLine = document.querySelector('#recordsWeekInsightLine');
 const customScenesBtn = document.querySelector('#customScenesBtn');
 const customScenesSheet = document.querySelector('#customScenesSheet');
 const customScenesClose = document.querySelector('#customScenesClose');
@@ -206,6 +214,29 @@ const alertWizardStep3 = document.querySelector('#alertWizardStep3');
 const alertWizardStep4 = document.querySelector('#alertWizardStep4');
 const alertWizardDismiss = document.querySelector('#alertWizardDismiss');
 const habitStreakEl = document.querySelector('#habitStreak');
+const weekInsightEl = document.querySelector('#weekInsight');
+const weekInsightTitle = document.querySelector('#weekInsightTitle');
+const weekInsightLine = document.querySelector('#weekInsightLine');
+const dailyTipEl = document.querySelector('#dailyTip');
+const dailyTipLabel = document.querySelector('#dailyTipLabel');
+const dailyTipTitle = document.querySelector('#dailyTipTitle');
+const dailyTipMore = document.querySelector('#dailyTipMore');
+const nudgeBanner = document.querySelector('#nudgeBanner');
+const nudgeBannerTitle = document.querySelector('#nudgeBannerTitle');
+const nudgeBannerBody = document.querySelector('#nudgeBannerBody');
+const nudgeBannerAction = document.querySelector('#nudgeBannerAction');
+const nudgeBannerDismiss = document.querySelector('#nudgeBannerDismiss');
+const milestoneBanner = document.querySelector('#milestoneBanner');
+const milestoneBannerTitle = document.querySelector('#milestoneBannerTitle');
+const milestoneBannerDismiss = document.querySelector('#milestoneBannerDismiss');
+const nudgeSectionTitle = document.querySelector('#nudgeSectionTitle');
+const nudgeEnabledLabel = document.querySelector('#nudgeEnabledLabel');
+const nudgeEnabledToggle = document.querySelector('#nudgeEnabledToggle');
+const nudgeHourLabel = document.querySelector('#nudgeHourLabel');
+const nudgeHourSelect = document.querySelector('#nudgeHourSelect');
+const nudgeDaysLabel = document.querySelector('#nudgeDaysLabel');
+const nudgeDaysSelect = document.querySelector('#nudgeDaysSelect');
+const nudgeHint = document.querySelector('#nudgeHint');
 const privacyGate = document.querySelector('#privacyGate');
 const privacyTitle = document.querySelector('#privacyTitle');
 const privacyMessage = document.querySelector('#privacyMessage');
@@ -508,10 +539,18 @@ const syncStartLabel = () => {
 
 const renderHabitStreak = () => {
   if (!habitStreakEl) return;
-  const streak = getStreak(getHistory());
+  const list = getHistory();
+  const streak = getStreak(list);
   if (streak <= 0) {
     habitStreakEl.hidden = true;
     habitStreakEl.replaceChildren();
+    if (retention.canRecoverStreakToday(list)) {
+      habitStreakEl.hidden = false;
+      const hint = document.createElement('span');
+      hint.className = 'habit-streak-val';
+      hint.textContent = tr('streakRecoverHint');
+      habitStreakEl.append(hint);
+    }
     return;
   }
   habitStreakEl.hidden = false;
@@ -521,8 +560,108 @@ const renderHabitStreak = () => {
   label.textContent = tr('streakLabel');
   const vals = document.createElement('span');
   vals.className = 'habit-streak-val';
-  vals.textContent = tr('streakDays', { n: String(streak) });
+  const milestone = retention.milestoneForStreak(streak);
+  vals.textContent =
+    milestone > 0 && streak === milestone
+      ? tr('streakMilestoneHit', { n: String(streak) })
+      : tr('streakDays', { n: String(streak) });
   habitStreakEl.append(label, vals);
+  const next = retention.nextMilestone(streak);
+  if (next && streak !== milestone) {
+    const nextEl = document.createElement('span');
+    nextEl.className = 'habit-streak-next';
+    nextEl.textContent = tr('streakMilestoneNext', { n: String(next) });
+    habitStreakEl.append(nextEl);
+  }
+};
+
+const renderWeekInsight = () => {
+  if (!weekInsightEl) return;
+  weekInsightEl.hidden = false;
+  const week = retention.weekInsight();
+  const empty = week.thisCount <= 0 && week.lastCount <= 0;
+  weekInsightEl.classList.toggle('is-empty', empty);
+  if (weekInsightTitle) weekInsightTitle.textContent = tr('weekInsightTitle');
+  if (weekInsightLine) {
+    if (empty) {
+      weekInsightLine.textContent = tr('weekInsightEmpty');
+      return;
+    }
+    const base = tr('weekInsightLine', {
+      this: String(week.thisCount),
+      last: String(week.lastCount),
+    });
+    let delta = '';
+    if (week.lastCount > 0 || week.thisCount > 0) {
+      if (week.delta > 0) delta = ` · ${tr('weekInsightUp', { n: String(week.delta) })}`;
+      else if (week.delta < 0) delta = ` · ${tr('weekInsightDown', { n: String(-week.delta) })}`;
+      else if (week.lastCount > 0) delta = ` · ${tr('weekInsightFlat')}`;
+    }
+    weekInsightLine.textContent = base + delta;
+  }
+};
+
+const renderDailyTip = () => {
+  if (!dailyTipEl) return;
+  const tip = retention.dailyTipForToday();
+  dailyTipEl.hidden = false;
+  dailyTipEl.href = `/knowledge/${tip.slug}.html`;
+  if (dailyTipLabel) dailyTipLabel.textContent = tr('dailyTipLabel');
+  if (dailyTipTitle) dailyTipTitle.textContent = tr(tip.titleKey);
+  if (dailyTipMore) dailyTipMore.textContent = tr('dailyTipMore');
+};
+
+const renderAnalysisPanel = () => {
+  renderWeekInsight();
+  renderDailyTip();
+};
+
+const NUDGE_DISMISS_KEY = '5min.nudge_banner_dismissed_day';
+const dayKeyNow = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+const renderNudgeBanner = () => {
+  if (!nudgeBanner) return;
+  let dismissed = '';
+  try {
+    dismissed = localStorage.getItem(NUDGE_DISMISS_KEY) || '';
+  } catch {
+    dismissed = '';
+  }
+  const show = retention.shouldShowInAppNudge() && dismissed !== dayKeyNow();
+  nudgeBanner.hidden = !show;
+  if (!show) return;
+  if (nudgeBannerTitle) nudgeBannerTitle.textContent = tr('nudgeBannerTitle');
+  if (nudgeBannerBody) nudgeBannerBody.textContent = tr('nudgeBannerBody');
+  if (nudgeBannerAction) nudgeBannerAction.textContent = tr('nudgeBannerAction');
+  if (nudgeBannerDismiss) nudgeBannerDismiss.textContent = tr('nudgeBannerDismiss');
+};
+
+const maybeShowMilestone = () => {
+  if (!milestoneBanner) return;
+  const streak = getStreak(getHistory());
+  const hit = retention.consumeNewMilestone(streak);
+  if (!hit) {
+    milestoneBanner.hidden = true;
+    return;
+  }
+  milestoneBanner.hidden = false;
+  if (milestoneBannerTitle) {
+    milestoneBannerTitle.textContent = tr('milestoneToast', { n: String(hit) });
+  }
+  if (milestoneBannerDismiss) milestoneBannerDismiss.textContent = tr('nudgeBannerDismiss');
+};
+
+const refreshRetentionUi = () => {
+  renderHabitStreak();
+  renderWeekInsight();
+  renderDailyTip();
+  renderNudgeBanner();
 };
 
 const renderDailyStats = () => {
@@ -531,7 +670,7 @@ const renderDailyStats = () => {
   if (count <= 0 || dayMs <= 0) {
     dailyStatsEl.classList.add('is-empty');
     dailyStatsEl.textContent = `${tr('dailyStatsLabel')} · ${tr('dailyStatsEmpty')}`;
-    renderHabitStreak();
+    refreshRetentionUi();
     return;
   }
 
@@ -555,7 +694,8 @@ const renderDailyStats = () => {
     document.createTextNode(` ${tr('dailyStatsMinutesUnit')}`),
   );
   dailyStatsEl.append(label, vals);
-  renderHabitStreak();
+  refreshRetentionUi();
+  maybeShowMilestone();
 };
 
 const syncAmbientI18n = () => {
@@ -919,16 +1059,20 @@ const applyStaticI18n = () => {
 
 const anySheetOpen = () =>
   !(recordsSheet?.hidden ?? true)
+  || !(analysisSheet?.hidden ?? true)
   || !(customScenesSheet?.hidden ?? true)
   || !(settingsSheet?.hidden ?? true);
 
 const syncPanelI18n = () => {
   if (recordsBtn) recordsBtn.setAttribute('aria-label', tr('tabRecords'));
+  if (analysisBtn) analysisBtn.setAttribute('aria-label', tr('analysisLabel'));
   if (settingsBtn) settingsBtn.setAttribute('aria-label', tr('settingsLabel'));
   if (customScenesBtn) customScenesBtn.setAttribute('aria-label', tr('customScenesLabel'));
   if (recordsTitle) recordsTitle.textContent = tr('tabRecords');
+  if (analysisTitle) analysisTitle.textContent = tr('analysisTitle');
   if (settingsTitle) settingsTitle.textContent = tr('settingsTitle') || tr('settingsLabel');
   if (customScenesTitle) customScenesTitle.textContent = tr('customScenesLabel');
+  if (!(analysisSheet?.hidden ?? true)) renderAnalysisPanel();
   if (settingsLangLabel) settingsLangLabel.textContent = tr('langLabel');
   if (historyFilterLabel) historyFilterLabel.textContent = tr('historyFilterLabel');
   if (historyClearBtn) historyClearBtn.textContent = tr('historyClear');
@@ -981,6 +1125,31 @@ const syncSettingsI18n = () => {
   if (overtimeInsightToggle instanceof HTMLInputElement) {
     overtimeInsightToggle.checked = p0.getShowOvertimeInsight();
   }
+  if (nudgeSectionTitle) nudgeSectionTitle.textContent = tr('nudgeSection');
+  if (nudgeEnabledLabel) nudgeEnabledLabel.textContent = tr('nudgeEnabled');
+  if (nudgeEnabledToggle instanceof HTMLInputElement) {
+    nudgeEnabledToggle.checked = retention.getNudgeEnabled();
+  }
+  if (nudgeHourLabel) nudgeHourLabel.textContent = tr('nudgeHourLabel');
+  fillSelect(
+    nudgeHourSelect,
+    Array.from({ length: 24 }, (_, h) => ({
+      value: String(h),
+      label: `${String(h).padStart(2, '0')}:00`,
+    })),
+    String(retention.getNudgeHour()),
+  );
+  if (nudgeDaysLabel) nudgeDaysLabel.textContent = tr('nudgeDaysLabel');
+  fillSelect(
+    nudgeDaysSelect,
+    [
+      { value: retention.NUDGE_DAYS_EVERYDAY, label: tr('nudgeDaysEveryday') },
+      { value: retention.NUDGE_DAYS_WEEKDAYS, label: tr('nudgeDaysWeekdays') },
+      { value: retention.NUDGE_DAYS_WEEKENDS, label: tr('nudgeDaysWeekends') },
+    ],
+    retention.getNudgeDays(),
+  );
+  if (nudgeHint) nudgeHint.textContent = tr('nudgeHint');
   if (warnMinutePrefLabel) warnMinutePrefLabel.textContent = tr('prefWarnMinute');
   if (warnMinuteToggle instanceof HTMLInputElement) {
     warnMinuteToggle.checked = prefs.getWarnMinute();
@@ -1035,11 +1204,27 @@ const setRecordsOpen = (open) => {
   recordsSheet.hidden = !open;
   recordsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   if (open) {
+    setAnalysisOpen(false);
     setCustomScenesOpen(false);
     setSettingsOpen(false);
     setSceneListOpen(false);
     setAmbientPanelOpen(false);
     renderRecordsPanel();
+  }
+  document.body.classList.toggle('sheet-open', anySheetOpen());
+};
+
+const setAnalysisOpen = (open) => {
+  if (!analysisSheet || !analysisBtn) return;
+  analysisSheet.hidden = !open;
+  analysisBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) {
+    setRecordsOpen(false);
+    setCustomScenesOpen(false);
+    setSettingsOpen(false);
+    setSceneListOpen(false);
+    setAmbientPanelOpen(false);
+    renderAnalysisPanel();
   }
   document.body.classList.toggle('sheet-open', anySheetOpen());
 };
@@ -1052,6 +1237,7 @@ const setCustomScenesOpen = (open) => {
   }
   if (open) {
     setRecordsOpen(false);
+    setAnalysisOpen(false);
     setSettingsOpen(false);
     setSceneListOpen(false);
     setAmbientPanelOpen(false);
@@ -1067,6 +1253,7 @@ const setSettingsOpen = (open) => {
   settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   if (open) {
     setRecordsOpen(false);
+    setAnalysisOpen(false);
     setCustomScenesOpen(false);
     setSceneListOpen(false);
     setAmbientPanelOpen(false);
@@ -1348,6 +1535,29 @@ const renderOvertimeInsight = () => {
   }
 };
 
+const renderRecordsWeekInsight = () => {
+  if (!recordsWeekInsightEl) return;
+  const week = retention.weekInsight();
+  if (week.thisCount <= 0 && week.lastCount <= 0) {
+    recordsWeekInsightEl.hidden = true;
+    return;
+  }
+  recordsWeekInsightEl.hidden = false;
+  if (recordsWeekInsightTitle) {
+    recordsWeekInsightTitle.textContent = tr('weekInsightTitle');
+  }
+  if (recordsWeekInsightLine) {
+    let line = tr('weekInsightLine', {
+      this: String(week.thisCount),
+      last: String(week.lastCount),
+    });
+    if (week.delta > 0) line += ` · ${tr('weekInsightUp', { n: String(week.delta) })}`;
+    else if (week.delta < 0) line += ` · ${tr('weekInsightDown', { n: String(-week.delta) })}`;
+    else if (week.lastCount > 0) line += ` · ${tr('weekInsightFlat')}`;
+    recordsWeekInsightLine.textContent = line;
+  }
+};
+
 const renderRecordsPanel = () => {
   if (!recordsPeriod || !recordsStreak || !historyList) return;
   const all = getHistory();
@@ -1356,6 +1566,7 @@ const renderRecordsPanel = () => {
   const streak = getStreak(all);
 
   renderOvertimeInsight();
+  renderRecordsWeekInsight();
 
   recordsPeriod.replaceChildren();
   const periodLabel = document.createElement('span');
@@ -1972,6 +2183,13 @@ recordsBtn?.addEventListener('click', (event) => {
 
 recordsClose?.addEventListener('click', () => setRecordsOpen(false));
 
+analysisBtn?.addEventListener('click', (event) => {
+  event.stopPropagation();
+  setAnalysisOpen(!!analysisSheet?.hidden);
+});
+
+analysisClose?.addEventListener('click', () => setAnalysisOpen(false));
+
 settingsLocaleSelect?.addEventListener('change', () => {
   void setLocale(settingsLocaleSelect.value);
 });
@@ -2061,6 +2279,43 @@ overtimeInsightToggle?.addEventListener('change', () => {
   p0.setShowOvertimeInsight(overtimeInsightToggle.checked);
   schedulePrefsPush();
   if (!recordsSheet?.hidden) renderOvertimeInsight();
+});
+
+nudgeEnabledToggle?.addEventListener('change', () => {
+  if (!(nudgeEnabledToggle instanceof HTMLInputElement)) return;
+  retention.setNudgeEnabled(nudgeEnabledToggle.checked);
+  schedulePrefsPush();
+  renderNudgeBanner();
+});
+
+nudgeHourSelect?.addEventListener('change', () => {
+  retention.setNudgeHour(nudgeHourSelect.value);
+  schedulePrefsPush();
+  renderNudgeBanner();
+});
+
+nudgeDaysSelect?.addEventListener('change', () => {
+  retention.setNudgeDays(nudgeDaysSelect.value);
+  schedulePrefsPush();
+  renderNudgeBanner();
+});
+
+nudgeBannerDismiss?.addEventListener('click', () => {
+  try {
+    localStorage.setItem(NUDGE_DISMISS_KEY, dayKeyNow());
+  } catch {
+    /* ignore */
+  }
+  if (nudgeBanner) nudgeBanner.hidden = true;
+});
+
+nudgeBannerAction?.addEventListener('click', () => {
+  if (nudgeBanner) nudgeBanner.hidden = true;
+  startBtn?.click();
+});
+
+milestoneBannerDismiss?.addEventListener('click', () => {
+  if (milestoneBanner) milestoneBanner.hidden = true;
 });
 
 warnMinuteToggle?.addEventListener('change', () => {
@@ -2406,6 +2661,7 @@ document.addEventListener('keydown', (event) => {
     setSceneListOpen(false);
     setAmbientPanelOpen(false);
     setRecordsOpen(false);
+    setAnalysisOpen(false);
     setCustomScenesOpen(false);
     setSettingsOpen(false);
     dismissRitual();

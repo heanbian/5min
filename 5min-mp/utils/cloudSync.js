@@ -8,6 +8,7 @@
 const prefs = require('./prefs');
 const history = require('./history');
 const p0 = require('./p0Features');
+const retention = require('./retention');
 
 const API_BASE = 'https://5min.chat/api/v1/storage';
 
@@ -178,6 +179,7 @@ function prefsPayload() {
     overtimeInsight: p0.getShowOvertimeInsight(),
     customMin: prefs.getCustomMin(5),
     customScenes: prefs.getCustomScenes(),
+    ...retention.retentionPrefsPayload(),
   };
 }
 
@@ -213,6 +215,7 @@ function applyRemotePrefs(remote) {
   }
   if (remote.customMin != null) prefs.setCustomMin(remote.customMin);
   if (Array.isArray(remote.customScenes)) prefs.setCustomScenes(remote.customScenes);
+  retention.applyRetentionPrefs(remote);
   // Keep local storageMode as source of truth for this device setting.
 }
 

@@ -29,6 +29,30 @@
         <text class="stats-sep">·</text>
         <text class="stats-val">{{statsMinutesText}}{{statsMinutesUnit}}</text>
       </view>
+      <view wx:if="{{streakRecoverVisible}}" class="streak-recover">
+        <text>{{streakRecoverHint}}</text>
+      </view>
+      <view wx:if="{{weekInsightVisible}}" class="week-insight">
+        <text class="week-insight-title">{{weekInsightTitle}}</text>
+        <text class="week-insight-line">{{weekInsightLine}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="stage-banners" wx:if="{{showNudgeBanner || showMilestone}}">
+    <view class="inline-banner nudge-banner" wx:if="{{showNudgeBanner}}">
+      <text class="inline-banner-title">{{nudgeBannerTitle}}</text>
+      <text class="inline-banner-body">{{nudgeBannerBody}}</text>
+      <view class="inline-banner-actions">
+        <text class="inline-banner-action" bindtap="onNudgeBannerAction">{{nudgeBannerAction}}</text>
+        <text class="inline-banner-dismiss" bindtap="onNudgeBannerDismiss">{{nudgeBannerDismiss}}</text>
+      </view>
+    </view>
+    <view class="inline-banner milestone-banner" wx:if="{{showMilestone}}">
+      <text class="inline-banner-title">{{milestoneTitle}}</text>
+      <view class="inline-banner-actions">
+        <text class="inline-banner-dismiss" bindtap="onMilestoneDismiss">{{nudgeBannerDismiss}}</text>
+      </view>
     </view>
   </view>
 
@@ -88,6 +112,27 @@
       >{{item.title}}</view>
       <view class="suggested-chip-tail"></view>
     </scroll-view>
+
+    <view class="daily-tip" bindtap="onOpenDailyTip">
+      <view class="daily-tip-head">
+        <text class="daily-tip-label">{{dailyTipLabel}}</text>
+        <text class="daily-tip-more">{{dailyTipMore}}</text>
+      </view>
+      <text class="daily-tip-title">{{dailyTipTitle}}</text>
+    </view>
+  </view>
+
+  <view class="weui-mask" wx:if="{{showSubscribePrompt}}" catchtouchmove="noop">
+    <view class="weui-dialog" catchtap="noop">
+      <view class="weui-dialog__hd">
+        <text class="weui-dialog__title">{{subscribeNudgeTitle}}</text>
+      </view>
+      <view class="weui-dialog__bd">{{subscribeNudgeBody}}</view>
+      <view class="weui-dialog__ft">
+        <button class="weui-dialog__btn weui-dialog__btn_default" bindtap="onSubscribeLater">{{subscribeLater}}</button>
+        <button class="weui-dialog__btn weui-dialog__btn_primary" bindtap="onSubscribeAllow">{{subscribeAllow}}</button>
+      </view>
+    </view>
   </view>
 
   <view class="weui-mask" wx:if="{{showRitual}}" catchtouchmove="noop">

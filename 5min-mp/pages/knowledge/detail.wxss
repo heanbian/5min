@@ -1,0 +1,51 @@
+/**
+ * Copyright 2026 学记宝 / xuejibao.com
+ * Licensed under the Apache License, Version 2.0
+ */
+
+.shell {
+  height: 100vh;
+  background: var(--bg, #ededed);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.body {
+  flex: 1;
+  height: 0;
+  box-sizing: border-box;
+}
+
+.article {
+  margin: 24rpx 32rpx;
+  padding: 32rpx 28rpx;
+  background: #fff;
+  border-radius: var(--radius, 12rpx);
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.article-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--ink, #191919);
+  line-height: 1.4;
+}
+
+.article-body {
+  font-size: 28rpx;
+  color: var(--ink, #191919);
+  line-height: 1.65;
+}
+
+.article-note {
+  font-size: 24rpx;
+  color: var(--muted, #888);
+  line-height: 1.5;
+}
+
+.article-full {
+  margin-top: 8rpx;
+}

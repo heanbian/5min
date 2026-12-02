@@ -51,6 +51,13 @@ final class TimerViewModel {
     var ritualUp = false
     var ritualStretch = false
     var ritualLeave = false
+    var nudgeEnabled = false
+    var nudgeHour = 9
+    var nudgeDays = RetentionFeatures.nudgeDaysEveryday
+    /// Soft home banner: enabled nudge + no session yet today.
+    var showInAppNudge = false
+    /// Milestone toast after recording a session (nil = hidden).
+    var milestoneToastN: Int?
 
     private var endAt: Date?
     private var overtimeStart: Date?
@@ -156,6 +163,9 @@ final class TimerViewModel {
         finishNotify = prefs.finishNotify
         standRitual = P0Features.getStandRitual()
         alertProfile = P0Features.getAlertProfile()
+        nudgeEnabled = RetentionFeatures.getNudgeEnabled()
+        nudgeHour = RetentionFeatures.getNudgeHour()
+        nudgeDays = RetentionFeatures.getNudgeDays()
         storageMode = prefs.storageMode
         customMin = prefs.customMin(fallback: catalog.defaultMin)
         customScenes = prefs.customScenes()
@@ -171,10 +181,16 @@ final class TimerViewModel {
         refreshTodayStats()
         refreshSuggested()
         refreshPhase()
+        refreshInAppNudge()
         consumeShortcutPending()
         // Store-screenshot launches must stay free of the system notification prompt.
         if privacyAccepted, !Self.isStoreScreenshotLaunch {
-            Task { await NotificationService.requestPermission() }
+            Task {
+                await NotificationService.requestPermission()
+                refreshDailyNudgeSchedule()
+            }
+        } else {
+            refreshDailyNudgeSchedule()
         }
         applyStoreScreenshotSceneIfNeeded()
         scheduleCloudSyncIfNeeded()
@@ -321,7 +337,10 @@ final class TimerViewModel {
     func acceptPrivacy() {
         privacyAccepted = true
         prefs.privacyAccepted = true
-        Task { await NotificationService.requestPermission() }
+        Task {
+            await NotificationService.requestPermission()
+            refreshDailyNudgeSchedule()
+        }
     }
 
     func setLocale(_ code: String) {
@@ -332,6 +351,7 @@ final class TimerViewModel {
         prefs.locale = value
         invalidatePickerCache()
         refreshSuggested()
+        refreshDailyNudgeSchedule()
         cloud.schedulePushPrefs()
     }
 
@@ -370,11 +390,58 @@ final class TimerViewModel {
     func setStandRitual(_ mode: String) {
         P0Features.setStandRitual(mode)
         standRitual = P0Features.getStandRitual()
+        cloud.schedulePushPrefs()
     }
 
     func setAlertProfile(_ mode: String) {
         P0Features.setAlertProfile(mode)
         alertProfile = P0Features.getAlertProfile()
+        cloud.schedulePushPrefs()
+    }
+
+    func setNudgeEnabled(_ on: Bool) {
+        RetentionFeatures.setNudgeEnabled(on)
+        nudgeEnabled = RetentionFeatures.getNudgeEnabled()
+        refreshInAppNudge()
+        Task {
+            if on { await NotificationService.ensureAuthorized() }
+            refreshDailyNudgeSchedule()
+        }
+        cloud.schedulePushPrefs()
+    }
+
+    func setNudgeHour(_ hour: Int) {
+        nudgeHour = RetentionFeatures.setNudgeHour(hour)
+        refreshInAppNudge()
+        refreshDailyNudgeSchedule()
+        cloud.schedulePushPrefs()
+    }
+
+    func setNudgeDays(_ mode: String) {
+        nudgeDays = RetentionFeatures.setNudgeDays(mode)
+        refreshInAppNudge()
+        refreshDailyNudgeSchedule()
+        cloud.schedulePushPrefs()
+    }
+
+    func refreshInAppNudge() {
+        showInAppNudge = RetentionFeatures.shouldShowInAppNudgeBanner()
+    }
+
+    func dismissInAppNudge() {
+        RetentionFeatures.dismissInAppNudgeForToday()
+        showInAppNudge = false
+    }
+
+    func dismissMilestoneToast() {
+        milestoneToastN = nil
+    }
+
+    func refreshDailyNudgeSchedule() {
+        NotificationService.refreshDailyNudge(
+            title: t("nudgeNotifTitle"),
+            body: t("nudgeNotifBody")
+        )
     }
 
     func dismissRitual() {
@@ -448,10 +515,15 @@ final class TimerViewModel {
         finishNotify = prefs.finishNotify
         standRitual = P0Features.getStandRitual()
         alertProfile = P0Features.getAlertProfile()
+        nudgeEnabled = RetentionFeatures.getNudgeEnabled()
+        nudgeHour = RetentionFeatures.getNudgeHour()
+        nudgeDays = RetentionFeatures.getNudgeDays()
         customMin = prefs.customMin(fallback: catalog.defaultMin)
         customScenes = prefs.customScenes()
         storageMode = prefs.storageMode
         invalidatePickerCache()
+        refreshInAppNudge()
+        refreshDailyNudgeSchedule()
     }
 
     var dialTimeText: String {
@@ -636,8 +708,13 @@ final class TimerViewModel {
         let stats = history.todayStats()
         statsCount = stats.count
         statsMs = stats.ms
-        WidgetShared.setTodayCount(statsCount)
+        let streak = history.streakDays()
+        WidgetShared.setRetentionStats(todayCount: statsCount, streakDays: streak)
         WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
+        refreshInAppNudge()
+        if statsCount > 0 {
+            refreshDailyNudgeSchedule()
+        }
     }
 
     func deleteHistorySession(id: Int64) {
@@ -856,6 +933,10 @@ final class TimerViewModel {
         refreshTodayStats()
         refreshSuggested()
         recordsEpoch += 1
+        let streak = history.streakDays()
+        if let hit = RetentionFeatures.consumeNewMilestone(streak) {
+            milestoneToastN = hit
+        }
         if fromTicker {
             let vars = notifyVars()
             let alerts = resolvedFinishAlerts()
@@ -868,7 +949,7 @@ final class TimerViewModel {
             }
             playFinishAlert(alerts: alerts)
         }
-        LiveActivityController.shared.end()
+        LiveActivityController.shared.end(todayCount: statsCount, streakDays: streak)
         inOvertime = true
         overtimeStart = Date()
         overtimeMs = 0

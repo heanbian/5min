@@ -165,6 +165,9 @@ class CloudSync(
             .put("standRitual", prefs.p0.standRitual)
             .put("alertProfile", prefs.p0.alertProfile)
             .put("overtimeInsight", prefs.p0.showOvertimeInsight)
+            .put("nudgeEnabled", prefs.retention.nudgeEnabled)
+            .put("nudgeHour", prefs.retention.nudgeHour)
+            .put("nudgeDays", prefs.retention.nudgeDays)
             .put("customMin", prefs.customMin())
             .put("customScenes", scenes)
     }
@@ -200,6 +203,17 @@ class CloudSync(
         if (remote.has("overtimeInsight")) {
             prefs.p0.showOvertimeInsight = remote.optBoolean("overtimeInsight", true)
         }
+        if (remote.has("nudgeEnabled")) {
+            prefs.retention.nudgeEnabled = remote.optBoolean("nudgeEnabled", false)
+        }
+        if (remote.has("nudgeHour")) {
+            prefs.retention.nudgeHour = remote.optInt("nudgeHour", 9)
+        }
+        remote.optString("nudgeDays").takeIf {
+            it == RetentionFeatures.NUDGE_DAYS_EVERYDAY ||
+                it == RetentionFeatures.NUDGE_DAYS_WEEKDAYS ||
+                it == RetentionFeatures.NUDGE_DAYS_WEEKENDS
+        }?.let { prefs.retention.nudgeDays = it }
         if (remote.has("customMin")) prefs.setCustomMin(remote.optInt("customMin", 5))
         val scenesArr = remote.optJSONArray("customScenes") ?: return
         val scenes = mutableListOf<CustomScene>()

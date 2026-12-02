@@ -141,6 +141,11 @@ check('https allowlist', () => {
   assert.equal(isAllowedHttps('https://5min.chat/privacy.html'), true);
   assert.equal(isAllowedHttps('https://www.5min.chat/about.html'), true);
   assert.equal(isAllowedHttps('https://5min.chat/download.html'), true);
+  assert.equal(isAllowedHttps('https://5min.chat/knowledge.html'), true);
+  assert.equal(
+    isAllowedHttps('https://5min.chat/knowledge/why-5-minutes.html'),
+    true,
+  );
   assert.equal(isAllowedHttps('https://5min.chat/unknown.html'), false);
   assert.equal(isAllowedHttps('https://5min.chat/privacy.html?x=1'), true);
   assert.equal(isAllowedHttps('http://5min.chat/privacy.html'), false);
@@ -232,6 +237,8 @@ check('no unsupported glassEaselWebview keys (DevTools rejects them)', () => {
     'pages/mine/mine.json',
     'pages/legal/legal.json',
     'pages/webview/webview.json',
+    'pages/knowledge/list.json',
+    'pages/knowledge/detail.json',
   ]) {
     const page = JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
     assert.ok(!('glassEaselWebview' in page), rel);
@@ -499,6 +506,75 @@ check('upload private key ignored by packOptions', () => {
     }),
     'packOptions should ignore upload key',
   );
+});
+
+check('retention prefs + milestones + knowledge pages', () => {
+  store.clear();
+  const retention = require('../utils/retention.js');
+  assert.equal(retention.getNudgeEnabled(), false);
+  retention.setNudgeEnabled(true);
+  assert.equal(retention.getNudgeEnabled(), true);
+  assert.equal(retention.setNudgeHour(9), 9);
+  assert.equal(retention.getNudgeHour(), 9);
+  assert.equal(
+    retention.setNudgeDays(retention.NUDGE_DAYS_WEEKDAYS),
+    retention.NUDGE_DAYS_WEEKDAYS,
+  );
+  assert.equal(retention.milestoneForStreak(7), 7);
+  assert.equal(retention.nextMilestone(7), 14);
+  assert.equal(retention.consumeNewMilestone(7), 7);
+  assert.equal(retention.consumeNewMilestone(7), null);
+  assert.equal(retention.CURATED_TIPS.length, 5);
+  assert.ok(retention.tipBodyZh('why-5-minutes').length > 10);
+  const tip = retention.dailyTipForToday();
+  assert.ok(tip && tip.slug && tip.titleKey);
+  const payload = retention.retentionPrefsPayload();
+  assert.equal(payload.nudgeEnabled, true);
+  assert.equal(payload.nudgeHour, 9);
+  retention.applyRetentionPrefs({
+    nudgeEnabled: false,
+    nudgeHour: 11,
+    nudgeDays: retention.NUDGE_DAYS_EVERYDAY,
+  });
+  assert.equal(retention.getNudgeEnabled(), false);
+  assert.equal(retention.getNudgeHour(), 11);
+
+  const app = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
+  assert.ok(app.pages.includes('pages/knowledge/list'));
+  assert.ok(app.pages.includes('pages/knowledge/detail'));
+  assert.ok(fs.existsSync(path.join(root, 'utils/retention.js')));
+  assert.ok(fs.existsSync(path.join(root, 'pages/knowledge/list.js')));
+  assert.ok(fs.existsSync(path.join(root, 'pages/knowledge/detail.js')));
+
+  const cloudSrc = fs.readFileSync(path.join(root, 'utils/cloudSync.js'), 'utf8');
+  assert.ok(cloudSrc.includes('retentionPrefsPayload'));
+  assert.ok(cloudSrc.includes('applyRetentionPrefs'));
+
+  const appJs = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.ok(appJs.includes('subscribeTmplIds'));
+
+  const mineWxml = fs.readFileSync(
+    path.join(root, 'pages/mine/mine.wxml'),
+    'utf8',
+  );
+  assert.ok(mineWxml.includes('onToggleNudge'));
+  assert.ok(mineWxml.includes('onOpenKnowledge'));
+  assert.ok(mineWxml.includes('onRequestSubscribe'));
+
+  const indexWxml = fs.readFileSync(
+    path.join(root, 'pages/index/index.wxml'),
+    'utf8',
+  );
+  assert.ok(indexWxml.includes('daily-tip'));
+  assert.ok(indexWxml.includes('nudge-banner'));
+  assert.ok(indexWxml.includes('milestone-banner'));
+
+  const recordsJs = fs.readFileSync(
+    path.join(root, 'pages/records/records.js'),
+    'utf8',
+  );
+  assert.ok(recordsJs.includes('imageUrl'));
+  assert.ok(recordsJs.includes('milestoneToast'));
 });
 
 if (failed) {

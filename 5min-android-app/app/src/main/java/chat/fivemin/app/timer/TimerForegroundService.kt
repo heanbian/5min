@@ -56,6 +56,9 @@ class TimerForegroundService : Service() {
         @Volatile private var lastEndAt: Long = 0L
         @Volatile private var lastTotalMs: Long = 0L
 
+        /** End timestamp of the running timer, or 0 when idle — used by the home widget. */
+        fun currentEndAt(): Long = lastEndAt
+
         fun start(context: Context, endAt: Long, remainText: String, totalMs: Long = 0L) {
             lastEndAt = endAt
             if (totalMs > 0L) lastTotalMs = totalMs

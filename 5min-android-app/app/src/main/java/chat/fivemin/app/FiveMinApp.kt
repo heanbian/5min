@@ -10,6 +10,7 @@ import chat.fivemin.app.data.PrefsStore
 import chat.fivemin.app.data.LocaleSceneProfiles
 import chat.fivemin.app.data.SharedCatalog
 import chat.fivemin.app.i18n.I18n
+import chat.fivemin.app.notify.NudgeScheduler
 
 class FiveMinApp : Application() {
     lateinit var prefs: PrefsStore
@@ -33,6 +34,8 @@ class FiveMinApp : Application() {
         LocaleSceneProfiles.load(this)
         i18n = I18n(this, catalog)
         ensureChannels()
+        // Safety net when BOOT_COMPLETED was missed; BootReceiver also reschedules.
+        NudgeScheduler.reschedule(this)
         // Cloud pull is owned by TimerViewModel so UI can reload prefs after sync.
     }
 

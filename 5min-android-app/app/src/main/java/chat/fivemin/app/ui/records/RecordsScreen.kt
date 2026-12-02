@@ -202,17 +202,107 @@ fun RecordsScreen(vm: TimerViewModel) {
                         modifier = Modifier.weight(1f),
                     )
                 }
-                Text(
-                    text = if (streakDays > 0) {
-                        vm.t("streakDays", mapOf("n" to streakDays.toString()))
-                    } else {
-                        vm.t("streakNone")
-                    },
-                    color = FiveMinColors.muted,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
+                val retention = FiveMinApp.instance.prefs.retention
+                val historyAll = remember(state.recordsEpoch) {
+                    FiveMinApp.instance.history.getHistory()
+                }
+                val recover = remember(state.recordsEpoch) {
+                    retention.canRecoverStreakToday(historyAll)
+                }
+                val milestone = retention.milestoneForStreak(streakDays)
+                val nextMilestone = retention.nextMilestone(streakDays)
+                val week = remember(state.recordsEpoch) {
+                    retention.weekInsight(historyAll) { ms ->
+                        FiveMinApp.instance.prefs.p0.weekKey(ms)
+                    }
+                }
+
+                Column(
                     modifier = Modifier.padding(start = 4.dp),
-                )
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    when {
+                        streakDays > 0 -> {
+                            Text(
+                                text = if (milestone > 0 && streakDays == milestone) {
+                                    vm.t("streakMilestoneHit", mapOf("n" to streakDays.toString()))
+                                } else {
+                                    vm.t("streakDays", mapOf("n" to streakDays.toString()))
+                                },
+                                color = FiveMinColors.ink,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            if (nextMilestone != null && streakDays != milestone) {
+                                Text(
+                                    text = vm.t(
+                                        "streakMilestoneNext",
+                                        mapOf("n" to nextMilestone.toString()),
+                                    ),
+                                    color = FiveMinColors.muted,
+                                    fontSize = 12.sp,
+                                )
+                            }
+                        }
+                        recover -> {
+                            Text(
+                                text = vm.t("streakRecoverHint"),
+                                color = FiveMinColors.brandStrong,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                        else -> {
+                            Text(
+                                text = vm.t("streakNone"),
+                                color = FiveMinColors.muted,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                    }
+                }
+
+                if (week.thisCount > 0 || week.lastCount > 0) {
+                    val base = vm.t(
+                        "weekInsightLine",
+                        mapOf(
+                            "this" to week.thisCount.toString(),
+                            "last" to week.lastCount.toString(),
+                        ),
+                    )
+                    val delta = when {
+                        week.delta > 0 -> " · " + vm.t(
+                            "weekInsightUp",
+                            mapOf("n" to week.delta.toString()),
+                        )
+                        week.delta < 0 -> " · " + vm.t(
+                            "weekInsightDown",
+                            mapOf("n" to (-week.delta).toString()),
+                        )
+                        week.lastCount > 0 -> " · " + vm.t("weekInsightFlat")
+                        else -> ""
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = vm.t("weekInsightTitle"),
+                            color = FiveMinColors.muted,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = base + delta,
+                            color = FiveMinColors.ink,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
 
                 val p0 = FiveMinApp.instance.prefs.p0
                 val overtimeStats = remember(state.recordsEpoch) { p0.readOvertimeStats() }

@@ -6,7 +6,13 @@
     <string name="notif_running">倒计时中</string>
     <string name="shortcut_toilet_short">开始如厕</string>
     <string name="shortcut_toilet_long">开始如厕 · 5 分钟</string>
-    <string name="widget_description">今日次数与快速开始如厕</string>
+    <string name="shortcut_brush_short">开始刷牙</string>
+    <string name="shortcut_brush_long">开始刷牙 · 3 分钟</string>
+    <string name="shortcut_wash_hands_short">开始洗手</string>
+    <string name="shortcut_wash_hands_long">开始洗手 · 3 分钟</string>
+    <string name="widget_description">今日次数、连续天数与快速开始</string>
     <string name="widget_today_count">今日 %1$d 次</string>
+    <string name="widget_streak">连续 %1$d 天</string>
     <string name="widget_start_toilet">开始如厕</string>
+    <string name="widget_start_brush">开始刷牙</string>
 </resources>

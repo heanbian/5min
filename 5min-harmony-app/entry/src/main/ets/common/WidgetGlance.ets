@@ -1,6 +1,8 @@
 /**
- * Publishes today-count / timer remain into Preferences for the service widget,
+ * Publishes today-count / streak / timer remain into Preferences for the service widget,
  * and pushes FormBindingData to registered formIds.
+ *
+ * P2: multi-device distributed timer not wired; glance + App Linking cover revisit.
  */
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
@@ -10,23 +12,29 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 const STORE = '5min_widget';
 const FORM_IDS_KEY = 'form_ids';
 const TODAY_COUNT_KEY = 'today_count';
+const STREAK_KEY = 'streak_days';
 const REMAIN_TEXT_KEY = 'remain_text';
 const RUNNING_KEY = 'timer_running';
 const BRAND_KEY = 'brand_title';
 const COUNT_LINE_KEY = 'count_line';
+const STREAK_LINE_KEY = 'streak_line';
 const REMAIN_LINE_KEY = 'remain_line';
 const TAP_OPEN_KEY = 'tap_open';
+const TAP_SCENE_KEY = 'tap_scene';
 const LOG_DOMAIN = 0x5f1d;
 const LOG_TAG = 'WidgetGlance';
 
 export class WidgetGlanceData {
   todayCount: number = 0;
+  streakDays: number = 0;
   remainText: string = '';
   running: boolean = false;
   brandTitle: string = '如厕计时器';
   countLine: string = '';
+  streakLine: string = '';
   remainLine: string = '';
   tapOpen: string = '轻触打开';
+  tapScene: string = 'toilet';
 }
 
 export class WidgetGlance {
@@ -38,36 +46,50 @@ export class WidgetGlance {
     brandTitle: string = '',
     countLine: string = '',
     remainLine: string = '',
-    tapOpen: string = ''
+    tapOpen: string = '',
+    streakDays: number = 0,
+    streakLine: string = '',
+    tapScene: string = 'toilet'
   ): Promise<void> {
     try {
       const pref = await preferences.getPreferences(context, STORE);
       const count = Math.max(0, Math.floor(todayCount));
+      const streak = Math.max(0, Math.floor(streakDays));
       const remain = remainText ? remainText : '';
       const isRunning = !!running;
       const brand = brandTitle.length > 0 ? brandTitle : '如厕计时器';
       const countL = countLine.length > 0 ? countLine : `今日 ${count} 次`;
+      const streakL = streakLine.length > 0
+        ? streakLine
+        : (streak > 0 ? `${streak} 天连续` : '');
       const remainL = remainLine.length > 0
         ? remainLine
         : (isRunning && remain.length > 0 ? `剩余 ${remain}` : '');
       const tap = tapOpen.length > 0 ? tapOpen : '轻触打开';
+      const scene = tapScene.length > 0 ? tapScene : 'toilet';
       await pref.put(TODAY_COUNT_KEY, count);
+      await pref.put(STREAK_KEY, streak);
       await pref.put(REMAIN_TEXT_KEY, remain);
       await pref.put(RUNNING_KEY, isRunning);
       await pref.put(BRAND_KEY, brand);
       await pref.put(COUNT_LINE_KEY, countL);
+      await pref.put(STREAK_LINE_KEY, streakL);
       await pref.put(REMAIN_LINE_KEY, remainL);
       await pref.put(TAP_OPEN_KEY, tap);
+      await pref.put(TAP_SCENE_KEY, scene);
       await pref.flush();
       const ids = await WidgetGlance.readFormIds(pref);
       const data = new WidgetGlanceData();
       data.todayCount = count;
+      data.streakDays = streak;
       data.remainText = remain;
       data.running = isRunning;
       data.brandTitle = brand;
       data.countLine = countL;
+      data.streakLine = streakL;
       data.remainLine = remainL;
       data.tapOpen = tap;
+      data.tapScene = scene;
       for (let i = 0; i < ids.length; i++) {
         await WidgetGlance.pushFormData(ids[i], data);
       }
@@ -124,12 +146,15 @@ export class WidgetGlance {
     try {
       const pref = preferences.getPreferencesSync(context, { name: STORE });
       data.todayCount = Math.max(0, Math.floor(Number(pref.getSync(TODAY_COUNT_KEY, 0) ?? 0)));
+      data.streakDays = Math.max(0, Math.floor(Number(pref.getSync(STREAK_KEY, 0) ?? 0)));
       data.remainText = String(pref.getSync(REMAIN_TEXT_KEY, '') ?? '');
       data.running = Boolean(pref.getSync(RUNNING_KEY, false) ?? false);
       data.brandTitle = String(pref.getSync(BRAND_KEY, '如厕计时器') ?? '如厕计时器');
       data.countLine = String(pref.getSync(COUNT_LINE_KEY, '') ?? '');
+      data.streakLine = String(pref.getSync(STREAK_LINE_KEY, '') ?? '');
       data.remainLine = String(pref.getSync(REMAIN_LINE_KEY, '') ?? '');
       data.tapOpen = String(pref.getSync(TAP_OPEN_KEY, '轻触打开') ?? '轻触打开');
+      data.tapScene = String(pref.getSync(TAP_SCENE_KEY, 'toilet') ?? 'toilet');
     } catch (_) {
     }
     return data;
@@ -138,16 +163,21 @@ export class WidgetGlance {
   static bindingPayload(data: WidgetGlanceData): Record<string, Object> {
     const payload: Record<string, Object> = {};
     payload['todayCount'] = data.todayCount;
+    payload['streakDays'] = data.streakDays;
     payload['remainText'] = data.remainText;
     payload['running'] = data.running;
     payload['brandTitle'] = data.brandTitle.length > 0 ? data.brandTitle : '如厕计时器';
     payload['countLine'] = data.countLine.length > 0
       ? data.countLine
       : `今日 ${data.todayCount} 次`;
+    payload['streakLine'] = data.streakLine.length > 0
+      ? data.streakLine
+      : (data.streakDays > 0 ? `${data.streakDays} 天连续` : '');
     payload['remainLine'] = data.remainLine.length > 0
       ? data.remainLine
       : (data.running && data.remainText.length > 0 ? `剩余 ${data.remainText}` : '');
     payload['tapOpen'] = data.tapOpen.length > 0 ? data.tapOpen : '轻触打开';
+    payload['tapScene'] = data.tapScene.length > 0 ? data.tapScene : 'toilet';
     return payload;
   }
 
@@ -185,12 +215,15 @@ export class WidgetGlance {
     pref: preferences.Preferences
   ): Promise<void> {
     data.todayCount = Math.max(0, Math.floor(Number(await pref.get(TODAY_COUNT_KEY, 0) ?? 0)));
+    data.streakDays = Math.max(0, Math.floor(Number(await pref.get(STREAK_KEY, 0) ?? 0)));
     data.remainText = String(await pref.get(REMAIN_TEXT_KEY, '') ?? '');
     data.running = Boolean(await pref.get(RUNNING_KEY, false) ?? false);
     data.brandTitle = String(await pref.get(BRAND_KEY, '如厕计时器') ?? '如厕计时器');
     data.countLine = String(await pref.get(COUNT_LINE_KEY, '') ?? '');
+    data.streakLine = String(await pref.get(STREAK_LINE_KEY, '') ?? '');
     data.remainLine = String(await pref.get(REMAIN_LINE_KEY, '') ?? '');
     data.tapOpen = String(await pref.get(TAP_OPEN_KEY, '轻触打开') ?? '轻触打开');
+    data.tapScene = String(await pref.get(TAP_SCENE_KEY, 'toilet') ?? 'toilet');
   }
 
   private static async readFormIds(pref: preferences.Preferences): Promise<string[]> {

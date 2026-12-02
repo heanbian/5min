@@ -12,6 +12,7 @@
 - 时长预设与分组场景（与 Web / Android 共享 `rawfile/shared`）
 - 绝对时间戳倒计时；到期本地通知 + 约 5 秒报警音与振动
 - 今日累计；多语言（简体中文、繁体中文、English、Deutsch、Español、Français、Bahasa Indonesia、日本語、한국어、Português、Русский、العربية、བོད་ཡིག）
+- 留存：连续里程碑、本周对比、每日回访（`reminderAgent`）、桌面卡片今日/连续/剩余、深链 `?scene=` / `start=1`
 - 计时页常亮（`setWindowKeepScreenOn`）
 
 ## 打开工程

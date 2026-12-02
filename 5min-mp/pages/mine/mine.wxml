@@ -37,6 +37,45 @@
       </view>
     </view>
 
+    <view class="weui-cells__title">{{nudgeSection}}</view>
+    <view class="weui-cells">
+      <view class="weui-cell weui-cell_line">
+        <view class="weui-cell__bd">{{nudgeEnabled}}</view>
+        <switch checked="{{nudgeOn}}" color="#07c160" bindchange="onToggleNudge" />
+      </view>
+      <picker
+        mode="selector"
+        range="{{nudgeHourOptions}}"
+        range-key="label"
+        value="{{nudgeHourIndex}}"
+        bindchange="onNudgeHourChange"
+        disabled="{{!nudgeOn}}"
+      >
+        <view class="weui-cell weui-cell_access weui-cell_line {{nudgeOn ? '' : 'is-disabled'}}">
+          <view class="weui-cell__bd">{{nudgeHourLabel}}</view>
+          <view class="weui-cell__ft">{{nudgeHourName}}</view>
+        </view>
+      </picker>
+      <picker
+        mode="selector"
+        range="{{nudgeDaysOptions}}"
+        range-key="label"
+        value="{{nudgeDaysIndex}}"
+        bindchange="onNudgeDaysChange"
+        disabled="{{!nudgeOn}}"
+      >
+        <view class="weui-cell weui-cell_access weui-cell_line {{nudgeOn ? '' : 'is-disabled'}}">
+          <view class="weui-cell__bd">{{nudgeDaysLabel}}</view>
+          <view class="weui-cell__ft">{{nudgeDaysName}}</view>
+        </view>
+      </picker>
+      <view class="weui-cell weui-cell_access" catchtap="onRequestSubscribe">
+        <view class="weui-cell__bd">{{subscribeNudgeTitle}}</view>
+        <view class="weui-cell__ft">{{subscribeAuthLabel}}</view>
+      </view>
+    </view>
+    <view class="weui-cells__tips" wx:if="{{nudgeHint}}">{{nudgeHint}}</view>
+
     <view class="weui-cells__title">{{prefAlertsSection}}</view>
     <view class="weui-cells">
       <view class="weui-cell weui-cell_line">
@@ -119,6 +158,10 @@
 
     <view class="weui-cells__title">{{mineSectionSupport}}</view>
     <view class="weui-cells">
+      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenKnowledge">
+        <view class="weui-cell__bd">{{knowledgeTitle}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
       <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenPrivacy">
         <view class="weui-cell__bd">{{privacyLink}}</view>
         <view class="weui-cell__ft"></view>

@@ -1,0 +1,20 @@
+<!--
+ Copyright 2026 学记宝 / xuejibao.com
+ Licensed under the Apache License, Version 2.0
+-->
+<view class="shell weui-page">
+  <scroll-view scroll-y class="body" show-scrollbar="{{false}}">
+    <view class="article">
+      <text class="article-title">{{title}}</text>
+      <text class="article-body">{{body}}</text>
+      <text class="article-note">{{habitNote}}</text>
+      <button
+        wx:if="{{fullUrl}}"
+        class="weui-btn weui-btn_default article-full"
+        hover-class="weui-btn_active"
+        bindtap="onOpenFull"
+      >{{fullLabel}}</button>
+    </view>
+    <view class="weui-safe-bottom"></view>
+  </scroll-view>
+</view>

@@ -6,7 +6,13 @@
     <string name="notif_running">Countdown</string>
     <string name="shortcut_toilet_short">Start toilet</string>
     <string name="shortcut_toilet_long">Start toilet · 5 min</string>
-    <string name="widget_description">Today\'s sessions · tap to start Toilet Timer</string>
+    <string name="shortcut_brush_short">Start brushing</string>
+    <string name="shortcut_brush_long">Start brushing · 3 min</string>
+    <string name="shortcut_wash_hands_short">Start wash hands</string>
+    <string name="shortcut_wash_hands_long">Start wash hands · 3 min</string>
+    <string name="widget_description">Today\'s sessions, streak, and quick start</string>
     <string name="widget_today_count">Today · %1$d</string>
+    <string name="widget_streak">%1$d-day streak</string>
     <string name="widget_start_toilet">Start toilet</string>
+    <string name="widget_start_brush">Start brushing</string>
 </resources>

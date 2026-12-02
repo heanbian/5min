@@ -36,6 +36,9 @@ class PrefsStore(context: Context) {
     /** P0: overtime insight · stand-up ritual · alert profile. */
     val p0 = P0Features(sp)
 
+    /** Retention: streak milestones · daily nudge · week insight. */
+    val retention = RetentionFeatures(sp)
+
     var locale: String
         get() = sp.getString(KEY_LOCALE, null).orEmpty()
         set(value) {

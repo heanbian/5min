@@ -35,6 +35,7 @@ struct RootTabView: View {
                 model.consumePendingScene()
                 model.refreshTodayStats()
                 model.refreshSuggested()
+                model.refreshInAppNudge()
             }
         }
     }

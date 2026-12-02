@@ -17,7 +17,7 @@ struct MineView: View {
     @State private var overtimeInsight = P0Features.getShowOvertimeInsight()
 
     private enum MineSheet: String, Identifiable {
-        case lang, sound, storage, customScenes, feedback, standRitual, alertProfile
+        case lang, sound, storage, customScenes, feedback, standRitual, alertProfile, nudgeHour, nudgeDays
         var id: String { rawValue }
     }
 
@@ -95,6 +95,30 @@ struct MineView: View {
                         .font(FiveMinFont.ui(13, weight: .medium))
                         .foregroundStyle(FiveMinColor.muted)
                         .textCase(nil)
+                }
+
+                Section {
+                    alertToggleRow(model.t("nudgeEnabled"), isOn: Binding(
+                        get: { model.nudgeEnabled },
+                        set: { model.setNudgeEnabled($0) }
+                    ))
+                    if model.nudgeEnabled {
+                        prefRow(model.t("nudgeHourLabel"), value: nudgeHourValue) {
+                            sheet = .nudgeHour
+                        }
+                        prefRow(model.t("nudgeDaysLabel"), value: nudgeDaysValue) {
+                            sheet = .nudgeDays
+                        }
+                    }
+                } header: {
+                    Text(model.t("nudgeSection"))
+                        .font(FiveMinFont.ui(13, weight: .medium))
+                        .foregroundStyle(FiveMinColor.muted)
+                        .textCase(nil)
+                } footer: {
+                    Text(model.t("nudgeHint"))
+                        .font(FiveMinFont.ui(12))
+                        .foregroundStyle(FiveMinColor.muted)
                 }
 
                 Section {
@@ -268,6 +292,18 @@ struct MineView: View {
         model.standRitual == P0Features.ritualBasic
             ? model.t("standRitualBasic")
             : model.t("standRitualOff")
+    }
+
+    private var nudgeHourValue: String {
+        String(format: "%02d:00", model.nudgeHour)
+    }
+
+    private var nudgeDaysValue: String {
+        switch model.nudgeDays {
+        case RetentionFeatures.nudgeDaysWeekdays: return model.t("nudgeDaysWeekdays")
+        case RetentionFeatures.nudgeDaysWeekends: return model.t("nudgeDaysWeekends")
+        default: return model.t("nudgeDaysEveryday")
+        }
     }
 
     private var alertProfileValue: String {
@@ -509,6 +545,65 @@ struct MineView: View {
                     }
                 }
                 .navigationTitle(model.t("alertProfileLabel"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(model.t("cancelLabel")) { sheet = nil }
+                    }
+                }
+            case .nudgeHour:
+                List {
+                    ForEach(0..<24, id: \.self) { hour in
+                        Button {
+                            model.setNudgeHour(hour)
+                            sheet = nil
+                        } label: {
+                            HStack {
+                                Text(String(format: "%02d:00", hour))
+                                    .font(FiveMinFont.ui(15))
+                                    .foregroundStyle(FiveMinColor.ink)
+                                Spacer()
+                                if hour == model.nudgeHour {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(FiveMinColor.brandStrong)
+                                }
+                            }
+                        }
+                    }
+                }
+                .navigationTitle(model.t("nudgeHourLabel"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(model.t("cancelLabel")) { sheet = nil }
+                    }
+                }
+            case .nudgeDays:
+                List {
+                    ForEach(
+                        [
+                            (RetentionFeatures.nudgeDaysEveryday, "nudgeDaysEveryday"),
+                            (RetentionFeatures.nudgeDaysWeekdays, "nudgeDaysWeekdays"),
+                            (RetentionFeatures.nudgeDaysWeekends, "nudgeDaysWeekends"),
+                        ],
+                        id: \.0
+                    ) { id, key in
+                        Button {
+                            model.setNudgeDays(id)
+                            sheet = nil
+                        } label: {
+                            HStack {
+                                Text(model.t(key))
+                                Spacer()
+                                if model.nudgeDays == id {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(FiveMinColor.brandStrong)
+                                }
+                            }
+                        }
+                    }
+                }
+                .navigationTitle(model.t("nudgeDaysLabel"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

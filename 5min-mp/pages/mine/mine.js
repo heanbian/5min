@@ -12,12 +12,37 @@ const {
 } = require('../../utils/i18n');
 const prefs = require('../../utils/prefs');
 const p0 = require('../../utils/p0Features');
+const retention = require('../../utils/retention');
 const cloudSync = require('../../utils/cloudSync');
 const { DEFAULT_MIN } = require('../../utils/catalog');
 const { setAmbientMode, getAmbientMode, initAmbient } = require('../../utils/ambient');
 const privacyGuard = require('../../behaviors/privacyGuard');
 const { updateTabBarLabels } = require('../../utils/tabBar');
 const { openLegal } = require('../../utils/legalDocs');
+
+function buildHourOptions() {
+  const opts = [];
+  for (let h = 0; h < 24; h += 1) {
+    opts.push({
+      id: h,
+      label: `${String(h).padStart(2, '0')}:00`,
+    });
+  }
+  return opts;
+}
+
+function nudgeDaysLabelOf(mode) {
+  if (mode === retention.NUDGE_DAYS_WEEKDAYS) return t('nudgeDaysWeekdays');
+  if (mode === retention.NUDGE_DAYS_WEEKENDS) return t('nudgeDaysWeekends');
+  return t('nudgeDaysEveryday');
+}
+
+function subscribeAuthLabelOf() {
+  const auth = retention.getSubscribeNudgeAuth();
+  if (auth === 'accept') return t('subscribeAllow');
+  if (auth === 'reject') return t('subscribeLater');
+  return '';
+}
 
 function ritualLabel(mode) {
   return mode === p0.RITUAL_BASIC ? t('standRitualBasic') : t('standRitualOff');
@@ -134,6 +159,21 @@ Page({
     storageRestorePlaceholder: '',
     storageRestoreAction: '',
     restoreCode: '',
+    nudgeSection: '',
+    nudgeEnabled: '',
+    nudgeOn: false,
+    nudgeHourLabel: '',
+    nudgeHourName: '',
+    nudgeHourIndex: 9,
+    nudgeHourOptions: [],
+    nudgeDaysLabel: '',
+    nudgeDaysName: '',
+    nudgeDaysIndex: 0,
+    nudgeDaysOptions: [],
+    nudgeHint: '',
+    subscribeNudgeTitle: '',
+    subscribeAuthLabel: '',
+    knowledgeTitle: '',
   },
 
   onLoad() {
@@ -232,6 +272,22 @@ Page({
       0,
       storageOptions.findIndex((o) => o.id === storageMode),
     );
+    const nudgeHourOptions = buildHourOptions();
+    const nudgeDaysOptions = [
+      { id: retention.NUDGE_DAYS_EVERYDAY, label: t('nudgeDaysEveryday') },
+      { id: retention.NUDGE_DAYS_WEEKDAYS, label: t('nudgeDaysWeekdays') },
+      { id: retention.NUDGE_DAYS_WEEKENDS, label: t('nudgeDaysWeekends') },
+    ];
+    const nudgeHour = retention.getNudgeHour();
+    const nudgeDays = retention.getNudgeDays();
+    const nudgeHourIndex = Math.max(
+      0,
+      nudgeHourOptions.findIndex((o) => o.id === nudgeHour),
+    );
+    const nudgeDaysIndex = Math.max(
+      0,
+      nudgeDaysOptions.findIndex((o) => o.id === nudgeDays),
+    );
     try {
       wx.setNavigationBarTitle({ title: t('tabMine') });
     } catch (e) {
@@ -305,6 +361,23 @@ Page({
       storageRestoreAction: t('storageRestoreAction'),
       localeOptions,
       soundOptions,
+      nudgeSection: t('nudgeSection'),
+      nudgeEnabled: t('nudgeEnabled'),
+      nudgeOn: retention.getNudgeEnabled(),
+      nudgeHourLabel: t('nudgeHourLabel'),
+      nudgeHourName: nudgeHourOptions[nudgeHourIndex]
+        ? nudgeHourOptions[nudgeHourIndex].label
+        : `${String(nudgeHour).padStart(2, '0')}:00`,
+      nudgeHourIndex,
+      nudgeHourOptions,
+      nudgeDaysLabel: t('nudgeDaysLabel'),
+      nudgeDaysName: nudgeDaysLabelOf(nudgeDays),
+      nudgeDaysIndex,
+      nudgeDaysOptions,
+      nudgeHint: t('nudgeHint'),
+      subscribeNudgeTitle: t('subscribeNudgeTitle'),
+      subscribeAuthLabel: subscribeAuthLabelOf(),
+      knowledgeTitle: t('knowledgeTitle'),
     });
     if (prefs.getStorageMode() !== 'cloud') {
       this.setData({ backupCode: '' });
@@ -673,6 +746,60 @@ Page({
     p0.setShowOvertimeInsight(on);
     this.setData({ overtimeInsight: on });
     cloudSync.pushPrefsOnly().catch(() => {});
+  },
+
+  onToggleNudge(e) {
+    const on = !!e.detail.value;
+    retention.setNudgeEnabled(on);
+    this.setData({ nudgeOn: on });
+    if (on && retention.getSubscribeNudgeAuth() !== 'accept') {
+      this.onRequestSubscribe();
+    }
+    cloudSync.pushPrefsOnly().catch(() => {});
+  },
+
+  onNudgeHourChange(e) {
+    const idx = Number(e.detail.value);
+    const opt = (this.data.nudgeHourOptions || [])[idx];
+    if (!opt) return;
+    retention.setNudgeHour(opt.id);
+    this.setData({
+      nudgeHourIndex: idx,
+      nudgeHourName: opt.label,
+    });
+    cloudSync.pushPrefsOnly().catch(() => {});
+  },
+
+  onNudgeDaysChange(e) {
+    const idx = Number(e.detail.value);
+    const opt = (this.data.nudgeDaysOptions || [])[idx];
+    if (!opt) return;
+    retention.setNudgeDays(opt.id);
+    this.setData({
+      nudgeDaysIndex: idx,
+      nudgeDaysName: opt.label,
+    });
+    cloudSync.pushPrefsOnly().catch(() => {});
+  },
+
+  onRequestSubscribe() {
+    retention.requestSubscribeNudge().then((res) => {
+      if (res && res.empty) {
+        wx.showToast({ title: t('subscribeNudgeBody'), icon: 'none' });
+        this.refresh();
+        return;
+      }
+      if (res && res.ok) {
+        retention.setNudgeEnabled(true);
+        wx.showToast({ title: t('subscribeAllow'), icon: 'none' });
+      }
+      this.refresh();
+      cloudSync.pushPrefsOnly().catch(() => {});
+    });
+  },
+
+  onOpenKnowledge() {
+    wx.navigateTo({ url: '/pages/knowledge/list' });
   },
 
   onFeedback() {

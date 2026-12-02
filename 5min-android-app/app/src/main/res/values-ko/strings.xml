@@ -3,4 +3,6 @@
     <string name="widget_description">오늘 횟수 · 탭하여 시작</string>
     <string name="widget_today_count">오늘 %1$d회</string>
     <string name="widget_start_toilet">화장실 시작</string>
+    <string name="widget_streak">연속 %1$d일</string>
+    <string name="widget_start_brush">양치 시작</string>
 </resources>

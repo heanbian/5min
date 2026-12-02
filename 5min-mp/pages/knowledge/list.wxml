@@ -1,0 +1,23 @@
+<!--
+ Copyright 2026 学记宝 / xuejibao.com
+ Licensed under the Apache License, Version 2.0
+-->
+<view class="shell weui-page">
+  <scroll-view scroll-y class="body" show-scrollbar="{{false}}">
+    <view class="weui-cells__title">{{sectionTitle}}</view>
+    <view class="weui-cells">
+      <view
+        wx:for="{{tips}}"
+        wx:key="slug"
+        class="weui-cell weui-cell_access {{index < tips.length - 1 ? 'weui-cell_line' : ''}}"
+        data-slug="{{item.slug}}"
+        bindtap="onOpenTip"
+      >
+        <view class="weui-cell__bd">{{item.title}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
+    </view>
+    <view class="weui-cells__tips">{{habitNote}}</view>
+    <view class="weui-safe-bottom"></view>
+  </scroll-view>
+</view>

@@ -11,6 +11,7 @@ import {
   replaceAll as replaceHistory,
 } from './history.js';
 import * as p0 from './p0Features.js';
+import * as retention from './retention.js';
 import { setAmbientMode, getAmbientMode } from './ambient.js';
 
 const API_BASE = '/api/v1/storage';
@@ -165,6 +166,7 @@ export const prefsPayload = () => ({
   alertProfile: p0.getAlertProfile(),
   overtimeInsight: p0.getShowOvertimeInsight(),
   warnMinute: prefs.getWarnMinute(),
+  ...retention.retentionPrefsPayload(),
   customMin: prefs.getCustomMin(5),
   customScenes: prefs.getCustomScenes(),
 });
@@ -207,6 +209,7 @@ export const applyRemotePrefs = (remote, hooks = {}) => {
     p0.setShowOvertimeInsight(remote.overtimeInsight);
   }
   if (typeof remote.warnMinute === 'boolean') prefs.setWarnMinute(remote.warnMinute);
+  retention.applyRetentionPrefs(remote);
   if (remote.customMin != null) prefs.setCustomMin(remote.customMin);
   if (Array.isArray(remote.customScenes)) prefs.setCustomScenes(remote.customScenes);
 };

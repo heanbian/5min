@@ -9,7 +9,21 @@ const { getStreak } = require('../../utils/streak');
 const { resolveSceneTitle } = require('../../utils/catalog');
 const prefs = require('../../utils/prefs');
 const p0 = require('../../utils/p0Features');
+const retention = require('../../utils/retention');
 const privacyGuard = require('../../behaviors/privacyGuard');
+
+function formatWeekInsightLine(week) {
+  if (!week || (week.thisCount <= 0 && week.lastCount <= 0)) return '';
+  const base = t('weekInsightLine', {
+    this: String(week.thisCount),
+    last: String(week.lastCount),
+  });
+  let delta = '';
+  if (week.delta > 0) delta = ` · ${t('weekInsightUp', { n: String(week.delta) })}`;
+  else if (week.delta < 0) delta = ` · ${t('weekInsightDown', { n: String(-week.delta) })}`;
+  else if (week.lastCount > 0) delta = ` · ${t('weekInsightFlat')}`;
+  return base + delta;
+}
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -60,6 +74,9 @@ Page({
     showOvertimeInsight: true,
     streakLabel: '',
     streakText: '',
+    weekInsightVisible: false,
+    weekInsightTitle: '',
+    weekInsightLine: '',
     shareLabel: '',
     shareCopyLabel: '',
     exportLabel: '',
@@ -150,6 +167,8 @@ Page({
     const streak = getStreak(all);
     const streakText =
       streak > 0 ? t('streakDays', { n: streak }) : t('streakNone');
+    const week = retention.weekInsight(all);
+    const weekLine = formatWeekInsightLine(week);
     try {
       wx.setNavigationBarTitle({ title: t('tabRecords') });
     } catch (e) {
@@ -180,6 +199,9 @@ Page({
       showOvertimeInsight: showInsight,
       streakLabel: t('streakLabel'),
       streakText,
+      weekInsightVisible: !!weekLine,
+      weekInsightTitle: t('weekInsightTitle'),
+      weekInsightLine: weekLine,
       shareLabel: t('shareLabel'),
       shareCopyLabel: t('shareCopyAction'),
       exportLabel: t('exportLabel'),
@@ -269,22 +291,39 @@ Page({
 
   buildShareText() {
     const summary = history.shareSummaryValues();
-    return t('shareText', {
+    let text = t('shareText', {
       count: summary.count,
       mins: summary.minutes,
       streak: summary.streak,
     });
+    const milestone = retention.milestoneForStreak(summary.streak);
+    if (milestone > 0 && summary.streak === milestone) {
+      text = `${text}\n${t('milestoneToast', { n: String(milestone) })}`;
+    } else if (milestone > 0) {
+      text = `${text}\n${t('streakMilestoneHit', { n: String(milestone) })}`;
+    }
+    return text;
   },
 
   onShareAppMessage() {
     const summary = history.shareSummaryValues();
-    const title =
-      summary.streak > 0
-        ? `${t('brandTitle')} · ${t('streakDays', { n: summary.streak })}`
-        : t('brandTitle');
+    let title = t('brandTitle');
+    if (summary.streak > 0) {
+      const milestone = retention.milestoneForStreak(summary.streak);
+      if (milestone > 0 && summary.streak === milestone) {
+        title = `${t('brandTitle')} · ${t('streakMilestoneHit', {
+          n: String(summary.streak),
+        })}`;
+      } else {
+        title = `${t('brandTitle')} · ${t('streakDays', {
+          n: summary.streak,
+        })}`;
+      }
+    }
     return {
       title,
       path: '/pages/index/index',
+      imageUrl: '/assets/share.png',
     };
   },
 

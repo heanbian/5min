@@ -235,6 +235,96 @@ fun TimerHome(
                 }
             }
 
+            if (state.showNudgeBanner && !state.running) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(FiveMinDimens.radiusSm),
+                    color = FiveMinColors.brandSoft.copy(alpha = 0.85f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        FiveMinColors.brand.copy(alpha = 0.18f),
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = vm.t("nudgeBannerTitle"),
+                            color = FiveMinColors.ink,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = vm.t("nudgeBannerBody"),
+                            color = FiveMinColors.muted,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = vm.t("nudgeBannerAction"),
+                                color = FiveMinColors.brandStrong,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.clickable {
+                                    vm.dismissNudgeBanner()
+                                    ensureStartPermissions { vm.toggleStart() }
+                                },
+                            )
+                            Text(
+                                text = vm.t("nudgeBannerDismiss"),
+                                color = FiveMinColors.muted,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.clickable { vm.dismissNudgeBanner() },
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (state.milestoneToastDays > 0) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(FiveMinDimens.radiusSm),
+                    color = FiveMinColors.brand.copy(alpha = 0.12f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        FiveMinColors.brand.copy(alpha = 0.22f),
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            text = vm.t(
+                                "milestoneToast",
+                                mapOf("n" to state.milestoneToastDays.toString()),
+                            ),
+                            color = FiveMinColors.brandStrong,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            text = vm.t("nudgeBannerDismiss"),
+                            color = FiveMinColors.muted,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.clickable { vm.dismissMilestoneToast() },
+                        )
+                    }
+                }
+            }
+
             // —— stage: dial + cue ——
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -567,6 +657,18 @@ fun TimerHome(
                 }
             }
         }
+    }
+
+    if (state.showBatteryOptDialog) {
+        MaterialAlert(
+            onDismissRequest = { vm.dismissBatteryOptDialog(openSettings = false) },
+            title = vm.t("batteryOptTitle"),
+            text = vm.t("batteryOptBody"),
+            confirmLabel = vm.t("batteryOptAction"),
+            onConfirm = { vm.dismissBatteryOptDialog(openSettings = true) },
+            dismissLabel = vm.t("batteryOptLater"),
+            onDismiss = { vm.dismissBatteryOptDialog(openSettings = false) },
+        )
     }
 }
 

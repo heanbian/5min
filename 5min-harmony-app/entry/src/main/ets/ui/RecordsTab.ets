@@ -6,6 +6,13 @@ import { PrefsStore, CustomScene } from '../common/PrefsStore';
 import { HistoryStore, HistoryItem, SyncSession, HISTORY_DAYS } from '../common/HistoryStore';
 import { CloudSync } from '../common/CloudSync';
 import { insightMinutes } from '../common/P0Features';
+import {
+  WeekInsight,
+  weekInsight,
+  canRecoverStreakToday,
+  milestoneForStreak,
+  nextMilestone
+} from '../common/RetentionFeatures';
 import { resolveLocale } from '../common/I18n';
 import { FiveMinDimens, FiveMinFont } from '../common/FiveMinDimens';
 import { HarmonyChrome, HarmonySheetHandle } from '../common/HarmonyChrome';
@@ -48,6 +55,11 @@ export struct RecordsTab {
   @State showOvertimeInsight: boolean = true;
   @State overtimeInsightLine: string = '';
   @State overtimeInsightNote: string = '';
+  @State streakRecoverHint: string = '';
+  @State streakMilestoneLine: string = '';
+  @State weekInsightTitle: string = '';
+  @State weekInsightLine: string = '';
+  @State showWeekInsight: boolean = false;
 
   private catalog: SharedCatalog = new SharedCatalog();
   private prefs: PrefsStore = new PrefsStore();
@@ -112,11 +124,13 @@ export struct RecordsTab {
     const hist = await this.history.getHistory(this.filterSceneId);
     this.historyRows = this.formatHistory(hist);
     // One history pass for period + streak (avoid 2–3 full reloads).
+    const allHist = await this.history.getHistory();
     const summary = await this.history.shareSummaryValues();
     this.periodCount = summary[0];
     this.periodMins = summary[1];
     this.streakDays = summary[2];
     this.filterLabel = this.currentFilterLabel();
+    this.refreshRetentionLines(allHist);
     this.showOvertimeInsight = await this.prefs.getShowOvertimeInsight();
     const ot = await this.prefs.readOvertimeStats();
     if (ot.count > 0) {
@@ -131,11 +145,64 @@ export struct RecordsTab {
     }
   }
 
+  private refreshRetentionLines(list: HistoryItem[]): void {
+    const streak = this.streakDays;
+    const milestone = milestoneForStreak(streak);
+    if (streak <= 0 && canRecoverStreakToday(list)) {
+      this.streakRecoverHint = this.t('streakRecoverHint');
+    } else {
+      this.streakRecoverHint = '';
+    }
+    if (streak > 0 && milestone > 0 && streak === milestone) {
+      const hitVars: Record<string, string> = {};
+      hitVars['n'] = `${streak}`;
+      this.streakMilestoneLine = this.t('streakMilestoneHit', hitVars);
+    } else {
+      const next = nextMilestone(streak);
+      if (next > 0 && streak > 0) {
+        const nextVars: Record<string, string> = {};
+        nextVars['n'] = `${next}`;
+        this.streakMilestoneLine = this.t('streakMilestoneNext', nextVars);
+      } else {
+        this.streakMilestoneLine = '';
+      }
+    }
+
+    const week: WeekInsight = weekInsight(list);
+    if (week.thisCount <= 0 && week.lastCount <= 0) {
+      this.showWeekInsight = false;
+      this.weekInsightTitle = '';
+      this.weekInsightLine = '';
+      return;
+    }
+    this.showWeekInsight = true;
+    this.weekInsightTitle = this.t('weekInsightTitle');
+    const lineVars: Record<string, string> = {};
+    lineVars['this'] = `${week.thisCount}`;
+    lineVars['last'] = `${week.lastCount}`;
+    let line = this.t('weekInsightLine', lineVars);
+    if (week.delta > 0) {
+      const up: Record<string, string> = {};
+      up['n'] = `${week.delta}`;
+      line = `${line} · ${this.t('weekInsightUp', up)}`;
+    } else if (week.delta < 0) {
+      const down: Record<string, string> = {};
+      down['n'] = `${-week.delta}`;
+      line = `${line} · ${this.t('weekInsightDown', down)}`;
+    } else if (week.lastCount > 0) {
+      line = `${line} · ${this.t('weekInsightFlat')}`;
+    }
+    this.weekInsightLine = line;
+  }
+
   private streakLine(): string {
     if (this.streakDays > 0) {
       const vars: Record<string, string> = {};
       vars['n'] = `${this.streakDays}`;
       return this.t('streakDays', vars);
+    }
+    if (this.streakRecoverHint.length > 0) {
+      return this.streakRecoverHint;
     }
     return this.t('streakNone');
   }
@@ -447,14 +514,49 @@ export struct RecordsTab {
               }
               .width('100%')
 
-              Text(this.streakLine())
-                .fontSize(13)
-                .fontFamily(FiveMinFont.medium)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.muted'))
+              Column({ space: 4 }) {
+                Text(this.streakLine())
+                  .fontSize(13)
+                  .fontFamily(FiveMinFont.medium)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.muted'))
+                  .width('100%')
+                if (this.streakMilestoneLine.length > 0) {
+                  Text(this.streakMilestoneLine)
+                    .fontSize(12)
+                    .fontFamily(FiveMinFont.medium)
+                    .fontColor($r('app.color.brand_strong'))
+                    .width('100%')
+                }
+              }
+              .width('100%')
+              .padding({ left: 4 })
+              .alignItems(HorizontalAlign.Start)
+              .key(`rec-streak-${this.uiTick}-${this.streakDays}`)
+
+              if (this.showWeekInsight) {
+                Column({ space: 8 }) {
+                  Text(this.weekInsightTitle)
+                    .fontSize(15)
+                    .fontFamily(FiveMinFont.semiBold)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor($r('app.color.ink'))
+                    .width('100%')
+                  Text(this.weekInsightLine)
+                    .fontSize(14)
+                    .fontFamily(FiveMinFont.medium)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor($r('app.color.ink'))
+                    .width('100%')
+                    .lineHeight(20)
+                }
                 .width('100%')
-                .padding({ left: 4 })
-                .key(`rec-streak-${this.uiTick}-${this.streakDays}`)
+                .padding(FiveMinDimens.padBody)
+                .alignItems(HorizontalAlign.Start)
+                .backgroundColor(FiveMinDimens.brandSoftStat)
+                .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
+                .borderRadius(FiveMinDimens.radiusCard)
+              }
 
               if (this.showOvertimeInsight) {
                 Column({ space: 8 }) {

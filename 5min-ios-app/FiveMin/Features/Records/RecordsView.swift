@@ -8,6 +8,12 @@ struct RecordsView: View {
     @State private var periodCount = 0
     @State private var periodMins = 0
     @State private var streakDays = 0
+    @State private var canRecover = false
+    @State private var milestoneHit = 0
+    @State private var nextMilestone: Int?
+    @State private var weekInsight = RetentionFeatures.WeekInsight(
+        thisCount: 0, lastCount: 0, thisMins: 0, lastMins: 0, delta: 0
+    )
     @State private var filterSceneId = historyFilterAll
     @State private var sceneFilterOptions: [(id: String, label: String)] = []
     @State private var pendingDeleteId: Int64?
@@ -47,14 +53,15 @@ struct RecordsView: View {
                 } header: {
                     sectionHeader(model.t("weekStatsLabel"))
                 } footer: {
-                    Text(
-                        streakDays > 0
-                            ? model.t("streakDays", ["n": "\(streakDays)"])
-                            : model.t("streakNone")
-                    )
-                    .font(FiveMinFont.ui(13, weight: .medium))
-                    .foregroundStyle(FiveMinColor.muted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    streakFooter
+                }
+
+                if weekInsight.thisCount > 0 || weekInsight.lastCount > 0 {
+                    Section {
+                        weekInsightContent
+                    } header: {
+                        sectionHeader(model.t("weekInsightTitle"))
+                    }
                 }
 
                 if P0Features.getShowOvertimeInsight() {
@@ -194,6 +201,61 @@ struct RecordsView: View {
         .padding(.horizontal, 4)
     }
 
+    private var streakFooter: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if streakDays > 0 {
+                Text(
+                    milestoneHit > 0 && streakDays == milestoneHit
+                        ? model.t("streakMilestoneHit", ["n": "\(streakDays)"])
+                        : model.t("streakDays", ["n": "\(streakDays)"])
+                )
+                .font(FiveMinFont.ui(13, weight: .medium))
+                .foregroundStyle(FiveMinColor.muted)
+                if let next = nextMilestone, streakDays != milestoneHit {
+                    Text(model.t("streakMilestoneNext", ["n": "\(next)"]))
+                        .font(FiveMinFont.ui(12))
+                        .foregroundStyle(FiveMinColor.muted)
+                }
+                if canRecover {
+                    Text(model.t("streakRecoverHint"))
+                        .font(FiveMinFont.ui(12))
+                        .foregroundStyle(FiveMinColor.muted)
+                }
+            } else if canRecover {
+                Text(model.t("streakRecoverHint"))
+                    .font(FiveMinFont.ui(13, weight: .medium))
+                    .foregroundStyle(FiveMinColor.muted)
+            } else {
+                Text(model.t("streakNone"))
+                    .font(FiveMinFont.ui(13, weight: .medium))
+                    .foregroundStyle(FiveMinColor.muted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var weekInsightContent: some View {
+        let base = model.t("weekInsightLine", [
+            "this": "\(weekInsight.thisCount)",
+            "last": "\(weekInsight.lastCount)",
+        ])
+        let delta: String
+        if weekInsight.delta > 0 {
+            delta = " · \(model.t("weekInsightUp", ["n": "\(weekInsight.delta)"]))"
+        } else if weekInsight.delta < 0 {
+            delta = " · \(model.t("weekInsightDown", ["n": "\(-weekInsight.delta)"]))"
+        } else if weekInsight.lastCount > 0 {
+            delta = " · \(model.t("weekInsightFlat"))"
+        } else {
+            delta = ""
+        }
+        return Text(base + delta)
+            .font(FiveMinFont.ui(15))
+            .foregroundStyle(FiveMinColor.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 2)
+    }
+
     private var overtimeInsightContent: some View {
         let stats = P0Features.readOvertimeStats()
         let line: String
@@ -277,6 +339,10 @@ struct RecordsView: View {
         periodCount = all.count
         periodMins = all.reduce(0) { $0 + $1.minutes }
         streakDays = HistoryStore.shared.streakDays(from: all)
+        canRecover = RetentionFeatures.canRecoverStreakToday(all)
+        milestoneHit = RetentionFeatures.milestoneForStreak(streakDays)
+        nextMilestone = RetentionFeatures.nextMilestone(streakDays)
+        weekInsight = RetentionFeatures.weekInsight(all)
         if filterSceneId == historyFilterAll {
             rows = all
         } else {

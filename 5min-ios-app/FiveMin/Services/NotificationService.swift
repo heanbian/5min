@@ -91,6 +91,57 @@ enum NotificationService {
         center.removePendingNotificationRequests(withIdentifiers: [finishId])
         center.removeDeliveredNotifications(withIdentifiers: [finishId])
     }
+
+    // MARK: - Daily revisit nudge
+
+    static let nudgeIdPrefix = "chat.5min.app.nudge"
+
+    /// Schedule weekly-repeating nudges for matching weekdays at `nudgeHour`.
+    /// Skips today's weekday when a session was already recorded today.
+    static func scheduleDailyNudge(title: String, body: String) {
+        cancelDailyNudge()
+        guard RetentionFeatures.getNudgeEnabled() else { return }
+        configure()
+        let hour = RetentionFeatures.getNudgeHour()
+        let weekdays = RetentionFeatures.matchingCalendarWeekdays()
+        let todayCount = HistoryStore.shared.todayStats().count
+        let todayWeekday = Calendar.current.component(.weekday, from: Date())
+
+        for wd in weekdays {
+            if wd == todayWeekday && todayCount > 0 { continue }
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = body
+            content.sound = .default
+            content.interruptionLevel = .passive
+
+            var comps = DateComponents()
+            comps.weekday = wd
+            comps.hour = hour
+            comps.minute = 0
+            comps.second = 0
+            let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: true)
+            let id = "\(nudgeIdPrefix).\(wd)"
+            let req = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+            UNUserNotificationCenter.current().add(req)
+        }
+    }
+
+    static func cancelDailyNudge() {
+        let center = UNUserNotificationCenter.current()
+        let ids = (1...7).map { "\(nudgeIdPrefix).\($0)" }
+        center.removePendingNotificationRequests(withIdentifiers: ids)
+        center.removeDeliveredNotifications(withIdentifiers: ids)
+    }
+
+    /// Refresh nudge schedule from current prefs + locale strings.
+    static func refreshDailyNudge(title: String, body: String) {
+        if RetentionFeatures.getNudgeEnabled() {
+            scheduleDailyNudge(title: title, body: body)
+        } else {
+            cancelDailyNudge()
+        }
+    }
 }
 
 private final class NotificationCenterDelegate: NSObject, UNUserNotificationCenterDelegate {

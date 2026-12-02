@@ -9,6 +9,7 @@
 import * as prefs from './prefs.js';
 import { getHistory, replaceAll as replaceHistory } from './history.js';
 import * as p0 from './p0Features.js';
+import * as retention from './retention.js';
 import { setAmbientMode } from './ambient.js';
 
 export const BACKUP_KIND = '5min.chat.backup';
@@ -31,6 +32,7 @@ export const buildBackup = () => ({
     standRitual: p0.getStandRitual(),
     alertProfile: p0.getAlertProfile(),
     overtimeInsight: p0.getShowOvertimeInsight(),
+    ...retention.retentionPrefsPayload(),
     customMin: prefs.getCustomMin(5),
     customScenes: prefs.getCustomScenes(),
   },
@@ -113,6 +115,7 @@ export const applyBackup = (snapshot, hooks = {}) => {
   if (typeof remote.overtimeInsight === 'boolean') {
     p0.setShowOvertimeInsight(remote.overtimeInsight);
   }
+  retention.applyRetentionPrefs(remote);
   if (remote.customMin != null) prefs.setCustomMin(remote.customMin);
   if (Array.isArray(remote.customScenes)) prefs.setCustomScenes(remote.customScenes);
   if (parsed.overtimeStats && typeof parsed.overtimeStats === 'object') {

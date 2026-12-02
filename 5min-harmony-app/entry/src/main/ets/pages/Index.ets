@@ -23,7 +23,9 @@ import {
   showFinishNotification,
   showFinishDialog,
   scheduleFinishReminder,
-  cancelFinishReminder
+  cancelFinishReminder,
+  scheduleHabitNudge,
+  cancelHabitNudge
 } from '../notify/FinishNotifier';
 import { DigitalWatchTime } from '../ui/DigitalWatch';
 import { RecordsTab } from '../ui/RecordsTab';
@@ -31,6 +33,10 @@ import { MineTab } from '../ui/MineTab';
 import { FiveMinDimens, FiveMinFont } from '../common/FiveMinDimens';
 import { HarmonyChrome, HarmonySheetHandle } from '../common/HarmonyChrome';
 import { WidgetGlance } from '../common/WidgetGlance';
+import {
+  dayKeyNow,
+  shouldShowInAppNudge
+} from '../common/RetentionFeatures';
 import { i18n } from '@kit.LocalizationKit';
 import BuildProfile from 'BuildProfile';
 
@@ -144,6 +150,8 @@ struct Index {
   @State ritualStep1Key: string = 'standRitualStepUp';
   @State ritualStep2Key: string = 'standRitualStepStretch';
   @State ritualStep3Key: string = 'standRitualStepLeave';
+  @State showNudgeBanner: boolean = false;
+  @State streakDays: number = 0;
 
   private catalog: SharedCatalog = new SharedCatalog();
   private prefs: PrefsStore = new PrefsStore();
@@ -176,9 +184,11 @@ struct Index {
 
   onPageShow(): void {
     this.consumeAppLink();
-    this.reloadCustomScenes().then(() => {
+    this.reloadCustomScenes().then(async () => {
       this.consumePendingScene();
-      this.refreshTodayStats();
+      await this.consumeBootScene();
+      await this.refreshTodayStats();
+      await this.refreshRetentionUi();
     });
   }
 
@@ -251,6 +261,9 @@ struct Index {
     this.ready = true;
     this.refreshUi();
     this.consumeAppLink();
+    await this.consumeBootScene();
+    await this.refreshRetentionUi();
+    await this.resyncHabitNudgeFromPrefs();
     if (this.ambient !== 'off') {
       await AmbientPlayer.setMode(this.ambient);
     }
@@ -266,6 +279,103 @@ struct Index {
     }
     AppStorage.delete('FIVEMIN_APP_LINK');
     this.currentTab = 1;
+    AppStorage.setOrCreate('appTabIndex', 1);
+  }
+
+  /**
+   * Apply ?scene= / Want scene + optional start=1 (web query param parity).
+   * Scene is selected when idle; start is deferred until privacy + ready.
+   */
+  private async consumeBootScene(): Promise<void> {
+    const sceneId = AppStorage.get('FIVEMIN_BOOT_SCENE') as string;
+    const startFlag = AppStorage.get('FIVEMIN_BOOT_START') as string;
+    if (sceneId) {
+      AppStorage.delete('FIVEMIN_BOOT_SCENE');
+    }
+    if (startFlag) {
+      AppStorage.delete('FIVEMIN_BOOT_START');
+    }
+    if (!this.ready || !this.privacyAccepted) {
+      if (sceneId) {
+        AppStorage.setOrCreate('FIVEMIN_BOOT_SCENE', sceneId);
+      }
+      if (startFlag === '1') {
+        AppStorage.setOrCreate('FIVEMIN_BOOT_START', '1');
+      }
+      return;
+    }
+    this.currentTab = 1;
+    AppStorage.setOrCreate('appTabIndex', 1);
+    if (sceneId && sceneId.length > 0 && !this.state.running) {
+      await this.selectScene(sceneId);
+    }
+    if (startFlag === '1' && !this.state.running && !this.state.finished) {
+      await this.start();
+    }
+  }
+
+  /** Rebuild habit nudge reminder from prefs (after launch / locale change). */
+  private async resyncHabitNudgeFromPrefs(): Promise<void> {
+    const enabled = await this.prefs.getNudgeEnabled();
+    const prevId = await this.prefs.getHabitNudgeReminderId();
+    if (!enabled) {
+      await cancelHabitNudge(prevId);
+      await this.prefs.setHabitNudgeReminderId(-1);
+      return;
+    }
+    if (this.context) {
+      await ensureNotificationPermission(this.context);
+    }
+    const hour = await this.prefs.getNudgeHour();
+    const days = await this.prefs.getNudgeDays();
+    const id = await scheduleHabitNudge(
+      hour,
+      days,
+      this.t('nudgeNotifTitle'),
+      this.t('nudgeNotifBody'),
+      prevId
+    );
+    await this.prefs.setHabitNudgeReminderId(id);
+  }
+
+  private async refreshRetentionUi(): Promise<void> {
+    if (!this.ready) {
+      return;
+    }
+    const streak = await this.history.streakDays();
+    this.streakDays = streak;
+    const hit = await this.prefs.consumeNewMilestone(streak);
+    if (hit > 0) {
+      const vars: Record<string, string> = {};
+      vars['n'] = `${hit}`;
+      try {
+        this.getUIContext().getPromptAction().showToast({
+          message: this.t('milestoneToast', vars),
+          duration: 3200
+        });
+      } catch (_) {
+      }
+    }
+    const enabled = await this.prefs.getNudgeEnabled();
+    const hour = await this.prefs.getNudgeHour();
+    const days = await this.prefs.getNudgeDays();
+    const dismissed = await this.prefs.getNudgeBannerDismissDay();
+    const today = dayKeyNow();
+    const show = shouldShowInAppNudge(enabled, hour, days, this.state.statsCount) &&
+      dismissed !== today;
+    this.showNudgeBanner = show && !this.state.running;
+  }
+
+  private async dismissNudgeBanner(): Promise<void> {
+    this.showNudgeBanner = false;
+    await this.prefs.setNudgeBannerDismissDay(dayKeyNow());
+  }
+
+  private async startFromNudgeBanner(): Promise<void> {
+    await this.dismissNudgeBanner();
+    if (!this.state.running && !this.state.finished) {
+      await this.start();
+    }
   }
 
   /**
@@ -362,6 +472,8 @@ struct Index {
       await this.reloadCustomScenes();
       await this.refreshTodayStats();
       await this.refreshSuggested();
+      await this.refreshRetentionUi();
+      await this.resyncHabitNudgeFromPrefs();
       this.recordsEpoch = this.recordsEpoch + 1;
       this.refreshUi();
     });
@@ -490,6 +602,8 @@ struct Index {
       this.linkedLocale = next;
       this.localeTick = this.localeTick + 1;
       void this.refreshSuggested();
+      void this.resyncHabitNudgeFromPrefs();
+      void this.refreshRetentionUi();
       this.refreshUi();
     }
   }
@@ -515,6 +629,7 @@ struct Index {
       this.prefs.getFinishNotify().then((v) => {
         this.finishNotify = v;
       });
+      void this.refreshRetentionUi();
       this.reloadCustomScenes().then(() => {
         this.consumePendingScene();
         this.refreshTodayStats();
@@ -619,13 +734,14 @@ struct Index {
     const stats = await this.history.todayStats();
     this.state.statsCount = stats[0];
     this.state.statsMs = stats[1];
+    this.streakDays = await this.history.streakDays();
     if (this.ready) {
       this.refreshUi();
     }
     this.publishGlance(true);
   }
 
-  /** Push today count + remain into Preferences / FormProvider for the glance card. */
+  /** Push today count + streak + remain into Preferences / FormProvider for the glance card. */
   private publishGlance(force: boolean = false): void {
     if (!this.context) {
       return;
@@ -640,6 +756,10 @@ struct Index {
     countVars['n'] = `${this.state.statsCount}`;
     const remainVars: Record<string, string> = {};
     remainVars['time'] = remain;
+    const streakVars: Record<string, string> = {};
+    streakVars['n'] = `${this.streakDays}`;
+    const streakLine = this.streakDays > 0 ? this.t('widgetStreak', streakVars) : '';
+    const tapScene = this.state.activeSceneId.length > 0 ? this.state.activeSceneId : 'toilet';
     WidgetGlance.publish(
       this.context,
       this.state.statsCount,
@@ -648,7 +768,10 @@ struct Index {
       this.t('brandTitle'),
       this.t('widgetTodayCount', countVars),
       this.state.running && remain.length > 0 ? this.t('widgetRemain', remainVars) : '',
-      this.t('widgetTapOpen')
+      this.t('widgetTapOpen'),
+      this.streakDays,
+      streakLine,
+      tapScene
     ).catch(() => {
     });
   }
@@ -725,6 +848,8 @@ struct Index {
   async acceptPrivacy(): Promise<void> {
     await this.prefs.setPrivacyAccepted(true);
     this.privacyAccepted = true;
+    await this.consumeBootScene();
+    await this.refreshRetentionUi();
   }
 
   declinePrivacy(): void {
@@ -1003,6 +1128,7 @@ struct Index {
         alerts.withTone
       );
     }
+    this.showNudgeBanner = false;
     this.startTicker();
     this.setKeepScreenOn(true);
     this.refreshUi();
@@ -1136,6 +1262,7 @@ struct Index {
       await AmbientPlayer.setMode(ambientMode);
     }
     await this.maybeShowRitual();
+    await this.refreshRetentionUi();
     this.refreshUi();
   }
 
@@ -1675,6 +1802,54 @@ struct Index {
         .width('100%')
         .height(FiveMinDimens.iconTap)
         .alignItems(VerticalAlign.Center)
+
+        if (this.showNudgeBanner) {
+          Column({ space: 8 }) {
+            Text(this.t('nudgeBannerTitle'))
+              .fontSize(15)
+              .fontFamily(FiveMinFont.semiBold)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.ink'))
+              .width('100%')
+            Text(this.t('nudgeBannerBody'))
+              .fontSize(13)
+              .fontColor($r('app.color.muted'))
+              .width('100%')
+              .lineHeight(19)
+            Row({ space: 8 }) {
+              Button(this.t('nudgeBannerAction'))
+                .type(ButtonType.Normal)
+                .layoutWeight(1)
+                .height(40)
+                .fontSize(14)
+                .fontFamily(FiveMinFont.semiBold)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(Color.White)
+                .backgroundColor($r('app.color.brand'))
+                .borderRadius(FiveMinDimens.radiusSm)
+                .onClick(() => this.startFromNudgeBanner())
+              Button(this.t('nudgeBannerDismiss'))
+                .type(ButtonType.Normal)
+                .layoutWeight(1)
+                .height(40)
+                .fontSize(14)
+                .fontFamily(FiveMinFont.medium)
+                .fontWeight(FontWeight.Medium)
+                .fontColor($r('app.color.muted'))
+                .backgroundColor($r('app.color.surface'))
+                .border({ width: 1, color: $r('app.color.line') })
+                .borderRadius(FiveMinDimens.radiusSm)
+                .onClick(() => this.dismissNudgeBanner())
+            }
+            .width('100%')
+          }
+          .width('100%')
+          .padding(FiveMinDimens.padBody)
+          .alignItems(HorizontalAlign.Start)
+          .backgroundColor(FiveMinDimens.brandSoftStat)
+          .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
+          .borderRadius(FiveMinDimens.radiusCard)
+        }
 
         Column({ space: FiveMinDimens.stageGap }) {
           Stack({ alignContent: Alignment.Center }) {

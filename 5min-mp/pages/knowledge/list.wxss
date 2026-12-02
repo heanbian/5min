@@ -1,0 +1,22 @@
+/**
+ * Copyright 2026 学记宝 / xuejibao.com
+ * Licensed under the Apache License, Version 2.0
+ */
+
+.shell {
+  height: 100vh;
+  background: var(--bg, #ededed);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.body {
+  flex: 1;
+  height: 0;
+  box-sizing: border-box;
+}
+
+.body > .weui-cells__title:first-child {
+  padding-top: 24rpx;
+}

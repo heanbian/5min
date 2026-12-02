@@ -206,6 +206,9 @@ export class CloudSync {
     raw['standRitual'] = await this.prefs.getStandRitual();
     raw['alertProfile'] = await this.prefs.getAlertProfile();
     raw['overtimeInsight'] = await this.prefs.getShowOvertimeInsight();
+    raw['nudgeEnabled'] = await this.prefs.getNudgeEnabled();
+    raw['nudgeHour'] = await this.prefs.getNudgeHour();
+    raw['nudgeDays'] = await this.prefs.getNudgeDays();
     raw['customMin'] = await this.prefs.getCustomMin(5);
     raw['customScenes'] = scenesArr;
     return JSON.parse(JSON.stringify(raw)) as Record<string, Object>;
@@ -257,6 +260,16 @@ export class CloudSync {
     }
     if (remote['overtimeInsight'] !== undefined && remote['overtimeInsight'] !== null) {
       await this.prefs.setShowOvertimeInsight(Boolean(remote['overtimeInsight']));
+    }
+    if (remote['nudgeEnabled'] !== undefined && remote['nudgeEnabled'] !== null) {
+      await this.prefs.setNudgeEnabled(Boolean(remote['nudgeEnabled']));
+    }
+    if (remote['nudgeHour'] !== undefined && remote['nudgeHour'] !== null) {
+      await this.prefs.setNudgeHour(Number(remote['nudgeHour']));
+    }
+    const nudgeDays = String(remote['nudgeDays'] ?? '');
+    if (nudgeDays.length > 0) {
+      await this.prefs.setNudgeDays(nudgeDays);
     }
     if (remote['customMin'] !== undefined && remote['customMin'] !== null) {
       await this.prefs.setCustomMin(Number(remote['customMin']));

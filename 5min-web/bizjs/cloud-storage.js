@@ -201,6 +201,7 @@ function sanitizePrefs(raw) {
   const locale = clampStr(raw.locale, 16);
   const standRitual = clampStr(raw.standRitual, 16);
   const alertProfile = clampStr(raw.alertProfile, 16);
+  const nudgeDays = clampStr(raw.nudgeDays, 16);
   const out = {
     locale: locale || '',
     ambient: ['off', 'rain', 'waves', 'clock'].includes(ambient) ? ambient : 'off',
@@ -212,6 +213,10 @@ function sanitizePrefs(raw) {
     alertProfile:
       alertProfile === 'quiet' || alertProfile === 'silent' ? alertProfile : 'normal',
     overtimeInsight: raw.overtimeInsight !== false,
+    nudgeEnabled: raw.nudgeEnabled === true,
+    nudgeHour: Math.max(0, Math.min(23, Math.floor(Number(raw.nudgeHour) || 9))),
+    nudgeDays:
+      nudgeDays === 'weekdays' || nudgeDays === 'weekends' ? nudgeDays : 'everyday',
     customMin: Math.max(1, Math.min(90, Math.floor(Number(raw.customMin) || 5))),
     customScenes: []
   };

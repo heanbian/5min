@@ -3,4 +3,6 @@
     <string name="widget_description">Sesiones de hoy · toca para empezar</string>
     <string name="widget_today_count">Hoy · %1$d</string>
     <string name="widget_start_toilet">Iniciar baño</string>
+    <string name="widget_streak">%1$d-day streak</string>
+    <string name="widget_start_brush">Start brushing</string>
 </resources>

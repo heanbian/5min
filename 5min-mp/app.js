@@ -17,6 +17,11 @@ App({
     appVersion: '1.0.15',
     finishAlertPending: null,
     finishAlerting: false,
+    /**
+     * 订阅消息模板 ID（回访提醒）。运营需在公众平台配置后填入；
+     * 空数组时仍可开关本地偏好，但 requestSubscribeMessage 会 toast 提示。
+     */
+    subscribeTmplIds: [],
   },
 
   onLaunch() {

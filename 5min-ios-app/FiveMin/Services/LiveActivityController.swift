@@ -47,10 +47,38 @@ final class LiveActivityController {
         }
     }
 
-    func end() {
+    func end(todayCount: Int? = nil, streakDays: Int? = nil) {
+        let summaryCount = todayCount
+        let summaryStreak = streakDays
+        let current = activity
         activity = nil
         Task {
-            for item in Activity<TimerActivityAttributes>.activities {
+            let targets: [Activity<TimerActivityAttributes>]
+            if let current {
+                targets = [current]
+            } else {
+                targets = Array(Activity<TimerActivityAttributes>.activities)
+            }
+            for item in targets {
+                if let summaryCount {
+                    let prev = item.content.state
+                    let state = TimerActivityAttributes.ContentState(
+                        endAt: prev.endAt,
+                        remainMs: 0,
+                        running: false,
+                        sceneTitle: prev.sceneTitle,
+                        todayCount: summaryCount,
+                        streakDays: summaryStreak
+                    )
+                    await item.end(
+                        .init(state: state, staleDate: nil),
+                        dismissalPolicy: .after(.now.addingTimeInterval(8))
+                    )
+                } else {
+                    await item.end(nil, dismissalPolicy: .immediate)
+                }
+            }
+            for item in Activity<TimerActivityAttributes>.activities where item.id != current?.id {
                 await item.end(nil, dismissalPolicy: .immediate)
             }
         }

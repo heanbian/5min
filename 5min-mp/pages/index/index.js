@@ -36,6 +36,7 @@ const {
 } = require('../../utils/ambient');
 const prefs = require('../../utils/prefs');
 const p0 = require('../../utils/p0Features');
+const retention = require('../../utils/retention');
 const privacyGuard = require('../../behaviors/privacyGuard');
 const privacy = require('../../services/privacy');
 const {
@@ -44,6 +45,19 @@ const {
   visualPhase: visualPhaseOf,
   phaseColor,
 } = require('../../services/timer');
+
+function formatWeekInsightLine(week) {
+  if (!week || (week.thisCount <= 0 && week.lastCount <= 0)) return '';
+  const base = t('weekInsightLine', {
+    this: String(week.thisCount),
+    last: String(week.lastCount),
+  });
+  let delta = '';
+  if (week.delta > 0) delta = ` · ${t('weekInsightUp', { n: String(week.delta) })}`;
+  else if (week.delta < 0) delta = ` · ${t('weekInsightDown', { n: String(-week.delta) })}`;
+  else if (week.lastCount > 0) delta = ` · ${t('weekInsightFlat')}`;
+  return base + delta;
+}
 
 const WARN_MS = 60 * 1000;
 
@@ -92,6 +106,27 @@ Page({
     ritualUp: false,
     ritualStretch: false,
     ritualLeave: false,
+    streakRecoverVisible: false,
+    streakRecoverHint: '',
+    weekInsightVisible: false,
+    weekInsightTitle: '',
+    weekInsightLine: '',
+    showNudgeBanner: false,
+    nudgeBannerTitle: '',
+    nudgeBannerBody: '',
+    nudgeBannerAction: '',
+    nudgeBannerDismiss: '',
+    showMilestone: false,
+    milestoneTitle: '',
+    dailyTipLabel: '',
+    dailyTipMore: '',
+    dailyTipTitle: '',
+    dailyTipSlug: '',
+    showSubscribePrompt: false,
+    subscribeNudgeTitle: '',
+    subscribeNudgeBody: '',
+    subscribeLater: '',
+    subscribeAllow: '',
   },
 
   totalMs: DEFAULT_MIN * 60 * 1000,
@@ -135,6 +170,7 @@ Page({
     this.setData({ ambient });
     this.applyLabels(true);
     this.refreshStats();
+    this.refreshRetentionUi();
     this.refreshUi();
   },
 
@@ -160,6 +196,7 @@ Page({
     this.consumePendingScene();
     this.syncActiveCustomScene();
     this.refreshStats();
+    this.refreshRetentionUi();
     if (this.running && this.endAt) {
       this.tick();
     } else if (this.finished && !this.running) {
@@ -416,6 +453,101 @@ Page({
     });
   },
 
+  refreshRetentionUi() {
+    const snap = retention.retentionSnapshot();
+    const weekLine = formatWeekInsightLine(snap.week);
+    const tip = snap.tip || retention.dailyTipForToday();
+    const hit = retention.consumeNewMilestone(snap.streak);
+    if (hit) {
+      this._milestoneHit = hit;
+    }
+    const milestone = this._milestoneHit || 0;
+    this.setData({
+      streakRecoverVisible: !!snap.recover && snap.streak <= 0,
+      streakRecoverHint: t('streakRecoverHint'),
+      weekInsightVisible: !!weekLine,
+      weekInsightTitle: t('weekInsightTitle'),
+      weekInsightLine: weekLine,
+      showNudgeBanner: !!snap.showNudge,
+      nudgeBannerTitle: t('nudgeBannerTitle'),
+      nudgeBannerBody: t('nudgeBannerBody'),
+      nudgeBannerAction: t('nudgeBannerAction'),
+      nudgeBannerDismiss: t('nudgeBannerDismiss'),
+      showMilestone: !!milestone,
+      milestoneTitle: milestone
+        ? t('milestoneToast', { n: String(milestone) })
+        : '',
+      dailyTipLabel: t('dailyTipLabel'),
+      dailyTipMore: t('dailyTipMore'),
+      dailyTipTitle: t(tip.titleKey),
+      dailyTipSlug: tip.slug,
+      subscribeNudgeTitle: t('subscribeNudgeTitle'),
+      subscribeNudgeBody: t('subscribeNudgeBody'),
+      subscribeLater: t('subscribeLater'),
+      subscribeAllow: t('subscribeAllow'),
+    });
+  },
+
+  onNudgeBannerDismiss() {
+    retention.dismissNudgeBannerToday();
+    this.setData({ showNudgeBanner: false });
+  },
+
+  onNudgeBannerAction() {
+    this.setData({ showNudgeBanner: false });
+    if (!this.running && !this.finished) {
+      this.onToggle();
+    }
+  },
+
+  onMilestoneDismiss() {
+    this._milestoneHit = 0;
+    this.setData({ showMilestone: false, milestoneTitle: '' });
+  },
+
+  onOpenDailyTip() {
+    const slug = this.data.dailyTipSlug;
+    if (slug) {
+      wx.navigateTo({
+        url: `/pages/knowledge/detail?slug=${encodeURIComponent(slug)}`,
+      });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/knowledge/list' });
+  },
+
+  maybePromptSubscribeNudge() {
+    if (retention.getSubscribeNudgeAuth() === 'accept') return;
+    if (retention.isSubscribePromptedToday()) return;
+    if (this.data.showRitual || this.data.showSubscribePrompt) return;
+    retention.markSubscribePromptedToday();
+    this.setData({
+      showSubscribePrompt: true,
+      subscribeNudgeTitle: t('subscribeNudgeTitle'),
+      subscribeNudgeBody: t('subscribeNudgeBody'),
+      subscribeLater: t('subscribeLater'),
+      subscribeAllow: t('subscribeAllow'),
+    });
+  },
+
+  onSubscribeLater() {
+    this.setData({ showSubscribePrompt: false });
+  },
+
+  onSubscribeAllow() {
+    this.setData({ showSubscribePrompt: false });
+    retention.requestSubscribeNudge().then((res) => {
+      if (res && res.empty) {
+        wx.showToast({ title: t('subscribeNudgeBody'), icon: 'none' });
+        return;
+      }
+      if (res && res.ok) {
+        retention.setNudgeEnabled(true);
+        wx.showToast({ title: t('subscribeAllow'), icon: 'none' });
+      }
+    });
+  },
+
   commitOvertimeToHistoryIfNeeded() {
     if (!this.inOvertime || this.overtimeMs <= 0 || !this.lastRecordedSessionId) return;
     const ot = this.overtimeMs;
@@ -668,11 +800,15 @@ Page({
     // Keep for App/page onShow re-alert (local only — no server push).
     setFinishAlertPending(finishOpts);
     alertFinishStrong(finishOpts);
+    this.refreshRetentionUi();
     this.maybeShowRitual();
   },
 
   maybeShowRitual() {
-    if (p0.getStandRitual() !== p0.RITUAL_BASIC) return;
+    if (p0.getStandRitual() !== p0.RITUAL_BASIC) {
+      this.maybePromptSubscribeNudge();
+      return;
+    }
     // 卸载 canvas，避免原生层盖住仪式遮罩
     this.canvas = null;
     this.ctx = null;
@@ -696,6 +832,7 @@ Page({
   dismissRitual() {
     this.setData({ showRitual: false });
     this.reopenCanvasSoon();
+    this.maybePromptSubscribeNudge();
   },
 
   onToggleRitualUp() {

@@ -17,6 +17,17 @@ const ALLOWED_PATHS = new Set([
   '/about.html',
   '/download.html',
   '/faq.html',
+  '/knowledge.html',
+  '/knowledge/why-5-minutes.html',
+  '/knowledge/phone-and-time.html',
+  '/knowledge/stand-up-habit.html',
+  '/knowledge/start-timer-first.html',
+  '/knowledge/phone-aside.html',
+  '/knowledge/short-scene-practice.html',
+  '/knowledge/handwash-as-end.html',
+  '/knowledge/choose-reminder.html',
+  '/knowledge/watch-the-trend.html',
+  '/knowledge/scene-beyond-toilet.html',
   '/',
 ]);
 

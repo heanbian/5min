@@ -30,6 +30,10 @@
   margin-right: -4rpx;
 }
 
+.weui-cell.is-disabled {
+  opacity: 0.45;
+}
+
 /* First section breathes under native nav */
 .body > .weui-cells__title:first-child {
   padding-top: 24rpx;

@@ -14,4 +14,32 @@
         </intent>
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
+    <shortcut
+        android:shortcutId="start_brush"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_timer"
+        android:shortcutShortLabel="@string/shortcut_brush_short"
+        android:shortcutLongLabel="@string/shortcut_brush_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="chat.fivemin.app"
+            android:targetClass="chat.fivemin.app.ShortcutActivity">
+            <extra android:name="scene_id" android:value="brush" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="start_wash_hands"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_timer"
+        android:shortcutShortLabel="@string/shortcut_wash_hands_short"
+        android:shortcutLongLabel="@string/shortcut_wash_hands_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="chat.fivemin.app"
+            android:targetClass="chat.fivemin.app.ShortcutActivity">
+            <extra android:name="scene_id" android:value="washHands" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
 </shortcuts>

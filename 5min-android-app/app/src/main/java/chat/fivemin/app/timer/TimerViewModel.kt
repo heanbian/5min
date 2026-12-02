@@ -1,6 +1,7 @@
 package chat.fivemin.app.timer
 
 import android.app.Application
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import android.content.pm.ApplicationInfo
@@ -16,6 +17,8 @@ import chat.fivemin.app.data.SceneGroup
 import chat.fivemin.app.data.LocaleSceneProfiles
 import chat.fivemin.app.data.SceneRanker
 import chat.fivemin.app.notify.FinishNotifier
+import chat.fivemin.app.notify.NudgeScheduler
+import chat.fivemin.app.PermissionHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -100,6 +103,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
                 selectedTab = 1,
                 standRitual = prefs.p0.standRitual,
                 alertProfile = prefs.p0.alertProfile,
+                showNudgeBanner = prefs.retention.shouldShowNudgeBanner(count),
             ),
         )
         state = _state.asStateFlow()
@@ -417,8 +421,52 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         cloud.schedulePushPrefs()
     }
 
+    fun setNudgeEnabled(on: Boolean) {
+        prefs.retention.nudgeEnabled = on
+        NudgeScheduler.reschedule(getApplication())
+        refreshNudgeBanner()
+        cloud.schedulePushPrefs()
+    }
+
+    fun setNudgeHour(hour: Int) {
+        prefs.retention.nudgeHour = hour
+        NudgeScheduler.reschedule(getApplication())
+        refreshNudgeBanner()
+        cloud.schedulePushPrefs()
+    }
+
+    fun setNudgeDays(mode: String) {
+        prefs.retention.nudgeDays = mode
+        NudgeScheduler.reschedule(getApplication())
+        refreshNudgeBanner()
+        cloud.schedulePushPrefs()
+    }
+
     fun dismissStandRitual() {
         _state.update { it.copy(showStandRitual = false) }
+    }
+
+    fun dismissNudgeBanner() {
+        prefs.retention.dismissNudgeBannerToday()
+        _state.update { it.copy(showNudgeBanner = false) }
+    }
+
+    fun dismissMilestoneToast() {
+        _state.update { it.copy(milestoneToastDays = 0) }
+    }
+
+    fun dismissBatteryOptDialog(openSettings: Boolean) {
+        prefs.retention.batteryOptDismissed = true
+        _state.update { it.copy(showBatteryOptDialog = false) }
+        if (openSettings) {
+            PermissionHelper.openBatteryOptimizationSettings(getApplication())
+        }
+    }
+
+    fun refreshNudgeBanner() {
+        val count = _state.value.statsCount
+        val show = prefs.retention.shouldShowNudgeBanner(count)
+        _state.update { it.copy(showNudgeBanner = show) }
     }
 
     private fun resolvedFinishAlerts(): P0Features.FinishAlerts =
@@ -517,9 +565,11 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
                 storageMode = prefs.storageMode,
                 standRitual = prefs.p0.standRitual,
                 alertProfile = prefs.p0.alertProfile,
+                showNudgeBanner = prefs.retention.shouldShowNudgeBanner(it.statsCount),
             )
         }
         AmbientPlayer.setMode(prefs.ambient)
+        NudgeScheduler.reschedule(getApplication())
         invalidatePickerCache()
     }
 
@@ -580,7 +630,13 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshTodayStats() {
         val (count, ms) = history.todayStats()
-        _state.update { it.copy(statsCount = count, statsMs = ms) }
+        _state.update {
+            it.copy(
+                statsCount = count,
+                statsMs = ms,
+                showNudgeBanner = prefs.retention.shouldShowNudgeBanner(count),
+            )
+        }
         TimerAppWidgetProvider.requestUpdate(getApplication())
     }
 
@@ -674,8 +730,10 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
                 overtimeMs = 0L,
                 sessionLogged = false,
                 showStandRitual = false,
+                milestoneToastDays = 0,
             )
         }
+        TimerAppWidgetProvider.requestUpdate(getApplication())
     }
 
     fun ignoreFinish() {
@@ -716,7 +774,17 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         if (s.remainMs <= 0L) return
         finishedHandled = false
         endAt = System.currentTimeMillis() + s.remainMs
-        _state.update { it.copy(running = true, finished = false, phase = phaseFor(it.remainMs, true, false)) }
+        val promptBattery =
+            !prefs.retention.batteryOptDismissed &&
+                !PermissionHelper.isIgnoringBatteryOptimizations(getApplication())
+        _state.update {
+            it.copy(
+                running = true,
+                finished = false,
+                phase = phaseFor(it.remainMs, true, false),
+                showBatteryOptDialog = promptBattery || it.showBatteryOptDialog,
+            )
+        }
         runCatching {
             TimerScheduler.scheduleExact(
                 getApplication(),
@@ -729,6 +797,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         runCatching {
             TimerForegroundService.start(getApplication(), endAt, format(s.remainMs), s.totalMs)
         }
+        TimerAppWidgetProvider.requestUpdate(getApplication())
         startTicker()
     }
 
@@ -739,6 +808,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         stopTicker()
         TimerScheduler.cancel(getApplication())
         TimerForegroundService.stop(getApplication())
+        TimerAppWidgetProvider.requestUpdate(getApplication())
         _state.update {
             it.copy(
                 remainMs = remain,
@@ -867,6 +937,8 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         val (count, ms) = history.todayStats()
         val suggested = computeSuggested()
         val showRitual = prefs.p0.standRitual == P0Features.RITUAL_BASIC
+        val streak = history.streakDays()
+        val milestoneHit = prefs.retention.consumeNewMilestone(streak) ?: 0
         _state.update {
             it.copy(
                 remainMs = 0L,
@@ -880,7 +952,16 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
                 overtimeMs = 0L,
                 sessionLogged = lastRecordedId > 0L,
                 showStandRitual = showRitual,
+                milestoneToastDays = milestoneHit,
+                showNudgeBanner = prefs.retention.shouldShowNudgeBanner(count),
             )
+        }
+        if (milestoneHit > 0) {
+            Toast.makeText(
+                getApplication(),
+                t("milestoneToast", mapOf("n" to milestoneHit.toString())),
+                Toast.LENGTH_SHORT,
+            ).show()
         }
         TimerAppWidgetProvider.requestUpdate(getApplication())
         startOvertimeTicker()

@@ -14,6 +14,17 @@ import {
   normalizeStandRitual,
   normalizeAlertProfile
 } from './P0Features';
+import {
+  NUDGE_ENABLED_KEY,
+  NUDGE_HOUR_KEY,
+  NUDGE_DAYS_KEY,
+  MILESTONE_SEEN_KEY,
+  NUDGE_BANNER_DISMISS_KEY,
+  NUDGE_DAYS_EVERYDAY,
+  clampNudgeHour,
+  normalizeNudgeDays,
+  consumeNewMilestoneFromSeen
+} from './RetentionFeatures';
 
 const STORE = '5min_prefs';
 
@@ -380,6 +391,86 @@ export class PrefsStore {
 
   async setAlertProfile(mode: string): Promise<void> {
     await this.pref?.put(ALERT_PROFILE_KEY, normalizeAlertProfile(mode));
+    await this.pref?.flush();
+  }
+
+  // --- Retention: habit nudge · milestone celebration ---
+
+  async getNudgeEnabled(): Promise<boolean> {
+    return Boolean(await this.pref?.get(NUDGE_ENABLED_KEY, false) ?? false);
+  }
+
+  async setNudgeEnabled(on: boolean): Promise<void> {
+    await this.pref?.put(NUDGE_ENABLED_KEY, !!on);
+    await this.pref?.flush();
+  }
+
+  async getNudgeHour(): Promise<number> {
+    const n = Number(await this.pref?.get(NUDGE_HOUR_KEY, 9) ?? 9);
+    return clampNudgeHour(n);
+  }
+
+  async setNudgeHour(hour: number): Promise<number> {
+    const n = clampNudgeHour(hour);
+    await this.pref?.put(NUDGE_HOUR_KEY, n);
+    await this.pref?.flush();
+    return n;
+  }
+
+  async getNudgeDays(): Promise<string> {
+    const v = String(await this.pref?.get(NUDGE_DAYS_KEY, NUDGE_DAYS_EVERYDAY) ?? NUDGE_DAYS_EVERYDAY);
+    return normalizeNudgeDays(v);
+  }
+
+  async setNudgeDays(mode: string): Promise<string> {
+    const next = normalizeNudgeDays(mode);
+    await this.pref?.put(NUDGE_DAYS_KEY, next);
+    await this.pref?.flush();
+    return next;
+  }
+
+  async getMilestoneSeenRaw(): Promise<string> {
+    return String(await this.pref?.get(MILESTONE_SEEN_KEY, '') ?? '');
+  }
+
+  async setMilestoneSeenRaw(raw: string): Promise<void> {
+    await this.pref?.put(MILESTONE_SEEN_KEY, raw ? raw : '');
+    await this.pref?.flush();
+  }
+
+  /**
+   * If streak exactly equals a milestone not yet celebrated, mark seen and return it (else 0).
+   */
+  async consumeNewMilestone(streak: number): Promise<number> {
+    const raw = await this.getMilestoneSeenRaw();
+    const result = consumeNewMilestoneFromSeen(streak, raw);
+    const hit = result[0];
+    const nextRaw = result[1];
+    if (hit > 0 && nextRaw !== raw) {
+      await this.setMilestoneSeenRaw(nextRaw);
+    }
+    return hit;
+  }
+
+  async getNudgeBannerDismissDay(): Promise<string> {
+    return String(await this.pref?.get(NUDGE_BANNER_DISMISS_KEY, '') ?? '');
+  }
+
+  async setNudgeBannerDismissDay(dayKey: string): Promise<void> {
+    await this.pref?.put(NUDGE_BANNER_DISMISS_KEY, dayKey ? dayKey : '');
+    await this.pref?.flush();
+  }
+
+  async getHabitNudgeReminderId(): Promise<number> {
+    const n = Number(await this.pref?.get('5min.habit_nudge_reminder_id', -1) ?? -1);
+    if (isNaN(n)) {
+      return -1;
+    }
+    return Math.floor(n);
+  }
+
+  async setHabitNudgeReminderId(id: number): Promise<void> {
+    await this.pref?.put('5min.habit_nudge_reminder_id', Math.floor(id));
     await this.pref?.flush();
   }
 }

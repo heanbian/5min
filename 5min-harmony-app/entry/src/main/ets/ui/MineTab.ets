@@ -12,6 +12,12 @@ import {
   PROFILE_QUIET,
   PROFILE_SILENT
 } from '../common/P0Features';
+import {
+  NUDGE_DAYS_EVERYDAY,
+  NUDGE_DAYS_WEEKDAYS,
+  NUDGE_DAYS_WEEKENDS,
+  clampNudgeHour
+} from '../common/RetentionFeatures';
 import { resolveLocale } from '../common/I18n';
 import { APP_LOCALES, normalizeAppLocale } from '../common/AppLocales';
 import { openExternalUrl } from '../common/OpenUrl';
@@ -19,7 +25,17 @@ import { AppUpdate } from '../common/AppUpdate';
 import { FiveMinDimens, FiveMinFont } from '../common/FiveMinDimens';
 import { HarmonyChrome, HarmonySheetHandle } from '../common/HarmonyChrome';
 import { AmbientPlayer } from '../alert/AmbientPlayer';
+import {
+  ensureNotificationPermission,
+  scheduleHabitNudge,
+  cancelHabitNudge
+} from '../notify/FinishNotifier';
 import { i18n } from '@kit.LocalizationKit';
+
+const NUDGE_DAY_IDS: string[] = [NUDGE_DAYS_EVERYDAY, NUDGE_DAYS_WEEKDAYS, NUDGE_DAYS_WEEKENDS];
+const NUDGE_HOUR_IDS: number[] = [
+  6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
+];
 
 const PRIVACY_URL = 'https://5min.chat/privacy.html';
 const TERMS_URL = 'https://5min.chat/terms.html';
@@ -40,7 +56,7 @@ export struct MineTab {
   @State customMin: number = 5;
   @State customScenes: CustomScene[] = [];
   @State scenesSummary: string = '';
-  /** '' | lang | sound | customScenes | sceneEditor | feedback | storage | ritual | alertProfile | update */
+  /** '' | lang | sound | customScenes | sceneEditor | feedback | storage | ritual | alertProfile | habitNudgeHour | habitNudgeDays | update */
   @State dialog: string = '';
   /** Empty string = add; otherwise edit id */
   @State editorId: string = '';
@@ -58,6 +74,11 @@ export struct MineTab {
   @State standRitualName: string = '';
   @State alertProfile: string = PROFILE_NORMAL;
   @State alertProfileName: string = '';
+  @State habitNudgeEnabled: boolean = false;
+  @State habitNudgeHour: number = 9;
+  @State habitNudgeDays: string = NUDGE_DAYS_EVERYDAY;
+  @State habitNudgeHourLabel: string = '';
+  @State habitNudgeDaysLabel: string = '';
   @State storageMode: string = STORAGE_MODE_LOCAL;
   @State storageModeName: string = '';
   @State storageSyncStatus: string = '';
@@ -120,6 +141,9 @@ export struct MineTab {
     AppStorage.setOrCreate('appFinishNotify', this.finishNotify);
     this.standRitual = await this.prefs.getStandRitual();
     this.alertProfile = await this.prefs.getAlertProfile();
+    this.habitNudgeEnabled = await this.prefs.getNudgeEnabled();
+    this.habitNudgeHour = await this.prefs.getNudgeHour();
+    this.habitNudgeDays = await this.prefs.getNudgeDays();
     this.storageMode = await this.prefs.getStorageMode();
     this.customMin = await this.prefs.getCustomMin(this.catalog.defaultMin);
     await this.migrateLegacyCustomMinIfNeeded();
@@ -189,6 +213,21 @@ export struct MineTab {
     return this.t('alertProfileNormal');
   }
 
+  private habitNudgeDaysLabelOf(mode: string): string {
+    if (mode === NUDGE_DAYS_WEEKDAYS) {
+      return this.t('nudgeDaysWeekdays');
+    }
+    if (mode === NUDGE_DAYS_WEEKENDS) {
+      return this.t('nudgeDaysWeekends');
+    }
+    return this.t('nudgeDaysEveryday');
+  }
+
+  private habitNudgeHourLabelOf(hour: number): string {
+    const h = clampNudgeHour(hour);
+    return `${h.toString().padStart(2, '0')}:00`;
+  }
+
   private refreshLabels(): void {
     // Read against the current locale code explicitly so values never stick to the old pack.
     this.localeName = this.catalog.t(this.locale, 'nativeName');
@@ -198,6 +237,8 @@ export struct MineTab {
       : this.catalog.t(this.locale, 'storageModeLocal');
     this.standRitualName = this.ritualLabelOf(this.standRitual);
     this.alertProfileName = this.alertProfileLabelOf(this.alertProfile);
+    this.habitNudgeHourLabel = this.habitNudgeHourLabelOf(this.habitNudgeHour);
+    this.habitNudgeDaysLabel = this.habitNudgeDaysLabelOf(this.habitNudgeDays);
     this.refreshScenesSummary();
     this.uiTick = this.uiTick + 1;
   }
@@ -235,6 +276,16 @@ export struct MineTab {
   }
 
   onAppTab(): void {
+    if (this.appTab === 2 && this.ready) {
+      void this.prefs.getNudgeEnabled().then(async (on: boolean) => {
+        this.habitNudgeEnabled = on;
+        this.habitNudgeHour = await this.prefs.getNudgeHour();
+        this.habitNudgeDays = await this.prefs.getNudgeDays();
+        this.habitNudgeHourLabel = this.habitNudgeHourLabelOf(this.habitNudgeHour);
+        this.habitNudgeDaysLabel = this.habitNudgeDaysLabelOf(this.habitNudgeDays);
+        this.uiTick = this.uiTick + 1;
+      });
+    }
     if (this.appTab !== 2 && this.dialog !== '') {
       this.closeDialog();
     }
@@ -346,6 +397,53 @@ export struct MineTab {
     }
     await this.prefs.setAlertProfile(this.alertProfile);
     this.alertProfileName = this.alertProfileLabelOf(this.alertProfile);
+  }
+
+  async setHabitNudgeEnabled(on: boolean): Promise<void> {
+    this.habitNudgeEnabled = on;
+    await this.prefs.setNudgeEnabled(on);
+    await this.applyHabitNudgeSchedule();
+    this.pushPrefsIfCloud();
+  }
+
+  async setHabitNudgeHour(hour: number): Promise<void> {
+    this.closeDialog();
+    this.habitNudgeHour = await this.prefs.setNudgeHour(hour);
+    this.habitNudgeHourLabel = this.habitNudgeHourLabelOf(this.habitNudgeHour);
+    if (this.habitNudgeEnabled) {
+      await this.applyHabitNudgeSchedule();
+    }
+    this.pushPrefsIfCloud();
+  }
+
+  async setHabitNudgeDays(mode: string): Promise<void> {
+    this.closeDialog();
+    this.habitNudgeDays = await this.prefs.setNudgeDays(mode);
+    this.habitNudgeDaysLabel = this.habitNudgeDaysLabelOf(this.habitNudgeDays);
+    if (this.habitNudgeEnabled) {
+      await this.applyHabitNudgeSchedule();
+    }
+    this.pushPrefsIfCloud();
+  }
+
+  private async applyHabitNudgeSchedule(): Promise<void> {
+    const prevId = await this.prefs.getHabitNudgeReminderId();
+    if (!this.habitNudgeEnabled) {
+      await cancelHabitNudge(prevId);
+      await this.prefs.setHabitNudgeReminderId(-1);
+      return;
+    }
+    if (this.context) {
+      await ensureNotificationPermission(this.context);
+    }
+    const id = await scheduleHabitNudge(
+      this.habitNudgeHour,
+      this.habitNudgeDays,
+      this.t('nudgeNotifTitle'),
+      this.t('nudgeNotifBody'),
+      prevId
+    );
+    await this.prefs.setHabitNudgeReminderId(id);
   }
 
   async pickStorageMode(mode: string): Promise<void> {
@@ -510,8 +608,13 @@ export struct MineTab {
     AppStorage.setOrCreate('appFinishTone', this.finishTone);
     AppStorage.setOrCreate('appFinishVibrate', this.finishVibrate);
     AppStorage.setOrCreate('appFinishNotify', this.finishNotify);
+    this.habitNudgeEnabled = await this.prefs.getNudgeEnabled();
+    this.habitNudgeHour = await this.prefs.getNudgeHour();
+    this.habitNudgeDays = await this.prefs.getNudgeDays();
     this.customMin = await this.prefs.getCustomMin(this.catalog.defaultMin);
     await this.reloadCustomScenes();
+    this.refreshLabels();
+    await this.applyHabitNudgeSchedule();
   }
 
   private clampMin(raw: number): number {
@@ -521,7 +624,8 @@ export struct MineTab {
     return CustomScene.clampMinutes(raw);
   }
 
-  nudgeEditor(delta: number): void {
+  /** Step custom-scene minutes in the scene editor (not habit nudge). */
+  stepEditorMinutes(delta: number): void {
     const next = this.clampMin(this.clampMin(Number(this.editorMinutes)) + delta);
     this.editorMinutes = `${next}`;
   }
@@ -986,6 +1090,111 @@ export struct MineTab {
                   offsetX: 0,
                   offsetY: 2
                 })
+              }
+              .width('100%')
+
+              Column({ space: 8 }) {
+                Text(this.t('nudgeSection'))
+                  .fontSize(13)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.muted'))
+                  .width('100%')
+                  .padding({ left: 4 })
+
+                Column({ space: 0 }) {
+                  Row() {
+                    Text(this.t('nudgeEnabled'))
+                      .fontSize(15)
+                      .fontColor($r('app.color.ink'))
+                      .layoutWeight(1)
+                    Toggle({ type: ToggleType.Switch, isOn: this.habitNudgeEnabled })
+                      .selectedColor($r('app.color.brand'))
+                      .onChange((on: boolean) => this.setHabitNudgeEnabled(on))
+                  }
+                  .width('100%')
+                  .height(FiveMinDimens.controlH)
+                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+
+                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
+
+                  Row() {
+                    Text(this.t('nudgeHourLabel'))
+                      .fontSize(15)
+                      .fontColor($r('app.color.ink'))
+                      .layoutWeight(1)
+                    Text(this.habitNudgeHourLabel)
+                      .fontSize(14)
+                      .fontColor($r('app.color.muted'))
+                      .margin({ right: 6 })
+                      .constraintSize({ maxWidth: '46%' })
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                      .textAlign(TextAlign.End)
+                    SymbolGlyph($r('sys.symbol.chevron_right'))
+                      .fontSize(16)
+                      .fontColor([$r('app.color.muted')])
+                      .flexShrink(0)
+                  }
+                  .width('100%')
+                  .height(FiveMinDimens.controlH)
+                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+                  .opacity(this.habitNudgeEnabled ? 1 : 0.45)
+                  .enabled(this.habitNudgeEnabled)
+                  .onClick(() => {
+                    if (this.habitNudgeEnabled) {
+                      this.openDialog('habitNudgeHour');
+                    }
+                  })
+
+                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
+
+                  Row() {
+                    Text(this.t('nudgeDaysLabel'))
+                      .fontSize(15)
+                      .fontColor($r('app.color.ink'))
+                      .layoutWeight(1)
+                    Text(this.habitNudgeDaysLabel)
+                      .fontSize(14)
+                      .fontColor($r('app.color.muted'))
+                      .margin({ right: 6 })
+                      .constraintSize({ maxWidth: '46%' })
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                      .textAlign(TextAlign.End)
+                    SymbolGlyph($r('sys.symbol.chevron_right'))
+                      .fontSize(16)
+                      .fontColor([$r('app.color.muted')])
+                      .flexShrink(0)
+                  }
+                  .width('100%')
+                  .height(FiveMinDimens.controlH)
+                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+                  .opacity(this.habitNudgeEnabled ? 1 : 0.45)
+                  .enabled(this.habitNudgeEnabled)
+                  .onClick(() => {
+                    if (this.habitNudgeEnabled) {
+                      this.openDialog('habitNudgeDays');
+                    }
+                  })
+                }
+                .width('100%')
+                .backgroundColor(HarmonyChrome.cardSurface)
+                .border({ width: 1, color: FiveMinDimens.cardBorder })
+                .borderRadius(FiveMinDimens.radiusCard)
+                .clip(true)
+                .shadow({
+                  radius: 8,
+                  color: 'rgba(31, 42, 36, 0.04)',
+                  offsetX: 0,
+                  offsetY: 2
+                })
+
+                Text(this.t('nudgeHint'))
+                  .fontSize(12)
+                  .fontColor($r('app.color.muted'))
+                  .width('100%')
+                  .padding({ left: 4, right: 4 })
+                  .lineHeight(18)
               }
               .width('100%')
 
@@ -1566,6 +1775,70 @@ export struct MineTab {
           .padding({ left: 12, right: 12, bottom: 28 })
           .alignItems(HorizontalAlign.Center)
           .direction(Direction.Ltr)
+        } else if (this.dialog === 'habitNudgeHour') {
+          Scroll() {
+            Column({ space: 4 }) {
+              ForEach(NUDGE_HOUR_IDS, (hour: number) => {
+                Row({ space: 12 }) {
+                  Radio({ value: `${hour}`, group: 'mine-habit-hour' })
+                    .checked(hour === this.habitNudgeHour)
+                    .radioStyle({
+                      checkedBackgroundColor: $r('app.color.brand')
+                    })
+                    .onClick(() => this.setHabitNudgeHour(hour))
+                  Text(this.habitNudgeHourLabelOf(hour))
+                    .layoutWeight(1)
+                    .fontSize(16)
+                    .fontWeight(hour === this.habitNudgeHour ? FontWeight.Medium : FontWeight.Regular)
+                    .fontColor(hour === this.habitNudgeHour ?
+                      $r('app.color.brand_strong') : $r('app.color.ink'))
+                    .textAlign(TextAlign.Start)
+                }
+                .width('100%')
+                .height(56)
+                .padding({ left: 14, right: 14 })
+                .backgroundColor(hour === this.habitNudgeHour ?
+                  $r('app.color.brand_soft') : Color.Transparent)
+                .borderRadius(FiveMinDimens.radiusSm)
+                .onClick(() => this.setHabitNudgeHour(hour))
+              }, (hour: number) => `habit-hour-${hour}`)
+            }
+            .width('100%')
+            .padding({ left: 12, right: 12, bottom: 28 })
+          }
+          .width('100%')
+          .constraintSize({ maxHeight: FiveMinDimens.sheetMaxH })
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
+        } else if (this.dialog === 'habitNudgeDays') {
+          Column({ space: 4 }) {
+            ForEach(NUDGE_DAY_IDS, (id: string) => {
+              Row({ space: 12 }) {
+                Radio({ value: id, group: 'mine-habit-days' })
+                  .checked(id === this.habitNudgeDays)
+                  .radioStyle({
+                    checkedBackgroundColor: $r('app.color.brand')
+                  })
+                  .onClick(() => this.setHabitNudgeDays(id))
+                Text(this.habitNudgeDaysLabelOf(id))
+                  .layoutWeight(1)
+                  .fontSize(16)
+                  .fontWeight(id === this.habitNudgeDays ? FontWeight.Medium : FontWeight.Regular)
+                  .fontColor(id === this.habitNudgeDays ?
+                    $r('app.color.brand_strong') : $r('app.color.ink'))
+                  .textAlign(TextAlign.Start)
+              }
+              .width('100%')
+              .height(56)
+              .padding({ left: 14, right: 14 })
+              .backgroundColor(id === this.habitNudgeDays ?
+                $r('app.color.brand_soft') : Color.Transparent)
+              .borderRadius(FiveMinDimens.radiusSm)
+              .onClick(() => this.setHabitNudgeDays(id))
+            }, (id: string) => `habit-days-${id}`)
+          }
+          .width('100%')
+          .padding({ left: 12, right: 12, bottom: 28 })
         } else if (this.dialog === 'customScenes') {
           this.CustomScenesPane()
         } else if (this.dialog === 'sceneEditor') {
@@ -1778,7 +2051,7 @@ export struct MineTab {
             .border({ width: 1, color: $r('app.color.line') })
             .borderRadius(FiveMinDimens.radiusSm)
             .stateEffect(true)
-            .onClick(() => this.nudgeEditor(-1))
+            .onClick(() => this.stepEditorMinutes(-1))
 
           TextInput({ text: this.editorMinutes })
             .layoutWeight(1)
@@ -1806,7 +2079,7 @@ export struct MineTab {
             .border({ width: 1, color: $r('app.color.line') })
             .borderRadius(FiveMinDimens.radiusSm)
             .stateEffect(true)
-            .onClick(() => this.nudgeEditor(1))
+            .onClick(() => this.stepEditorMinutes(1))
         }
         .width('100%')
         .alignItems(VerticalAlign.Center)
@@ -1869,6 +2142,12 @@ export struct MineTab {
     }
     if (this.dialog === 'alertProfile') {
       return this.t('alertProfileLabel');
+    }
+    if (this.dialog === 'habitNudgeHour') {
+      return this.t('nudgeHourLabel');
+    }
+    if (this.dialog === 'habitNudgeDays') {
+      return this.t('nudgeDaysLabel');
     }
     if (this.dialog === 'customScenes') {
       return this.t('customScenesLabel');

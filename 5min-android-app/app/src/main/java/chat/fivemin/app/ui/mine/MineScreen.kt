@@ -78,7 +78,9 @@ import chat.fivemin.app.FiveMinApp
 import chat.fivemin.app.data.AndroidLatest
 import chat.fivemin.app.data.AppUpdate
 import chat.fivemin.app.data.CustomScene
+import chat.fivemin.app.PermissionHelper
 import chat.fivemin.app.data.P0Features
+import chat.fivemin.app.data.RetentionFeatures
 import chat.fivemin.app.data.UpdateCheckResult
 import chat.fivemin.app.timer.TimerViewModel
 import chat.fivemin.app.ui.theme.FiveMinColors
@@ -88,7 +90,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private enum class MineDialog {
-    None, Lang, Sound, CustomScenes, SceneEditor, Feedback, Beian, Storage, StandRitual, AlertProfile, UpdateAvailable,
+    None, Lang, Sound, CustomScenes, SceneEditor, Feedback, Beian, Storage, StandRitual, AlertProfile,
+    UpdateAvailable, NudgeHour, NudgeDays,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -111,6 +114,15 @@ fun MineScreen(vm: TimerViewModel) {
     var promptRecoveryOnce by remember { mutableStateOf(false) }
     var overtimeInsight by remember {
         mutableStateOf(FiveMinApp.instance.prefs.p0.showOvertimeInsight)
+    }
+    var nudgeEnabled by remember {
+        mutableStateOf(FiveMinApp.instance.prefs.retention.nudgeEnabled)
+    }
+    var nudgeHour by remember {
+        mutableStateOf(FiveMinApp.instance.prefs.retention.nudgeHour)
+    }
+    var nudgeDays by remember {
+        mutableStateOf(FiveMinApp.instance.prefs.retention.nudgeDays)
     }
     val appVersion = remember(context) { AppUpdate.localVersionName(context) }
     val soundIds = listOf("off", "rain", "waves", "clock")
@@ -160,6 +172,15 @@ fun MineScreen(vm: TimerViewModel) {
         P0Features.PROFILE_SILENT -> vm.t("alertProfileSilent")
         else -> vm.t("alertProfileNormal")
     }
+
+    fun nudgeDaysLabel(mode: String): String = when (mode) {
+        RetentionFeatures.NUDGE_DAYS_WEEKDAYS -> vm.t("nudgeDaysWeekdays")
+        RetentionFeatures.NUDGE_DAYS_WEEKENDS -> vm.t("nudgeDaysWeekends")
+        else -> vm.t("nudgeDaysEveryday")
+    }
+
+    fun nudgeHourLabel(hour: Int): String =
+        String.format(java.util.Locale.US, "%02d:00", hour)
 
     fun customScenesValue(): String {
         val n = state.customScenes.size
@@ -283,6 +304,50 @@ fun MineScreen(vm: TimerViewModel) {
                 PrefRow(vm.t("standRitualLabel"), ritualLabel(state.standRitual)) {
                     dialog = MineDialog.StandRitual
                 }
+            }
+
+            SectionTitle(vm.t("nudgeSection"))
+            CardBlock {
+                PrefSwitchRow(
+                    title = vm.t("nudgeEnabled"),
+                    checked = nudgeEnabled,
+                    onCheckedChange = {
+                        nudgeEnabled = it
+                        vm.setNudgeEnabled(it)
+                    },
+                )
+                if (nudgeEnabled) {
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                    PrefRow(vm.t("nudgeHourLabel"), nudgeHourLabel(nudgeHour)) {
+                        dialog = MineDialog.NudgeHour
+                    }
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                    PrefRow(vm.t("nudgeDaysLabel"), nudgeDaysLabel(nudgeDays)) {
+                        dialog = MineDialog.NudgeDays
+                    }
+                }
+            }
+            Text(
+                text = vm.t("nudgeHint"),
+                color = FiveMinColors.muted,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+
+            if (!PermissionHelper.isIgnoringBatteryOptimizations(context)) {
+                SectionTitle(vm.t("batteryOptTitle"))
+                CardBlock {
+                    LinkRow(vm.t("batteryOptAction")) {
+                        PermissionHelper.openBatteryOptimizationSettings(context)
+                        FiveMinApp.instance.prefs.retention.batteryOptDismissed = true
+                    }
+                }
+                Text(
+                    text = vm.t("batteryOptBody"),
+                    color = FiveMinColors.muted,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
             }
 
             SectionTitle(vm.t("storageSection"))
@@ -544,6 +609,42 @@ fun MineScreen(vm: TimerViewModel) {
                 )
             }
         }
+        MineDialog.NudgeHour -> MaterialPickSheet(
+            title = vm.t("nudgeHourLabel"),
+            onDismiss = { dialog = MineDialog.None },
+        ) {
+            (6..22).forEach { hour ->
+                MaterialPickRow(
+                    label = nudgeHourLabel(hour),
+                    selected = hour == nudgeHour,
+                    onClick = {
+                        nudgeHour = hour
+                        vm.setNudgeHour(hour)
+                        dialog = MineDialog.None
+                    },
+                )
+            }
+        }
+        MineDialog.NudgeDays -> MaterialPickSheet(
+            title = vm.t("nudgeDaysLabel"),
+            onDismiss = { dialog = MineDialog.None },
+        ) {
+            listOf(
+                RetentionFeatures.NUDGE_DAYS_EVERYDAY to vm.t("nudgeDaysEveryday"),
+                RetentionFeatures.NUDGE_DAYS_WEEKDAYS to vm.t("nudgeDaysWeekdays"),
+                RetentionFeatures.NUDGE_DAYS_WEEKENDS to vm.t("nudgeDaysWeekends"),
+            ).forEach { (id, label) ->
+                MaterialPickRow(
+                    label = label,
+                    selected = id == nudgeDays,
+                    onClick = {
+                        nudgeDays = id
+                        vm.setNudgeDays(id)
+                        dialog = MineDialog.None
+                    },
+                )
+            }
+        }
         else -> Unit
     }
 
@@ -577,6 +678,7 @@ fun MineScreen(vm: TimerViewModel) {
     when (dialog) {
         MineDialog.None, MineDialog.Lang, MineDialog.Sound, MineDialog.Storage,
         MineDialog.StandRitual, MineDialog.AlertProfile,
+        MineDialog.NudgeHour, MineDialog.NudgeDays,
         -> Unit
         MineDialog.CustomScenes -> {
             val canAdd = state.customScenes.size < CustomScene.MAX_COUNT

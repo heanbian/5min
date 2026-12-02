@@ -1,9 +1,10 @@
 import Foundation
 
-/// App Group bridge for Home Widget today-count + optional pending scene.
+/// App Group bridge for Home Widget today-count / streak + optional pending scene.
 enum WidgetShared {
     static let appGroupId = "group.chat.5min.app"
     static let todayCountKey = "widget.todayCount"
+    static let streakDaysKey = "widget.streakDays"
     static let pendingSceneKey = "widget.pendingSceneId"
     static let urlScheme = "fiveMin"
 
@@ -17,6 +18,19 @@ enum WidgetShared {
 
     static var todayCount: Int {
         defaults.integer(forKey: todayCountKey)
+    }
+
+    static func setStreakDays(_ days: Int) {
+        defaults.set(max(0, days), forKey: streakDaysKey)
+    }
+
+    static var streakDays: Int {
+        defaults.integer(forKey: streakDaysKey)
+    }
+
+    static func setRetentionStats(todayCount: Int, streakDays: Int) {
+        setTodayCount(todayCount)
+        setStreakDays(streakDays)
     }
 
     static func setPendingScene(_ id: String?) {
