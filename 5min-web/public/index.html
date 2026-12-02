@@ -154,8 +154,29 @@
  </div>
  <div class="cue" id="notice" data-tone="safe">
  <p class="status" id="status">请点击「开始」</p>
- <div class="cue-meta" id="dailyStats" aria-live="polite"></div>
+ <div class="habit-row" id="habitRow" aria-live="polite">
+ <div class="cue-meta" id="dailyStats"></div>
+ <div class="habit-streak" id="habitStreak" hidden></div>
  </div>
+ </div>
+ <div class="stage-banners">
+ <aside class="inline-banner" id="alertWizard" hidden>
+ <p class="inline-banner-title" id="alertWizardTitle"></p>
+ <ol class="inline-banner-steps">
+ <li id="alertWizardStep1"></li>
+ <li id="alertWizardStep2"></li>
+ <li id="alertWizardStep3"></li>
+ <li id="alertWizardStep4"></li>
+ </ol>
+ <button type="button" class="inline-banner-dismiss" id="alertWizardDismiss"></button>
+ </aside>
+ <aside class="install-hint" id="installHint" hidden role="note">
+ <p class="install-hint-copy" id="installHintText"></p>
+ <div class="install-hint-actions">
+ <button type="button" class="install-hint-dismiss" id="installHintDismiss"></button>
+ <button type="button" class="install-hint-action" id="installHintAction"></button>
+ </div>
+ </aside>
  <aside class="persist-hint" id="persistHint" hidden role="note">
  <p class="persist-hint-copy">
  <svg class="persist-hint-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -165,15 +186,7 @@
  </p>
  <button type="button" class="persist-hint-dismiss" id="persistHintDismiss"></button>
  </aside>
- <aside class="inline-banner" id="alertWizard" hidden>
- <p class="inline-banner-title" id="alertWizardTitle"></p>
- <ol class="inline-banner-steps">
- <li id="alertWizardStep1"></li>
- <li id="alertWizardStep2"></li>
- <li id="alertWizardStep3"></li>
- </ol>
- <button type="button" class="inline-banner-dismiss" id="alertWizardDismiss"></button>
- </aside>
+ </div>
  </section>
 
  <section class="actions" id="actionsSection" aria-label="操作">
@@ -183,13 +196,22 @@
  </div>
  <div class="setup">
  <div class="scene-select" id="sceneSelect">
- <button type="button" class="scene-trigger" id="sceneTrigger" aria-expanded="false" aria-haspopup="listbox" aria-controls="sceneList">
- <span class="scene-trigger-label" id="sceneTriggerLabel">请选择场景</span>
+ <button type="button" class="scene-trigger" id="sceneTrigger" aria-expanded="false" aria-haspopup="listbox" aria-controls="scenePopover">
+ <span class="scene-trigger-label" id="sceneTriggerLabel">选择计时场景</span>
  <svg class="scene-caret" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" focusable="false">
  <path fill="currentColor" d="M1.1 1.2 6 6.1l4.9-4.9 1.1 1.1L6 8.3.0 2.3z"/>
  </svg>
  </button>
- <ul class="scene-list" id="sceneList" role="listbox" hidden></ul>
+ <div class="scene-popover" id="scenePopover" hidden>
+ <div class="scene-filter" id="sceneFilter">
+ <label class="scene-search-label" for="sceneSearch">
+ <span class="visually-hidden" id="sceneSearchLabel">搜索场景</span>
+ <input type="search" class="scene-search" id="sceneSearch" autocomplete="off" enterkeyhint="search" />
+ </label>
+ <div class="scene-filter-chips" id="sceneFilterChips" role="toolbar"></div>
+ </div>
+ <ul class="scene-list" id="sceneList" role="listbox"></ul>
+ </div>
  </div>
  </div>
  </section>
@@ -372,6 +394,26 @@
  <div class="confirm-actions">
  <button type="button" class="confirm-btn confirm-btn-ghost" id="confirmCancel"></button>
  <button type="button" class="confirm-btn confirm-btn-primary" id="confirmOk"></button>
+ </div>
+ </div>
+</div>
+
+<div class="privacy-gate" id="privacyGate" hidden>
+ <div class="privacy-card" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" aria-describedby="privacyMessage">
+ <h2 class="privacy-title" id="privacyTitle">隐私提示</h2>
+ <p class="privacy-message" id="privacyMessage"></p>
+ <p class="privacy-check" id="privacyCheckLine">
+ <label class="privacy-check-label">
+ <input type="checkbox" id="privacyCheck" />
+ <span id="privacyCheckLabel"></span>
+ </label>
+ <a class="privacy-doc-link" id="privacyDocLink" href="privacy.html" target="_blank" rel="noopener noreferrer"></a>
+ <span class="privacy-doc-sep" aria-hidden="true">·</span>
+ <a class="privacy-doc-link" id="termsDocLink" href="terms.html" target="_blank" rel="noopener noreferrer"></a>
+ </p>
+ <div class="privacy-actions">
+ <button type="button" class="confirm-btn confirm-btn-ghost" id="privacyDisagree"></button>
+ <button type="button" class="confirm-btn confirm-btn-primary" id="privacyAgree" disabled></button>
  </div>
  </div>
 </div>

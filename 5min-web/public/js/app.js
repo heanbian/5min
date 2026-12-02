@@ -98,6 +98,12 @@ import {
   isStandaloneDisplay,
   shouldShowAlertWizard,
   dismissAlertWizard,
+  isPrivacyAccepted,
+  acceptPrivacy,
+  shouldShowInstallHint,
+  dismissInstallHint,
+  captureInstallPrompt,
+  promptInstall,
 } from './persistStorage.js';
 import { backupToJson, parseBackup, applyBackup, MAX_BACKUP_BYTES } from './localBackup.js';
 
@@ -121,8 +127,24 @@ const resetBtn = document.querySelector('#resetBtn');
 const sceneSelect = document.querySelector('#sceneSelect');
 const sceneTrigger = document.querySelector('#sceneTrigger');
 const sceneTriggerLabel = document.querySelector('#sceneTriggerLabel');
+const scenePopover = document.querySelector('#scenePopover');
+const sceneSearch = document.querySelector('#sceneSearch');
+const sceneSearchLabel = document.querySelector('#sceneSearchLabel');
+const sceneFilterChips = document.querySelector('#sceneFilterChips');
 const sceneList = document.querySelector('#sceneList');
 const brandTitle = document.querySelector('#brandTitle');
+const SCENE_FILTER_STORAGE_KEY = '5min.sceneFilterChip';
+const SCENE_FILTER_ALL = 'all';
+const SCENE_FILTER_SUGGESTED = 'suggested';
+/** @type {string} */
+let sceneFilterChip = SCENE_FILTER_ALL;
+let sceneFilterQuery = '';
+try {
+  const storedChip = sessionStorage.getItem(SCENE_FILTER_STORAGE_KEY);
+  if (storedChip) sceneFilterChip = storedChip;
+} catch {
+  /* ignore */
+}
 const footnote = document.querySelector('#footnote');
 const stageSection = document.querySelector('#stageSection');
 const actionsSection = document.querySelector('#actionsSection');
@@ -172,12 +194,27 @@ const warnMinuteToggle = document.querySelector('#warnMinuteToggle');
 const persistHint = document.querySelector('#persistHint');
 const persistHintText = document.querySelector('#persistHintText');
 const persistHintDismiss = document.querySelector('#persistHintDismiss');
+const installHint = document.querySelector('#installHint');
+const installHintText = document.querySelector('#installHintText');
+const installHintAction = document.querySelector('#installHintAction');
+const installHintDismiss = document.querySelector('#installHintDismiss');
 const alertWizard = document.querySelector('#alertWizard');
 const alertWizardTitle = document.querySelector('#alertWizardTitle');
 const alertWizardStep1 = document.querySelector('#alertWizardStep1');
 const alertWizardStep2 = document.querySelector('#alertWizardStep2');
 const alertWizardStep3 = document.querySelector('#alertWizardStep3');
+const alertWizardStep4 = document.querySelector('#alertWizardStep4');
 const alertWizardDismiss = document.querySelector('#alertWizardDismiss');
+const habitStreakEl = document.querySelector('#habitStreak');
+const privacyGate = document.querySelector('#privacyGate');
+const privacyTitle = document.querySelector('#privacyTitle');
+const privacyMessage = document.querySelector('#privacyMessage');
+const privacyCheck = document.querySelector('#privacyCheck');
+const privacyCheckLabel = document.querySelector('#privacyCheckLabel');
+const privacyDocLink = document.querySelector('#privacyDocLink');
+const termsDocLink = document.querySelector('#termsDocLink');
+const privacyAgree = document.querySelector('#privacyAgree');
+const privacyDisagree = document.querySelector('#privacyDisagree');
 const localBackupExportBtn = document.querySelector('#localBackupExportBtn');
 const localBackupExportLabel = document.querySelector('#localBackupExportLabel');
 const localBackupExportHint = document.querySelector('#localBackupExportHint');
@@ -285,6 +322,8 @@ const schedulePrefsPush = () => {
 const qs = new URLSearchParams(location.search);
 const secRaw = Number.parseInt(qs.get('sec') ?? '', 10);
 const bootSec = Number.isFinite(secRaw) ? Math.min(3600, Math.max(1, secRaw)) : 0;
+const bootSceneId = String(qs.get('scene') || '').trim();
+const bootStart = ['1', 'true', 'yes'].includes(String(qs.get('start') || '').trim().toLowerCase());
 const defaultMin = bootSec > 0 ? bootSec / 60 : 5;
 
 let locale = resolveLocale(qs.get('lang')) ?? detectLocale();
@@ -467,12 +506,32 @@ const syncStartLabel = () => {
   else startBtn.textContent = tr('start');
 };
 
+const renderHabitStreak = () => {
+  if (!habitStreakEl) return;
+  const streak = getStreak(getHistory());
+  if (streak <= 0) {
+    habitStreakEl.hidden = true;
+    habitStreakEl.replaceChildren();
+    return;
+  }
+  habitStreakEl.hidden = false;
+  habitStreakEl.replaceChildren();
+  const label = document.createElement('span');
+  label.className = 'habit-streak-label';
+  label.textContent = tr('streakLabel');
+  const vals = document.createElement('span');
+  vals.className = 'habit-streak-val';
+  vals.textContent = tr('streakDays', { n: String(streak) });
+  habitStreakEl.append(label, vals);
+};
+
 const renderDailyStats = () => {
   if (!dailyStatsEl) return;
   const { count, totalMs: dayMs } = getTodayStats();
   if (count <= 0 || dayMs <= 0) {
     dailyStatsEl.classList.add('is-empty');
     dailyStatsEl.textContent = `${tr('dailyStatsLabel')} · ${tr('dailyStatsEmpty')}`;
+    renderHabitStreak();
     return;
   }
 
@@ -496,6 +555,7 @@ const renderDailyStats = () => {
     document.createTextNode(` ${tr('dailyStatsMinutesUnit')}`),
   );
   dailyStatsEl.append(label, vals);
+  renderHabitStreak();
 };
 
 const syncAmbientI18n = () => {
@@ -509,12 +569,43 @@ const syncAmbientI18n = () => {
 };
 
 const setSceneListOpen = (open) => {
-  if (!sceneTrigger || !sceneList) return;
-  sceneList.hidden = !open;
+  if (!sceneTrigger || !scenePopover) return;
+  const wasOpen = !scenePopover.hidden;
+  scenePopover.hidden = !open;
   sceneTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open && wasOpen && sceneFilterQuery) {
+    sceneFilterQuery = '';
+    if (sceneSearch) sceneSearch.value = '';
+    renderSceneListBody();
+  }
 };
 
 const findBuiltInScene = (id) => SCENES.find((s) => s.id === id) || null;
+
+const normalizeSceneQuery = (value) => String(value || '').trim().toLowerCase();
+
+const sceneTextMatches = (parts, query) => {
+  if (!query) return true;
+  return parts.some((part) => String(part || '').toLowerCase().includes(query));
+};
+
+const persistSceneFilterChip = (chip) => {
+  sceneFilterChip = chip || SCENE_FILTER_ALL;
+  try {
+    sessionStorage.setItem(SCENE_FILTER_STORAGE_KEY, sceneFilterChip);
+  } catch {
+    /* ignore */
+  }
+};
+
+const resolveActiveFilterChip = (profile, customs) => {
+  const chip = sceneFilterChip || SCENE_FILTER_ALL;
+  if (chip === SCENE_FILTER_ALL || chip === SCENE_FILTER_SUGGESTED) return chip;
+  if (chip === CUSTOM_GROUP_ID) return customs.length ? chip : SCENE_FILTER_ALL;
+  const visible = orderSceneGroups(SCENE_GROUPS, profile);
+  if (visible.some((group) => group.id === chip)) return chip;
+  return SCENE_FILTER_ALL;
+};
 
 /** Display title for a scene id (built-in or custom). Plain text only. */
 const resolveSceneTitle = (sceneId) => {
@@ -586,28 +677,55 @@ const appendSceneGroup = (groupId, labelText, items, { custom = false } = {}) =>
   sceneList.append(groupLi);
 };
 
-const syncSceneSelect = () => {
-  if (!sceneSelect || !sceneTrigger || !sceneList || !sceneTriggerLabel) return;
-  sceneSelect.setAttribute('aria-label', tr('scenesLabel'));
-  sceneTrigger.setAttribute('aria-label', tr('scenesLabel'));
-  sceneList.setAttribute('aria-label', tr('scenesLabel'));
+const syncSceneFilterChrome = () => {
+  if (sceneSearch) {
+    const placeholder = tr('sceneSearchPlaceholder');
+    sceneSearch.placeholder = placeholder;
+    sceneSearch.setAttribute('aria-label', placeholder);
+  }
+  if (sceneSearchLabel) sceneSearchLabel.textContent = tr('sceneSearchPlaceholder');
+  if (!sceneFilterChips) return;
 
   const profile = resolveSceneProfile(locale);
   const customs = listCustomScenes();
-  if (activeScene && isSceneHidden(activeScene, profile) && !getCustomScene(activeScene)) {
-    activeScene = null;
-    persistTimerSession();
+  const activeChip = resolveActiveFilterChip(profile, customs);
+  if (activeChip !== sceneFilterChip) persistSceneFilterChip(activeChip);
+
+  /** @type {{ id: string, label: string }[]} */
+  const chips = [
+    { id: SCENE_FILTER_ALL, label: tr('sceneFilterAll') },
+    { id: SCENE_FILTER_SUGGESTED, label: tr(SUGGESTED_LABEL_KEY) },
+  ];
+  if (customs.length) {
+    chips.push({ id: CUSTOM_GROUP_ID, label: tr('sceneGroupCustom') });
+  }
+  for (const group of orderSceneGroups(SCENE_GROUPS, profile)) {
+    chips.push({ id: group.id, label: tr(group.labelKey) });
   }
 
-  if (activeScene && (findBuiltInScene(activeScene) || getCustomScene(activeScene))) {
-    sceneTriggerLabel.textContent = scenePickerLabel(activeScene);
-    sceneTrigger.classList.remove('is-placeholder');
-  } else {
-    sceneTriggerLabel.textContent = tr('scenePlaceholder');
-    sceneTrigger.classList.add('is-placeholder');
+  sceneFilterChips.replaceChildren();
+  sceneFilterChips.setAttribute('aria-label', tr('sceneFilterLabel'));
+  for (const chip of chips) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'scene-filter-chip';
+    btn.dataset.filter = chip.id;
+    btn.setAttribute('aria-pressed', chip.id === sceneFilterChip ? 'true' : 'false');
+    btn.textContent = chip.label;
+    sceneFilterChips.append(btn);
   }
+};
 
+const renderSceneListBody = () => {
+  if (!sceneList) return;
   sceneList.replaceChildren();
+
+  const profile = resolveSceneProfile(locale);
+  const customs = listCustomScenes();
+  const query = normalizeSceneQuery(sceneFilterQuery);
+  const chip = resolveActiveFilterChip(profile, customs);
+  if (chip !== sceneFilterChip) persistSceneFilterChip(chip);
+
   const known = new Set([
     ...SCENES.map((s) => s.id),
     ...customs.map((s) => s.id),
@@ -629,47 +747,106 @@ const syncSceneSelect = () => {
     })
     .filter(Boolean);
 
-  if (suggested.length) {
-    const groupLi = document.createElement('li');
-    groupLi.className = 'scene-group';
-    groupLi.setAttribute('role', 'presentation');
-    const label = document.createElement('div');
-    label.className = 'scene-group-label';
-    label.setAttribute('aria-hidden', 'true');
-    label.textContent = tr(SUGGESTED_LABEL_KEY);
-    groupLi.append(label);
-    const sub = document.createElement('ul');
-    sub.className = 'scene-group-list';
-    sub.setAttribute('role', 'group');
-    sub.setAttribute('aria-label', tr(SUGGESTED_LABEL_KEY));
-    for (const scene of suggested) {
-      const li = document.createElement('li');
-      li.setAttribute('role', 'presentation');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.dataset.scene = scene.id;
-      if (scene._custom) btn.dataset.custom = '1';
-      btn.setAttribute('role', 'option');
-      btn.setAttribute('aria-selected', scene.id === activeScene ? 'true' : 'false');
-      btn.classList.toggle('active', scene.id === activeScene);
-      btn.textContent = scene._custom
-        ? `${scene.name} · ${scene.min} ${tr('customUnit')}`
-        : tr(scene.labelKey);
-      li.append(btn);
-      sub.append(li);
+  const matchBuiltIn = (scene) =>
+    sceneTextMatches([tr(scene.titleKey || scene.labelKey), tr(scene.labelKey)], query);
+  const matchCustom = (scene) =>
+    sceneTextMatches([scene.name, `${scene.name} · ${scene.min}`], query);
+
+  const showSuggested = query ? true : chip === SCENE_FILTER_ALL || chip === SCENE_FILTER_SUGGESTED;
+  const showCustom = query ? true : chip === SCENE_FILTER_ALL || chip === CUSTOM_GROUP_ID;
+  const showGroup = (groupId) => (query ? true : chip === SCENE_FILTER_ALL || chip === groupId);
+
+  let appended = 0;
+
+  if (showSuggested) {
+    const items = suggested.filter((scene) =>
+      scene._custom ? matchCustom(scene) : matchBuiltIn(scene)
+    );
+    if (items.length) {
+      const groupLi = document.createElement('li');
+      groupLi.className = 'scene-group';
+      groupLi.setAttribute('role', 'presentation');
+      const label = document.createElement('div');
+      label.className = 'scene-group-label';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = tr(SUGGESTED_LABEL_KEY);
+      groupLi.append(label);
+      const sub = document.createElement('ul');
+      sub.className = 'scene-group-list';
+      sub.setAttribute('role', 'group');
+      sub.setAttribute('aria-label', tr(SUGGESTED_LABEL_KEY));
+      for (const scene of items) {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'presentation');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.scene = scene.id;
+        if (scene._custom) btn.dataset.custom = '1';
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', scene.id === activeScene ? 'true' : 'false');
+        btn.classList.toggle('active', scene.id === activeScene);
+        btn.textContent = scene._custom
+          ? `${scene.name} · ${scene.min} ${tr('customUnit')}`
+          : tr(scene.labelKey);
+        li.append(btn);
+        sub.append(li);
+      }
+      groupLi.append(sub);
+      sceneList.append(groupLi);
+      appended += items.length;
     }
-    groupLi.append(sub);
-    sceneList.append(groupLi);
   }
 
-  appendSceneGroup(CUSTOM_GROUP_ID, tr('sceneGroupCustom'), customs, { custom: true });
+  if (showCustom) {
+    const items = customs.filter(matchCustom);
+    if (items.length) {
+      appendSceneGroup(CUSTOM_GROUP_ID, tr('sceneGroupCustom'), items, { custom: true });
+      appended += items.length;
+    }
+  }
 
   for (const group of orderSceneGroups(SCENE_GROUPS, profile)) {
+    if (!showGroup(group.id)) continue;
     const items = SCENES.filter(
-      (s) => s.group === group.id && !isSceneHidden(s.id, profile)
+      (s) => s.group === group.id && !isSceneHidden(s.id, profile) && matchBuiltIn(s)
     );
-    appendSceneGroup(group.id, tr(group.labelKey), items);
+    if (items.length) {
+      appendSceneGroup(group.id, tr(group.labelKey), items);
+      appended += items.length;
+    }
   }
+
+  if (!appended) {
+    const empty = document.createElement('li');
+    empty.className = 'scene-filter-empty';
+    empty.setAttribute('role', 'presentation');
+    empty.textContent = tr('sceneFilterEmpty');
+    sceneList.append(empty);
+  }
+};
+
+const syncSceneSelect = () => {
+  if (!sceneSelect || !sceneTrigger || !sceneList || !sceneTriggerLabel) return;
+  sceneSelect.setAttribute('aria-label', tr('scenesLabel'));
+  sceneTrigger.setAttribute('aria-label', tr('scenesLabel'));
+  sceneList.setAttribute('aria-label', tr('scenesLabel'));
+
+  const profile = resolveSceneProfile(locale);
+  if (activeScene && isSceneHidden(activeScene, profile) && !getCustomScene(activeScene)) {
+    activeScene = null;
+    persistTimerSession();
+  }
+
+  if (activeScene && (findBuiltInScene(activeScene) || getCustomScene(activeScene))) {
+    sceneTriggerLabel.textContent = scenePickerLabel(activeScene);
+    sceneTrigger.classList.remove('is-placeholder');
+  } else {
+    sceneTriggerLabel.textContent = tr('scenePlaceholder');
+    sceneTrigger.classList.add('is-placeholder');
+  }
+
+  syncSceneFilterChrome();
+  renderSceneListBody();
 };
 
 const syncBrandTitle = () => {
@@ -724,6 +901,10 @@ const applyStaticI18n = () => {
   syncSceneSelect();
   syncAmbientI18n();
   syncPanelI18n();
+  syncPersistHintI18n();
+  syncInstallHintI18n();
+  syncAlertWizardI18n();
+  if (privacyGate && !privacyGate.hidden) syncPrivacyGateI18n();
   renderDailyStats();
   if (!recordsSheet?.hidden) renderRecordsPanel();
   if (!customScenesSheet?.hidden) renderCustomScenesPanel();
@@ -905,12 +1086,29 @@ const syncPersistHintI18n = () => {
   if (persistHintDismiss) persistHintDismiss.textContent = tr('persistHintDismiss');
 };
 
+const syncInstallHintI18n = () => {
+  if (installHintText) installHintText.textContent = tr('installHintText');
+  if (installHintAction) installHintAction.textContent = tr('installHintAction');
+  if (installHintDismiss) installHintDismiss.textContent = tr('installHintDismiss');
+};
+
 const syncAlertWizardI18n = () => {
   if (alertWizardTitle) alertWizardTitle.textContent = tr('alertWizardTitle');
   if (alertWizardStep1) alertWizardStep1.textContent = tr('alertWizardStep1');
   if (alertWizardStep2) alertWizardStep2.textContent = tr('alertWizardStep2');
   if (alertWizardStep3) alertWizardStep3.textContent = tr('alertWizardStep3');
+  if (alertWizardStep4) alertWizardStep4.textContent = tr('alertWizardStep4');
   if (alertWizardDismiss) alertWizardDismiss.textContent = tr('alertWizardDismiss');
+};
+
+const syncPrivacyGateI18n = () => {
+  if (privacyTitle) privacyTitle.textContent = tr('privacyTitle');
+  if (privacyMessage) privacyMessage.textContent = tr('privacyMessage');
+  if (privacyCheckLabel) privacyCheckLabel.textContent = tr('privacyCheckLabel');
+  if (privacyDocLink) privacyDocLink.textContent = tr('privacyLink');
+  if (termsDocLink) termsDocLink.textContent = tr('termsLink');
+  if (privacyAgree) privacyAgree.textContent = tr('privacyAgree');
+  if (privacyDisagree) privacyDisagree.textContent = tr('privacyDisagree');
 };
 
 const refreshPersistHint = () => {
@@ -923,6 +1121,13 @@ const refreshPersistHint = () => {
   });
   persistHint.hidden = !show;
   if (show) syncPersistHintI18n();
+};
+
+const refreshInstallHint = () => {
+  if (!installHint) return;
+  const show = shouldShowInstallHint();
+  installHint.hidden = !show;
+  if (show) syncInstallHintI18n();
 };
 
 const notifyPermission = () => {
@@ -939,6 +1144,90 @@ const refreshAlertWizard = () => {
   const show = shouldShowAlertWizard({ permission: notifyPermission() });
   alertWizard.hidden = !show;
   if (show) syncAlertWizardI18n();
+};
+
+const ensurePrivacyAccepted = () =>
+  new Promise((resolve) => {
+    if (isPrivacyAccepted()) {
+      if (privacyGate) privacyGate.hidden = true;
+      resolve(true);
+      return;
+    }
+    if (!privacyGate || !privacyAgree || !privacyDisagree || !privacyCheck) {
+      resolve(true);
+      return;
+    }
+    syncPrivacyGateI18n();
+    privacyCheck.checked = false;
+    privacyAgree.disabled = true;
+    privacyGate.hidden = false;
+    const onCheck = () => {
+      privacyAgree.disabled = !privacyCheck.checked;
+    };
+    const cleanup = () => {
+      privacyCheck.removeEventListener('change', onCheck);
+      privacyAgree.removeEventListener('click', onAgree);
+      privacyDisagree.removeEventListener('click', onDisagree);
+    };
+    const onAgree = () => {
+      if (!privacyCheck.checked) return;
+      acceptPrivacy();
+      cleanup();
+      privacyGate.hidden = true;
+      resolve(true);
+    };
+    const onDisagree = () => {
+      cleanup();
+      try {
+        window.location.replace('about:blank');
+      } catch {
+        privacyGate.hidden = false;
+      }
+      resolve(false);
+    };
+    privacyCheck.addEventListener('change', onCheck);
+    privacyAgree.addEventListener('click', onAgree);
+    privacyDisagree.addEventListener('click', onDisagree);
+  });
+
+const stripBootQueryParams = () => {
+  try {
+    const url = new URL(location.href);
+    let changed = false;
+    for (const key of ['start']) {
+      if (url.searchParams.has(key)) {
+        url.searchParams.delete(key);
+        changed = true;
+      }
+    }
+    if (changed) {
+      const next = `${url.pathname}${url.search}${url.hash}`;
+      history.replaceState({}, '', next || url.pathname);
+    }
+  } catch {
+    /* ignore */
+  }
+};
+
+const applyBootPreset = () => {
+  const builtIn = bootSceneId ? findBuiltInScene(bootSceneId) : null;
+  const custom = !builtIn && bootSceneId ? getCustomScene(bootSceneId) : null;
+  if (builtIn) {
+    const min = bootSec > 0 ? bootSec / 60 : builtIn.min;
+    setPreset(min, builtIn.id);
+    return true;
+  }
+  if (custom) {
+    const min = bootSec > 0 ? bootSec / 60 : custom.min;
+    setPreset(min, custom.id);
+    return true;
+  }
+  if (bootSec > 0) {
+    syncSceneUi();
+    return false;
+  }
+  setPreset(5, 'toilet');
+  return true;
 };
 
 const setLocalBackupStatus = (msg, visible = true) => {
@@ -1571,14 +1860,24 @@ const syncAmbientUi = () => {
   }
 };
 
+window.addEventListener('beforeinstallprompt', (event) => {
+  captureInstallPrompt(event);
+  refreshInstallHint();
+});
+
 void (async () => {
   await ensureLocale(locale);
   prefs.setLocale(locale);
   applyStaticI18n();
-  // URL ?sec= wins over a previous same-tab session.
+  const privacyOk = await ensurePrivacyAccepted();
+  if (!privacyOk) return;
+
+  // URL ?scene= / ?sec= / ?start= win over a previous same-tab session.
   refreshPersistHint();
+  refreshInstallHint();
   void requestPersistentStorage();
-  const restored = bootSec <= 0 && restoreTimerSession();
+  const urlBoot = bootSec > 0 || !!bootSceneId || bootStart;
+  const restored = !urlBoot && restoreTimerSession();
   if (restored) {
     syncSceneUi();
     resetBtn.disabled = !(running || finished || remainMs < totalMs || inOvertime || restoreShouldFinish);
@@ -1594,15 +1893,16 @@ void (async () => {
       startTitleBlink();
       if (inOvertime) scheduleTick();
     }
-  } else if (bootSec <= 0) {
-    // 默认场景：如厕 · 5 分钟（URL ?sec= 自定义秒数时不覆盖）
-    setPreset(5, 'toilet');
   } else {
-    syncSceneUi();
+    applyBootPreset();
   }
   syncAmbientUi();
   renderDailyStats();
   render();
+  if (bootStart && !running && !finished && !inOvertime) {
+    start();
+  }
+  stripBootQueryParams();
   if (prefs.getStorageMode() === 'cloud') {
     void cloudSync.syncNow({
       onLocale: (code) => {
@@ -1625,9 +1925,28 @@ resetBtn.addEventListener('click', reset);
 sceneTrigger?.addEventListener('click', (event) => {
   event.stopPropagation();
   if (sceneTrigger.disabled) return;
-  const open = sceneList?.hidden !== false;
+  const open = scenePopover?.hidden !== false;
   setAmbientPanelOpen(false);
   setSceneListOpen(open);
+});
+
+sceneFilterChips?.addEventListener('click', (event) => {
+  const btn = event.target.closest('button[data-filter]');
+  if (!(btn instanceof HTMLButtonElement)) return;
+  const next = btn.dataset.filter || SCENE_FILTER_ALL;
+  if (next === sceneFilterChip) return;
+  persistSceneFilterChip(next);
+  syncSceneFilterChrome();
+  renderSceneListBody();
+});
+
+sceneSearch?.addEventListener('input', () => {
+  sceneFilterQuery = sceneSearch.value || '';
+  renderSceneListBody();
+});
+
+sceneSearch?.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') event.preventDefault();
 });
 
 sceneList?.addEventListener('click', (event) => {
@@ -1753,6 +2072,24 @@ warnMinuteToggle?.addEventListener('change', () => {
 persistHintDismiss?.addEventListener('click', () => {
   dismissPersistHint();
   if (persistHint) persistHint.hidden = true;
+});
+
+installHintDismiss?.addEventListener('click', () => {
+  dismissInstallHint();
+  if (installHint) installHint.hidden = true;
+});
+
+installHintAction?.addEventListener('click', () => {
+  void (async () => {
+    const outcome = await promptInstall();
+    refreshInstallHint();
+    if (outcome === 'unavailable') {
+      // Fall back to iOS-style coaching copy when Chromium prompt is gone.
+      dismissInstallHint();
+      if (installHint) installHint.hidden = true;
+      refreshPersistHint();
+    }
+  })();
 });
 
 alertWizardDismiss?.addEventListener('click', () => {
@@ -2046,7 +2383,7 @@ document.addEventListener('pointerdown', (event) => {
   if (ambientWrap && ambientPanel && !ambientPanel.hidden && !ambientWrap.contains(target)) {
     setAmbientPanelOpen(false);
   }
-  if (sceneSelect && sceneList && !sceneList.hidden && !sceneSelect.contains(target)) {
+  if (sceneSelect && scenePopover && !scenePopover.hidden && !sceneSelect.contains(target)) {
     setSceneListOpen(false);
   }
 });

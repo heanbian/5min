@@ -30,5 +30,46 @@
    "type": "image/png",
    "purpose": "any"
   }
+ ],
+ "shortcuts": [
+  {
+   "name": "如厕 · 5 分钟",
+   "short_name": "如厕",
+   "description": "立即开始默认如厕计时",
+   "url": "/?scene=toilet&start=1",
+   "icons": [
+    {
+     "src": "/img/logo.png",
+     "sizes": "512x512",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "刷牙 · 3 分钟",
+   "short_name": "刷牙",
+   "description": "较短场景练习：刷牙计时",
+   "url": "/?scene=brush&start=1",
+   "icons": [
+    {
+     "src": "/img/logo.png",
+     "sizes": "512x512",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "方便面 · 3 分钟",
+   "short_name": "方便面",
+   "description": "烹饪等候：方便面计时",
+   "url": "/?scene=noodles&start=1",
+   "icons": [
+    {
+     "src": "/img/logo.png",
+     "sizes": "512x512",
+     "type": "image/png"
+    }
+   ]
+  }
  ]
 }
