@@ -356,13 +356,14 @@ Page({
     const cx = size / 2;
     const cy = size / 2;
     const ringColor = phaseColor(phase, 'ring');
+    const trackColor = phaseColor(phase, 'track');
     const timeColor = phaseColor(phase, 'time');
 
     ctx.clearRect(0, 0, size, size);
 
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.strokeStyle = '#c8ebd8';
+    ctx.strokeStyle = trackColor;
     ctx.lineWidth = stroke;
     ctx.lineCap = 'round';
     ctx.stroke();

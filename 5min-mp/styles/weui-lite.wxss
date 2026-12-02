@@ -8,7 +8,7 @@
 
 .weui-page {
   min-height: 100%;
-  background: #ededed;
+  background: var(--bg, #ededed);
   box-sizing: border-box;
 }
 
@@ -36,7 +36,7 @@
 }
 
 .weui-cells + .weui-cells {
-  margin-top: 16rpx;
+  margin-top: 20rpx;
 }
 
 .weui-cells::before,
@@ -142,7 +142,7 @@ button.weui-btn,
   /* Prefer flex centering; avoid line-height drift on native button */
   line-height: normal !important;
   text-align: center;
-  border-radius: 8rpx;
+  border-radius: var(--radius-sm, 8rpx);
   overflow: hidden;
   box-sizing: border-box !important;
   width: auto;
@@ -158,9 +158,9 @@ button.weui-btn,
 }
 
 .weui-btn_primary {
-  background: #07c160;
+  background: var(--brand, #07c160);
   color: #fff;
-  border-color: #07c160;
+  border-color: var(--brand, #07c160);
 }
 
 .weui-btn_primary[disabled],
@@ -172,7 +172,7 @@ button.weui-btn,
 
 .weui-btn_default {
   background: #f2f2f2;
-  color: #191919;
+  color: var(--ink, #191919);
   border-color: #f2f2f2;
 }
 
@@ -184,8 +184,8 @@ button.weui-btn,
 
 .weui-btn_warn {
   background: #fff;
-  color: #fa5151;
-  border-color: #fa5151;
+  color: var(--danger, #fa5151);
+  border-color: var(--danger, #fa5151);
 }
 
 .weui-btn_plain-default {
@@ -201,8 +201,8 @@ button.weui-btn,
 
 .weui-btn_plain-primary {
   background: #fff;
-  color: #07c160;
-  border-color: #07c160;
+  color: var(--brand, #07c160);
+  border-color: var(--brand, #07c160);
 }
 
 .weui-btn_mini {
@@ -212,11 +212,22 @@ button.weui-btn,
   padding: 0 20rpx !important;
   font-size: 26rpx;
   line-height: normal !important;
-  border-radius: 8rpx;
+  border-radius: var(--radius-sm, 8rpx);
 }
 
 .weui-btn_active {
-  opacity: 0.9;
+  opacity: 0.92;
+}
+
+.weui-btn_primary.weui-btn_active {
+  background: var(--brand-strong, #06ad56);
+  border-color: var(--brand-strong, #06ad56);
+  opacity: 1;
+}
+
+.weui-btn_warn.weui-btn_active {
+  background: var(--danger-soft, #ffefed);
+  opacity: 1;
 }
 
 .weui-btn_cell {
@@ -245,12 +256,12 @@ button.weui-btn,
 }
 
 .weui-btn_cell.weui-btn_primary {
-  color: #07c160;
+  color: var(--brand, #07c160);
   background: #fff;
 }
 
 .weui-btn_cell.weui-btn_warn {
-  color: #fa5151;
+  color: var(--danger, #fa5151);
   background: #fff;
   border-color: transparent;
 }
@@ -268,9 +279,10 @@ button.weui-btn,
 
 .weui-panel {
   background: #fff;
-  margin-top: 20rpx;
+  margin: 20rpx 0 0;
   position: relative;
   overflow: hidden;
+  border-radius: 0;
 }
 
 .weui-panel::before,
@@ -308,14 +320,14 @@ button.weui-btn,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 52rpx;
-  padding: 0 20rpx;
+  height: 56rpx;
+  padding: 0 22rpx;
   margin-right: 12rpx;
   font-size: 24rpx;
   line-height: 1;
-  color: #07c160;
-  background: #eafff0;
-  border-radius: 6rpx;
+  color: var(--brand, #07c160);
+  background: var(--brand-soft, #eafff0);
+  border-radius: var(--radius-sm, 8rpx);
   border: 1px solid transparent;
   box-sizing: border-box;
   flex-shrink: 0;
@@ -324,11 +336,12 @@ button.weui-btn,
 
 .weui-tag_on {
   color: #fff;
-  background: #07c160;
+  background: var(--brand, #07c160);
 }
 
 .weui-tag_disabled {
   opacity: 0.45;
+  pointer-events: none;
 }
 
 .weui-mask {
@@ -414,7 +427,7 @@ button.weui-btn,
 }
 
 .weui-dialog__btn_primary {
-  color: #07c160;
+  color: var(--brand, #07c160);
   font-weight: 500;
 }
 

@@ -5,7 +5,7 @@
 
 .shell {
   height: 100vh;
-  background: #ededed;
+  background: var(--bg, #ededed);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -22,7 +22,7 @@
 }
 
 .sync-ok {
-  color: #07c160 !important;
+  color: var(--brand, #07c160) !important;
 }
 
 .weui-cell switch {

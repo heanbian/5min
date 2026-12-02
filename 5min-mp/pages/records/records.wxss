@@ -5,7 +5,7 @@
 
 .shell {
   height: 100vh;
-  background: #ededed;
+  background: var(--bg, #ededed);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -19,7 +19,7 @@
 
 .records-actions {
   gap: 16rpx;
-  padding: 24rpx 32rpx;
+  padding: 28rpx 32rpx;
   background: #fff;
   align-items: stretch;
   box-sizing: border-box;
@@ -55,7 +55,7 @@
 }
 
 .stat-ft {
-  color: #07c160 !important;
+  color: var(--brand, #07c160) !important;
   font-size: 34rpx !important;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -64,7 +64,7 @@
 .insight-line {
   display: block;
   font-size: 28rpx;
-  color: #07c160;
+  color: var(--brand, #07c160);
   font-weight: 500;
   margin-bottom: 8rpx;
   line-height: 1.45;
@@ -73,7 +73,7 @@
 .insight-hint {
   display: block;
   font-size: 24rpx;
-  color: #888;
+  color: var(--muted, #888);
   line-height: 1.45;
 }
 
@@ -86,7 +86,7 @@
 
 .clear-link {
   font-size: 28rpx;
-  color: #fa5151;
+  color: var(--danger, #fa5151);
   padding: 8rpx 0 8rpx 24rpx;
   line-height: 1.4;
 }
@@ -164,7 +164,7 @@
 
 .swipe-delete {
   width: 150rpx;
-  background: #fa5151;
+  background: var(--danger, #fa5151);
   color: #fff;
   font-size: 30rpx;
   display: flex;

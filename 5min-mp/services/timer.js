@@ -30,12 +30,27 @@ function visualPhase(remainMs, running, finished, warnMs) {
   return 'idle';
 }
 
+/** Dial palette — keep in sync with page CSS tokens (WeChat green brand). */
+const PHASE = Object.freeze({
+  brand: '#07c160',
+  brandTrack: '#c8ebd8',
+  warn: '#c9862d',
+  warnTrack: '#f0dfc0',
+  danger: '#fa5151',
+  dangerTrack: '#f5d0cd',
+  ink: '#000000',
+});
+
 function phaseColor(phase, kind) {
-  if (phase === 'warn') return '#c9862d';
-  if (phase === 'done') return '#fa5151';
-  // Align with WeUI / app brand primary (#07c160), not web --brand.
-  if (kind === 'ring') return '#07c160';
-  return '#000000';
+  if (kind === 'track') {
+    if (phase === 'warn') return PHASE.warnTrack;
+    if (phase === 'done') return PHASE.dangerTrack;
+    return PHASE.brandTrack;
+  }
+  if (phase === 'warn') return PHASE.warn;
+  if (phase === 'done') return PHASE.danger;
+  if (kind === 'ring') return PHASE.brand;
+  return PHASE.ink;
 }
 
 module.exports = {
@@ -44,4 +59,5 @@ module.exports = {
   formatOvertime,
   visualPhase,
   phaseColor,
+  PHASE,
 };

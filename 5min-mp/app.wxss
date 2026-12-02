@@ -9,12 +9,20 @@ page {
   --brand: #07c160;
   --brand-strong: #06ad56;
   --brand-soft: #eafff0;
+  --brand-track: #c8ebd8;
   --surface: #ffffff;
   --ink: #191919;
   --muted: #888888;
   --line: rgba(0, 0, 0, 0.1);
+  --warn: #c9862d;
+  --warn-soft: #fff6e8;
+  --warn-track: #f0dfc0;
   --danger: #fa5151;
+  --danger-soft: #ffefed;
+  --danger-track: #f5d0cd;
   --bg: #ededed;
+  --radius-sm: 8rpx;
+  --radius: 12rpx;
   --control-h: 88rpx;
   --btn-h: 88rpx;
   --row-h: 104rpx;
@@ -97,7 +105,7 @@ input {
 }
 
 .sheet-add {
-  color: #07c160;
+  color: var(--brand);
 }
 
 .sheet-close:active,
@@ -139,11 +147,11 @@ input {
   min-height: 56rpx;
   padding: 8rpx 20rpx;
   margin-right: 8rpx;
-  background: #eafff0;
-  color: #07c160;
+  background: var(--brand-soft);
+  color: var(--brand);
   font-size: 26rpx;
   font-weight: 500;
-  border-radius: 6rpx;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,7 +172,7 @@ input {
 }
 
 .scene-del:active {
-  color: #fa5151;
+  color: var(--danger);
 }
 
 .editor-box {

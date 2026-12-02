@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-/** 七段电子表：现代细段 + 鼠尾草绿底盘（viewBox 144×48，与各端对齐） */
+/** 七段电子表：现代细段 + WeChat 绿底盘（viewBox 144×48） */
 
 const DIGIT_SEGS = Object.freeze([
   'abcdef',
@@ -29,8 +29,8 @@ const DIGIT_SEGS = Object.freeze([
   'abfgcd',
 ]);
 const ALL_SEGS = 'abcdefg';
-/** 熄灭段底盘：浅鼠尾草灰绿，不随亮段染色 */
-const CHASSIS = '#E4ECE8';
+/** 熄灭段底盘：浅微信绿灰，不随亮段染色 */
+const CHASSIS = '#DCEFE4';
 const WATCH_W = 144;
 const WATCH_H = 48;
 const WATCH_SLOTS = Object.freeze([

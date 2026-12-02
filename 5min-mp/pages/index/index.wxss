@@ -7,34 +7,57 @@
 .page {
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 16rpx 0 calc(24rpx + env(safe-area-inset-bottom));
+  padding: 24rpx 0 calc(28rpx + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  background: #ededed;
+  background: var(--bg);
+  transition: background-color 0.28s ease;
+}
+
+.page.page-running,
+.page.page-idle {
+  background: #f3f7f4;
+}
+
+.page.page-warn {
+  background: var(--warn-soft);
+}
+
+.page.page-done {
+  background: var(--danger-soft);
+}
+
+.page.page-running .status {
+  color: var(--brand);
+  font-weight: 500;
 }
 
 .page.page-warn .status {
-  color: #c9862d;
+  color: var(--warn);
+  font-weight: 500;
 }
 
 .page.page-done .status,
 .page.page-done .status-done {
-  color: #fa5151;
+  color: var(--danger);
+  font-weight: 600;
 }
 
 .stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20rpx;
-  margin: 8rpx 0 28rpx;
-  padding: 0 32rpx;
+  gap: 24rpx;
+  margin: 12rpx 0 32rpx;
+  padding: 0 var(--pad-x);
 }
 
 .dial {
   position: relative;
-  width: 500rpx;
-  height: 500rpx;
+  width: 520rpx;
+  height: 520rpx;
+  max-width: 78vw;
+  max-height: 78vw;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -42,7 +65,7 @@
 
 .dial-placeholder {
   border-radius: 50%;
-  border: 16rpx solid #d9d9d9;
+  border: 16rpx solid var(--brand-track);
   box-sizing: border-box;
   background: transparent;
 }
@@ -56,22 +79,24 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
   width: 100%;
 }
 
 .status {
   width: 92%;
   text-align: center;
-  font-size: 28rpx;
-  line-height: 1.5;
-  color: #888;
+  font-size: 30rpx;
+  line-height: 1.45;
+  color: var(--muted);
+  letter-spacing: 0.01em;
 }
 
 .stats {
   font-size: 24rpx;
-  color: #888;
+  color: var(--muted);
   text-align: center;
+  line-height: 1.45;
 }
 
 .stats-row {
@@ -84,12 +109,13 @@
 
 .stats-label,
 .stats-sep {
-  color: #888;
+  color: var(--muted);
 }
 
 .stats-val {
-  color: #191919;
-  font-weight: 500;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .actions {
@@ -101,12 +127,12 @@
 .controls {
   gap: 16rpx;
   width: auto;
-  padding: 0 32rpx;
+  padding: 0 var(--pad-x);
 }
 
 .scene-cells {
-  margin: 0 32rpx;
-  border-radius: 8rpx;
+  margin: 0 var(--pad-x);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -116,7 +142,7 @@
 }
 
 .scene-cells .is-placeholder {
-  color: #888;
+  color: var(--muted);
 }
 
 .scene-cells .is-disabled {
@@ -124,13 +150,13 @@
 }
 
 .ignore-wrap {
-  padding: 0 32rpx;
+  padding: 0 var(--pad-x);
 }
 
 .suggested-chips {
   width: 100%;
   white-space: nowrap;
-  padding: 0 32rpx;
+  padding: 4rpx var(--pad-x) 0;
   box-sizing: border-box;
 }
 
@@ -162,8 +188,8 @@
 }
 
 .weui-check-mark.is-on {
-  border-color: #07c160;
-  background: #07c160;
+  border-color: var(--brand);
+  background: var(--brand);
 }
 
 .weui-check-mark.is-on::after {

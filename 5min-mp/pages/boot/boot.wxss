@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: #ededed;
+  background: var(--bg, #ededed);
 }
 
 .boot-brand {
@@ -89,8 +89,8 @@
 }
 
 .boot-box.is-on {
-  background: #07c160;
-  border-color: #07c160;
+  background: var(--brand, #07c160);
+  border-color: var(--brand, #07c160);
 }
 
 .boot-tick {
@@ -127,15 +127,15 @@
   height: 88rpx;
   line-height: 88rpx;
   text-align: center;
-  border-radius: 8rpx;
-  background: #07c160;
+  border-radius: var(--radius-sm, 8rpx);
+  background: var(--brand, #07c160);
   color: #fff;
   font-size: 34rpx;
   font-weight: 500;
 }
 
 .boot-btn-hover {
-  opacity: 0.9;
+  background: var(--brand-strong, #06ad56);
 }
 
 .boot-btn.is-off {

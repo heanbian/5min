@@ -6,7 +6,7 @@
 .legal {
   height: 100vh;
   box-sizing: border-box;
-  background: #ededed;
+  background: var(--bg, #ededed);
 }
 
 .legal-list {

@@ -413,7 +413,7 @@ Page({
       content: t('historyClearConfirm'),
       confirmText: t('historyClear'),
       cancelText: t('cancelLabel'),
-      confirmColor: '#d2554a',
+      confirmColor: '#fa5151',
       success: (res) => {
         if (!res.confirm) return;
         history.clearHistory();
