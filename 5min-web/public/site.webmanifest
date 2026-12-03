@@ -1,7 +1,7 @@
 {
  "name": "如厕计时器",
- "short_name": "5min",
- "description": "如厕计时器：端侧倒计时。默认「如厕 · 5 分钟」，支持自定义场景、近 14 日记录与结束提醒。官网 https://5min.chat。仅供习惯提醒。",
+ "short_name": "如厕计时器",
+ "description": "如厕计时器（五分钟如厕计时器）：如厕倒计时与习惯提醒。默认「如厕 · 5 分钟」，支持自定义场景、近 14 日记录与结束提醒。官网 https://5min.chat。仅供习惯提醒。",
  "start_url": "/",
  "scope": "/",
  "id": "/",
@@ -10,7 +10,11 @@
  "background_color": "#eef6f1",
  "theme_color": "#2f9a68",
  "lang": "zh-CN",
- "categories": ["utilities", "lifestyle"],
+ "categories": [
+  "utilities",
+  "lifestyle",
+  "productivity"
+ ],
  "icons": [
   {
    "src": "/img/favicon-32.png",
@@ -29,6 +33,12 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
+  },
+  {
+   "src": "/img/logo.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
   }
  ],
  "shortcuts": [

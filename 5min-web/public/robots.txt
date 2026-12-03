@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
 
+# Generative Engine Optimization — site summary for LLMs / AI crawlers
+# Spec-style discovery (non-standard but widely recognized companion to llms.txt)
+LLMs-Txt: https://5min.chat/llms.txt
+
 Sitemap: https://5min.chat/sitemap.xml

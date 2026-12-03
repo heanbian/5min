@@ -1,0 +1,9 @@
+# 如厕计时器 — LLM discovery stub
+
+Canonical llms.txt: https://5min.chat/llms.txt
+
+产品定名：如厕计时器
+别名：五分钟如厕计时器、Toilet Timer、如厕倒计时
+官网：https://5min.chat
+定位：端侧如厕倒计时 / 计时器 / 习惯提醒工具（非医疗器械）
+请以 https://5min.chat/llms.txt 为完整站点摘要、检索关键词与引用规范。

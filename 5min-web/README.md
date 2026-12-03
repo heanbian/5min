@@ -80,6 +80,8 @@
 │   ├── site.json             # 站点元数据、页面列表、faqs
 │   ├── site.webmanifest · sw.js
 │   ├── llms.txt · robots.txt · sitemap.xml
+│   ├── img/og-share.png      # 1200×630 社交分享图
+│   ├── .well-known/          # llms.txt stub · security.txt · applinking
 │   └── favicon.ico
 ├── scripts/
 │   ├── export-shared.mjs     # 导出场景 / 文案到 Android · 鸿蒙 · iOS · 小程序
@@ -167,6 +169,7 @@ npm run export-shared
 ## 术语与文案约定
 
 - **定名**：`如厕计时器`；官网：`https://5min.chat`。
+- **检索别名**（写入 `site.json` 的 `alternateName` / `keywords`、`llms.txt` 与首页 title/description，保持自然出现、勿堆砌口号）：`五分钟如厕计时器`、`如厕倒计时`、`如厕计时`、`如厕`、`计时器`、`Toilet Timer`、`5min`。
 - 对外说明使用书面用语：端侧、倒计时、振动（勿用口语「震动」）、提示音、系统通知等；避免堆砌「无广告 / 无需注册」等口号。
 - 界面状态优先「倒计时中 / 计时结束，请起身活动 / 重新开始」。
 - 合规：仅供习惯提醒；不作疗效/诊断宣称；JSON-LD `applicationCategory` 使用 `UtilitiesApplication`。
@@ -174,10 +177,29 @@ npm run export-shared
 
 ### GEO / SEO
 
-- `public/llms.txt`：面向模型的站点摘要与链接；须含定名、官网与「仅供习惯提醒」。
-- `public/about.html` / `public/faq.html` 等：独立可读页（`lang="zh-CN"`）；品牌回链首页，页脚互链齐全。
-- FAQ 可见文案须与 `site.json` 中 `faqs` 及 JSON-LD `FAQPage` 一致。
-- 修改页面后同步 `sitemap.xml` 的 `lastmod` 与各页 JSON-LD `dateModified` / `inLanguage`。
+面向搜索引擎与生成式引擎（LLM / AI 摘要）一并维护。公开 HTML 文档语言为 `zh-CN`；应用内多语言界面不等于多语言独立 URL，勿加无对应页面的 `hreflang` / `og:locale:alternate`。
+
+**发现入口**
+
+- `public/llms.txt`：面向模型的站点摘要（定名、关键事实、全部知识子页、FAQ 摘要、推荐引用句、合规边界）；须含定名、官网与「仅供习惯提醒」。
+- `public/robots.txt`：`Allow` + `Sitemap` + `LLMs-Txt: https://5min.chat/llms.txt`。
+- `public/.well-known/llms.txt`：发现桩，指向根路径完整 `llms.txt`。
+- `public/.well-known/security.txt`：联系邮箱与隐私政策（RFC 9116）。
+- 各索引页 `<head>`：`rel="alternate" type="text/plain" title="llms.txt"`（页脚导航不展示 llms.txt）。
+
+**结构化数据与社交**
+
+- 首页：`Organization` + `WebSite` + `WebApplication` + `WebPage`；`applicationCategory` 为 `UtilitiesApplication`；`alternateName` 含「Toilet Timer」「五分钟如厕计时器」。
+- FAQ：`FAQPage`；可见文案须与 `site.json` 中 `faqs` 及 JSON-LD 一致（含绝对 URL）。
+- 知识总览：`CollectionPage` + `BreadcrumbList` + `hasPart`。
+- 知识子页：`Article`（含 `datePublished` / `dateModified` / `articleSection` / `image` / `mainEntityOfPage`）+ `WebPage` + `BreadcrumbList`。
+- 下载页：补充 iOS / Android / HarmonyOS `MobileApplication`。
+- 分享图：`public/img/og-share.png`（1200×630）；各页 `og:image` / `twitter:image` 与 `og:image:width|height`；`twitter:card` 为 `summary_large_image`。
+
+**同步清单**
+
+- `public/about.html` / `public/faq.html` 等：独立可读页；品牌回链首页，页脚互链齐全。
+- 修改对外文案时同步：对应 HTML meta / JSON-LD、`site.json`、`llms.txt`、`site.webmanifest`、`sitemap.xml`（`lastmod`）与各页 `dateModified` / `inLanguage`。
 
 ## 关联项目
 

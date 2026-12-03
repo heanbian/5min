@@ -427,18 +427,25 @@ app.get(['/5min-harmony-app', '/5min-harmony-app/'], (req, res) => {
   res.redirect(302, HARMONY_AG_URL);
 });
 
-// HarmonyOS App Linking：send / express.static 默认忽略 dotfiles，须显式放行
-app.get('/.well-known/applinking.json', (req, res) => {
-  const filePath = path.join(publicPath, '.well-known', 'applinking.json');
-  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-    res.status(404);
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    return res.send('Not found');
-  }
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache');
-  return res.send(fs.readFileSync(filePath));
-});
+// .well-known：send / express.static 默认忽略 dotfiles，须显式放行
+const WELL_KNOWN_FILES = {
+  'applinking.json': 'application/json; charset=utf-8',
+  'llms.txt': 'text/plain; charset=utf-8',
+  'security.txt': 'text/plain; charset=utf-8'
+};
+for (const [fileName, contentType] of Object.entries(WELL_KNOWN_FILES)) {
+  app.get('/.well-known/' + fileName, (req, res) => {
+    const filePath = path.join(publicPath, '.well-known', fileName);
+    if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+      res.status(404);
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      return res.send('Not found');
+    }
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.send(fs.readFileSync(filePath));
+  });
+}
 
 /* HTML must go through sendHtmlFile (asset ?v=) — register before express.static */
 app.get('/', (req, res) => sendHtmlFile(res, 'index.html'));

@@ -25,23 +25,26 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/download.css">
-<meta name="description" content="下载如厕计时器官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、微信小程序与网页版。官网 https://5min.chat。仅供习惯提醒。">
-<meta name="keywords" content="如厕计时器,下载,App,iOS,Android,HarmonyOS,微信小程序,5min.chat">
+<meta name="description" content="下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。">
+<meta name="keywords" content="如厕计时器,五分钟如厕计时器,如厕,计时器,下载,App,iOS,Android,HarmonyOS,微信小程序,习惯提醒">
 <meta name="author" content="如厕计时器">
 <meta name="robots" content="index,follow">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://5min.chat/llms.txt">
 <link rel="canonical" href="https://5min.chat/download.html">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:site_name" content="如厕计时器">
 <meta property="og:title" content="下载 App · 如厕计时器">
-<meta property="og:description" content="获取如厕计时器官方客户端与网页版：iOS、Android、HarmonyOS（鸿蒙）、微信小程序。官网 https://5min.chat。">
+<meta property="og:description" content="下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。">
 <meta property="og:url" content="https://5min.chat/download.html">
-<meta property="og:image" content="https://5min.chat/img/logo.png">
+<meta property="og:image" content="https://5min.chat/img/og-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="如厕计时器">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="下载 App · 如厕计时器">
-<meta name="twitter:description" content="获取如厕计时器官方客户端与网页版。官网 https://5min.chat。">
-<meta name="twitter:image" content="https://5min.chat/img/logo.png">
+<meta name="twitter:description" content="下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。">
+<meta name="twitter:image" content="https://5min.chat/img/og-share.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -55,29 +58,101 @@
  "@id": "https://5min.chat/#organization",
  "name": "如厕计时器",
  "url": "https://5min.chat/",
- "logo": "https://5min.chat/img/logo.png"
+ "logo": {
+ "@type": "ImageObject",
+ "url": "https://5min.chat/img/logo.png",
+ "width": 512,
+ "height": 512
  },
+ "email": "5min-chat@heanbian.com",
+ "sameAs": [
+ "https://heanbian.com/",
+ "https://github.com/heanbian/5min"
+ ],
+ "contactPoint": {
+ "@type": "ContactPoint",
+ "email": "5min-chat@heanbian.com",
+ "contactType": "customer support",
+ "availableLanguage": ["zh-CN", "en"]
+ }
+},
  {
  "@type": "WebApplication",
  "@id": "https://5min.chat/#webapp",
  "name": "如厕计时器",
- "alternateName": ["如厕计时器", "Toilet Timer"],
+ "alternateName": ["如厕计时器", "五分钟如厕计时器", "Toilet Timer", "5分钟如厕计时器", "如厕倒计时", "5min"],
  "url": "https://5min.chat/",
  "publisher": { "@id": "https://5min.chat/#organization" },
  "applicationCategory": "UtilitiesApplication",
  "operatingSystem": "Web, Android, iOS, HarmonyOS",
- "isAccessibleForFree": true
+ "inLanguage": ["zh-CN", "zh-TW", "en", "fr", "ru", "es", "ar", "de", "bo", "ja", "ko", "pt", "id"],
+ "isAccessibleForFree": true,
+ "description": "如厕计时器（五分钟如厕计时器 / Toilet Timer）是端侧如厕倒计时与习惯提醒工具，官网 https://5min.chat。默认「如厕 · 5 分钟」，支持分组与自定义场景、近 14 日记录、结束提醒与多端使用。仅供习惯提醒。",
+ "offers": {
+ "@type": "Offer",
+ "price": "0",
+ "priceCurrency": "CNY"
+ }
+},
+ {
+ "@type": "MobileApplication",
+ "@id": "https://5min.chat/download.html#ios",
+ "name": "如厕计时器",
+ "alternateName": ["如厕计时器", "五分钟如厕计时器", "Toilet Timer", "5分钟如厕计时器", "如厕倒计时", "5min"],
+ "operatingSystem": "iOS",
+ "applicationCategory": "UtilitiesApplication",
+ "downloadUrl": "https://apps.apple.com/app/id6831430796",
+ "installUrl": "https://apps.apple.com/app/id6831430796",
+ "url": "https://5min.chat/download.html",
+ "publisher": { "@id": "https://5min.chat/#organization" },
+ "isAccessibleForFree": true,
+ "description": "如厕计时器 iOS 客户端：端侧倒计时，默认「如厕 · 5 分钟」。仅供习惯提醒。",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+ },
+ {
+ "@type": "MobileApplication",
+ "@id": "https://5min.chat/download.html#android",
+ "name": "如厕计时器",
+ "alternateName": ["如厕计时器", "五分钟如厕计时器", "Toilet Timer", "5分钟如厕计时器", "如厕倒计时", "5min"],
+ "operatingSystem": "Android",
+ "applicationCategory": "UtilitiesApplication",
+ "downloadUrl": "https://fs-chengdu.oss-cn-chengdu.aliyuncs.com/app/5min-android-app-1.0.20.apk",
+ "url": "https://5min.chat/download.html",
+ "publisher": { "@id": "https://5min.chat/#organization" },
+ "isAccessibleForFree": true,
+ "description": "如厕计时器 Android 客户端：端侧倒计时，默认「如厕 · 5 分钟」。仅供习惯提醒。",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+ },
+ {
+ "@type": "MobileApplication",
+ "@id": "https://5min.chat/download.html#harmony",
+ "name": "如厕计时器",
+ "alternateName": ["如厕计时器", "五分钟如厕计时器", "Toilet Timer", "5分钟如厕计时器", "如厕倒计时", "5min"],
+ "operatingSystem": "HarmonyOS",
+ "applicationCategory": "UtilitiesApplication",
+ "installUrl": "https://5min.chat/5min-harmony-app",
+ "url": "https://5min.chat/download.html",
+ "publisher": { "@id": "https://5min.chat/#organization" },
+ "isAccessibleForFree": true,
+ "description": "如厕计时器 HarmonyOS（鸿蒙）客户端：端侧倒计时，默认「如厕 · 5 分钟」。仅供习惯提醒。",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
  },
  {
  "@type": "WebPage",
  "@id": "https://5min.chat/download.html#webpage",
  "url": "https://5min.chat/download.html",
  "name": "下载 App · 如厕计时器",
- "description": "下载如厕计时器官方客户端：iOS、Android、HarmonyOS（鸿蒙）、微信小程序与网页版。官网 https://5min.chat。",
+ "description": "下载如厕计时器官方客户端：iOS、Android、HarmonyOS（鸿蒙）、微信小程序与网页版。官网 https://5min.chat。仅供习惯提醒。",
  "isPartOf": { "@id": "https://5min.chat/#webapp" },
  "about": { "@id": "https://5min.chat/#webapp" },
  "inLanguage": "zh-CN",
- "dateModified": "2026-11-28"
+ "dateModified": "2026-12-03",
+ "primaryImageOfPage": {
+ "@type": "ImageObject",
+ "url": "https://5min.chat/img/og-share.png",
+ "width": 1200,
+ "height": 630
+ }
  }
  ]
 }
