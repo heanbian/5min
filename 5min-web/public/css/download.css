@@ -44,11 +44,8 @@ body{
 a{
   color:var(--brand-strong);
   text-decoration:none;
-  text-decoration-thickness:1px;
-  text-underline-offset:0.2em;
-  text-underline-position:from-font;
 }
-a:hover{text-decoration:underline}
+a:hover{text-decoration:none}
 
 .wrap{
   width:100%;
@@ -294,15 +291,11 @@ a:hover{text-decoration:underline}
 .foot-nav a{
   color:var(--brand-strong);
   text-decoration:none;
-  text-decoration-thickness:1px;
-  text-underline-offset:0.2em;
-  text-underline-position:from-font;
   font-weight:500;
   padding:0;
 }
 .foot-nav a:hover{
-  text-decoration:underline;
-  text-decoration-color:color-mix(in srgb, var(--brand) 45%, transparent);
+  text-decoration:none;
 }
 
 @keyframes page-in{

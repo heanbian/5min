@@ -664,7 +664,7 @@
     color:var(--brand-strong);
     font-weight:700;
   }
-  .inline-banner-action:hover{text-decoration:underline}
+  .inline-banner-action:hover{text-decoration:none}
   .inline-banner-action:active:not(:disabled),
   .inline-banner-actions .inline-banner-dismiss:active:not(:disabled){
     transform:none;
@@ -676,7 +676,7 @@
   }
   .inline-banner-actions .inline-banner-dismiss:hover{
     color:var(--ink);
-    text-decoration:underline;
+    text-decoration:none;
   }
   .settings-section-title{
     margin:16px 0 8px;
@@ -764,9 +764,8 @@
     line-height:1.35;
     white-space:nowrap;
     cursor:pointer;
-    text-underline-offset:2px;
   }
-  .persist-hint-dismiss:hover{text-decoration:underline}
+  .persist-hint-dismiss:hover{text-decoration:none}
   .persist-hint-dismiss:focus-visible{
     outline:2px solid var(--brand);
     outline-offset:2px;
@@ -970,7 +969,7 @@
     cursor:pointer;
     transform:none;
   }
-  .inline-banner-dismiss:hover{text-decoration:underline}
+  .inline-banner-dismiss:hover{text-decoration:none}
   .inline-banner-dismiss:active:not(:disabled){transform:none}
   .inline-banner-dismiss:focus-visible{
     outline:2px solid var(--brand);
@@ -1337,10 +1336,7 @@
   .footnote a,
   .beian a{
     text-decoration:none;
-    text-decoration-thickness:1px;
-    text-underline-offset:0.2em;
-    text-underline-position:from-font;
-    transition:color .15s ease, text-decoration-color .15s ease;
+    transition:color .15s ease;
   }
   .footnote a{
     color:color-mix(in srgb, var(--brand-strong) 88%, var(--muted));
@@ -1458,8 +1454,7 @@
     .footnote a:hover,
     .beian a:hover{
       color:var(--brand-strong);
-      text-decoration:underline;
-      text-decoration-color:color-mix(in srgb, var(--brand) 45%, transparent);
+      text-decoration:none;
     }
     .install-hint-action:hover{
       background:linear-gradient(180deg, var(--brand-lift) 0%, var(--brand-strong) 100%);
@@ -2110,15 +2105,16 @@
     height:16px;
     accent-color:var(--brand);
   }
+  .privacy-doc-pair{
+    display:inline;
+    white-space:nowrap;
+  }
   .privacy-doc-link{
     color:var(--brand-strong);
     font-weight:600;
     text-decoration:none;
-    text-decoration-thickness:1px;
-    text-underline-offset:0.2em;
-    text-underline-position:from-font;
   }
-  .privacy-doc-link:hover{text-decoration:underline}
+  .privacy-doc-link:hover{text-decoration:none}
   .privacy-doc-sep{color:var(--muted)}
   .privacy-actions{
     display:flex;

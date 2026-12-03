@@ -177,11 +177,8 @@ h2{
 a{
   color:var(--brand-strong);
   text-decoration:none;
-  text-decoration-thickness:1px;
-  text-underline-offset:0.2em;
-  text-underline-position:from-font;
 }
-a:hover{text-decoration:underline}
+a:hover{text-decoration:none}
 .legal h2{
   margin:0 0 10px;
   font-size:var(--fs-lg);
@@ -320,8 +317,6 @@ a:hover{text-decoration:underline}
 }
 .kb-overview a:hover .kb-title{
   color:var(--brand-strong);
-  text-decoration:underline;
-  text-underline-offset:0.2em;
 }
 .kb-overview li:hover{
   border-color:color-mix(in srgb, var(--brand) 26%, var(--line));
@@ -377,7 +372,7 @@ a:hover{text-decoration:underline}
   font-weight:600;
   text-decoration:none;
 }
-.kb-main.article .page-head .meta a:hover{text-decoration:underline}
+.kb-main.article .page-head .meta a:hover{text-decoration:none}
 .kb-main.article .section{
   margin:0 0 22px;
   padding:0;
@@ -435,7 +430,7 @@ a:hover{text-decoration:underline}
   font-weight:500;
   text-decoration:none;
 }
-.related-list a:hover{text-decoration:underline}
+.related-list a:hover{text-decoration:none}
 @media (max-width:720px){
   .wrap{
     padding-left:calc(var(--safe-left) + 16px);
@@ -659,17 +654,13 @@ a:hover{text-decoration:underline}
 .doc-nav a{
   color:color-mix(in srgb, var(--brand-strong) 88%, var(--muted));
   text-decoration:none;
-  text-decoration-thickness:1px;
-  text-underline-offset:0.2em;
-  text-underline-position:from-font;
   font-weight:500;
   padding:0;
   transition:color .15s ease;
 }
 .doc-nav a:hover{
   color:var(--brand-strong);
-  text-decoration:underline;
-  text-decoration-color:color-mix(in srgb, var(--brand) 45%, transparent);
+  text-decoration:none;
 }
 .doc-nav a:focus-visible{
   outline:2px solid var(--brand);
