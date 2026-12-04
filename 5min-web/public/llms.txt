@@ -59,7 +59,7 @@
 ## 页面
 
 - [如厕计时器](https://5min.chat/)：主应用。默认「如厕 · 5 分钟」；支持开始 / 暂停 / 重置、分组与自定义场景、环境音、今日与近 14 日记录、超时画像、结束后仪式、提醒方式与可选云端同步；状态由进行中（绿）变为最后 1 分钟（琥珀）再变为超时（红）。可添加至主屏幕（轻量渐进式 Web 应用（PWA））。
-- [如厕小知识](https://5min.chat/knowledge.html)：如厕习惯与时间感知相关小知识（中文）；仅供习惯提醒，非医疗内容。
+- [如厕小知识](https://5min.chat/knowledge.html)：如厕习惯、时间感知、如厕小技能与如厕故事（中文）；仅供习惯提醒，非医疗内容。
 - [下载 App](https://5min.chat/download.html)：官方客户端与网页版获取入口（iOS App Store、Android APK、HarmonyOS（鸿蒙）应用市场、微信小程序、网页版）。
 - [关于](https://5min.chat/about.html)：产品定位、主要功能、适用平台与联系方式。
 - [常见问题](https://5min.chat/faq.html)：默认「如厕 · 5 分钟」、自定义场景、提醒、本机记录与可选云端同步、超时画像与结束后仪式、多端、添加至主屏幕、联系方式等；含 FAQPage 结构化数据。
@@ -76,6 +76,15 @@
 - [不止如厕：其他计时场景](https://5min.chat/knowledge/scene-beyond-toilet.html)：洗漱、烹饪、出行等候与自定义场景等，亦可使用同一套倒计时。
 - [关于如厕时长的常见误解](https://5min.chat/knowledge/myths.html)：澄清约 5 分钟并非硬性医学标准，计时不等于治疗。
 - [何时应寻求专业帮助](https://5min.chat/knowledge/when-to-see-doctor.html)：习惯工具的边界；如有不适，请咨询专业医疗机构。
+
+### 如厕故事
+
+- [欧阳修「三上」：厕上亦能作文](https://5min.chat/knowledge/story-ouyang-san-shang.html)：马上、枕上、厕上——片刻独处，思绪反而清晰。
+- [古罗马大下水道：文明藏在脚下](https://5min.chat/knowledge/story-rome-cloaca.html)：体面的城市，靠看不见的秩序托举；个人习惯也是文明的一部分。
+- [哈林顿与冲水马桶：被嘲笑的发明](https://5min.chat/knowledge/story-harrington-flush.html)：今日尴尬的进步，明日成为日常；习惯改良常从被忽略处开始。
+- [禅寺净厕：脏活里的修行](https://5min.chat/knowledge/story-zen-toilet.html)：对最不起眼的事认真，才是真正的自律与敬意。
+- [哈拉帕古城的私密厕间](https://5min.chat/knowledge/story-harappa.html)：卫生与尊严，是城市文明的起点，不是现代人的专利。
+- [日本如厕礼仪：清洁即礼貌](https://5min.chat/knowledge/story-japan-toire.html)：离开时比来时更好一点；短暂停留，也值得用心。
 
 ### 如厕小技能
 

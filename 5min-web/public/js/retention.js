@@ -193,6 +193,12 @@ export const DAILY_TIPS = [
   { slug: 'choose-reminder', titleKey: 'tipReminder' },
   { slug: 'watch-the-trend', titleKey: 'tipTrend' },
   { slug: 'scene-beyond-toilet', titleKey: 'tipBeyond' },
+  { slug: 'story-ouyang-san-shang', titleKey: 'tipStoryOuyang' },
+  { slug: 'story-rome-cloaca', titleKey: 'tipStoryRome' },
+  { slug: 'story-harrington-flush', titleKey: 'tipStoryHarrington' },
+  { slug: 'story-zen-toilet', titleKey: 'tipStoryZen' },
+  { slug: 'story-harappa', titleKey: 'tipStoryHarappa' },
+  { slug: 'story-japan-toire', titleKey: 'tipStoryJapan' },
 ];
 
 export const dailyTipForToday = (now = Date.now()) => {
