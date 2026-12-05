@@ -40,6 +40,9 @@ const mustExist = [
   'store/artwork/creative/README.txt',
   'scripts/compose-store-shot.py',
   'LICENSE',
+  'NOTICE',
+  'fonts/OFL.txt',
+  'fonts/OFL-PlusJakartaSans.txt',
   'README.md',
 ];
 
@@ -79,6 +82,28 @@ if (csp.includes('unsafe-eval')) errors.push('CSP must not allow unsafe-eval');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 if (pkg.version !== manifest.version) {
   errors.push(`package.json version ${pkg.version} != manifest ${manifest.version}`);
+}
+if (pkg.license !== 'Apache-2.0') {
+  errors.push('package.json license must be Apache-2.0');
+}
+
+const notice = readFileSync(join(root, 'NOTICE'), 'utf8');
+if (!notice.includes('Apache License, Version 2.0')) {
+  errors.push('NOTICE must declare Apache License 2.0');
+}
+if (notice.includes('public/fonts/')) {
+  errors.push('NOTICE must reference fonts/ (not public/fonts/) for this package layout');
+}
+if (!notice.includes('fonts/OFL.txt') || !notice.includes('fonts/OFL-PlusJakartaSans.txt')) {
+  errors.push('NOTICE must point to bundled OFL font license files');
+}
+if (!notice.includes('5min.chat') || !notice.includes('如厕计时器')) {
+  errors.push('NOTICE must retain project trademark notice');
+}
+
+const licenseText = readFileSync(join(root, 'LICENSE'), 'utf8');
+if (!licenseText.includes('Apache License') || !licenseText.includes('Version 2.0')) {
+  errors.push('LICENSE must be Apache License 2.0 text');
 }
 
 const extConfig = readFileSync(join(root, 'js', 'extConfig.js'), 'utf8');

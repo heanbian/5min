@@ -3,6 +3,7 @@
   "author": "xuejibao",
   "version": "1.0.2",
   "private": true,
+  "license": "Apache-2.0",
   "description": "如厕计时器 · Chrome 扩展（对齐 5min-web · Manifest V3）",
   "type": "module",
   "scripts": {

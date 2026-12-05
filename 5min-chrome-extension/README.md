@@ -29,11 +29,12 @@
 
 ```
 5min-chrome-extension/
+├── LICENSE · NOTICE           # Apache-2.0 + 字体 / 商标声明（对齐 5min-web）
 ├── manifest.json
 ├── index.html                 # Side Panel 主界面
 ├── background/service-worker.js
 ├── offscreen/                 # 面板关闭时的提示音
-├── js/ · css/ · fonts/ · img/ # 与 5min-web 对齐的计时壳
+├── js/ · css/ · fonts/ · img/ # 与 5min-web 对齐的计时壳（含 OFL 字体许可证）
 ├── icons/                     # 16 / 32 / 48 / 128
 ├── _locales/                  # 商店 / 工具栏文案（zh_CN · en）
 ├── scripts/
@@ -111,4 +112,9 @@ npm run compose-shot -- --panel /tmp/panel.png --out store/artwork/screenshots/0
 
 ## 许可
 
-Apache-2.0（见 `LICENSE`）。运营方：学记宝。
+- 软件许可证：[Apache License 2.0](./LICENSE)
+- 归属与第三方声明：[NOTICE](./NOTICE)（含商标说明、字体 SIL OFL）
+- 字体：`fonts/OFL.txt`（Noto Sans SC）、`fonts/OFL-PlusJakartaSans.txt`（Plus Jakarta Sans）
+- 产品用户协议 / 隐私政策（非本软件许可证）：https://5min.chat/terms.html · https://5min.chat/privacy.html
+
+运营方：学记宝。再分发请保留 `LICENSE` 与 `NOTICE`；Apache-2.0 不授予「如厕计时器」等品牌标识的商标使用权。

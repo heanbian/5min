@@ -42,8 +42,7 @@ const excludes = [
   '.gitignore',
 ];
 
-// Keep README out of zip? CWS doesn't need it; listing is separate.
-// LICENSE should be included for Apache-2.0 compliance in distribution.
+// Keep README / store listing out of zip; LICENSE + NOTICE + fonts/OFL* ship with the package.
 const result = spawnSync(
   'zip',
   ['-r', '-q', zipPath, '.', ...excludes],
@@ -52,6 +51,15 @@ const result = spawnSync(
 if (result.status !== 0) {
   console.error('zip failed — is the zip CLI installed?');
   process.exit(result.status || 1);
+}
+
+const listed = spawnSync('unzip', ['-Z1', zipPath], { encoding: 'utf8' });
+const names = String(listed.stdout || '').split('\n');
+for (const need of ['LICENSE', 'NOTICE', 'fonts/OFL.txt', 'fonts/OFL-PlusJakartaSans.txt']) {
+  if (!names.includes(need)) {
+    console.error(`package missing required license file: ${need}`);
+    process.exit(1);
+  }
 }
 
 console.log('wrote', zipPath);

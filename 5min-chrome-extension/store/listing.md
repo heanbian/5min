@@ -61,6 +61,12 @@ Toilet Timer is an on-device countdown habit reminder (https://5min.chat). Defau
 - [ ] 截图为真实 UI、1280×800、无医疗宣称
 - [ ] `npm run verify && npm run package` 通过
 
+## 许可与用户协议
+
+- 扩展源码 / 安装包：Apache License 2.0（随包 `LICENSE` + `NOTICE`）
+- 字体：SIL OFL 1.1（`fonts/OFL*.txt`，见 `NOTICE`）
+- 最终用户《用户协议》/《隐私政策》：https://5min.chat/terms.html · https://5min.chat/privacy.html
+
 ## 单用途声明
 
 本扩展唯一用途：习惯倒计时与到期提醒。不含新标签页劫持、广告注入、挖矿或无关浏览增强。
