@@ -2,7 +2,7 @@
  * Copyright 2026 学记宝 / xuejibao.com
  * Licensed under the Apache License, Version 2.0
  *
- * Chrome extension copy overrides (Web packs still mention PWA / tab keep-alive).
+ * Chrome extension copy overrides for alert-wizard coaching.
  */
 
 /** @param {string} locale */

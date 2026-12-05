@@ -55,11 +55,16 @@ for (const name of ['tokens.css', 'fonts.css', 'app.css']) {
 }
 cpSync(join(webPublic, 'fonts'), join(root, 'fonts'), { recursive: true });
 
-for (const name of ['logo.svg', 'logo.png', 'favicon-32.png', 'apple-touch-icon.png', 'beian.png']) {
+for (const name of ['logo.svg', 'logo.png', 'favicon-32.png']) {
   copyFile(join(webPublic, 'img', name), join(root, 'img', name));
 }
 copyFile(join(webPublic, 'favicon.ico'), join(root, 'favicon.ico'));
 copyFile(join(webPublic, 'index.html'), join(root, 'index.html'));
+// Website-only assets — never ship in the extension package.
+for (const rel of ['img/beian.png', 'img/apple-touch-icon.png']) {
+  const p = join(root, rel);
+  if (existsSync(p)) rmSync(p);
+}
 
 /** Patch helpers */
 const patch = (rel, transform) => {
@@ -379,6 +384,12 @@ const persistTimerSession = () => {`,
 });`,
     );
   }
+  // Drop PWA beforeinstallprompt wiring (extension is already installed).
+  out = out.replace(
+    /window\.addEventListener\('beforeinstallprompt', \(event\) => \{[\s\S]*?\}\);\n?/,
+    '',
+  );
+  out = out.replace(/\n\s*captureInstallPrompt,/, '');
   if (!out.includes('readShotId()')) {
     out = out.replace(
       `  stripBootQueryParams();
@@ -519,6 +530,13 @@ patch('index.html', (src) => {
     'href="https://5min.chat/terms.html"',
   );
   out = out.replace(/<link rel="manifest"[^>]*>\n?/, '');
+  // PWA install / iOS persist coaching — not applicable to an installed side panel.
+  out = out.replace(
+    /\s*<aside class="install-hint"[\s\S]*?<\/aside>\s*<aside class="persist-hint"[\s\S]*?<\/aside>\n?/,
+    '\n',
+  );
+  out = out.replace(/\s*<aside class="install-hint"[\s\S]*?<\/aside>\n?/, '\n');
+  out = out.replace(/\s*<aside class="persist-hint"[\s\S]*?<\/aside>\n?/, '\n');
   if (out.includes('蜀ICP备') || out.includes('class="beian"')) {
     out = out.replace(
       / <footer class="site-foot">[\s\S]*?<\/footer>/,
@@ -540,7 +558,7 @@ writeFileSync(
  * Copyright 2026 学记宝 / xuejibao.com
  * Licensed under the Apache License, Version 2.0
  *
- * Extension boot: no web PWA service worker (MV3 background owns alarms).
+ * Extension boot marker (MV3 service worker owns alarms; no web SW).
  */
 
 document.documentElement.dataset.platform = 'chrome-extension';

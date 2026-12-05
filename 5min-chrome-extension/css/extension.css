@@ -31,17 +31,6 @@ body {
   }
 }
 
-/* Extension pages already run in an installed surface. */
-.install-hint,
-.persist-hint {
-  display: none !important;
-}
-
-/* Website ICP filings belong to 5min.chat, not the extension package. */
-.beian {
-  display: none !important;
-}
-
 .ext-site-link {
   margin: 0;
   text-align: center;
@@ -80,8 +69,7 @@ body {
 /* Store screenshot staging (?shot=…) */
 html.is-store-shot #privacyGate,
 html.is-store-shot #alertWizard,
-html.is-store-shot #nudgeBanner,
-html.is-store-shot .beian {
+html.is-store-shot #nudgeBanner {
   display: none !important;
 }
 

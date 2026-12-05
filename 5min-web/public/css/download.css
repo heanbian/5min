@@ -92,7 +92,7 @@ a:hover{text-decoration:none}
 }
 .lede{
   margin:0;
-  max-width:28rem;
+  /* max-width:28rem; */
   font-size:var(--fs-md);
   line-height:var(--lh-relaxed);
   color:var(--muted);

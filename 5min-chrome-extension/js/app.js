@@ -107,7 +107,6 @@ import {
   acceptPrivacy,
   shouldShowInstallHint,
   dismissInstallHint,
-  captureInstallPrompt,
   promptInstall,
 } from './persistStorage.js';
 import { backupToJson, parseBackup, applyBackup, MAX_BACKUP_BYTES } from './localBackup.js';
@@ -2101,11 +2100,6 @@ const syncAmbientUi = () => {
     btn.classList.toggle('active', btn.dataset.ambient === current);
   }
 };
-
-window.addEventListener('beforeinstallprompt', (event) => {
-  captureInstallPrompt(event);
-  refreshInstallHint();
-});
 
 void (async () => {
   const shotIdEarly = readShotId();

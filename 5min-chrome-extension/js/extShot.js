@@ -37,14 +37,7 @@ export const readShotId = () => {
 export const applyShotChrome = () => {
   document.documentElement.dataset.shot = '1';
   document.documentElement.classList.add('is-store-shot');
-  for (const sel of [
-    '#privacyGate',
-    '#installHint',
-    '#persistHint',
-    '#alertWizard',
-    '#nudgeBanner',
-    '.beian',
-  ]) {
+  for (const sel of ['#privacyGate', '#alertWizard', '#nudgeBanner']) {
     const el = document.querySelector(sel);
     if (el) {
       el.setAttribute('hidden', '');

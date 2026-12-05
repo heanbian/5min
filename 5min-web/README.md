@@ -165,7 +165,7 @@ npm run export-shared
 # 等价：node scripts/export-shared.mjs
 ```
 
-文案源：`public/js/i18n/packs/*.js`（由 `locales.js` 按需加载）。同步至 Android / HarmonyOS（鸿蒙） / iOS / 微信小程序 `shared/`。
+文案源：`public/js/i18n/packs/*.js`（由 `locales.js` 按需加载）。同步至 Android / HarmonyOS（鸿蒙） / iOS / 微信小程序 `shared/`。Chrome 扩展不走本脚本：在 `5min-chrome-extension` 内执行 `npm run sync`，从 `public/` 刷新计时壳与语言包。
 
 ## 术语与文案约定
 
@@ -194,7 +194,7 @@ npm run export-shared
 - FAQ：`FAQPage`；可见文案须与 `site.json` 中 `faqs` 及 JSON-LD 一致（含绝对 URL）。
 - 知识总览：`CollectionPage` + `BreadcrumbList` + `hasPart`。
 - 知识子页：`Article`（含 `datePublished` / `dateModified` / `articleSection` / `image` / `mainEntityOfPage`）+ `WebPage` + `BreadcrumbList`。
-- 下载页：补充 iOS / Android / HarmonyOS `MobileApplication`。
+- 下载页：补充 iOS / Android / HarmonyOS `MobileApplication` 与 Chrome 扩展 `SoftwareApplication`；`WebApplication.operatingSystem` 含 Chrome。
 - 分享图：`public/img/og-share.png`（1200×630）；各页 `og:image` / `twitter:image` 与 `og:image:width|height`；`twitter:card` 为 `summary_large_image`。
 
 **同步清单**

@@ -115,7 +115,7 @@ if (!extConfig.includes("CLOUD_ORIGIN_PATTERN = `${SITE_ORIGIN}/api/v1/storage/*
   }
 }
 if (!extConfig.includes('UNINSTALL_URL')) errors.push('extConfig missing UNINSTALL_URL');
-if (!extConfig.includes('PRIVACY_URL')) errors.push('extConfig missing PRIVACY_URL');
+if (!extConfig.includes('CLOUD_ORIGIN_PATTERN')) errors.push('extConfig missing CLOUD_ORIGIN_PATTERN');
 
 const zh = JSON.parse(readFileSync(join(root, '_locales', 'zh_CN', 'messages.json'), 'utf8'));
 const en = JSON.parse(readFileSync(join(root, '_locales', 'en', 'messages.json'), 'utf8'));
@@ -160,8 +160,17 @@ if (!index.includes('https://5min.chat/privacy.html')) {
   errors.push('index.html privacy link must point to 5min.chat');
 }
 if (index.includes('site.webmanifest')) warn.push('index.html still references site.webmanifest');
-if (index.includes('蜀ICP备')) {
+if (index.includes('蜀ICP备') || index.includes('class="beian"')) {
   errors.push('index.html must not show website ICP filing inside the extension UI');
+}
+if (index.includes('id="installHint"') || index.includes('id="persistHint"')) {
+  errors.push('index.html must not include PWA install/persist coaching UI');
+}
+for (const rel of ['img/beian.png', 'img/apple-touch-icon.png', 'build-pkg.sh']) {
+  if (existsSync(join(root, rel))) errors.push(`remove unused path: ${rel}`);
+}
+if (/addEventListener\(\s*['"]beforeinstallprompt['"]/.test(appJs)) {
+  errors.push('app.js must not listen for beforeinstallprompt in the extension');
 }
 
 const listing = readFileSync(join(root, 'store', 'listing.md'), 'utf8');
