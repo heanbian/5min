@@ -1,15 +1,19 @@
 {
   "extName": {
-    "message": "Toilet Timer (5min)"
+    "message": "Toilet Timer (5min)",
+    "description": "Chrome Web Store and toolbar display name"
   },
   "extShortName": {
-    "message": "Toilet Timer"
+    "message": "Toilet Timer",
+    "description": "Short name when space is limited"
   },
   "extDescription": {
-    "message": "Habit countdown timer. Default toilet · 5 minutes, with scenes, 14-day history, and finish alerts. Habit reminder only."
+    "message": "On-device habit countdown. Default toilet · 5 min, with scenes, 14-day history, and finish alerts. Habit reminder only.",
+    "description": "Store short description (≤132 characters)"
   },
   "extActionTitle": {
-    "message": "Open Toilet Timer"
+    "message": "Open Toilet Timer",
+    "description": "Browser action tooltip"
   },
   "notifyFallbackTitle": {
     "message": "Time is up — stretch and move"

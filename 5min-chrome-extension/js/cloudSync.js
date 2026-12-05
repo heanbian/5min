@@ -13,7 +13,7 @@ import {
 import * as p0 from './p0Features.js';
 import * as retention from './retention.js';
 import { setAmbientMode, getAmbientMode } from './ambient.js';
-import { STORAGE_API_BASE } from './extConfig.js';
+import { CLOUD_ORIGIN_PATTERN, STORAGE_API_BASE } from './extConfig.js';
 
 const API_BASE = STORAGE_API_BASE;
 /** Skip further cloud fetches after a transport failure (e.g. server down, SW-cached page). */
@@ -104,8 +104,6 @@ export const ensureDeviceCredentials = () => {
   return { deviceId, deviceSecret };
 };
 
-const CLOUD_ORIGIN_PATTERN = 'https://5min.chat/api/v1/storage/*';
-
 /**
  * Ensure optional host permission before cloud fetch (Chrome Web Store).
  * Call from a user gesture when requesting for the first time.
@@ -119,6 +117,18 @@ export const ensureCloudHostPermission = async () => {
     return !!(await chrome.permissions.request({ origins: [CLOUD_ORIGIN_PATTERN] }));
   } catch {
     return false;
+  }
+};
+
+/** Drop optional host access when the user turns cloud sync off. */
+export const revokeCloudHostPermission = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.permissions?.remove) return;
+    const has = await chrome.permissions.contains({ origins: [CLOUD_ORIGIN_PATTERN] });
+    if (!has) return;
+    await chrome.permissions.remove({ origins: [CLOUD_ORIGIN_PATTERN] });
+  } catch {
+    /* ignore */
   }
 };
 
@@ -375,6 +385,7 @@ export const disableCloud = () => {
   cloudDownUntil = 0;
   httpFailStreak = 0;
   clearRateLimit();
+  void revokeCloudHostPermission();
 };
 
 /**

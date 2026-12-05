@@ -77,7 +77,12 @@ patch('js/cloudSync.js', (src) => {
   if (!out.includes("from './extConfig.js'")) {
     out = out.replace(
       "import { setAmbientMode, getAmbientMode } from './ambient.js';\n\nconst API_BASE = '/api/v1/storage';",
-      "import { setAmbientMode, getAmbientMode } from './ambient.js';\nimport { STORAGE_API_BASE } from './extConfig.js';\n\nconst API_BASE = STORAGE_API_BASE;",
+      "import { setAmbientMode, getAmbientMode } from './ambient.js';\nimport { CLOUD_ORIGIN_PATTERN, STORAGE_API_BASE } from './extConfig.js';\n\nconst API_BASE = STORAGE_API_BASE;",
+    );
+  } else if (!out.includes('CLOUD_ORIGIN_PATTERN')) {
+    out = out.replace(
+      "import { STORAGE_API_BASE } from './extConfig.js';",
+      "import { CLOUD_ORIGIN_PATTERN, STORAGE_API_BASE } from './extConfig.js';",
     );
   }
   if (!out.includes('ensureCloudHostPermission')) {
@@ -89,9 +94,7 @@ patch('js/cloudSync.js', (src) => {
     throw offline;
   }
   const { deviceId, deviceSecret } = ensureDeviceCredentials();`,
-      `const CLOUD_ORIGIN_PATTERN = 'https://5min.chat/api/v1/storage/*';
-
-/**
+      `/**
  * Ensure optional host permission before cloud fetch (Chrome Web Store).
  * Call from a user gesture when requesting for the first time.
  */
@@ -107,6 +110,18 @@ export const ensureCloudHostPermission = async () => {
   }
 };
 
+/** Drop optional host access when the user turns cloud sync off. */
+export const revokeCloudHostPermission = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.permissions?.remove) return;
+    const has = await chrome.permissions.contains({ origins: [CLOUD_ORIGIN_PATTERN] });
+    if (!has) return;
+    await chrome.permissions.remove({ origins: [CLOUD_ORIGIN_PATTERN] });
+  } catch {
+    /* ignore */
+  }
+};
+
 const request = async (method, path, body) => {
   if (isCloudDown()) {
     const offline = new Error('offline');
@@ -119,6 +134,27 @@ const request = async (method, path, body) => {
     throw denied;
   }
   const { deviceId, deviceSecret } = ensureDeviceCredentials();`,
+    );
+  }
+  if (!out.includes('revokeCloudHostPermission') && out.includes('export const disableCloud')) {
+    out = out.replace(
+      `export const disableCloud = () => {
+  prefs.setStorageMode('local');
+  prefs.clearDeviceCredentials();
+  registeredOk = false;
+  cloudDownUntil = 0;
+  httpFailStreak = 0;
+  clearRateLimit();
+};`,
+      `export const disableCloud = () => {
+  prefs.setStorageMode('local');
+  prefs.clearDeviceCredentials();
+  registeredOk = false;
+  cloudDownUntil = 0;
+  httpFailStreak = 0;
+  clearRateLimit();
+  void revokeCloudHostPermission();
+};`,
     );
   }
   return out;

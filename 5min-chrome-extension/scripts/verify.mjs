@@ -3,7 +3,7 @@
  * Copyright 2026 学记宝 / xuejibao.com
  * Licensed under the Apache License, Version 2.0
  *
- * Static checks for Chrome Web Store readiness (MV3 + asset presence).
+ * Static checks for Chrome Web Store readiness (MV3 + privacy + permissions).
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
 import { dirname, join } from 'path';
@@ -35,6 +35,7 @@ const mustExist = [
   '_locales/zh_CN/messages.json',
   '_locales/en/messages.json',
   'store/listing.md',
+  'store/privacy-practices.md',
   'store/artwork/screenshots/README.txt',
   'store/artwork/creative/README.txt',
   'scripts/compose-store-shot.py',
@@ -49,20 +50,54 @@ for (const rel of mustExist) {
 const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
 if (manifest.manifest_version !== 3) errors.push('manifest_version must be 3');
 if (!manifest.side_panel?.default_path) errors.push('side_panel.default_path required');
-if (!manifest.permissions?.includes('alarms')) errors.push('permissions must include alarms');
-if (!manifest.permissions?.includes('notifications')) errors.push('permissions must include notifications');
-const hosts = [
-  ...(manifest.host_permissions || []),
-  ...(manifest.optional_host_permissions || []),
-];
-if (!hosts.some((p) => p.includes('5min.chat'))) {
-  errors.push('optional_host_permissions (or host_permissions) must allow 5min.chat storage API');
+if (!manifest.background?.service_worker) errors.push('background.service_worker required');
+if (manifest.background?.type !== 'module') warn.push('prefer background.type = module');
+
+const requiredPerms = ['alarms', 'notifications', 'offscreen', 'sidePanel', 'storage'];
+for (const p of requiredPerms) {
+  if (!manifest.permissions?.includes(p)) errors.push(`permissions must include ${p}`);
 }
-if (manifest.permissions?.includes('tabs') || manifest.permissions?.includes('<all_urls>')) {
-  errors.push('avoid broad tabs / <all_urls> permissions');
+const banned = ['tabs', '<all_urls>', 'webRequest', 'webRequestBlocking', 'debugger', 'proxy'];
+for (const p of banned) {
+  if (manifest.permissions?.includes(p)) errors.push(`forbidden permission: ${p}`);
+}
+if (manifest.host_permissions?.length) {
+  errors.push('use optional_host_permissions for cloud sync, not host_permissions');
+}
+const optHosts = manifest.optional_host_permissions || [];
+if (!optHosts.includes('https://5min.chat/api/v1/storage/*')) {
+  errors.push('optional_host_permissions must be exactly https://5min.chat/api/v1/storage/*');
 }
 if (String(manifest.background?.service_worker || '').includes('http')) {
   errors.push('remote background scripts are forbidden');
+}
+const csp = manifest.content_security_policy?.extension_pages || '';
+if (!csp.includes("script-src 'self'")) errors.push('CSP must lock script-src to self');
+if (/script-src[^;]*https?:/i.test(csp)) errors.push('CSP must not allow remote scripts');
+if (csp.includes('unsafe-eval')) errors.push('CSP must not allow unsafe-eval');
+
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+if (pkg.version !== manifest.version) {
+  errors.push(`package.json version ${pkg.version} != manifest ${manifest.version}`);
+}
+
+const extConfig = readFileSync(join(root, 'js', 'extConfig.js'), 'utf8');
+if (!extConfig.includes("CLOUD_ORIGIN_PATTERN = `${SITE_ORIGIN}/api/v1/storage/*`")
+  && !extConfig.includes("CLOUD_ORIGIN_PATTERN = 'https://5min.chat/api/v1/storage/*'")) {
+  // either template or literal
+  if (!extConfig.includes('/api/v1/storage/*')) {
+    errors.push('extConfig CLOUD_ORIGIN_PATTERN must match manifest host pattern');
+  }
+}
+if (!extConfig.includes('UNINSTALL_URL')) errors.push('extConfig missing UNINSTALL_URL');
+if (!extConfig.includes('PRIVACY_URL')) errors.push('extConfig missing PRIVACY_URL');
+
+const zh = JSON.parse(readFileSync(join(root, '_locales', 'zh_CN', 'messages.json'), 'utf8'));
+const en = JSON.parse(readFileSync(join(root, '_locales', 'en', 'messages.json'), 'utf8'));
+for (const [label, bag] of [['zh_CN', zh], ['en', en]]) {
+  const desc = bag.extDescription?.message || '';
+  if (!desc) errors.push(`${label} missing extDescription`);
+  else if ([...desc].length > 132) errors.push(`${label} extDescription exceeds 132 chars`);
 }
 
 const appJs = readFileSync(join(root, 'js', 'app.js'), 'utf8');
@@ -70,25 +105,30 @@ if (!appJs.includes('SITE_ORIGIN')) errors.push('app.js missing SITE_ORIGIN patc
 if (!appJs.includes('setAlertPrefsProvider')) errors.push('app.js missing alert prefs bridge');
 if (!appJs.includes('alertWizardCopy')) errors.push('app.js missing extension alert wizard copy');
 if (!appJs.includes('applyStoreShot')) errors.push('app.js missing store screenshot staging');
-const shotJs = readFileSync(join(root, 'js', 'extShot.js'), 'utf8');
-if (!shotJs.includes('toilet.min') && !shotJs.includes('min ??')) {
-  errors.push('extShot.js must read scene.min for toilet duration');
+if (appJs.includes("event.returnValue = ''")) {
+  errors.push('app.js beforeunload should not prompt in extension');
 }
-if (!appJs.includes('beforeunload') || appJs.includes('event.returnValue')) {
-  // Side panel must not block close with leave prompt.
-  if (appJs.includes("event.returnValue = ''")) {
-    errors.push('app.js beforeunload should not prompt in extension');
-  }
+
+const shotJs = readFileSync(join(root, 'js', 'extShot.js'), 'utf8');
+if (!shotJs.includes('min ??') && !shotJs.includes('toilet.min')) {
+  errors.push('extShot.js must read scene.min for toilet duration');
 }
 
 const cloud = readFileSync(join(root, 'js', 'cloudSync.js'), 'utf8');
 if (!cloud.includes('STORAGE_API_BASE')) errors.push('cloudSync.js must use STORAGE_API_BASE');
+if (!cloud.includes('CLOUD_ORIGIN_PATTERN')) errors.push('cloudSync.js must use CLOUD_ORIGIN_PATTERN');
+if (!cloud.includes('ensureCloudHostPermission')) errors.push('cloudSync.js missing ensureCloudHostPermission');
+if (!cloud.includes('revokeCloudHostPermission')) errors.push('cloudSync.js missing revokeCloudHostPermission');
 if (cloud.includes("const API_BASE = '/api/v1/storage'")) {
   errors.push('cloudSync.js still uses relative API_BASE');
 }
 
 const timer = readFileSync(join(root, 'js', 'timerSession.js'), 'utf8');
 if (!timer.includes('TIMER_SYNC')) errors.push('timerSession.js missing TIMER_SYNC bridge');
+
+const sw = readFileSync(join(root, 'background', 'service-worker.js'), 'utf8');
+if (!sw.includes('setUninstallURL')) errors.push('service worker should setUninstallURL');
+if (!sw.includes('openPanelOnActionClick')) errors.push('service worker must arm side panel on action click');
 
 const index = readFileSync(join(root, 'index.html'), 'utf8');
 if (!index.includes('https://5min.chat/privacy.html')) {
@@ -98,8 +138,17 @@ if (index.includes('site.webmanifest')) warn.push('index.html still references s
 if (index.includes('蜀ICP备')) {
   errors.push('index.html must not show website ICP filing inside the extension UI');
 }
-if (!manifest.optional_host_permissions?.length && manifest.host_permissions?.length) {
-  warn.push('prefer optional_host_permissions for cloud sync');
+
+const listing = readFileSync(join(root, 'store', 'listing.md'), 'utf8');
+if (!listing.includes('https://5min.chat/privacy.html')) {
+  errors.push('store/listing.md must cite privacy policy URL');
+}
+const practices = readFileSync(join(root, 'store', 'privacy-practices.md'), 'utf8');
+if (!practices.includes('optional_host_permissions') && !practices.includes('Optional host')) {
+  warn.push('privacy-practices.md should document optional host permission');
+}
+if (!practices.includes('No, I am not using remote code') && !practices.includes('not using remote code')) {
+  errors.push('privacy-practices.md must declare no remote code');
 }
 
 const walkBytes = (dir) => {
@@ -127,3 +176,4 @@ if (errors.length) {
 console.log('VERIFY OK');
 for (const w of warn) console.warn(' !', w);
 console.log(`tree size ≈ ${mb.toFixed(2)} MB (excluding store/)`);
+console.log(`version ${manifest.version}`);

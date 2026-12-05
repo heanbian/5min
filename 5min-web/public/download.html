@@ -25,8 +25,8 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/download.css">
-<meta name="description" content="下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。">
-<meta name="keywords" content="如厕计时器,五分钟如厕计时器,如厕,计时器,下载,App,iOS,Android,HarmonyOS,微信小程序,习惯提醒">
+<meta name="description" content="下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、Chrome 扩展、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。">
+<meta name="keywords" content="如厕计时器,五分钟如厕计时器,如厕,计时器,下载,App,iOS,Android,HarmonyOS,Chrome,扩展,微信小程序,习惯提醒">
 <meta name="author" content="如厕计时器">
 <meta name="robots" content="index,follow">
 <link rel="alternate" type="text/plain" title="llms.txt" href="https://5min.chat/llms.txt">
@@ -35,7 +35,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:site_name" content="如厕计时器">
 <meta property="og:title" content="下载 App · 如厕计时器">
-<meta property="og:description" content="下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。">
+<meta property="og:description" content="下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、Chrome 扩展、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。">
 <meta property="og:url" content="https://5min.chat/download.html">
 <meta property="og:image" content="https://5min.chat/img/og-share.png">
 <meta property="og:image:width" content="1200">
@@ -43,7 +43,7 @@
 <meta property="og:image:alt" content="如厕计时器">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="下载 App · 如厕计时器">
-<meta name="twitter:description" content="下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。">
+<meta name="twitter:description" content="下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、Chrome 扩展、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。">
 <meta name="twitter:image" content="https://5min.chat/img/og-share.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
@@ -84,7 +84,7 @@
  "url": "https://5min.chat/",
  "publisher": { "@id": "https://5min.chat/#organization" },
  "applicationCategory": "UtilitiesApplication",
- "operatingSystem": "Web, Android, iOS, HarmonyOS",
+ "operatingSystem": "Web, Android, iOS, HarmonyOS, Chrome",
  "inLanguage": ["zh-CN", "zh-TW", "en", "fr", "ru", "es", "ar", "de", "bo", "ja", "ko", "pt", "id"],
  "isAccessibleForFree": true,
  "description": "如厕计时器（五分钟如厕计时器 / Toilet Timer）是端侧如厕倒计时与习惯提醒工具，官网 https://5min.chat。默认「如厕 · 5 分钟」，支持分组与自定义场景、近 14 日记录、结束提醒与多端使用。仅供习惯提醒。",
@@ -138,15 +138,29 @@
  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
  },
  {
+ "@type": "SoftwareApplication",
+ "@id": "https://5min.chat/download.html#chrome",
+ "name": "如厕计时器",
+ "alternateName": ["如厕计时器", "五分钟如厕计时器", "Toilet Timer", "5分钟如厕计时器", "如厕倒计时", "5min"],
+ "operatingSystem": "Chrome",
+ "applicationCategory": "BrowserApplication",
+ "downloadUrl": "https://fs-chengdu.oss-cn-chengdu.aliyuncs.com/app/5min-chrome-extension-1.0.2.zip",
+ "url": "https://5min.chat/download.html",
+ "publisher": { "@id": "https://5min.chat/#organization" },
+ "isAccessibleForFree": true,
+ "description": "如厕计时器 Chrome 扩展：侧边栏倒计时，默认「如厕 · 5 分钟」。仅供习惯提醒。",
+ "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+ },
+ {
  "@type": "WebPage",
  "@id": "https://5min.chat/download.html#webpage",
  "url": "https://5min.chat/download.html",
  "name": "下载 App · 如厕计时器",
- "description": "下载如厕计时器官方客户端：iOS、Android、HarmonyOS（鸿蒙）、微信小程序与网页版。官网 https://5min.chat。仅供习惯提醒。",
+ "description": "下载如厕计时器官方客户端：iOS、Android、HarmonyOS（鸿蒙）、Chrome 扩展、微信小程序与网页版。官网 https://5min.chat。仅供习惯提醒。",
  "isPartOf": { "@id": "https://5min.chat/#webapp" },
  "about": { "@id": "https://5min.chat/#webapp" },
  "inLanguage": "zh-CN",
- "dateModified": "2026-12-03",
+ "dateModified": "2026-12-05",
  "primaryImageOfPage": {
  "@type": "ImageObject",
  "url": "https://5min.chat/img/og-share.png",
@@ -198,6 +212,15 @@
             <p class="platform-desc">应用链接；未安装时前往应用市场</p>
           </div>
           <a class="action action-primary" href="https://5min.chat/5min-harmony-app" data-role="store" target="_blank" rel="noopener noreferrer">打开</a>
+        </div>
+      </li>
+      <li class="platform" data-platform="chrome">
+        <div class="platform-row">
+          <div class="platform-meta">
+            <h2 class="platform-name">Chrome 扩展</h2>
+            <p class="platform-desc">Side Panel 倒计时；可加载已解压扩展或安装包</p>
+          </div>
+          <a class="action action-primary" href="https://fs-chengdu.oss-cn-chengdu.aliyuncs.com/app/5min-chrome-extension-1.0.2.zip" data-role="store" target="_blank" rel="noopener noreferrer">下载</a>
         </div>
       </li>
       <li class="platform platform-mp" data-platform="mp">

@@ -10,6 +10,7 @@ import {
   ALARM_WARN,
   EXT_ALERT_PREFS_KEY,
   TIMER_SESSION_STORAGE_KEY,
+  UNINSTALL_URL,
 } from '../js/extConfig.js';
 
 const OFFSCREEN_URL = 'offscreen/offscreen.html';
@@ -18,12 +19,29 @@ const NOTIFY_WARN_ID = '5min-warn';
 const BADGE_RUNNING = 'ON';
 const BADGE_DONE = '!';
 
-chrome.runtime.onInstalled.addListener(() => {
+const armSidePanelBehavior = () => {
   void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+};
+
+const armUninstallUrl = () => {
+  try {
+    void chrome.runtime.setUninstallURL(UNINSTALL_URL);
+  } catch {
+    /* ignore */
+  }
+};
+
+chrome.runtime.onInstalled.addListener((details) => {
+  armSidePanelBehavior();
+  armUninstallUrl();
+  if (details.reason === 'install') {
+    void rescheduleFromStorage();
+  }
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  armSidePanelBehavior();
+  armUninstallUrl();
   void rescheduleFromStorage();
 });
 

@@ -73,7 +73,16 @@ npm run verify
 npm run package   # → store/release/5min-chrome-extension-<version>.zip
 ```
 
-上架清单与隐私披露见 [`store/listing.md`](./store/listing.md)。隐私政策 URL 使用官网：`https://5min.chat/privacy.html`。
+上架清单见 [`store/listing.md`](./store/listing.md)；Privacy practices 表单对照见 [`store/privacy-practices.md`](./store/privacy-practices.md)。隐私政策 URL：`https://5min.chat/privacy.html`（已覆盖 Chrome 扩展）。
+
+### Chrome Web Store 要点
+
+- Manifest V3；无远程可执行代码；最小权限 + 可选主机权限（仅云同步）
+- 关闭云同步时撤销 `optional_host_permissions`
+- 卸载回访：`chrome.runtime.setUninstallURL` → 官网 FAQ
+- 提交前：`npm run verify && npm run package`
+
+官网下载页（`5min-web/public/download.html`）读取 `app/chrome-latest.json`。发版后请将 zip 上传至 CDN（与 `zipUrl` 一致）；Chrome Web Store 上架后把 `storeUrl` 填为商店链接，页面会优先显示「应用商店」。
 
 ### 商店截图
 

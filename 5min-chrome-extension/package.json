@@ -1,9 +1,9 @@
 {
   "name": "5min-chrome-extension",
   "author": "xuejibao",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
-  "description": "如厕计时器 · Chrome 扩展（对齐 5min-web）",
+  "description": "如厕计时器 · Chrome 扩展（对齐 5min-web · Manifest V3）",
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-from-web.mjs",

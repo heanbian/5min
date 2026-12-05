@@ -375,8 +375,8 @@
    "path": "/download.html",
    "title": "下载 App · 如厕计时器",
    "label": "下载 App",
-   "blurb": "iOS、Android、HarmonyOS（鸿蒙）、微信小程序与网页版官方获取入口",
-   "description": "下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。",
+   "blurb": "iOS、Android、HarmonyOS（鸿蒙）、Chrome 扩展、微信小程序与网页版官方获取入口",
+   "description": "下载如厕计时器（五分钟如厕计时器）官方客户端：iOS App Store、Android 安装包、HarmonyOS（鸿蒙）应用市场、Chrome 扩展、微信小程序与网页版如厕倒计时。官网 https://5min.chat。仅供习惯提醒。",
    "keywords": [
     "如厕计时器",
     "五分钟如厕计时器",
@@ -387,6 +387,8 @@
     "iOS",
     "Android",
     "HarmonyOS",
+    "Chrome",
+    "扩展",
     "微信小程序",
     "习惯提醒"
    ]
@@ -480,7 +482,7 @@
     },
     {
      "q": "支持哪些平台与语言？",
-     "a": "支持网页版（https://5min.chat，可添加至主屏幕）、Android、HarmonyOS（鸿蒙）、iOS 与微信小程序。下载入口见「下载 App」。界面语言覆盖联合国六种工作语文（简体/繁体中文、English、Français、Русский、Español、العربية），另支持 Deutsch、བོད་ཡིག、日本語、한국어、Português、Bahasa Indonesia。部分客户端另提供桌面小组件。"
+     "a": "支持网页版（https://5min.chat，可添加至主屏幕）、Android、HarmonyOS（鸿蒙）、iOS、Chrome 扩展与微信小程序。下载入口见「下载 App」。界面语言覆盖联合国六种工作语文（简体/繁体中文、English、Français、Русский、Español、العربية），另支持 Deutsch、བོད་ཡིག、日本語、한국어、Português、Bahasa Indonesia。部分客户端另提供桌面小组件。"
     },
     {
      "q": "网页版如何「添加至主屏幕」？",

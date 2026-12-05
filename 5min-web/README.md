@@ -76,6 +76,7 @@
 │   │   └── i18n/             # locales.js 运行时 + packs/*.js 语言包
 │   ├── fonts/ · img/
 │   ├── app/android-latest.json
+│   ├── app/chrome-latest.json
 │   ├── download.html
 │   ├── site.json             # 站点元数据、页面列表、faqs
 │   ├── site.webmanifest · sw.js

@@ -16,12 +16,17 @@
       url: 'https://5min.chat/5min-harmony-app',
       label: '打开',
     },
+    chrome: {
+      url: 'https://fs-chengdu.oss-cn-chengdu.aliyuncs.com/app/5min-chrome-extension-1.0.2.zip',
+      label: '下载',
+    },
   };
 
   const SUGGEST = {
     ios: '检测到 iOS 设备，建议优先前往 App Store 安装官方客户端。',
     android: '检测到 Android 设备，建议优先下载官方安装包。',
     harmony: '检测到 HarmonyOS（鸿蒙）设备，建议优先通过应用链接打开或前往应用市场安装。',
+    chrome: '检测到桌面 Chrome / Chromium，建议优先安装官方 Chrome 扩展。',
     mp: '当前处于微信内，可展开小程序码后长按识别打开。',
   };
 
@@ -31,6 +36,13 @@
     if (/HarmonyOS|OpenHarmony/i.test(ua)) return 'harmony';
     if (/Android/i.test(ua)) return 'android';
     if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    // Desktop Chromium-family (Chrome / Edge / Brave / Opera) — not mobile WebView.
+    if (
+      /Chrome|Chromium|Edg|OPR/i.test(ua)
+      && !/Mobile|Android|iPhone|iPad/i.test(ua)
+    ) {
+      return 'chrome';
+    }
     return 'web';
   };
 
@@ -75,8 +87,8 @@
     syncStoreLink(btn, cfg.url, cfg.label);
   });
 
-  /** Only https URLs on 5min.chat or the known APK CDN host. */
-  const trustedApkUrl = (raw) => {
+  /** Only https URLs on trusted hosts (site, APK CDN, Chrome Web Store). */
+  const trustedDownloadUrl = (raw) => {
     const url = String(raw || '').trim();
     if (!url.toLowerCase().startsWith('https://')) return null;
     let host = '';
@@ -89,6 +101,7 @@
       '5min.chat',
       'www.5min.chat',
       'fs-chengdu.oss-cn-chengdu.aliyuncs.com',
+      'chromewebstore.google.com',
     ]);
     return allowed.has(host) ? url : null;
   };
@@ -98,7 +111,7 @@
       const res = await fetch('app/android-latest.json', { cache: 'no-cache' });
       if (!res.ok) return;
       const data = await res.json();
-      const url = trustedApkUrl(data && data.apkUrl);
+      const url = trustedDownloadUrl(data && data.apkUrl);
       if (!url) return;
       STORES.android.url = url;
       const row = list.querySelector('[data-platform="android"]');
@@ -109,6 +122,33 @@
     }
   };
   void applyAndroidLatest();
+
+  const applyChromeLatest = async () => {
+    try {
+      const res = await fetch('app/chrome-latest.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const storeUrl = trustedDownloadUrl(data && data.storeUrl);
+      const zipUrl = trustedDownloadUrl(data && data.zipUrl);
+      const url = storeUrl || zipUrl;
+      if (!url) return;
+      const label = storeUrl ? '应用商店' : '下载';
+      STORES.chrome.url = url;
+      STORES.chrome.label = label;
+      const row = list.querySelector('[data-platform="chrome"]');
+      const btn = row && row.querySelector('[data-role="store"]');
+      syncStoreLink(btn, url, label);
+      const desc = row && row.querySelector('.platform-desc');
+      if (desc) {
+        desc.textContent = storeUrl
+          ? 'Chrome 应用商店官方上架'
+          : 'Side Panel 倒计时；下载安装包后按说明加载';
+      }
+    } catch {
+      /* keep HTML / STORES fallback */
+    }
+  };
+  void applyChromeLatest();
 
   const mpRow = list.querySelector('[data-platform="mp"]');
   const mpToggle = mpRow && mpRow.querySelector('[data-role="mp-toggle"]');

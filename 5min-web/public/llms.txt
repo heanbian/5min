@@ -35,7 +35,7 @@
 - 习惯辅助：超时画像（近 7 日）、结束后仪式、提醒方式、连续打卡、分享小结、导出记录（CSV）
 - 文档语言：公开 HTML 页面为简体中文（`zh-CN`）。应用内另有多语言界面（见下），请勿臆造各语言独立站点 URL
 - 界面语言：联合国六种工作语文（简体/繁体中文、English、Français、Русский、Español、العربية）；另含 Deutsch、བོད་ཡིག、日本語、한국어、Português、Bahasa Indonesia
-- 平台：网页版（PWA）、Android、HarmonyOS（鸿蒙）、iOS、微信小程序；部分客户端另提供桌面小组件
+- 平台：网页版（PWA）、Android、HarmonyOS（鸿蒙）、iOS、Chrome 扩展、微信小程序；部分客户端另提供桌面小组件
 - 联系邮箱：5min-chat@heanbian.com
 - 开源：https://github.com/heanbian/5min（Apache-2.0）
 - 下载入口：https://5min.chat/download.html
@@ -60,7 +60,7 @@
 
 - [如厕计时器](https://5min.chat/)：主应用。默认「如厕 · 5 分钟」；支持开始 / 暂停 / 重置、分组与自定义场景、环境音、今日与近 14 日记录、超时画像、结束后仪式、提醒方式与可选云端同步；状态由进行中（绿）变为最后 1 分钟（琥珀）再变为超时（红）。可添加至主屏幕（轻量渐进式 Web 应用（PWA））。
 - [如厕小知识](https://5min.chat/knowledge.html)：如厕习惯、时间感知、如厕小技能与如厕故事（中文）；仅供习惯提醒，非医疗内容。
-- [下载 App](https://5min.chat/download.html)：官方客户端与网页版获取入口（iOS App Store、Android APK、HarmonyOS（鸿蒙）应用市场、微信小程序、网页版）。
+- [下载 App](https://5min.chat/download.html)：官方客户端与网页版获取入口（iOS App Store、Android APK、HarmonyOS（鸿蒙）应用市场、Chrome 扩展、微信小程序、网页版）。
 - [关于](https://5min.chat/about.html)：产品定位、主要功能、适用平台与联系方式。
 - [常见问题](https://5min.chat/faq.html)：默认「如厕 · 5 分钟」、自定义场景、提醒、本机记录与可选云端同步、超时画像与结束后仪式、多端、添加至主屏幕、联系方式等；含 FAQPage 结构化数据。
 - [隐私政策](https://5min.chat/privacy.html)：本机存储、可选云端同步（中国境内）、设备权限、访问日志与联系方式。
@@ -106,7 +106,7 @@
 - Q: 我的记录保存在哪里？会上传吗？  
   A: 默认保存在本机；不要求注册。可选云端同步需用户主动开启，数据存放于中国境内。详见《隐私政策》。
 - Q: 支持哪些平台与语言？  
-  A: 网页版、Android、HarmonyOS（鸿蒙）、iOS、微信小程序；下载入口见「下载 App」。公开文档为 zh-CN；应用内支持多语言界面。
+  A: 网页版、Android、HarmonyOS（鸿蒙）、iOS、Chrome 扩展、微信小程序；下载入口见「下载 App」。公开文档为 zh-CN；应用内支持多语言界面。
 - Q: 本产品是医疗或健康管理工具吗？  
   A: 不是。仅供习惯提醒。边界说明见如厕小知识《何时应寻求专业帮助》。
 - Q: 如何反馈问题或联系我们？  
@@ -118,7 +118,7 @@
 
 ## 可选阅读
 
-- [源码仓库](https://github.com/heanbian/5min)：HTML5 + 原生 JavaScript（ES modules），无框架、无打包；含 Android / HarmonyOS（鸿蒙） / iOS / 微信小程序客户端。
+- [源码仓库](https://github.com/heanbian/5min)：HTML5 + 原生 JavaScript（ES modules），无框架、无打包；含 Android / HarmonyOS（鸿蒙） / iOS / Chrome 扩展 / 微信小程序客户端。
 - [站点地图](https://5min.chat/sitemap.xml)
 - [站点元数据](https://5min.chat/site.json)
 - [本文件](https://5min.chat/llms.txt)
