@@ -1,0 +1,26 @@
+{
+  "extName": {
+    "message": "如厕计时器"
+  },
+  "extShortName": {
+    "message": "如厕计时器"
+  },
+  "extDescription": {
+    "message": "如厕倒计时与习惯提醒。默认「如厕 · 5 分钟」，支持分组场景、近 14 日记录与结束提醒。仅供习惯提醒。"
+  },
+  "extActionTitle": {
+    "message": "打开如厕计时器"
+  },
+  "notifyFallbackTitle": {
+    "message": "计时结束，请起身活动"
+  },
+  "notifyFallbackBody": {
+    "message": "倒计时已结束。仅供习惯提醒。"
+  },
+  "warnFallbackTitle": {
+    "message": "还剩约 1 分钟"
+  },
+  "warnFallbackBody": {
+    "message": "即将结束，请留意时间。"
+  }
+}

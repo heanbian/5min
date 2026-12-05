@@ -206,4 +206,5 @@ npm run export-shared
 - Android：[`../5min-android-app`](../5min-android-app)（`applicationId`：`chat.fivemin.app`）
 - HarmonyOS：[`../5min-harmony-app`](../5min-harmony-app)（`bundleName`：`chat.5min.app`）
 - iOS：[`../5min-ios-app`](../5min-ios-app)（`PRODUCT_BUNDLE_IDENTIFIER`：`chat.5min.app`）
+- Chrome 扩展：[`../5min-chrome-extension`](../5min-chrome-extension)
 - 微信小程序：[`../5min-mp`](../5min-mp)

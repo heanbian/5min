@@ -12,10 +12,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Sync unified brand mark (timer ring + 5) across all five ends.
+"""Sync unified brand mark (timer ring + 5) across all client ends.
 
 Replaces the old 5min wordmark with the official circular mark everywhere:
-  Web / Android / iOS / HarmonyOS / WeChat mini-program.
+  Web / Chrome extension / Android / iOS / HarmonyOS / WeChat mini-program.
 
 Run from repo root:
   python3 scripts/sync_brand_assets.py
@@ -43,6 +43,7 @@ from brand_mark import (  # noqa: E402
 )
 
 WEB = ROOT / "5min-web" / "public"
+CHROME = ROOT / "5min-chrome-extension"
 ANDROID = ROOT / "5min-android-app"
 IOS = ROOT / "5min-ios-app"
 HARMONY = ROOT / "5min-harmony-app"
@@ -225,12 +226,32 @@ def sync_mp(logo: Image.Image, icon: Image.Image) -> None:
     save_png(icon512, assets / "icon.png")
 
 
+def sync_chrome(logo: Image.Image, icon: Image.Image) -> None:
+    if not CHROME.exists():
+        return
+    img = CHROME / "img"
+    icons = CHROME / "icons"
+    store = CHROME / "store" / "artwork"
+    img.mkdir(parents=True, exist_ok=True)
+    icons.mkdir(parents=True, exist_ok=True)
+    store.mkdir(parents=True, exist_ok=True)
+    write_logo_svg(img / "logo.svg")
+    save_png(resize_mark(logo, 512), img / "logo.png")
+    save_png(resize_mark(icon, 32), img / "favicon-32.png")
+    save_png(resize_mark(icon, 180), img / "apple-touch-icon.png")
+    for size in (16, 32, 48, 128):
+        save_png(resize_mark(icon, size), icons / f"icon-{size}.png")
+    save_png(resize_mark(icon, 128), store / "icon-128.png")
+    save_png(resize_mark(icon, 48), store / "icon-48.png")
+
+
 def main() -> None:
     icon = draw_mark(1024, mode="icon")
     fg = draw_mark(1080, mode="adaptive")
     logo = draw_mark(1024, mode="logo")
 
     sync_web(icon, logo)
+    sync_chrome(logo, icon)
     sync_android(icon, fg, logo)
     sync_ios(icon, fg, logo)
     sync_harmony(icon, fg, logo)
@@ -241,6 +262,7 @@ def main() -> None:
     for rel in (
         "5min-web/public/img/logo.svg",
         "5min-web/public/img/logo.png",
+        "5min-chrome-extension/icons/icon-128.png",
         "5min-android-app/app/src/main/res/drawable/logo.png",
         "5min-android-app/store/artwork/ic_launcher_1024.png",
         "5min-ios-app/FiveMin/Assets.xcassets/Logo.imageset/logo.png",

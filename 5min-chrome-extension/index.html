@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<!--
+ Copyright 2026 学记宝 / xuejibao.com
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="license" content="Apache-2.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef6f1">
+<meta name="format-detection" content="telephone=no">
+<title>如厕计时器</title>
+<meta name="description" content="如厕计时器：如厕倒计时与习惯提醒。默认「如厕 · 5 分钟」。官网 https://5min.chat。仅供习惯提醒。">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/extension.css">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+</head>
+<body>
+
+<main class="app">
+ <header class="topbar">
+ <div class="brand">
+ <img src="img/logo.svg" width="32" height="32" alt="如厕计时器">
+ <h1 id="brandTitle">如厕计时器</h1>
+ </div>
+ <nav class="top-tools" aria-label="工具">
+ <button type="button" class="icon-btn" id="recordsBtn" aria-expanded="false" aria-controls="recordsSheet" aria-label="记录">
+ <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+ <path fill="currentColor" d="M7 4h10a2 2 0 0 1 2 2v14l-7-3-7 3V6a2 2 0 0 1 2-2zm0 2v11.2l5-2.1 5 2.1V6H7z"/>
+ </svg>
+ </button>
+ <button type="button" class="icon-btn" id="analysisBtn" aria-expanded="false" aria-controls="analysisSheet" aria-label="分析">
+ <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+ <path fill="currentColor" d="M4.5 18.25h2.2V10.5H4.5v7.75zm6.4 0h2.2V5.75h-2.2v12.5zm6.4 0h2.2v-5.5h-2.2v5.5z"/>
+ </svg>
+ </button>
+ <button type="button" class="icon-btn" id="customScenesBtn" aria-expanded="false" aria-controls="customScenesSheet" aria-label="自定义场景">
+ <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+ <path fill="currentColor" d="M12 5a1 1 0 0 1 1 1v5h5a1 1 0 1 1 0 2h-5v5a1 1 0 1 1-2 0v-5H6a1 1 0 1 1 0-2h5V6a1 1 0 0 1 1-1z"/>
+ </svg>
+ </button>
+ <div class="ambient" id="ambientWrap">
+ <button type="button" class="icon-btn" id="ambientBtn" aria-expanded="false" aria-controls="ambientPanel" aria-label="环境音">
+ <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+ <path fill="currentColor" d="M4 9v6h3.2L12 19.5V4.5L7.2 9H4zm11.5 3a3.5 3.5 0 0 0-1.8-3.1v6.2A3.5 3.5 0 0 0 15.5 12zm-1.8-7.4v1.7a6 6 0 0 1 0 11.4v1.7a7.7 7.7 0 0 0 0-14.8z"/>
+ </svg>
+ </button>
+ <div class="menu-panel" id="ambientPanel" hidden role="menu" aria-label="环境音">
+ <button type="button" role="menuitem" data-ambient="off" class="active">关闭</button>
+ <button type="button" role="menuitem" data-ambient="rain">雨声</button>
+ <button type="button" role="menuitem" data-ambient="waves">海浪</button>
+ <button type="button" role="menuitem" data-ambient="clock">钟声</button>
+ </div>
+ </div>
+ <button type="button" class="icon-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsSheet" aria-label="设置">
+ <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+ <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.14.24.43.34.68.22l2.39-.96c.5.39 1.04.7 1.63.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .44-.18.49-.42l.36-2.54c.59-.24 1.13-.55 1.63-.94l2.39.96c.25.12.54.02.68-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8a3.5 3.5 0 0 1 0 7.5z"/>
+ </svg>
+ </button>
+ </nav>
+ </header>
+
+ <div class="main-panel">
+ <section class="stage" id="stageSection" aria-label="计时">
+ <div class="dial" role="timer" aria-atomic="true">
+ <svg viewBox="0 0 120 120" aria-hidden="true">
+ <circle class="track" cx="60" cy="60" r="54"></circle>
+ <circle class="progress" id="progress" cx="60" cy="60" r="54"></circle>
+ </svg>
+ <div class="time" id="timeText" aria-hidden="true"></div>
+ <span class="visually-hidden" id="timeLabel" aria-live="polite">05:00</span>
+ </div>
+ <div class="cue" id="notice" data-tone="safe">
+ <p class="status" id="status">请点击「开始」</p>
+ <div class="habit-row" id="habitRow" aria-live="polite">
+ <div class="cue-meta" id="dailyStats"></div>
+ <div class="habit-streak" id="habitStreak" hidden></div>
+ </div>
+ </div>
+ <div class="stage-banners">
+ <aside class="inline-banner nudge-banner" id="nudgeBanner" hidden>
+ <p class="inline-banner-title" id="nudgeBannerTitle"></p>
+ <p class="inline-banner-body" id="nudgeBannerBody"></p>
+ <div class="inline-banner-actions">
+ <button type="button" class="inline-banner-action" id="nudgeBannerAction"></button>
+ <button type="button" class="inline-banner-dismiss" id="nudgeBannerDismiss"></button>
+ </div>
+ </aside>
+ <aside class="inline-banner milestone-banner" id="milestoneBanner" hidden>
+ <p class="inline-banner-title" id="milestoneBannerTitle"></p>
+ <button type="button" class="inline-banner-dismiss" id="milestoneBannerDismiss"></button>
+ </aside>
+ <aside class="inline-banner" id="alertWizard" hidden>
+ <p class="inline-banner-title" id="alertWizardTitle"></p>
+ <ol class="inline-banner-steps">
+ <li id="alertWizardStep1"></li>
+ <li id="alertWizardStep2"></li>
+ <li id="alertWizardStep3"></li>
+ <li id="alertWizardStep4"></li>
+ </ol>
+ <button type="button" class="inline-banner-dismiss" id="alertWizardDismiss"></button>
+ </aside>
+ <aside class="install-hint" id="installHint" hidden role="note">
+ <p class="install-hint-copy" id="installHintText"></p>
+ <div class="install-hint-actions">
+ <button type="button" class="install-hint-dismiss" id="installHintDismiss"></button>
+ <button type="button" class="install-hint-action" id="installHintAction"></button>
+ </div>
+ </aside>
+ <aside class="persist-hint" id="persistHint" hidden role="note">
+ <p class="persist-hint-copy">
+ <svg class="persist-hint-mark" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+ <path fill="currentColor" d="M7 2h7a2 2 0 0 1 2 2v3h-1.5V4H7v16h7.5v-3H16v3a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm9.75 7.25h1.5v2.5H21v1.5h-2.75v2.5h-1.5v-2.5H14.5v-1.5h2.25v-2.5z"/>
+ </svg>
+ <span id="persistHintText"></span>
+ </p>
+ <button type="button" class="persist-hint-dismiss" id="persistHintDismiss"></button>
+ </aside>
+ </div>
+ </section>
+
+ <section class="actions" id="actionsSection" aria-label="操作">
+ <div class="controls">
+ <button class="primary" id="startBtn" type="button">开始</button>
+ <button class="ghost" id="resetBtn" type="button" disabled>重置</button>
+ </div>
+ <div class="setup">
+ <div class="scene-select" id="sceneSelect">
+ <button type="button" class="scene-trigger" id="sceneTrigger" aria-expanded="false" aria-haspopup="listbox" aria-controls="scenePopover">
+ <span class="scene-trigger-label" id="sceneTriggerLabel">选择计时场景</span>
+ <svg class="scene-caret" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" focusable="false">
+ <path fill="currentColor" d="M1.1 1.2 6 6.1l4.9-4.9 1.1 1.1L6 8.3.0 2.3z"/>
+ </svg>
+ </button>
+ <div class="scene-popover" id="scenePopover" hidden>
+ <div class="scene-filter" id="sceneFilter">
+ <label class="scene-search-label" for="sceneSearch">
+ <span class="visually-hidden" id="sceneSearchLabel">搜索场景</span>
+ <input type="search" class="scene-search" id="sceneSearch" autocomplete="off" enterkeyhint="search" />
+ </label>
+ <div class="scene-filter-chips" id="sceneFilterChips" role="toolbar"></div>
+ </div>
+ <ul class="scene-list" id="sceneList" role="listbox"></ul>
+ </div>
+ </div>
+ </div>
+ </section>
+ </div>
+
+ <footer class="site-foot">
+ <p class="footnote" id="footnote"></p>
+ <p class="ext-site-link">
+ <a href="https://5min.chat/" target="_blank" rel="noopener noreferrer">5min.chat</a>
+ </p>
+ </footer>
+</main>
+
+<div class="sheet" id="analysisSheet" hidden>
+ <button type="button" class="sheet-backdrop" id="analysisBackdrop" tabindex="-1" aria-hidden="true"></button>
+ <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="analysisTitle">
+ <header class="sheet-head">
+ <h2 class="sheet-title" id="analysisTitle">分析</h2>
+ <button type="button" class="sheet-close" id="analysisClose" aria-label="关闭"><svg class="sheet-close-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+ </header>
+ <div class="sheet-body analysis-body">
+ <section class="insight-card analysis-card" id="weekInsight" aria-labelledby="weekInsightTitle">
+ <div class="insight-title" id="weekInsightTitle"></div>
+ <div class="insight-line" id="weekInsightLine"></div>
+ </section>
+ <a class="daily-tip analysis-tip" id="dailyTip" href="https://5min.chat/knowledge.html" target="_blank" rel="noopener noreferrer">
+ <span class="daily-tip-kicker">
+ <span class="daily-tip-label" id="dailyTipLabel"></span>
+ <span class="daily-tip-more" id="dailyTipMore"></span>
+ </span>
+ <span class="daily-tip-title" id="dailyTipTitle"></span>
+ <span class="daily-tip-chevron" aria-hidden="true">›</span>
+ </a>
+ </div>
+ </div>
+</div>
+
+<div class="sheet" id="recordsSheet" hidden>
+ <button type="button" class="sheet-backdrop" id="recordsBackdrop" tabindex="-1" aria-hidden="true"></button>
+ <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="recordsTitle">
+ <header class="sheet-head">
+ <h2 class="sheet-title" id="recordsTitle">记录</h2>
+ <button type="button" class="sheet-close" id="recordsClose" aria-label="关闭"><svg class="sheet-close-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+ </header>
+ <div class="sheet-body">
+ <div class="insight-card" id="recordsWeekInsight" hidden>
+ <div class="insight-title" id="recordsWeekInsightTitle"></div>
+ <div class="insight-line" id="recordsWeekInsightLine"></div>
+ </div>
+ <div class="insight-card" id="overtimeInsight" hidden>
+ <div class="insight-title" id="overtimeInsightTitle"></div>
+ <div class="insight-line" id="overtimeInsightLine"></div>
+ <p class="insight-hint" id="overtimeInsightHint"></p>
+ </div>
+ <div class="sheet-stat-row" id="recordsPeriod"></div>
+ <div class="sheet-stat-row" id="recordsStreak"></div>
+ <div class="sheet-toolbar">
+ <label class="sheet-filter">
+ <span class="visually-hidden" id="historyFilterLabel">筛选</span>
+ <select id="historyFilter"></select>
+ </label>
+ <div class="sheet-toolbar-actions">
+ <button type="button" class="ghost sheet-btn" id="exportBtn">导出</button>
+ <button type="button" class="ghost sheet-btn" id="shareBtn">分享</button>
+ <button type="button" class="ghost sheet-btn" id="historyClearBtn">清空</button>
+ </div>
+ </div>
+ <p class="sheet-hint" id="historyEmptyHint" hidden></p>
+ <ul class="history-list" id="historyList"></ul>
+ <div class="sheet-toast" id="shareToast" hidden role="status" aria-live="polite"></div>
+ </div>
+ </div>
+</div>
+
+<div class="sheet" id="settingsSheet" hidden>
+ <button type="button" class="sheet-backdrop" id="settingsBackdrop" tabindex="-1" aria-hidden="true"></button>
+ <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+ <header class="sheet-head">
+ <h2 class="sheet-title" id="settingsTitle">设置</h2>
+ <button type="button" class="sheet-close" id="settingsClose" aria-label="关闭"><svg class="sheet-close-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+ </header>
+ <div class="sheet-body settings-body">
+ <div class="settings-group">
+ <label class="settings-row">
+ <span class="settings-label" id="settingsLangLabel"></span>
+ <select class="settings-value" id="settingsLocaleSelect"></select>
+ </label>
+ <label class="settings-row">
+ <span class="settings-label" id="alertProfileLabel"></span>
+ <select class="settings-value" id="alertProfileSelect"></select>
+ </label>
+ <p class="sheet-hint settings-row-hint" id="alertProfileHint"></p>
+ <label class="settings-row settings-toggle">
+ <span class="settings-label" id="warnMinutePrefLabel"></span>
+ <input type="checkbox" id="warnMinuteToggle">
+ </label>
+ <label class="settings-row">
+ <span class="settings-label" id="standRitualLabel"></span>
+ <select class="settings-value" id="standRitualSelect"></select>
+ </label>
+ <label class="settings-row settings-toggle">
+ <span class="settings-label" id="overtimeInsightPrefLabel"></span>
+ <input type="checkbox" id="overtimeInsightToggle">
+ </label>
+ <p class="settings-section-title" id="nudgeSectionTitle"></p>
+ <label class="settings-row settings-toggle">
+ <span class="settings-label" id="nudgeEnabledLabel"></span>
+ <input type="checkbox" id="nudgeEnabledToggle">
+ </label>
+ <label class="settings-row">
+ <span class="settings-label" id="nudgeHourLabel"></span>
+ <select class="settings-value" id="nudgeHourSelect"></select>
+ </label>
+ <label class="settings-row">
+ <span class="settings-label" id="nudgeDaysLabel"></span>
+ <select class="settings-value" id="nudgeDaysSelect"></select>
+ </label>
+ <p class="sheet-hint settings-row-hint" id="nudgeHint"></p>
+ <label class="settings-row">
+ <span class="settings-label" id="storageModeLabel"></span>
+ <select class="settings-value" id="storageModeSelect"></select>
+ </label>
+ <p class="sheet-hint settings-row-hint" id="storageModeHint"></p>
+ <p class="sheet-hint" id="storageSyncStatus" hidden></p>
+ <div class="settings-drawer" id="storageBackupBlock" hidden>
+ <button type="button" class="settings-drawer-toggle" id="storageBackupShowBtn" aria-expanded="false">
+ <span id="storageBackupShowLabel"></span>
+ <span class="settings-drawer-chevron" aria-hidden="true">›</span>
+ </button>
+ <div class="settings-drawer-body" id="storageBackupBody" hidden>
+ <p class="sheet-hint mono" id="storageBackupCode"></p>
+ <p class="sheet-hint" id="storageBackupHint"></p>
+ <button type="button" class="primary sheet-btn" id="storageBackupCopyBtn"></button>
+ <p class="sheet-hint" id="storageBackupStatus" hidden role="status" aria-live="polite"></p>
+ </div>
+ </div>
+ <div class="settings-drawer" id="storageRestoreBlock">
+ <button type="button" class="settings-drawer-toggle" id="storageRestoreToggle" aria-expanded="false">
+ <span id="storageRestoreLabel"></span>
+ <span class="settings-drawer-chevron" aria-hidden="true">›</span>
+ </button>
+ <div class="settings-drawer-body" id="storageRestoreBody" hidden>
+ <input type="text" id="storageRestoreInput" autocomplete="off" spellcheck="false">
+ <p class="sheet-hint" id="storageRestoreHint"></p>
+ <button type="button" class="primary sheet-btn" id="storageRestoreBtn"></button>
+ </div>
+ </div>
+ <button type="button" class="settings-drawer-toggle" id="localBackupExportBtn">
+ <span id="localBackupExportLabel"></span>
+ <span class="settings-drawer-chevron" aria-hidden="true">›</span>
+ </button>
+ <p class="sheet-hint settings-row-hint" id="localBackupExportHint"></p>
+ <button type="button" class="settings-drawer-toggle" id="localBackupImportBtn">
+ <span id="localBackupImportLabel"></span>
+ <span class="settings-drawer-chevron" aria-hidden="true">›</span>
+ </button>
+ <p class="sheet-hint settings-row-hint" id="localBackupImportHint"></p>
+ <input type="file" id="localBackupFile" accept="application/json,.json" hidden>
+ <p class="sheet-hint" id="localBackupStatus" hidden role="status" aria-live="polite"></p>
+ </div>
+ </div>
+ </div>
+</div>
+
+<div class="ritual-mask" id="ritualMask" hidden>
+ <div class="ritual-card" role="dialog" aria-modal="true" aria-labelledby="ritualTitle">
+ <h2 class="ritual-title" id="ritualTitle"></h2>
+ <div class="ritual-steps">
+ <button type="button" class="ritual-step" data-ritual-step="0">
+ <span class="ritual-check" aria-hidden="true"></span>
+ <span class="ritual-step-label" id="ritualStep0"></span>
+ </button>
+ <button type="button" class="ritual-step" data-ritual-step="1">
+ <span class="ritual-check" aria-hidden="true"></span>
+ <span class="ritual-step-label" id="ritualStep1"></span>
+ </button>
+ <button type="button" class="ritual-step" data-ritual-step="2">
+ <span class="ritual-check" aria-hidden="true"></span>
+ <span class="ritual-step-label" id="ritualStep2"></span>
+ </button>
+ </div>
+ <div class="ritual-actions">
+ <button type="button" class="ritual-btn ritual-btn-ghost" id="ritualSkip"></button>
+ <button type="button" class="ritual-btn ritual-btn-primary" id="ritualDone"></button>
+ </div>
+ </div>
+</div>
+
+<div class="sheet" id="customScenesSheet" hidden>
+ <button type="button" class="sheet-backdrop" id="customScenesBackdrop" tabindex="-1" aria-hidden="true"></button>
+ <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="customScenesTitle">
+ <header class="sheet-head">
+ <h2 class="sheet-title" id="customScenesTitle">自定义场景</h2>
+ <button type="button" class="sheet-close" id="customScenesClose" aria-label="关闭"><svg class="sheet-close-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+ </header>
+ <div class="sheet-body">
+ <p class="sheet-hint" id="customScenesHint"></p>
+ <ul class="custom-scene-list" id="customSceneList"></ul>
+ <form class="custom-scene-form" id="customSceneForm">
+ <input type="hidden" id="customSceneEditId" value="">
+ <label class="field">
+ <span id="customSceneNameLabel">名称</span>
+ <input type="text" id="customSceneName" maxlength="24" autocomplete="off" enterkeyhint="done">
+ </label>
+ <label class="field">
+ <span id="customSceneMinLabel">时长</span>
+ <input type="number" id="customSceneMin" min="1" max="90" step="1" value="5" inputmode="numeric">
+ </label>
+ <div class="sheet-toolbar-actions">
+ <button type="submit" class="primary sheet-btn" id="customSceneSaveBtn">保存</button>
+ <button type="button" class="ghost sheet-btn" id="customSceneCancelBtn" hidden>取消</button>
+ </div>
+ </form>
+ </div>
+ </div>
+</div>
+
+<div class="confirm-mask" id="confirmMask" hidden>
+ <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmMessage">
+ <p class="confirm-message" id="confirmMessage"></p>
+ <div class="confirm-actions">
+ <button type="button" class="confirm-btn confirm-btn-ghost" id="confirmCancel"></button>
+ <button type="button" class="confirm-btn confirm-btn-primary" id="confirmOk"></button>
+ </div>
+ </div>
+</div>
+
+<div class="privacy-gate" id="privacyGate" hidden>
+ <div class="privacy-card" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" aria-describedby="privacyMessage">
+ <h2 class="privacy-title" id="privacyTitle">隐私提示</h2>
+ <p class="privacy-message" id="privacyMessage"></p>
+ <p class="privacy-check" id="privacyCheckLine">
+ <label class="privacy-check-label">
+ <input type="checkbox" id="privacyCheck" />
+ <span id="privacyCheckLabel"></span>
+ </label>
+ <span class="privacy-doc-pair">
+ <a class="privacy-doc-link" id="privacyDocLink" href="https://5min.chat/privacy.html" target="_blank" rel="noopener noreferrer"></a><span class="privacy-doc-sep" aria-hidden="true">和</span><a class="privacy-doc-link" id="termsDocLink" href="https://5min.chat/terms.html" target="_blank" rel="noopener noreferrer"></a>
+ </span>
+ </p>
+ <div class="privacy-actions">
+ <button type="button" class="confirm-btn confirm-btn-ghost" id="privacyDisagree"></button>
+ <button type="button" class="confirm-btn confirm-btn-primary" id="privacyAgree" disabled></button>
+ </div>
+ </div>
+</div>
+
+<script src="js/boot.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

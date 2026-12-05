@@ -1,0 +1,18 @@
+{
+  "name": "5min-chrome-extension",
+  "author": "xuejibao",
+  "version": "1.0.1",
+  "private": true,
+  "description": "如厕计时器 · Chrome 扩展（对齐 5min-web）",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-from-web.mjs",
+    "verify": "node scripts/verify.mjs",
+    "package": "node scripts/package.mjs",
+    "icons": "python3 scripts/gen-icons.py",
+    "compose-shot": "python3 scripts/compose-store-shot.py"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

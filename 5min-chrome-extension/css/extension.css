@@ -1,0 +1,90 @@
+/**
+ * Copyright 2026 学记宝 / xuejibao.com
+ * Licensed under the Apache License, Version 2.0
+ *
+ * Side panel / extension chrome tweaks on top of app.css.
+ */
+
+html,
+body {
+  min-width: 320px;
+  max-width: 100%;
+  height: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  background: var(--bg, #eef6f1);
+}
+
+.app {
+  min-height: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Side panel is typically ~360–420px; keep dial readable. */
+@media (max-width: 420px) {
+  :root {
+    --page-pad-x: 12px;
+    --page-pad-y: 16px;
+  }
+}
+
+/* Extension pages already run in an installed surface. */
+.install-hint,
+.persist-hint {
+  display: none !important;
+}
+
+/* Website ICP filings belong to 5min.chat, not the extension package. */
+.beian {
+  display: none !important;
+}
+
+.ext-site-link {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-xs, 0.75rem);
+  color: var(--muted, #5f6f66);
+}
+
+.ext-site-link a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ext-site-link a:hover {
+  color: var(--brand-strong, #248556);
+  text-decoration: underline;
+}
+
+.site-foot {
+  padding-bottom: calc(12px + var(--safe-bottom, 0px));
+}
+
+.footnote {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.footnote a[target="_blank"]::after {
+  content: none;
+}
+
+/* Sheets in a narrow side panel: use more vertical room. */
+.sheet-panel {
+  max-height: min(92vh, 100%);
+}
+
+/* Store screenshot staging (?shot=…) */
+html.is-store-shot #privacyGate,
+html.is-store-shot #alertWizard,
+html.is-store-shot #nudgeBanner,
+html.is-store-shot .beian {
+  display: none !important;
+}
+
+html.is-store-shot .app {
+  min-height: 100vh;
+}

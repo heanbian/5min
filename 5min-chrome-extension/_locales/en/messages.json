@@ -1,0 +1,26 @@
+{
+  "extName": {
+    "message": "Toilet Timer (5min)"
+  },
+  "extShortName": {
+    "message": "Toilet Timer"
+  },
+  "extDescription": {
+    "message": "Habit countdown timer. Default toilet · 5 minutes, with scenes, 14-day history, and finish alerts. Habit reminder only."
+  },
+  "extActionTitle": {
+    "message": "Open Toilet Timer"
+  },
+  "notifyFallbackTitle": {
+    "message": "Time is up — stretch and move"
+  },
+  "notifyFallbackBody": {
+    "message": "Your countdown has finished. Habit reminder only."
+  },
+  "warnFallbackTitle": {
+    "message": "About 1 minute left"
+  },
+  "warnFallbackBody": {
+    "message": "Almost done — keep an eye on the time."
+  }
+}

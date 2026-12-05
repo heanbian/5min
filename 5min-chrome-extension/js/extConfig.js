@@ -1,0 +1,15 @@
+/**
+ * Copyright 2026 学记宝 / xuejibao.com
+ * Licensed under the Apache License, Version 2.0
+ *
+ * Chrome extension constants (aligned with https://5min.chat).
+ */
+
+export const SITE_ORIGIN = 'https://5min.chat';
+export const STORAGE_API_BASE = `${SITE_ORIGIN}/api/v1/storage`;
+export const PRIVACY_URL = `${SITE_ORIGIN}/privacy.html`;
+export const TERMS_URL = `${SITE_ORIGIN}/terms.html`;
+export const TIMER_SESSION_STORAGE_KEY = '5min.web.timer.v1';
+export const EXT_ALERT_PREFS_KEY = '5min.ext.alertPrefs';
+export const ALARM_FINISH = '5min.finish';
+export const ALARM_WARN = '5min.warn';
