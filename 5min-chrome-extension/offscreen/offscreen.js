@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
  * Offscreen document: play finish / warn tones when the side panel is closed.

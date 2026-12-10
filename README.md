@@ -1,9 +1,9 @@
 # 5min
 
-**如厕计时器** — 多端仓库。运营方：学记宝。官网：[https://5min.chat](https://5min.chat/)。
+**如厕计时器** — 多端仓库。运营方：MA HONG。官网：[https://5min.chat](https://5min.chat/)。
 
 - **定名**：如厕计时器
-- **运营方**：学记宝
+- **运营方**：MA HONG
 - **官网**：https://5min.chat
 
 ## 子项目

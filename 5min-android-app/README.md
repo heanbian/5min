@@ -1,6 +1,6 @@
 # 5min-android-app
 
-**如厕计时器** — Android 原生客户端。运营方：学记宝。官网：https://5min.chat。
+**如厕计时器** — Android 原生客户端。运营方：MA HONG。官网：https://5min.chat。
 
 - **applicationId / 源码包名**：`chat.fivemin.app`
  （Android 包名每一段不能以数字开头，故不能用 `chat.5min.app`；与 iOS/鸿蒙品牌 ID 对应关系见根 README）
@@ -43,7 +43,7 @@ keytool -genkeypair -v \
  -alias 5min \
  -keyalg RSA -keysize 2048 -validity 10000 \
  -storepass '你的密码' -keypass '你的密码' \
- -dname "CN=5min, OU=5min, O=XueJiBao, L=Beijing, ST=Beijing, C=CN"
+ -dname "CN=5min, OU=5min, O=MA HONG, L=Beijing, ST=Beijing, C=CN"
 ```
 
 3. **配置签名**

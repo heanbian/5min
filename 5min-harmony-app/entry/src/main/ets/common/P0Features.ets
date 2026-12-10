@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * P0: overtime insight · stand-up ritual · alert profile
  */
 

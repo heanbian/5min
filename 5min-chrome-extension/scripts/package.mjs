@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
  * Build a Chrome Web Store zip under store/release/.

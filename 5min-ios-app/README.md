@@ -1,6 +1,6 @@
 # 5min-ios-app
 
-**如厕计时器** — iOS 原生客户端。运营方：学记宝。官网：https://5min.chat。
+**如厕计时器** — iOS 原生客户端。运营方：MA HONG。官网：https://5min.chat。
 
 | 项 | 值 |
 |------|------|

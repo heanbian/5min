@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  * Host-allowlisted https web-view (e.g. faq / download);
  * privacy / terms / about use pages/legal.

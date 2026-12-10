@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
  * Device-bound cloud sync for prefs + 14-day history.

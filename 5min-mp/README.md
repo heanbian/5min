@@ -1,6 +1,6 @@
 # 如厕计时器（微信小程序）
 
-端侧倒计时工具的**原生微信小程序**子项目（WXML / WXSS / JavaScript，无 uni-app、Taro、Vue、React 等框架，无 npm 运行时依赖）。运营方：学记宝。官网：https://5min.chat。与 Web / 鸿蒙 / iOS / Android 端功能对齐。
+端侧倒计时工具的**原生微信小程序**子项目（WXML / WXSS / JavaScript，无 uni-app、Taro、Vue、React 等框架，无 npm 运行时依赖）。运营方：MA HONG。官网：https://5min.chat。与 Web / 鸿蒙 / iOS / Android 端功能对齐。
 
 默认场景为「如厕 · 5 分钟」，亦可选 3 / 10 分钟与多场景；结束后振动提醒起身。
 

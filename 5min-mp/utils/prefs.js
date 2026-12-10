@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  * App settings only; session history lives in history.js.
  * Nudge / retention fields live in retention.js and are merged in cloudSync prefs payload.

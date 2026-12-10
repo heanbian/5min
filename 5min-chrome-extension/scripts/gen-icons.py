@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright 2026 学记宝 / heanbian
+# Copyright 2026 MA HONG
 # Licensed under the Apache License, Version 2.0
 """Generate Chrome extension icons from img/logo.png.
 

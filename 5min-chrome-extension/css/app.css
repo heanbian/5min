@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 学记宝 / heanbian
+ * Copyright 2026 MA HONG
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -311,9 +311,8 @@
   html[lang="ar"] .settings-row select.settings-value{
     text-align:start;
     text-align-last:start;
-    padding:0 0 0 16px;
+    padding:0 0 0 18px;
     background-position:left center;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16'%3E%3Cpath d='M7.8 2.4L2.4 8 7.8 13.6' fill='none' stroke='%235F6F66' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
   html[lang="ar"] .settings-drawer-toggle[aria-expanded="true"] .settings-drawer-chevron{
     transform:rotate(-90deg);
@@ -1798,7 +1797,7 @@
   }
   .settings-row-hint{
     margin:0;
-    padding:2px 0 12px;
+    padding:2px 0 16px;
     font-size:var(--fs-sm);
     font-weight:var(--fw-regular);
     line-height:var(--lh-body);
@@ -1822,16 +1821,17 @@
     height:auto;
     min-height:0;
     margin:0;
-    padding:0 14px 0 0;
+    padding:0 18px 0 0;
     border:0;
     border-radius:0;
     outline:none;
     box-shadow:none;
     background-color:transparent;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16'%3E%3Cpath d='M2.2 2.4L7.6 8 2.2 13.6' fill='none' stroke='%235F6F66' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    /* Down chevron — signals dropdown (not forward navigation). data: needs CSP img-src data: in the extension. */
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.2 1.6L6 6.4l4.8-4.8' fill='none' stroke='%235F6F66' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat:no-repeat;
     background-position:right center;
-    background-size:10px 16px;
+    background-size:12px 8px;
     color:var(--muted);
     font:inherit;
     font-size:var(--fs-md);
@@ -1911,14 +1911,18 @@
   .settings-drawer-body{
     display:flex;
     flex-direction:column;
-    gap:12px;
-    padding:0 0 12px;
+    gap:14px;
+    padding:4px 0 16px;
     border-top:0;
   }
   .settings-drawer-body[hidden]{display:none}
+  .settings-drawer-body .sheet-hint{
+    margin:0;
+  }
   .settings-drawer-body .primary.sheet-btn{
     width:100%;
     justify-content:center;
+    margin-top:2px;
   }
   .settings-drawer-body input{
     --sheet-control-h:44px;
@@ -1940,7 +1944,7 @@
   }
   #storageSyncStatus,
   #storageBackupStatus{
-    margin:0;
+    margin:0 0 14px;
     padding:8px 10px;
     border-radius:var(--radius-sm);
     background:color-mix(in srgb, var(--bg) 70%, var(--surface));

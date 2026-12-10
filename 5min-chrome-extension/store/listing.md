@@ -1,6 +1,6 @@
 # Chrome Web Store 上架文案与素材
 
-运营方：学记宝 · 产品定名：**如厕计时器**  
+运营方：MA HONG · 产品定名：**如厕计时器**  
 官网：https://5min.chat  
 隐私政策：https://5min.chat/privacy.html  
 用户协议：https://5min.chat/terms.html  

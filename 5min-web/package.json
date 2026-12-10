@@ -1,6 +1,6 @@
 {
   "name": "5min-web",
-  "author": "xuejibao",
+  "author": "MA HONG",
   "version": "1.0.7",
   "description": "如厕计时器 · 5min.chat",
   "main": "server.js",
@@ -22,12 +22,12 @@
   "dependencies": {
     "dotenv": "18.0.10",
     "express": "5.3.0",
-    "helmet": "8.3.0",
+    "helmet": "9.0.0",
     "pg": "8.23.1"
   },
   "devDependencies": {
     "@vercel/ncc": "0.45.0",
-    "@yao-pkg/pkg": "6.26.1",
+    "@yao-pkg/pkg": "6.26.3",
     "eslint": "10.16.0",
     "nodemon": "3.1.14"
   },

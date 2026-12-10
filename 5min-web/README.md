@@ -1,6 +1,6 @@
 # 5min-web · 如厕计时器
 
-端侧倒计时工具的 **Web 服务**子项目（Node.js + Express + PostgreSQL，静态资源位于 `public/`）。官网：[https://5min.chat](https://5min.chat/)。源码仓库：[github.com/heanbian/5min](https://github.com/heanbian/5min)。
+端侧倒计时工具的 **Web 服务**子项目（Node.js + Express + PostgreSQL，静态资源位于 `public/`）。运营方：MA HONG。官网：[https://5min.chat](https://5min.chat/)。源码仓库：[github.com/heanbian/5min](https://github.com/heanbian/5min)。
 
 **定名**：如厕计时器。**官网**：https://5min.chat。建议单次如厕约 5 分钟内完成；使用手机易低估耗时。默认「如厕 · 5 分钟」，亦可切换分组场景或添加自定义场景；结束后以振动、提示音与系统通知提醒起身。
 
@@ -34,7 +34,7 @@
 
 | 层 | 说明 |
 |----|------|
-| 服务端 | Node.js ≥ 24 · Express 5 · Helmet · `pg`；目录布局对齐学记宝 [`tools`](https://github.com/heanbian) 类项目：`server.js` / `bizjs/` / `routes/` / `public/` |
+| 服务端 | Node.js ≥ 24 · Express 5 · Helmet · `pg`；目录布局对齐 MA HONG [`tools`](https://github.com/heanbian) 类项目：`server.js` / `bizjs/` / `routes/` / `public/` |
 | 前端 | `public/` 内 HTML5 + 原生 ES modules，无框架、无前端打包 |
 | 数据 | Web 计时默认仍存浏览器本机；App 可选云端同步（中国境内）。PostgreSQL：访客日志 + 云存储表 |
 

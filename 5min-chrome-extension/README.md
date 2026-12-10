@@ -1,6 +1,6 @@
 # 5min-chrome-extension · 如厕计时器
 
-端侧倒计时工具的 **Chrome 扩展**子项目（Manifest V3 · Side Panel · 原生 ES modules）。与 [`5min-web`](../5min-web) 功能对齐，面向 [Chrome Web Store](https://chromewebstore.google.com/) 上架。官网：[https://5min.chat](https://5min.chat/)。
+端侧倒计时工具的 **Chrome 扩展**子项目（Manifest V3 · Side Panel · 原生 ES modules）。与 [`5min-web`](../5min-web) 功能对齐，面向 [Chrome Web Store](https://chromewebstore.google.com/) 上架。运营方：MA HONG。官网：[https://5min.chat](https://5min.chat/)。
 
 **定名**：如厕计时器。默认「如厕 · 5 分钟」。仅供习惯提醒，不构成医疗或健康建议。
 
@@ -117,4 +117,4 @@ npm run compose-shot -- --panel /tmp/panel.png --out store/artwork/screenshots/0
 - 字体：`fonts/OFL.txt`（Noto Sans SC）、`fonts/OFL-PlusJakartaSans.txt`（Plus Jakarta Sans）
 - 产品用户协议 / 隐私政策（非本软件许可证）：https://5min.chat/terms.html · https://5min.chat/privacy.html
 
-运营方：学记宝。再分发请保留 `LICENSE` 与 `NOTICE`；Apache-2.0 不授予「如厕计时器」等品牌标识的商标使用权。
+运营方：MA HONG。再分发请保留 `LICENSE` 与 `NOTICE`；Apache-2.0 不授予「如厕计时器」等品牌标识的商标使用权。

@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
  * Native 如厕小知识：目录分组 + 文章正文（仅供习惯提醒，无外链）。

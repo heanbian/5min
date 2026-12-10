@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
  * HarmonyOS NEXT–style shared chrome (sheet drag handle + surface tokens).

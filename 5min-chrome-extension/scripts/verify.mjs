@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
  * Static checks for Chrome Web Store readiness (MV3 + privacy + permissions).
@@ -78,6 +78,16 @@ const csp = manifest.content_security_policy?.extension_pages || '';
 if (!csp.includes("script-src 'self'")) errors.push('CSP must lock script-src to self');
 if (/script-src[^;]*https?:/i.test(csp)) errors.push('CSP must not allow remote scripts');
 if (csp.includes('unsafe-eval')) errors.push('CSP must not allow unsafe-eval');
+if (!/img-src[^;]*\bdata:/.test(csp)) {
+  errors.push("CSP img-src must allow data: (settings select chevron SVG)");
+}
+const settingsCss = readFileSync(join(root, 'css', 'app.css'), 'utf8');
+if (!settingsCss.includes("select.settings-value") || !settingsCss.includes('background-image:url("data:image/svg+xml')) {
+  errors.push('settings select must use a visible dropdown chevron background');
+}
+if (!/M1\.2 1\.6L6 6\.4/.test(settingsCss)) {
+  errors.push('settings select chevron should point down (dropdown cue)');
+}
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 if (pkg.version !== manifest.version) {

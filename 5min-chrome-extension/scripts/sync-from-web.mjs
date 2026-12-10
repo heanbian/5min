@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
  * Refresh timer UI assets from 5min-web/public, then re-apply Chrome patches.
@@ -555,7 +555,7 @@ patch('index.html', (src) => {
 writeFileSync(
   join(root, 'js', 'boot.js'),
   `/**
- * Copyright 2026 学记宝 / xuejibao.com
+ * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
  * Extension boot marker (MV3 service worker owns alarms; no web SW).
