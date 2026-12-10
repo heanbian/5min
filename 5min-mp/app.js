@@ -14,7 +14,7 @@ App({
   globalData: {
     pendingSceneId: null,
     privacyAccepted: false,
-    appVersion: '1.0.16',
+    appVersion: '1.0.17',
     finishAlertPending: null,
     finishAlerting: false,
     /**
