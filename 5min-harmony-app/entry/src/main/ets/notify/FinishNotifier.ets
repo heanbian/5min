@@ -143,27 +143,39 @@ export async function showFinishNotification(
  * be force-enabled by the app; this guarantees a visible dialog at finish.
  * Caller must pass a UIContext-bound PromptAction (finish runs from Index).
  */
+/**
+ * Finish dialog. Prefer「再来」as primary; returns tapped button index (0 = again, 1 = ack).
+ * When [again] is empty, only shows [ack] and returns 1 on dismiss/tap.
+ */
 export async function showFinishDialog(
   title: string,
   body: string,
   ack: string,
-  prompt: PromptAction
-): Promise<void> {
+  prompt: PromptAction,
+  again: string = ''
+): Promise<number> {
   try {
-    const buttons: promptAction.Button[] = [
-      {
-        text: ack,
+    const buttons: promptAction.Button[] = [];
+    if (again && again.length > 0) {
+      buttons.push({
+        text: again,
         color: '#2F9A68'
-      }
-    ];
-    await prompt.showDialog({
+      });
+    }
+    buttons.push({
+      text: ack,
+      color: again && again.length > 0 ? '#5F6F66' : '#2F9A68'
+    });
+    const result = await prompt.showDialog({
       title: title,
       message: body,
       buttons: buttons
     });
+    return Number(result?.index ?? (again ? 1 : 0));
   } catch (e) {
     const err = e as BusinessError;
     hilog.warn(0x0000, TAG, `showDialog failed: ${err.code} ${err.message}`);
+    return again && again.length > 0 ? 1 : 0;
   }
 }
 

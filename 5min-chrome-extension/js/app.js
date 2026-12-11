@@ -93,9 +93,22 @@ import {
   interpretRestore,
   setAlertPrefsProvider,
 } from './timerSession.js';
-import { SITE_ORIGIN } from './extConfig.js';
+import { PENDING_AGAIN_KEY, SITE_ORIGIN } from './extConfig.js';
 import { alertWizardCopy } from './extCopy.js';
 import { applyStoreShot, readShotId } from './extShot.js';
+
+/** Notification「再来」sets this flag in the service worker before opening the panel. */
+const consumePendingAgain = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return false;
+    const bag = await chrome.storage.local.get(PENDING_AGAIN_KEY);
+    if (!bag[PENDING_AGAIN_KEY]) return false;
+    await chrome.storage.local.remove(PENDING_AGAIN_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+};
 import {
   requestPersistentStorage,
   shouldShowPersistHint,
@@ -2101,6 +2114,7 @@ const syncAmbientUi = () => {
   }
 };
 
+
 void (async () => {
   const shotIdEarly = readShotId();
   if (shotIdEarly) {
@@ -2115,6 +2129,8 @@ void (async () => {
   applyStaticI18n();
   const privacyOk = await ensurePrivacyAccepted();
   if (!privacyOk) return;
+
+  const wantAgain = await consumePendingAgain();
 
   // URL ?scene= / ?sec= / ?start= win over a previous same-tab session.
   refreshPersistHint();
@@ -2139,6 +2155,10 @@ void (async () => {
     }
   } else {
     applyBootPreset();
+  }
+  // Finish-notification「再来」: restart same scene after restore/finish settle.
+  if (wantAgain && !running) {
+    start();
   }
   syncAmbientUi();
   renderDailyStats();

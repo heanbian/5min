@@ -20,7 +20,7 @@ export default Object.freeze({
     "pause": "Pause",
     "resume": "Resume",
     "reset": "Reset",
-    "again": "Start again",
+    "again": "Again",
     "minutes": "{n} min",
     "footnote": "A single toilet visit is generally recommended to last about five minutes or less. Using a phone can distort one’s sense of time. This app is a habit reminder only and does not constitute medical or health advice.",
     "downloadLabel": "Download",

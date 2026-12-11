@@ -26,5 +26,8 @@
   },
   "warnFallbackBody": {
     "message": "即将结束，请留意时间。"
+  },
+  "notifyAgain": {
+    "message": "再来"
   }
 }

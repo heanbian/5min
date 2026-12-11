@@ -20,7 +20,7 @@ export default Object.freeze({
     "pause": "暫停",
     "resume": "繼續",
     "reset": "重設",
-    "again": "重新開始",
+    "again": "再來",
     "minutes": "{n} 分鐘",
     "footnote": "單次如廁建議控制在約 5 分鐘以內；使用手機時易低估耗時。本產品僅供習慣提醒，不構成醫療或健康建議。",
     "downloadLabel": "下載 App",

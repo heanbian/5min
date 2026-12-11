@@ -1251,6 +1251,7 @@ struct Index {
     const title = this.t('notifyTitle', notifyVars);
     const body = this.notifyBodyText(notifyVars);
     const ack = this.t('notifyAck');
+    const again = this.t('again');
     const alerts = await this.effectiveFinishAlerts();
     if (alerts.withNotify) {
       await showFinishNotification(title, body, alerts.withTone);
@@ -1260,19 +1261,39 @@ struct Index {
     const soundP = this.context
       ? FinishAlerter.play(this.context, this.catalog.alertDurationMs, alerts.withTone, alerts.withVibrate)
       : Promise.resolve();
-    const dialogP = alerts.withNotify ? this.ackFinishDialog(title, body, ack) : Promise.resolve();
-    await Promise.all([soundP, dialogP]);
+    const dialogP = alerts.withNotify
+      ? this.ackFinishDialog(title, body, ack, again)
+      : Promise.resolve(false);
+    const [, wantAgain] = await Promise.all([soundP, dialogP]);
     if (ambientMode !== 'off') {
       await AmbientPlayer.setMode(ambientMode);
+    }
+    if (wantAgain) {
+      await FinishAlerter.stop();
+      await this.toggleStart();
+      return;
     }
     await this.maybeShowRitual();
     await this.refreshRetentionUi();
     this.refreshUi();
   }
 
-  private async ackFinishDialog(title: string, body: string, ack: string): Promise<void> {
-    await showFinishDialog(title, body, ack, this.getUIContext().getPromptAction());
+  /** @returns true when user tapped「再来」 */
+  private async ackFinishDialog(
+    title: string,
+    body: string,
+    ack: string,
+    again: string
+  ): Promise<boolean> {
+    const index = await showFinishDialog(
+      title,
+      body,
+      ack,
+      this.getUIContext().getPromptAction(),
+      again
+    );
     await FinishAlerter.stop();
+    return index === 0;
   }
 
   sessionMinutes(): number {

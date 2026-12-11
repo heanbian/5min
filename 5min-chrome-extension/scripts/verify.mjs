@@ -164,6 +164,15 @@ if (!timer.includes('TIMER_SYNC')) errors.push('timerSession.js missing TIMER_SY
 const sw = readFileSync(join(root, 'background', 'service-worker.js'), 'utf8');
 if (!sw.includes('setUninstallURL')) errors.push('service worker should setUninstallURL');
 if (!sw.includes('openPanelOnActionClick')) errors.push('service worker must arm side panel on action click');
+if (!sw.includes('badgeMinutesText') && !sw.includes('ALARM_BADGE')) {
+  errors.push('service worker should show remaining minutes on the toolbar badge');
+}
+if (!sw.includes('PENDING_AGAIN_KEY') || !sw.includes('onButtonClicked')) {
+  errors.push('service worker should offer finish-notification Again action');
+}
+if (!appJs.includes('consumePendingAgain')) {
+  errors.push('app.js must consume PENDING_AGAIN from finish notification');
+}
 
 const index = readFileSync(join(root, 'index.html'), 'utf8');
 if (!index.includes('https://5min.chat/privacy.html')) {

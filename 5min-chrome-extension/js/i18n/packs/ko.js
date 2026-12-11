@@ -20,7 +20,7 @@ export default Object.freeze({
     "pause": "일시정지",
     "resume": "계속",
     "reset": "초기화",
-    "again": "다시 시작",
+    "again": "다시",
     "minutes": "{n}분",
     "footnote": "한 번 화장실을 이용할 때는 보통 약 5분 이내로 하는 것이 좋습니다. 휴대폰을 사용하면 시간 감각이 왜곡될 수 있습니다. 이 앱은 습관 알림용이며 의료·건강 조언이 아닙니다.",
     "downloadLabel": "앱 다운로드",

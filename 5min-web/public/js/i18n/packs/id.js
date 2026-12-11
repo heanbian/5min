@@ -20,7 +20,7 @@ export default Object.freeze({
     "pause": "Jeda",
     "resume": "Lanjut",
     "reset": "Atur ulang",
-    "again": "Mulai lagi",
+    "again": "Lagi",
     "minutes": "{n} mnt",
     "footnote": "Kunjungan toilet sekali biasanya disarankan sekitar lima menit atau kurang. Menggunakan ponsel dapat mengaburkan rasa waktu. Aplikasi ini hanya pengingat kebiasaan dan bukan saran medis atau kesehatan.",
     "downloadLabel": "Unduh aplikasi",

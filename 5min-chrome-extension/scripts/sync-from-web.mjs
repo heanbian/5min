@@ -264,16 +264,70 @@ patch('js/app.js', (src) => {
   interpretRestore,
   setAlertPrefsProvider,
 } from './timerSession.js';
-import { SITE_ORIGIN } from './extConfig.js';
+import { PENDING_AGAIN_KEY, SITE_ORIGIN } from './extConfig.js';
 import { alertWizardCopy } from './extCopy.js';
 import { applyStoreShot, readShotId } from './extShot.js';`,
     );
-  } else if (!out.includes("from './extCopy.js'")) {
+  } else if (!out.includes('PENDING_AGAIN_KEY')) {
     out = out.replace(
       "import { SITE_ORIGIN } from './extConfig.js';",
-      `import { SITE_ORIGIN } from './extConfig.js';
+      "import { PENDING_AGAIN_KEY, SITE_ORIGIN } from './extConfig.js';",
+    );
+  }
+  if (!out.includes("from './extCopy.js'")) {
+    out = out.replace(
+      "import { PENDING_AGAIN_KEY, SITE_ORIGIN } from './extConfig.js';",
+      `import { PENDING_AGAIN_KEY, SITE_ORIGIN } from './extConfig.js';
 import { alertWizardCopy } from './extCopy.js';
 import { applyStoreShot, readShotId } from './extShot.js';`,
+    );
+  }
+  if (!out.includes('consumePendingAgain')) {
+    out = out.replace(
+      "import { applyStoreShot, readShotId } from './extShot.js';\n",
+      `import { applyStoreShot, readShotId } from './extShot.js';
+
+/** Notification「再来」sets this flag in the service worker before opening the panel. */
+const consumePendingAgain = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return false;
+    const bag = await chrome.storage.local.get(PENDING_AGAIN_KEY);
+    if (!bag[PENDING_AGAIN_KEY]) return false;
+    await chrome.storage.local.remove(PENDING_AGAIN_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+`,
+    );
+  }
+  if (!out.includes('wantAgain && !running')) {
+    out = out.replace(
+      `  const privacyOk = await ensurePrivacyAccepted();
+  if (!privacyOk) return;
+
+  // URL ?scene= / ?sec= / ?start= win over a previous same-tab session.`,
+      `  const privacyOk = await ensurePrivacyAccepted();
+  if (!privacyOk) return;
+
+  const wantAgain = await consumePendingAgain();
+
+  // URL ?scene= / ?sec= / ?start= win over a previous same-tab session.`,
+    );
+    out = out.replace(
+      `  } else {
+    applyBootPreset();
+  }
+  syncAmbientUi();`,
+      `  } else {
+    applyBootPreset();
+  }
+  if (wantAgain && !running) {
+    start();
+  }
+  syncAmbientUi();`,
     );
   }
   if (!out.includes('setAlertPrefsProvider(() =>')) {

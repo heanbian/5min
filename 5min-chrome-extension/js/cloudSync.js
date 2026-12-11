@@ -385,7 +385,6 @@ export const disableCloud = () => {
   cloudDownUntil = 0;
   httpFailStreak = 0;
   clearRateLimit();
-  void revokeCloudHostPermission();
 };
 
 /**

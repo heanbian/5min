@@ -13,5 +13,8 @@ export const CLOUD_ORIGIN_PATTERN = `${SITE_ORIGIN}/api/v1/storage/*`;
 export const UNINSTALL_URL = `${SITE_ORIGIN}/faq.html`;
 export const TIMER_SESSION_STORAGE_KEY = '5min.web.timer.v1';
 export const EXT_ALERT_PREFS_KEY = '5min.ext.alertPrefs';
+export const PENDING_AGAIN_KEY = '5min.ext.pendingAgain';
 export const ALARM_FINISH = '5min.finish';
 export const ALARM_WARN = '5min.warn';
+/** Refresh toolbar badge remaining minutes while a session is running. */
+export const ALARM_BADGE = '5min.badge';

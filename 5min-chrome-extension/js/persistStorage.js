@@ -145,7 +145,6 @@ export const hasDeferredInstallPrompt = () => !!deferredInstallPrompt;
  * Show install coaching when a deferred prompt exists and not standalone.
  */
 export const shouldShowInstallHint = () => {
-  // Chrome extension ships as an installed side panel — never coach PWA install.
   try {
     if (typeof chrome !== 'undefined' && chrome.runtime?.id) return false;
   } catch {

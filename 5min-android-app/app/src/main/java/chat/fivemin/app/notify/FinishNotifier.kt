@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import chat.fivemin.app.FiveMinApp
 import chat.fivemin.app.MainActivity
 import chat.fivemin.app.R
+import chat.fivemin.app.ShortcutActivity
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -43,6 +44,16 @@ object FinishNotifier {
         val vars = mapOf("n" to minutes.toString(), "scene" to scene)
         val title = cat.t(locale, "notifyTitle", vars)
         val body = cat.notifyBodyText(locale, sceneId, vars)
+        val againLabel = cat.t(locale, "again")
+        val againScene = sceneId?.takeIf { it.isNotBlank() } ?: "toilet"
+        val again = PendingIntent.getActivity(
+            appCtx,
+            2003,
+            Intent(appCtx, ShortcutActivity::class.java).apply {
+                putExtra(ShortcutActivity.EXTRA_SCENE_ID, againScene)
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
         val pattern = cat.vibratePatternMs.map { it.toLong() }.toLongArray()
         val channel = if (withSound) FiveMinApp.CHANNEL_FINISH else FiveMinApp.CHANNEL_FINISH_SILENT
         val builder = NotificationCompat.Builder(appCtx, channel)
@@ -51,12 +62,13 @@ object FinishNotifier {
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setOnlyAlertOnce(false)
             .setContentIntent(launch)
+            .addAction(R.drawable.ic_stat_timer, againLabel, again)
         if (withVibrate) {
             builder.setVibrate(pattern)
         }

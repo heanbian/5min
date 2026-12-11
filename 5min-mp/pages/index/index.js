@@ -624,7 +624,13 @@ Page({
       if (title) brandTitle = title;
     }
     try {
-      wx.setNavigationBarTitle({ title: brandTitle || t('brandTitle') });
+      // Batch 1: show remaining clock in the nav bar while active (WeChat has no OS timer surface).
+      let navTitle = brandTitle || t('brandTitle');
+      if (running || (remain < this.totalMs && remain > 0) || this.inOvertime || finished) {
+        navTitle = `${timeText} · ${navTitle}`;
+        if (navTitle.length > 18) navTitle = timeText;
+      }
+      wx.setNavigationBarTitle({ title: navTitle });
     } catch (e) {
       /* ignore */
     }

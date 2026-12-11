@@ -66,9 +66,21 @@ struct TimerLiveActivity: Widget {
             }
             Spacer()
             if context.state.todayCount != nil {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(brand)
+                VStack(alignment: .trailing, spacing: 6) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.title2)
+                        .foregroundStyle(brand)
+                    // Batch 1: one-tap again from the ended Live Activity summary.
+                    Link(destination: WidgetShared.startURL(scene: context.attributes.sceneId)) {
+                        Text(WidgetCopy.again)
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(brand.opacity(0.15))
+                            .foregroundStyle(brand)
+                            .clipShape(Capsule())
+                    }
+                }
             } else if context.state.running {
                 Text(timerInterval: Date.now...max(Date.now, context.state.endAt), countsDown: true)
                     .font(.title2.monospacedDigit().weight(.semibold))

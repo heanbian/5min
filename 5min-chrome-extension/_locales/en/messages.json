@@ -26,5 +26,8 @@
   },
   "warnFallbackBody": {
     "message": "Almost done — keep an eye on the time."
+  },
+  "notifyAgain": {
+    "message": "Again"
   }
 }

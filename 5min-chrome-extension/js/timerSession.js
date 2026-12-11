@@ -28,6 +28,7 @@ const notifyExtensionWorker = (type, session) => {
   }
 };
 
+
 const readJson = (store) => {
   if (!store || typeof store.getItem !== 'function') return null;
   try {

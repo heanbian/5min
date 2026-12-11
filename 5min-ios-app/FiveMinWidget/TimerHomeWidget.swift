@@ -58,6 +58,7 @@ enum WidgetCopy {
     }
     static var running: String { t("widgetRunning", fallback: "Countdown") }
     static var paused: String { t("widgetPaused", fallback: "Paused") }
+    static var again: String { t("again", fallback: "Again") }
 
     private static func t(_ key: String, fallback: String) -> String {
         pack[key] ?? fallback
