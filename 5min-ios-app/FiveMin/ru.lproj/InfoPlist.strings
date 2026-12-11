@@ -1,0 +1,4 @@
+/* Generated for App Store global localization */
+"CFBundleDisplayName" = "Таймер туалета";
+"CFBundleName" = "Таймер туалета";
+"NSUserNotificationsUsageDescription" = "Отправляет локальное уведомление по окончании таймера, чтобы напомнить встать и размяться. Только напоминания о привычках.";

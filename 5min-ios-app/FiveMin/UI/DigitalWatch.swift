@@ -9,8 +9,8 @@ struct DigitalWatchTime: View {
 
     private static let watchW: CGFloat = 144
     private static let watchH: CGFloat = 48
-    /// 熄灭段底盘：浅鼠尾草灰绿，不随亮段染色
-    private static let chassis = Color(red: 0xE4 / 255, green: 0xEC / 255, blue: 0xE8 / 255)
+    /// 熄灭段底盘：浅鼠尾草灰绿，不随亮段染色（随外观自适应）
+    private static let chassis = FiveMinColor.ring.opacity(0.55)
 
     var body: some View {
         TimelineView(.animation(minimumInterval: blinking ? 0.5 : 60, paused: !blinking)) { context in

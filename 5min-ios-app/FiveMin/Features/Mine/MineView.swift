@@ -21,7 +21,7 @@ struct MineView: View {
         var id: String { rawValue }
     }
 
-    private enum SceneEditor: Identifiable {
+    private enum SceneEditor: Identifiable, Hashable {
         case add
         case edit(CustomScene)
 
@@ -148,11 +148,8 @@ struct MineView: View {
                                     UIPasteboard.general.string = model.recoveryCode()
                                 } label: {
                                     Text(model.t("storageBackupCopy"))
-                                        .frame(maxWidth: .infinity)
                                 }
-                                .buttonStyle(.borderedProminent)
-                                .controlSize(.large)
-                                .tint(FiveMinColor.brand)
+                                .buttonStyle(PrimaryButtonStyle())
                             }
                             .padding(.vertical, 4)
                         } label: {
@@ -183,11 +180,8 @@ struct MineView: View {
                                 }
                             } label: {
                                 Text(model.t("storageRestoreAction"))
-                                    .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.borderedProminent)
-                            .controlSize(.large)
-                            .tint(FiveMinColor.brand)
+                            .buttonStyle(PrimaryButtonStyle())
                         }
                         .padding(.vertical, 4)
                     } label: {
@@ -286,7 +280,7 @@ struct MineView: View {
         }
         .sheet(item: $sheet, onDismiss: { sceneEditor = nil }) { kind in
             sheetContent(kind)
-                .presentationDetents(kind == .customScenes ? [.medium, .large] : [.medium])
+                .presentationDetents(detents(for: kind))
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(FiveMinDimens.radiusSheet)
         }
@@ -402,7 +396,7 @@ struct MineView: View {
                     .lineLimit(1)
                     .multilineTextAlignment(.trailing)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(FiveMinFont.ui(13, weight: .semibold))
                     .foregroundStyle(FiveMinColor.muted.opacity(0.55))
             }
             .contentShape(Rectangle())
@@ -418,7 +412,7 @@ struct MineView: View {
                     .foregroundStyle(FiveMinColor.ink)
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(FiveMinFont.ui(13, weight: .semibold))
                     .foregroundStyle(FiveMinColor.muted.opacity(0.55))
             }
             .contentShape(Rectangle())
@@ -426,134 +420,122 @@ struct MineView: View {
         .buttonStyle(.plain)
     }
 
+    private func detents(for kind: MineSheet) -> Set<PresentationDetent> {
+        // Long lists (hours / locales / scenes) need `.large`; keep medium as the default peek.
+        _ = kind
+        return [.medium, .large]
+    }
+
+    private func optionRow(title: String, selected: Bool) -> some View {
+        HStack {
+            Text(title)
+                .font(FiveMinFont.ui(15))
+                .foregroundStyle(FiveMinColor.ink)
+            Spacer()
+            if selected {
+                Image(systemName: "checkmark")
+                    .font(FiveMinFont.ui(15, weight: .semibold))
+                    .foregroundStyle(FiveMinColor.brandStrong)
+            }
+        }
+    }
+
+    private func themedPickerList<Content: View>(
+        title: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        List { content() }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(FiveMinColor.bg2)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(model.t("cancelLabel")) { sheet = nil }
+                }
+            }
+    }
+
     @ViewBuilder
     private func sheetContent(_ kind: MineSheet) -> some View {
         NavigationStack {
             switch kind {
             case .lang:
-                List {
+                themedPickerList(title: model.t("langLabel")) {
                     ForEach(AppLocales.filter(model.catalog.localeCodes), id: \.self) { code in
                         Button {
                             model.setLocale(code)
                             sheet = nil
                         } label: {
-                            HStack {
-                                Text(model.catalog.t(code, "nativeName"))
-                                Spacer()
-                                if code == model.locale {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(FiveMinColor.brandStrong)
-                                }
-                            }
+                            optionRow(
+                                title: model.catalog.t(code, "nativeName"),
+                                selected: code == model.locale
+                            )
                         }
-                    }
-                }
-                .navigationTitle(model.t("langLabel"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(model.t("cancelLabel")) { sheet = nil }
+                        .buttonStyle(.plain)
                     }
                 }
             case .sound:
-                List {
+                themedPickerList(title: model.t("ambientLabel")) {
                     ForEach(soundIds, id: \.self) { id in
                         Button {
                             model.setAmbient(id)
                             sheet = nil
                         } label: {
-                            HStack {
-                                Text(ambientLabel(id))
-                                Spacer()
-                                if id == model.ambient {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(FiveMinColor.brandStrong)
-                                }
-                            }
+                            optionRow(title: ambientLabel(id), selected: id == model.ambient)
                         }
-                    }
-                }
-                .navigationTitle(model.t("ambientLabel"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(model.t("cancelLabel")) { sheet = nil }
+                        .buttonStyle(.plain)
                     }
                 }
             case .storage:
-                List {
+                themedPickerList(title: model.t("storageModeLabel")) {
                     Button {
                         model.setStorageMode(PrefsStore.modeLocal)
                         sheet = nil
                     } label: {
-                        HStack {
-                            Text(model.t("storageModeLocal"))
-                            Spacer()
-                            if model.storageMode == PrefsStore.modeLocal {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(FiveMinColor.brandStrong)
-                            }
-                        }
+                        optionRow(
+                            title: model.t("storageModeLocal"),
+                            selected: model.storageMode == PrefsStore.modeLocal
+                        )
                     }
+                    .buttonStyle(.plain)
                     Button {
                         sheet = nil
                         showCloudConfirm = true
                     } label: {
-                        HStack {
-                            Text(model.t("storageModeCloud"))
-                            Spacer()
-                            if model.storageMode == PrefsStore.modeCloud {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(FiveMinColor.brandStrong)
-                            }
-                        }
+                        optionRow(
+                            title: model.t("storageModeCloud"),
+                            selected: model.storageMode == PrefsStore.modeCloud
+                        )
                     }
-                }
-                .navigationTitle(model.t("storageModeLabel"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(model.t("cancelLabel")) { sheet = nil }
-                    }
+                    .buttonStyle(.plain)
                 }
             case .standRitual:
-                List {
+                themedPickerList(title: model.t("standRitualLabel")) {
                     Button {
                         model.setStandRitual(P0Features.ritualOff)
                         sheet = nil
                     } label: {
-                        HStack {
-                            Text(model.t("standRitualOff"))
-                            Spacer()
-                            if model.standRitual == P0Features.ritualOff {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(FiveMinColor.brandStrong)
-                            }
-                        }
+                        optionRow(
+                            title: model.t("standRitualOff"),
+                            selected: model.standRitual == P0Features.ritualOff
+                        )
                     }
+                    .buttonStyle(.plain)
                     Button {
                         model.setStandRitual(P0Features.ritualBasic)
                         sheet = nil
                     } label: {
-                        HStack {
-                            Text(model.t("standRitualBasic"))
-                            Spacer()
-                            if model.standRitual == P0Features.ritualBasic {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(FiveMinColor.brandStrong)
-                            }
-                        }
+                        optionRow(
+                            title: model.t("standRitualBasic"),
+                            selected: model.standRitual == P0Features.ritualBasic
+                        )
                     }
-                }
-                .navigationTitle(model.t("standRitualLabel"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(model.t("cancelLabel")) { sheet = nil }
-                    }
+                    .buttonStyle(.plain)
                 }
             case .alertProfile:
-                List {
+                themedPickerList(title: model.t("alertProfileLabel")) {
                     ForEach(
                         [
                             (P0Features.profileNormal, "alertProfileNormal"),
@@ -566,53 +548,28 @@ struct MineView: View {
                             model.setAlertProfile(id)
                             sheet = nil
                         } label: {
-                            HStack {
-                                Text(model.t(key))
-                                Spacer()
-                                if model.alertProfile == id {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(FiveMinColor.brandStrong)
-                                }
-                            }
+                            optionRow(title: model.t(key), selected: model.alertProfile == id)
                         }
-                    }
-                }
-                .navigationTitle(model.t("alertProfileLabel"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(model.t("cancelLabel")) { sheet = nil }
+                        .buttonStyle(.plain)
                     }
                 }
             case .nudgeHour:
-                List {
+                themedPickerList(title: model.t("nudgeHourLabel")) {
                     ForEach(0..<24, id: \.self) { hour in
                         Button {
                             model.setNudgeHour(hour)
                             sheet = nil
                         } label: {
-                            HStack {
-                                Text(String(format: "%02d:00", hour))
-                                    .font(FiveMinFont.ui(15))
-                                    .foregroundStyle(FiveMinColor.ink)
-                                Spacer()
-                                if hour == model.nudgeHour {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(FiveMinColor.brandStrong)
-                                }
-                            }
+                            optionRow(
+                                title: String(format: "%02d:00", hour),
+                                selected: hour == model.nudgeHour
+                            )
                         }
-                    }
-                }
-                .navigationTitle(model.t("nudgeHourLabel"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(model.t("cancelLabel")) { sheet = nil }
+                        .buttonStyle(.plain)
                     }
                 }
             case .nudgeDays:
-                List {
+                themedPickerList(title: model.t("nudgeDaysLabel")) {
                     ForEach(
                         [
                             (RetentionFeatures.nudgeDaysEveryday, "nudgeDaysEveryday"),
@@ -625,22 +582,9 @@ struct MineView: View {
                             model.setNudgeDays(id)
                             sheet = nil
                         } label: {
-                            HStack {
-                                Text(model.t(key))
-                                Spacer()
-                                if model.nudgeDays == id {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(FiveMinColor.brandStrong)
-                                }
-                            }
+                            optionRow(title: model.t(key), selected: model.nudgeDays == id)
                         }
-                    }
-                }
-                .navigationTitle(model.t("nudgeDaysLabel"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(model.t("cancelLabel")) { sheet = nil }
+                        .buttonStyle(.plain)
                     }
                 }
             case .customScenes:
@@ -658,6 +602,8 @@ struct MineView: View {
                     }
                 }
                 .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+                .background(FiveMinColor.bg2)
                 .navigationTitle(model.t("feedbackLabel"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -682,8 +628,7 @@ struct MineView: View {
                     Text(model.t("customScenesEmptyHint"))
                 } actions: {
                     Button(model.t("customSceneAdd")) { openSceneEditor(.add) }
-                        .buttonStyle(.borderedProminent)
-                        .tint(FiveMinColor.brand)
+                        .buttonStyle(PrimaryButtonStyle())
                 }
             } else {
                 List {
@@ -711,10 +656,8 @@ struct MineView: View {
                                 model.selectedTab = 1
                             } label: {
                                 Text(model.t("customSceneUse"))
-                                    .font(FiveMinFont.ui(13, weight: .semibold))
                             }
-                            .buttonStyle(.bordered)
-                            .tint(FiveMinColor.brand)
+                            .buttonStyle(CompactBrandButtonStyle())
                         }
                         .padding(.vertical, 2)
                     }
@@ -726,8 +669,11 @@ struct MineView: View {
                     }
                 }
                 .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+                .background(FiveMinColor.bg2)
             }
         }
+        .background(FiveMinColor.bg2)
         .navigationTitle(model.t("customScenesLabel"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -744,83 +690,95 @@ struct MineView: View {
                 .accessibilityLabel(model.t("customSceneAdd"))
             }
         }
-        .sheet(item: $sceneEditor) { editor in
-            sceneEditorSheet(editor)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-                .presentationCornerRadius(FiveMinDimens.radiusSheet)
+        .navigationDestination(item: $sceneEditor) { editor in
+            sceneEditorForm(editor)
         }
     }
 
-    private func sceneEditorSheet(_ editor: SceneEditor) -> some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField(model.t("customSceneNamePlaceholder"), text: $editorName)
-                        .textInputAutocapitalization(.never)
-                        .disableAutocorrection(true)
-                } header: {
-                    Text(model.t("customSceneNameLabel"))
-                        .textCase(nil)
-                }
-
-                Section {
-                    HStack(spacing: FiveMinDimens.controlGap) {
-                        Button {
-                            nudgeEditor(-1)
-                        } label: {
-                            Image(systemName: "minus")
-                                .frame(width: 36, height: 36)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(FiveMinColor.brand)
-                        .accessibilityLabel("-")
-
-                        TextField("", text: $editorMinutes)
-                            .keyboardType(.numberPad)
-                            .multilineTextAlignment(.center)
-                            .font(FiveMinFont.ui(24, weight: .medium))
-                            .frame(maxWidth: .infinity)
-
-                        Button {
-                            nudgeEditor(1)
-                        } label: {
-                            Image(systemName: "plus")
-                                .frame(width: 36, height: 36)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(FiveMinColor.brand)
-                        .accessibilityLabel("+")
-                    }
-
-                    HStack(spacing: 8) {
-                        ForEach(quickMins, id: \.self) { m in
-                            let selected = (Int(editorMinutes) ?? -1) == m
-                            Button("\(m)") {
-                                editorMinutes = "\(m)"
-                            }
-                            .font(FiveMinFont.ui(14, weight: .semibold))
-                            .frame(maxWidth: .infinity)
-                            .buttonStyle(.bordered)
-                            .tint(selected ? FiveMinColor.brand : FiveMinColor.muted)
-                        }
-                    }
-                } header: {
-                    Text(model.t("customMinutesLabel"))
-                        .textCase(nil)
-                }
+    /// Pushed on the custom-scenes NavigationStack (no nested sheet).
+    private func sceneEditorForm(_ editor: SceneEditor) -> some View {
+        Form {
+            Section {
+                TextField(model.t("customSceneNamePlaceholder"), text: $editorName)
+                    .textInputAutocapitalization(.never)
+                    .disableAutocorrection(true)
+                    .font(FiveMinFont.ui(15))
+                    .foregroundStyle(FiveMinColor.ink)
+            } header: {
+                Text(model.t("customSceneNameLabel"))
+                    .textCase(nil)
             }
-            .navigationTitle(editorTitle(editor))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(model.t("cancelLabel")) { sceneEditor = nil }
+
+            Section {
+                HStack(spacing: FiveMinDimens.controlGap) {
+                    Button {
+                        nudgeEditor(-1)
+                    } label: {
+                        Image(systemName: "minus")
+                            .frame(width: 36, height: 36)
+                    }
+                    .buttonStyle(CompactBrandButtonStyle())
+                    .accessibilityLabel("\(model.t("customMinutesLabel")) − 1 \(model.t("customUnit"))")
+
+                    TextField("", text: $editorMinutes)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.center)
+                        .font(FiveMinFont.ui(24, weight: .medium))
+                        .foregroundStyle(FiveMinColor.ink)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityLabel(model.t("customMinutesLabel"))
+
+                    Button {
+                        nudgeEditor(1)
+                    } label: {
+                        Image(systemName: "plus")
+                            .frame(width: 36, height: 36)
+                    }
+                    .buttonStyle(CompactBrandButtonStyle())
+                    .accessibilityLabel("\(model.t("customMinutesLabel")) + 1 \(model.t("customUnit"))")
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(model.t("confirmLabel")) { saveSceneEditor(editor) }
-                        .fontWeight(.semibold)
-                        .foregroundStyle(FiveMinColor.brandStrong)
-                        .disabled(CustomScene.normalizedName(editorName).isEmpty)
+
+                HStack(spacing: 8) {
+                    ForEach(quickMins, id: \.self) { m in
+                        let selected = (Int(editorMinutes) ?? -1) == m
+                        Button("\(m)") {
+                            editorMinutes = "\(m)"
+                        }
+                        .font(FiveMinFont.ui(14, weight: .semibold))
+                        .frame(maxWidth: .infinity)
+                        .buttonStyle(ChipToggleButtonStyle(selected: selected))
+                        .accessibilityLabel("\(m) \(model.t("customUnit"))")
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                    }
+                }
+            } header: {
+                Text(model.t("customMinutesLabel"))
+                    .textCase(nil)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(FiveMinColor.bg2)
+        .navigationTitle(editorTitle(editor))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(model.t("cancelLabel")) { sceneEditor = nil }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button(model.t("confirmLabel")) { saveSceneEditor(editor) }
+                    .fontWeight(.semibold)
+                    .foregroundStyle(FiveMinColor.brandStrong)
+                    .disabled(CustomScene.normalizedName(editorName).isEmpty)
+            }
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button(model.t("confirmLabel")) {
+                    UIApplication.shared.sendAction(
+                        #selector(UIResponder.resignFirstResponder),
+                        to: nil,
+                        from: nil,
+                        for: nil
+                    )
                 }
             }
         }

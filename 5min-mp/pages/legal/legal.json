@@ -1,5 +1,4 @@
 {
   "navigationBarTitleText": "如厕计时器",
-  "navigationStyle": "default",
-  "usingComponents": {}
+  "navigationStyle": "default"
 }

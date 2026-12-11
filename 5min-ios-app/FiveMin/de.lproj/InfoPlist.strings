@@ -1,0 +1,4 @@
+/* Generated for App Store global localization */
+"CFBundleDisplayName" = "Toiletten-Timer";
+"CFBundleName" = "Toiletten-Timer";
+"NSUserNotificationsUsageDescription" = "Sendet eine lokale Benachrichtigung am Ende des Countdowns, damit Sie aufstehen und sich bewegen. Nur für Gewohnheitserinnerungen.";

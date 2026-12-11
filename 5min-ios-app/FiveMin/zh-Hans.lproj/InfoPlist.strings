@@ -1,0 +1,4 @@
+/* Generated for App Store global localization */
+"CFBundleDisplayName" = "如厕计时器";
+"CFBundleName" = "如厕计时器";
+"NSUserNotificationsUsageDescription" = "用于倒计时结束后发送本机通知，提醒起身活动。仅供习惯提醒。";

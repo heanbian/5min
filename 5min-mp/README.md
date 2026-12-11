@@ -19,9 +19,26 @@
 | 隐私同意 | 首次启动门禁；隐私政策 / 用户协议为小程序内原生页（不依赖业务域名） |
 | 计时控制 | 开始、暂停、重置；绝对时间戳结算 |
 | 到期提醒 | 振动 + Toast；计时中尝试保持屏幕常亮 |
+| 每日回访 | 「我的」可开每日提醒；订阅消息需配置模板（见下） |
 | 备案 | 「我的 › 备案」弹窗展示备案号 |
 
 版本号：`1.0.17`（见 `app.js` → `globalData.appVersion`）。
+
+### 订阅消息（开启打卡提醒）
+
+公共模板：**每日习惯记录提醒**（备忘录）
+
+| 顺序 | 关键词 | 下发字段（默认） |
+|------|--------|------------------|
+| 1 | 习惯名称 | `thing1` |
+| 2 | 提醒时间 | `time2` |
+| 3 | 温馨提示 | `thing3` |
+
+1. 公众平台提交选用后，在「我的模板」复制模板 ID  
+2. 填入 `utils/subscribeNudge.js` 的 `TMPL_ID`（并核对字段名是否与上表一致）  
+3. 重新编译 → 「我的 › 开启打卡提醒」授权  
+
+下发 payload 可用 `buildSubscribeData({ habitName, remindAt, tip })`。
 
 ## 技术栈
 
@@ -34,6 +51,8 @@
 1. 安装并打开 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
 2. 选择「导入项目」，目录指向本仓库的 `5min-mp/`
 3. AppID 使用 `project.config.json` 中已配置的正式 AppID
+
+**勿**在 `app.json` 开启 `lazyCodeLoading`：在开发者工具 2.02 + 基础库 3.18 下会报 `Component is not found in path "wx://not-found"`，页面无法注册。本项目无自定义组件，代码质量里「启用组件按需注入」未通过可忽略（一般不阻断上传审核）。
 
 隐私政策、用户协议与关于在 `pages/legal/` 内嵌展示（与官网文案对齐），无需配置业务域名即可阅读与通过审核。其他外链仍走 `<web-view>`，正式环境若打开需在小程序后台配置业务域名 `5min.chat`。
 

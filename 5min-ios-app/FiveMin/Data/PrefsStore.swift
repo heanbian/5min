@@ -1,6 +1,6 @@
 import Foundation
 
-struct CustomScene: Codable, Identifiable, Equatable {
+struct CustomScene: Codable, Identifiable, Equatable, Hashable {
     let id: String
     var name: String
     var min: Int
@@ -41,6 +41,11 @@ final class PrefsStore {
     private let storageModeKey = "5min.storage_mode"
     private let deviceIdKey = "5min.device_id"
     private let deviceSecretKey = "5min.device_secret"
+    private let sessionRunningKey = "5min.session.running"
+    private let sessionEndAtKey = "5min.session.endAt"
+    private let sessionTotalMsKey = "5min.session.totalMs"
+    private let sessionRemainMsKey = "5min.session.remainMs"
+    private let sessionSceneKey = "5min.session.sceneId"
 
     static let modeLocal = "local"
     static let modeCloud = "cloud"
@@ -234,5 +239,64 @@ final class PrefsStore {
             return defaults.bool(forKey: finishNotifyKey)
         }
         set { defaults.set(newValue, forKey: finishNotifyKey) }
+    }
+
+    /// Snapshot of an in-flight countdown so background / kill can reconcile on resume.
+    struct RunningSessionSnapshot {
+        var endAt: Date?
+        var totalMs: Int64
+        var remainMs: Int64
+        var sceneId: String?
+        var running: Bool
+    }
+
+    func saveRunningSession(
+        running: Bool,
+        endAt: Date?,
+        totalMs: Int64,
+        remainMs: Int64,
+        sceneId: String?
+    ) {
+        defaults.set(running, forKey: sessionRunningKey)
+        defaults.set(NSNumber(value: totalMs), forKey: sessionTotalMsKey)
+        defaults.set(NSNumber(value: remainMs), forKey: sessionRemainMsKey)
+        if let sceneId, !sceneId.isEmpty {
+            defaults.set(sceneId, forKey: sessionSceneKey)
+        } else {
+            defaults.removeObject(forKey: sessionSceneKey)
+        }
+        if let endAt {
+            defaults.set(endAt.timeIntervalSince1970, forKey: sessionEndAtKey)
+        } else {
+            defaults.removeObject(forKey: sessionEndAtKey)
+        }
+    }
+
+    func loadRunningSession() -> RunningSessionSnapshot? {
+        guard defaults.object(forKey: sessionRunningKey) != nil else { return nil }
+        let running = defaults.bool(forKey: sessionRunningKey)
+        let totalMs = (defaults.object(forKey: sessionTotalMsKey) as? NSNumber)?.int64Value ?? 0
+        let remainMs = (defaults.object(forKey: sessionRemainMsKey) as? NSNumber)?.int64Value ?? 0
+        guard totalMs > 0 else { return nil }
+        let endAt: Date? = {
+            guard defaults.object(forKey: sessionEndAtKey) != nil else { return nil }
+            return Date(timeIntervalSince1970: defaults.double(forKey: sessionEndAtKey))
+        }()
+        let scene = defaults.string(forKey: sessionSceneKey)
+        return RunningSessionSnapshot(
+            endAt: endAt,
+            totalMs: totalMs,
+            remainMs: max(0, remainMs),
+            sceneId: (scene?.isEmpty == false) ? scene : nil,
+            running: running
+        )
+    }
+
+    func clearRunningSession() {
+        defaults.removeObject(forKey: sessionRunningKey)
+        defaults.removeObject(forKey: sessionEndAtKey)
+        defaults.removeObject(forKey: sessionTotalMsKey)
+        defaults.removeObject(forKey: sessionRemainMsKey)
+        defaults.removeObject(forKey: sessionSceneKey)
     }
 }

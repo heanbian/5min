@@ -3,8 +3,8 @@ import Foundation
 
 /// iOS 18+: open via `OpenURLIntent` and queue the toilet scene in the App Group.
 struct StartToiletIntent: AppIntent {
-    static var title: LocalizedStringResource = "Start Toilet Timer"
-    static var description = IntentDescription("Opens Toilet Timer and queues the toilet scene.")
+    static var title: LocalizedStringResource = "intent.startToilet.title"
+    static var description = IntentDescription("intent.startToilet.description")
 
     @MainActor
     func perform() async throws -> some IntentResult & OpensIntent {
@@ -15,8 +15,8 @@ struct StartToiletIntent: AppIntent {
 
 /// Queue the brushing-teeth scene (`brush`).
 struct StartBrushIntent: AppIntent {
-    static var title: LocalizedStringResource = "Start Brushing Timer"
-    static var description = IntentDescription("Opens Toilet Timer and queues the brushing scene.")
+    static var title: LocalizedStringResource = "intent.startBrush.title"
+    static var description = IntentDescription("intent.startBrush.description")
 
     @MainActor
     func perform() async throws -> some IntentResult & OpensIntent {
@@ -36,7 +36,7 @@ struct FiveMinAppShortcuts: AppShortcutsProvider {
                 "用\(.applicationName)开始如厕",
                 "打开\(.applicationName)如厕计时"
             ],
-            shortTitle: "Start toilet",
+            shortTitle: LocalizedStringResource("shortcut.startToilet"),
             systemImageName: "timer"
         )
         AppShortcut(
@@ -47,7 +47,7 @@ struct FiveMinAppShortcuts: AppShortcutsProvider {
                 "用\(.applicationName)开始刷牙",
                 "打开\(.applicationName)刷牙计时"
             ],
-            shortTitle: "Start brushing",
+            shortTitle: LocalizedStringResource("shortcut.startBrush"),
             systemImageName: "face.smiling"
         )
     }

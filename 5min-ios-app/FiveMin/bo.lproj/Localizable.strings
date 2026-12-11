@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "གསང་སྤྱོད་དུས་ཚོད་འགོ་འཛུགས།";
+"intent.startToilet.description" = "གསང་སྤྱོད་དུས་ཚོད་ཁ་ཕྱེ་ནས་གསང་སྤྱོད་བརྙན་རིས་གྲལ་དུ་འཇུག";
+"intent.startBrush.title" = "སོ་འཕྲུད་དུས་ཚོད་འགོ་འཛུགས།";
+"intent.startBrush.description" = "གསང་སྤྱོད་དུས་ཚོད་ཁ་ཕྱེ་ནས་སོ་འཕྲུད་བརྙན་རིས་གྲལ་དུ་འཇུག";
+"shortcut.startToilet" = "གསང་སྤྱོད་འགོ་འཛུགས།";
+"shortcut.startBrush" = "སོ་འཕྲུད་འགོ་འཛུགས།";

@@ -227,7 +227,10 @@ check('no @font-face local urls in app.wxss', () => {
 
 check('no unsupported glassEaselWebview keys (DevTools rejects them)', () => {
   const app = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
-  assert.equal(app.lazyCodeLoading, 'requiredComponents');
+  // Do NOT enable lazyCodeLoading: with DevTools 2.02 + lib 3.18 it yields
+  // Component wx://not-found / Page not registered (even with no custom comps).
+  // Code-quality「启用组件按需注入」可忽略；本项目无自定义组件，收益可忽略。
+  assert.ok(!('lazyCodeLoading' in app));
   assert.ok(!('glassEaselWebview' in app));
   assert.ok(!('componentFramework' in app));
   for (const rel of [
@@ -243,6 +246,11 @@ check('no unsupported glassEaselWebview keys (DevTools rejects them)', () => {
     const page = JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
     assert.ok(!('glassEaselWebview' in page), rel);
     assert.ok(!('componentFramework' in page), rel);
+    assert.ok(
+      !('usingComponents' in page) ||
+        Object.keys(page.usingComponents || {}).length > 0,
+      `${rel}: omit empty usingComponents`,
+    );
   }
   const priv = JSON.parse(
     fs.readFileSync(path.join(root, 'project.private.config.json'), 'utf8'),

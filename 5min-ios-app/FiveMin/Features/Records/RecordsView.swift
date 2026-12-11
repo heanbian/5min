@@ -354,9 +354,10 @@ struct RecordsView: View {
     private func formatDateTime(_ at: Int64) -> String {
         let date = Date(timeIntervalSince1970: Double(at) / 1000.0)
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
+        f.locale = Locale(identifier: model.locale)
         f.timeZone = .current
-        f.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        f.dateStyle = .medium
+        f.timeStyle = .medium
         return f.string(from: date)
     }
 

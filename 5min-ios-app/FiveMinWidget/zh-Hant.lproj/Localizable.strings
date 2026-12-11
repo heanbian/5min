@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "開始如廁計時";
+"intent.startToilet.description" = "打開如廁計時器並排隊如廁場景。";
+"intent.startBrush.title" = "開始刷牙計時";
+"intent.startBrush.description" = "打開如廁計時器並排隊刷牙場景。";
+"shortcut.startToilet" = "開始如廁";
+"shortcut.startBrush" = "開始刷牙";

@@ -75,8 +75,8 @@
     "localPlugins": false,
     "disableUseStrict": false,
     "condition": false,
-    "swc": true,
-    "disableSWC": false,
+    "swc": false,
+    "disableSWC": true,
     "useCompilerPlugins": false
   },
   "compileType": "miniprogram",

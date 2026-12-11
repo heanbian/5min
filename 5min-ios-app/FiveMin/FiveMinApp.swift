@@ -23,6 +23,7 @@ struct FiveMinApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
+                model.reconcileTimerAfterForeground()
                 model.consumeShortcutPending()
                 model.scheduleCloudSyncIfNeeded()
             }

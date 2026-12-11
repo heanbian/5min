@@ -1,0 +1,4 @@
+/* Generated for App Store global localization */
+"CFBundleDisplayName" = "화장실 타이머";
+"CFBundleName" = "화장실 타이머";
+"NSUserNotificationsUsageDescription" = "카운트다운이 끝나면 로컬 알림을 보내 일어나 움직이도록 알려 줍니다. 습관 알림 전용입니다.";

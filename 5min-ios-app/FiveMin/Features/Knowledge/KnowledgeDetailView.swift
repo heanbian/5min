@@ -8,11 +8,12 @@ struct KnowledgeDetailView: View {
     private var catalog: KnowledgeCatalog { .shared }
 
     private var article: KnowledgeArticleDTO? {
-        catalog.article(slug: slug)
+        catalog.article(slug: slug, locale: model.locale)
     }
 
     private var relatedArticles: [KnowledgeArticleDTO] {
-        catalog.relatedSlugs(slug: slug, limit: 3).compactMap { catalog.article(slug: $0) }
+        catalog.relatedSlugs(slug: slug, locale: model.locale, limit: 3)
+            .compactMap { catalog.article(slug: $0, locale: model.locale) }
     }
 
     var body: some View {
@@ -56,7 +57,7 @@ struct KnowledgeDetailView: View {
     }
 
     private func articleCard(_ article: KnowledgeArticleDTO) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 20) {
             Text(model.t(article.titleKey))
                 .font(FiveMinFont.ui(22, weight: .semibold))
                 .foregroundStyle(FiveMinColor.ink)
@@ -111,8 +112,8 @@ struct KnowledgeDetailView: View {
             .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 18)
-        .padding(.vertical, 20)
+        .padding(.horizontal, FiveMinDimens.padX)
+        .padding(.vertical, FiveMinDimens.sectionGap)
         .background(
             RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
                 .fill(FiveMinColor.surface)
@@ -124,7 +125,7 @@ struct KnowledgeDetailView: View {
     }
 
     private var relatedBlock: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(model.t("knowledgeRelated"))
                 .font(FiveMinFont.ui(13, weight: .medium))
                 .foregroundStyle(FiveMinColor.muted)
@@ -142,10 +143,11 @@ struct KnowledgeDetailView: View {
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 8)
                             Image(systemName: "chevron.right")
-                                .foregroundStyle(.tertiary)
+                                .font(FiveMinFont.ui(13, weight: .semibold))
+                                .foregroundStyle(FiveMinColor.muted.opacity(0.55))
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 14)
+                        .padding(.horizontal, FiveMinDimens.padBody)
+                        .padding(.vertical, 12)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

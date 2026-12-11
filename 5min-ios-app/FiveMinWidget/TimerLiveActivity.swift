@@ -47,12 +47,12 @@ struct TimerLiveActivity: Widget {
 
     @ViewBuilder
     private func lockScreenView(context: ActivityViewContext<TimerActivityAttributes>) -> some View {
-        let brand = Color(red: 0x2F / 255, green: 0x9A / 255, blue: 0x68 / 255)
+        let brand = WidgetPalette.brand
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(context.attributes.sceneTitle)
                     .font(.headline)
-                    .foregroundStyle(Color(red: 0x1F / 255, green: 0x2A / 255, blue: 0x24 / 255))
+                    .foregroundStyle(WidgetPalette.ink)
                 if let count = context.state.todayCount {
                     let streak = context.state.streakDays ?? 0
                     Text(summaryLine(todayCount: count, streakDays: streak))
@@ -92,8 +92,9 @@ struct TimerLiveActivity: Widget {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .activityBackgroundTint(Color(red: 0xE5 / 255, green: 0xF5 / 255, blue: 0xEC / 255))
-        .activitySystemActionForegroundColor(Color(red: 0x24 / 255, green: 0x85 / 255, blue: 0x56 / 255))
+        .environment(\.layoutDirection, WidgetShared.isRTL ? .rightToLeft : .leftToRight)
+        .activityBackgroundTint(WidgetPalette.soft)
+        .activitySystemActionForegroundColor(WidgetPalette.brandStrong)
     }
 
     private func summaryLine(todayCount: Int, streakDays: Int) -> String {

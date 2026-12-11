@@ -18,6 +18,12 @@ final class TimerViewModel {
 
     init() {
         cloud = CloudSync(prefs: prefs, history: history)
+        cloud.onBackgroundFailure = { [weak self] in
+            guard let self else { return }
+            Task { @MainActor in
+                self.storageSyncStatus = self.t("storageSyncFail")
+            }
+        }
     }
 
     var locale: String = "zh-CN"
@@ -64,6 +70,8 @@ final class TimerViewModel {
     private var tickTask: Task<Void, Never>?
     private var finishedHandled = false
     private var lastRecordedSessionId: Int64?
+    /// Defer ritual sheet until milestone alert is dismissed (one primary modal).
+    private var pendingRitual = false
 
     var suggestedGroup: SceneGroupDTO {
         SceneGroupDTO(id: SceneRanker.groupId, labelKey: SceneRanker.labelKey, doneKey: nil)
@@ -194,8 +202,40 @@ final class TimerViewModel {
         }
         applyStoreScreenshotSceneIfNeeded()
         scheduleCloudSyncIfNeeded()
+        WidgetShared.setLocale(locale)
+        restorePersistedSessionIfNeeded()
+        reconcileTimerAfterForeground()
         if ambient != "off" {
             AmbientPlayer.shared.setMode(ambient)
+        }
+    }
+
+    /// Call when returning to foreground — catches finish while suspended / after relaunch.
+    func reconcileTimerAfterForeground() {
+        if running, let endAt {
+            let remain = max(0, Int64(endAt.timeIntervalSinceNow * 1000))
+            if remain <= 0 {
+                remainMs = 0
+                // Expired while suspended/killed — still give in-app finish feedback.
+                handleFinish(fromTicker: false)
+            } else {
+                remainMs = remain
+                persistRunningSession()
+                if tickTask == nil { startTicker() }
+                refreshPhase()
+                // Recreate Live Activity after process death (update alone needs an existing activity).
+                LiveActivityController.shared.ensureRunning(
+                    sceneId: activeSceneId ?? "toilet",
+                    sceneTitle: notifySceneName(),
+                    endAt: endAt,
+                    remainMs: remainMs
+                )
+            }
+            return
+        }
+        if inOvertime {
+            if tickTask == nil { startTicker() }
+            refreshPhase()
         }
     }
 
@@ -214,12 +254,19 @@ final class TimerViewModel {
 
     func scheduleCloudSyncIfNeeded() {
         Task {
+            guard prefs.storageMode == PrefsStore.modeCloud else { return }
             let ok = await cloud.scheduleSync()
-            guard ok else { return }
-            reloadPrefsFromStore()
-            recordsEpoch += 1
-            refreshTodayStats()
-            refreshSuggested()
+            if ok {
+                reloadPrefsFromStore()
+                recordsEpoch += 1
+                refreshTodayStats()
+                refreshSuggested()
+                if storageSyncStatus == t("storageSyncFail") || storageSyncStatus == t("storageSyncing") {
+                    storageSyncStatus = t("storageSyncOk")
+                }
+            } else {
+                storageSyncStatus = t("storageSyncFail")
+            }
         }
     }
 
@@ -349,6 +396,8 @@ final class TimerViewModel {
         )
         locale = value
         prefs.locale = value
+        WidgetShared.setLocale(value)
+        WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
         invalidatePickerCache()
         refreshSuggested()
         refreshDailyNudgeSchedule()
@@ -361,6 +410,13 @@ final class TimerViewModel {
         prefs.ambient = next
         AmbientPlayer.shared.setMode(next)
         cloud.schedulePushPrefs()
+    }
+
+    /// Cycle off → rain → waves → clock → off (home speaker control).
+    func cycleAmbient() {
+        let modes = AmbientPlayer.modes
+        let idx = modes.firstIndex(of: ambient) ?? 0
+        setAmbient(modes[(idx + 1) % modes.count])
     }
 
     func setFinishTone(_ on: Bool) {
@@ -435,6 +491,10 @@ final class TimerViewModel {
 
     func dismissMilestoneToast() {
         milestoneToastN = nil
+        if pendingRitual {
+            pendingRitual = false
+            showRitual = true
+        }
     }
 
     func refreshDailyNudgeSchedule() {
@@ -446,6 +506,7 @@ final class TimerViewModel {
 
     func dismissRitual() {
         showRitual = false
+        pendingRitual = false
         ritualUp = false
         ritualStretch = false
         ritualLeave = false
@@ -508,6 +569,8 @@ final class TimerViewModel {
                 preferredLanguages: Locale.preferredLanguages
             )
         }
+        WidgetShared.setLocale(locale)
+        WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
         ambient = prefs.ambient
         AmbientPlayer.shared.setMode(ambient)
         finishTone = prefs.finishTone
@@ -544,11 +607,11 @@ final class TimerViewModel {
     }
 
     var canIgnoreFinish: Bool {
-        phase == .done && lastRecordedSessionId != nil
+        phase == .done && (lastRecordedSessionId ?? 0) > 0
     }
 
     func ignoreLastSession() {
-        guard let id = lastRecordedSessionId else { return }
+        guard let id = lastRecordedSessionId, id > 0 else { return }
         let clientId = history.deleteSession(id: id)
         cloud.scheduleDeleteSession(clientId: clientId)
         lastRecordedSessionId = nil
@@ -796,6 +859,8 @@ final class TimerViewModel {
         remainMs = totalMs
         running = false
         finished = false
+        endAt = nil
+        prefs.clearRunningSession()
         UIApplication.shared.isIdleTimerDisabled = false
         refreshPhase()
         resumeAmbientAfterAlertIfNeeded()
@@ -839,6 +904,7 @@ final class TimerViewModel {
         running = true
         finished = false
         UIApplication.shared.isIdleTimerDisabled = true
+        persistRunningSession()
         let vars = notifyVars()
         let alerts = resolvedFinishAlerts()
         if alerts.withNotify {
@@ -864,9 +930,11 @@ final class TimerViewModel {
         guard running, let endAt else { return }
         remainMs = max(0, Int64(endAt.timeIntervalSinceNow * 1000))
         running = false
+        self.endAt = nil
         stopTicker()
         NotificationService.cancelFinish()
         UIApplication.shared.isIdleTimerDisabled = false
+        persistRunningSession()
         refreshPhase()
         LiveActivityController.shared.update(
             endAt: Date().addingTimeInterval(Double(remainMs) / 1000.0),
@@ -874,6 +942,36 @@ final class TimerViewModel {
             running: false,
             sceneTitle: notifySceneName()
         )
+    }
+
+    private func persistRunningSession() {
+        prefs.saveRunningSession(
+            running: running,
+            endAt: endAt,
+            totalMs: totalMs,
+            remainMs: remainMs,
+            sceneId: activeSceneId
+        )
+    }
+
+    private func restorePersistedSessionIfNeeded() {
+        guard !running, !finished, !inOvertime else { return }
+        guard let snap = prefs.loadRunningSession() else { return }
+        totalMs = snap.totalMs
+        activeSceneId = snap.sceneId
+        if snap.running, let end = snap.endAt {
+            endAt = end
+            running = true
+            finished = false
+            finishedHandled = false
+            remainMs = max(0, Int64(end.timeIntervalSinceNow * 1000))
+            UIApplication.shared.isIdleTimerDisabled = remainMs > 0
+        } else if !snap.running, snap.remainMs > 0, snap.remainMs < snap.totalMs {
+            remainMs = snap.remainMs
+            running = false
+            finished = false
+            endAt = nil
+        }
     }
 
     private var lastPublishedDial: String = ""
@@ -927,8 +1025,12 @@ final class TimerViewModel {
         running = false
         finished = true
         remainMs = 0
+        endAt = nil
+        prefs.clearRunningSession()
         UIApplication.shared.isIdleTimerDisabled = false
-        lastRecordedSessionId = history.recordSession(elapsedMs: totalMs, sceneId: activeSceneId ?? "")
+        let recordedId = history.recordSession(elapsedMs: totalMs, sceneId: activeSceneId ?? "")
+        // SQLite failure returns 0 — do not expose a fake "ignore" affordance.
+        lastRecordedSessionId = recordedId > 0 ? recordedId : nil
         cloud.schedulePushSessions()
         refreshTodayStats()
         refreshSuggested()
@@ -937,17 +1039,17 @@ final class TimerViewModel {
         if let hit = RetentionFeatures.consumeNewMilestone(streak) {
             milestoneToastN = hit
         }
-        if fromTicker {
+        let alerts = resolvedFinishAlerts()
+        // Always play tone/haptic so background expiry still feels finished when the user returns.
+        // Skip presentNow on reconcile to avoid a duplicate banner if the scheduled notification already fired.
+        playFinishAlert(alerts: alerts)
+        if fromTicker, alerts.withNotify {
             let vars = notifyVars()
-            let alerts = resolvedFinishAlerts()
-            if alerts.withNotify {
-                NotificationService.presentNow(
-                    title: t("notifyTitle", vars),
-                    body: notifyBodyText(vars),
-                    withSound: alerts.withTone
-                )
-            }
-            playFinishAlert(alerts: alerts)
+            NotificationService.presentNow(
+                title: t("notifyTitle", vars),
+                body: notifyBodyText(vars),
+                withSound: alerts.withTone
+            )
         }
         LiveActivityController.shared.end(todayCount: statsCount, streakDays: streak)
         inOvertime = true
@@ -964,7 +1066,13 @@ final class TimerViewModel {
         ritualUp = false
         ritualStretch = false
         ritualLeave = false
-        showRitual = true
+        if milestoneToastN != nil {
+            pendingRitual = true
+            showRitual = false
+        } else {
+            pendingRitual = false
+            showRitual = true
+        }
     }
 
     func sessionMinutes() -> Int {

@@ -1,0 +1,4 @@
+/* Generated for App Store global localization */
+"CFBundleDisplayName" = "Temporizador de baño";
+"CFBundleName" = "Temporizador de baño";
+"NSUserNotificationsUsageDescription" = "Envía una notificación local al terminar la cuenta atrás para recordarte levantarte y moverte. Solo recordatorios de hábitos.";

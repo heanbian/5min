@@ -12,10 +12,18 @@ final class CloudSync: @unchecked Sendable {
     private let prefs: PrefsStore
     private let history: HistoryStore
     private let queue = DispatchQueue(label: "chat.5min.app.cloud", qos: .utility)
+    /// Fired on background push/delete failures (main queue).
+    var onBackgroundFailure: (() -> Void)?
 
     init(prefs: PrefsStore, history: HistoryStore) {
         self.prefs = prefs
         self.history = history
+    }
+
+    private func reportBackgroundFailure() {
+        DispatchQueue.main.async { [weak self] in
+            self?.onBackgroundFailure?()
+        }
     }
 
     @discardableResult
@@ -67,7 +75,9 @@ final class CloudSync: @unchecked Sendable {
                     path: "/prefs",
                     body: ["prefs": self.prefsPayload()]
                 )
-            } catch {}
+            } catch {
+                self.reportBackgroundFailure()
+            }
         }
     }
 
@@ -82,7 +92,9 @@ final class CloudSync: @unchecked Sendable {
                     path: "/sessions",
                     body: ["sessions": self.sessionsPayload()]
                 )
-            } catch {}
+            } catch {
+                self.reportBackgroundFailure()
+            }
         }
     }
 
@@ -94,7 +106,9 @@ final class CloudSync: @unchecked Sendable {
             do {
                 try self.register()
                 _ = try self.request(method: "DELETE", path: "/sessions/\(encoded)", body: nil)
-            } catch {}
+            } catch {
+                self.reportBackgroundFailure()
+            }
         }
     }
 
@@ -105,7 +119,9 @@ final class CloudSync: @unchecked Sendable {
             do {
                 try self.register()
                 _ = try self.request(method: "POST", path: "/sessions/clear", body: [:])
-            } catch {}
+            } catch {
+                self.reportBackgroundFailure()
+            }
         }
     }
 

@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "Démarrer le minuteur WC";
+"intent.startToilet.description" = "Ouvre Minuteur WC et met en file la scène toilettes.";
+"intent.startBrush.title" = "Démarrer le brossage";
+"intent.startBrush.description" = "Ouvre Minuteur WC et met en file la scène brossage.";
+"shortcut.startToilet" = "Démarrer toilettes";
+"shortcut.startBrush" = "Démarrer brossage";

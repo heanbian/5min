@@ -1,0 +1,4 @@
+/* Generated for App Store global localization */
+"CFBundleDisplayName" = "トイレタイマー";
+"CFBundleName" = "トイレタイマー";
+"NSUserNotificationsUsageDescription" = "カウントダウン終了時に端末通知を送り、立ち上がって体を動かすようお知らせします。習慣リマインダー専用です。";

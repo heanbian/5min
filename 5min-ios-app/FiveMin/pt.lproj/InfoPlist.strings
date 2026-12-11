@@ -1,0 +1,4 @@
+/* Generated for App Store global localization */
+"CFBundleDisplayName" = "Timer do Banheiro";
+"CFBundleName" = "Timer do Banheiro";
+"NSUserNotificationsUsageDescription" = "Envia uma notificação local ao terminar a contagem para lembrar de se levantar e se mexer. Apenas lembretes de hábitos.";

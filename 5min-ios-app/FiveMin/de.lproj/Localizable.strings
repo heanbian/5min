@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "Toiletten-Timer starten";
+"intent.startToilet.description" = "Öffnet Toiletten-Timer und stellt die Toiletten-Szene in die Warteschlange.";
+"intent.startBrush.title" = "Zähneputzen-Timer starten";
+"intent.startBrush.description" = "Öffnet Toiletten-Timer und stellt die Putz-Szene in die Warteschlange.";
+"shortcut.startToilet" = "Toilette starten";
+"shortcut.startBrush" = "Zähneputzen starten";

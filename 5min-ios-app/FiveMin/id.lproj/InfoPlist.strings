@@ -1,0 +1,4 @@
+/* Generated for App Store global localization */
+"CFBundleDisplayName" = "Toilet Timer";
+"CFBundleName" = "Toilet Timer";
+"NSUserNotificationsUsageDescription" = "Mengirim notifikasi lokal saat hitungan selesai agar Anda ingat berdiri dan bergerak. Hanya untuk pengingat kebiasaan.";

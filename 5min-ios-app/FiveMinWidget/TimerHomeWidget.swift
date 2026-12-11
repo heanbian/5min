@@ -28,7 +28,15 @@ struct TimerHomeProvider: TimelineProvider {
             todayCount: WidgetShared.todayCount,
             streakDays: WidgetShared.streakDays
         )
-        let next = Calendar.current.date(byAdding: .minute, value: 30, to: Date()) ?? Date().addingTimeInterval(1800)
+        // Refresh at next local midnight so "today" rolls over even if the app stays closed.
+        let cal = Calendar.current
+        let nextMidnight = cal.nextDate(
+            after: Date(),
+            matching: DateComponents(hour: 0, minute: 0, second: 5),
+            matchingPolicy: .nextTime
+        ) ?? Date().addingTimeInterval(3600)
+        let fallback = Date().addingTimeInterval(15 * 60)
+        let next = min(nextMidnight, fallback)
         completion(Timeline(entries: [entry], policy: .after(next)))
     }
 }
@@ -39,10 +47,6 @@ enum WidgetCopy {
         "zh-CN", "zh-TW", "en", "fr", "ru", "es", "ar", "de", "bo", "ja", "ko", "pt", "id",
     ]
     private static let defaultLocale = "zh-CN"
-
-    private static let pack: [String: String] = {
-        loadPack(for: resolveLocale(preferred: Locale.preferredLanguages))
-    }()
 
     static var brand: String { t("brandTitle", fallback: "Toilet Timer") }
     static func todayCount(_ n: Int) -> String {
@@ -61,10 +65,17 @@ enum WidgetCopy {
     static var again: String { t("again", fallback: "Again") }
 
     private static func t(_ key: String, fallback: String) -> String {
-        pack[key] ?? fallback
+        currentPack()[key] ?? fallback
+    }
+
+    private static func currentPack() -> [String: String] {
+        loadPack(for: resolveLocale(preferred: Locale.preferredLanguages))
     }
 
     private static func resolveLocale(preferred: [String]) -> String {
+        if let saved = WidgetShared.locale, let hit = match(saved) {
+            return hit
+        }
         for tag in preferred {
             if let hit = match(tag) { return hit }
         }
@@ -114,12 +125,12 @@ enum WidgetCopy {
 }
 
 private enum WidgetBrand {
-    static let green = Color(red: 0x2F / 255, green: 0x9A / 255, blue: 0x68 / 255)
-    static let greenStrong = Color(red: 0x24 / 255, green: 0x85 / 255, blue: 0x56 / 255)
-    static let soft = Color(red: 0xE5 / 255, green: 0xF5 / 255, blue: 0xEC / 255)
-    static let bg = Color(red: 0xEE / 255, green: 0xF6 / 255, blue: 0xF1 / 255)
-    static let ink = Color(red: 0x1F / 255, green: 0x2A / 255, blue: 0x24 / 255)
-    static let muted = Color(red: 0x5F / 255, green: 0x6F / 255, blue: 0x66 / 255)
+    static let green = WidgetPalette.brand
+    static let greenStrong = WidgetPalette.brandStrong
+    static let soft = WidgetPalette.soft
+    static let bg = WidgetPalette.bg
+    static let ink = WidgetPalette.ink
+    static let muted = WidgetPalette.muted
 }
 
 struct TimerHomeWidget: Widget {
@@ -149,6 +160,7 @@ struct TimerHomeWidgetView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .environment(\.layoutDirection, WidgetShared.isRTL ? .rightToLeft : .leftToRight)
         .containerBackground(for: .widget) {
             LinearGradient(
                 colors: [WidgetBrand.soft, WidgetBrand.bg],
@@ -179,11 +191,11 @@ struct TimerHomeWidgetView: View {
                 .font(.caption.weight(.medium))
                 .foregroundStyle(WidgetBrand.green)
         }
-        .padding(14)
+        .padding(16)
     }
 
     private var mediumBody: some View {
-        HStack(alignment: .center, spacing: 14) {
+        HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(WidgetCopy.brand)
                     .font(.headline.weight(.semibold))
@@ -225,6 +237,6 @@ struct TimerHomeWidgetView: View {
             }
             .frame(width: 132)
         }
-        .padding(14)
+        .padding(16)
     }
 }

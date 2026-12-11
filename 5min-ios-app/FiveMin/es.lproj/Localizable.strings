@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "Iniciar temporizador de baño";
+"intent.startToilet.description" = "Abre el temporizador y pone en cola la escena del baño.";
+"intent.startBrush.title" = "Iniciar temporizador de cepillado";
+"intent.startBrush.description" = "Abre el temporizador y pone en cola la escena de cepillado.";
+"shortcut.startToilet" = "Iniciar baño";
+"shortcut.startBrush" = "Iniciar cepillado";

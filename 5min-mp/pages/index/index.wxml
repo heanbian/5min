@@ -9,7 +9,7 @@
     <view class="stage" aria-label="{{stageLabel}}">
       <view class="dial" bindtap="onDialTap">
         <canvas
-          wx:if="{{!showRitual}}"
+          wx:if="{{!showRitual && !showSubscribePrompt}}"
           type="2d"
           id="progressCanvas"
           class="dial-canvas"

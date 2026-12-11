@@ -481,6 +481,9 @@ Page({
     if (retention.isSubscribePromptedToday()) return;
     if (this.data.showRitual || this.data.showSubscribePrompt) return;
     retention.markSubscribePromptedToday();
+    // 卸载 canvas，避免原生层盖住订阅提醒遮罩（同仪式弹层）
+    this.canvas = null;
+    this.ctx = null;
     this.setData({
       showSubscribePrompt: true,
       subscribeNudgeTitle: t('subscribeNudgeTitle'),
@@ -492,10 +495,12 @@ Page({
 
   onSubscribeLater() {
     this.setData({ showSubscribePrompt: false });
+    this.reopenCanvasSoon();
   },
 
   onSubscribeAllow() {
     this.setData({ showSubscribePrompt: false });
+    this.reopenCanvasSoon();
     retention.requestSubscribeNudge().then((res) => {
       if (res && res.empty) {
         wx.showToast({ title: t('subscribeNudgeBody'), icon: 'none' });
@@ -537,8 +542,8 @@ Page({
     this.finished = false;
     this.endAt = 0;
     this.setKeepScreenOn(false);
-    if (this.data.showRitual) {
-      this.setData({ showRitual: false });
+    if (this.data.showRitual || this.data.showSubscribePrompt) {
+      this.setData({ showRitual: false, showSubscribePrompt: false });
       this.reopenCanvasSoon();
     }
     this.refreshUi();

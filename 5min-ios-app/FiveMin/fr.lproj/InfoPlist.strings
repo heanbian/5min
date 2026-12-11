@@ -1,0 +1,4 @@
+/* Generated for App Store global localization */
+"CFBundleDisplayName" = "Minuteur WC";
+"CFBundleName" = "Minuteur WC";
+"NSUserNotificationsUsageDescription" = "Envoie une notification locale à la fin du compte à rebours pour vous rappeler de vous lever et bouger. Rappels d’habitude uniquement.";

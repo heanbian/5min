@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "화장실 타이머 시작";
+"intent.startToilet.description" = "화장실 타이머를 열고 화장실 장면을 대기열에 넣습니다.";
+"intent.startBrush.title" = "양치 타이머 시작";
+"intent.startBrush.description" = "화장실 타이머를 열고 양치 장면을 대기열에 넣습니다.";
+"shortcut.startToilet" = "화장실 시작";
+"shortcut.startBrush" = "양치 시작";

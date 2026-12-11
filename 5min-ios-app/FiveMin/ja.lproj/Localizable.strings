@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "トイレタイマーを開始";
+"intent.startToilet.description" = "トイレタイマーを開き、トイレシーンを予約します。";
+"intent.startBrush.title" = "歯磨きタイマーを開始";
+"intent.startBrush.description" = "トイレタイマーを開き、歯磨きシーンを予約します。";
+"shortcut.startToilet" = "トイレ開始";
+"shortcut.startBrush" = "歯磨き開始";

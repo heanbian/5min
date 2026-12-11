@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "Запустить таймер туалета";
+"intent.startToilet.description" = "Открывает таймер и ставит сцену «туалет» в очередь.";
+"intent.startBrush.title" = "Запустить таймер чистки зубов";
+"intent.startBrush.description" = "Открывает таймер и ставит сцену чистки зубов в очередь.";
+"shortcut.startToilet" = "Начать туалет";
+"shortcut.startBrush" = "Начать чистку";

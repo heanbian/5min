@@ -9,6 +9,7 @@ const { initLocale } = require('./utils/i18n');
 const { initAmbient } = require('./utils/ambient');
 const privacy = require('./services/privacy');
 const { realertFinishIfPending } = require('./utils/alert');
+const { getTmplIds } = require('./utils/subscribeNudge');
 
 App({
   globalData: {
@@ -18,8 +19,8 @@ App({
     finishAlertPending: null,
     finishAlerting: false,
     /**
-     * 订阅消息模板 ID（回访提醒）。运营需在公众平台配置后填入；
-     * 空数组时仍可开关本地偏好，但 requestSubscribeMessage 会 toast 提示。
+     * 订阅消息模板 ID（「每日习惯记录提醒」：习惯名称 / 提醒时间 / 温馨提示）。
+     * 在 utils/subscribeNudge.js 的 TMPL_ID 填写；onLaunch 同步到此处。
      */
     subscribeTmplIds: [],
   },
@@ -27,6 +28,7 @@ App({
   onLaunch() {
     initLocale();
     initAmbient();
+    this.globalData.subscribeTmplIds = getTmplIds();
     this.globalData.privacyAccepted = privacy.syncGlobal();
   },
 

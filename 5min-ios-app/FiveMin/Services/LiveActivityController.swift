@@ -47,6 +47,22 @@ final class LiveActivityController {
         }
     }
 
+    /// After process death the in-memory activity is gone; recreate if still counting down.
+    func ensureRunning(sceneId: String, sceneTitle: String, endAt: Date, remainMs: Int64) {
+        guard remainMs > 0 else { return }
+        if activity != nil {
+            update(endAt: endAt, remainMs: remainMs, running: true, sceneTitle: sceneTitle)
+            return
+        }
+        // Prefer adopting an existing system activity before requesting a new one.
+        if let existing = Activity<TimerActivityAttributes>.activities.first {
+            activity = existing
+            update(endAt: endAt, remainMs: remainMs, running: true, sceneTitle: sceneTitle)
+            return
+        }
+        start(sceneId: sceneId, sceneTitle: sceneTitle, endAt: endAt, remainMs: remainMs)
+    }
+
     func end(todayCount: Int? = nil, streakDays: Int? = nil) {
         let summaryCount = todayCount
         let summaryStreak = streakDays

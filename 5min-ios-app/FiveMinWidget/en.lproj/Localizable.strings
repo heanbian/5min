@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "Start Toilet Timer";
+"intent.startToilet.description" = "Opens Toilet Timer and queues the toilet scene.";
+"intent.startBrush.title" = "Start Brushing Timer";
+"intent.startBrush.description" = "Opens Toilet Timer and queues the brushing scene.";
+"shortcut.startToilet" = "Start toilet";
+"shortcut.startBrush" = "Start brushing";

@@ -1,4 +1,37 @@
 import Foundation
+import SwiftUI
+import UIKit
+
+/// Shared brand palette for App + Widget Extension (hex aligned with `FiveMinColor`).
+enum WidgetPalette {
+    static let brand = Color(hex: 0x2F9A68)
+    static let brandStrong = Color(hex: 0x248556)
+    static let soft = Color(light: 0xE5F5EC, dark: 0x1A2E24)
+    static let bg = Color(light: 0xEEF6F1, dark: 0x121816)
+    static let ink = Color(light: 0x1F2A24, dark: 0xE8EEEA)
+    static let muted = Color(light: 0x5F6F66, dark: 0x9AA89F)
+}
+
+private extension Color {
+    init(hex: UInt32, alpha: CGFloat = 1) {
+        let r = CGFloat((hex >> 16) & 0xFF) / 255
+        let g = CGFloat((hex >> 8) & 0xFF) / 255
+        let b = CGFloat(hex & 0xFF) / 255
+        self.init(.sRGB, red: r, green: g, blue: b, opacity: alpha)
+    }
+
+    init(light: UInt32, dark: UInt32) {
+        self.init(
+            uiColor: UIColor { traits in
+                let hex = traits.userInterfaceStyle == .dark ? dark : light
+                let r = CGFloat((hex >> 16) & 0xFF) / 255
+                let g = CGFloat((hex >> 8) & 0xFF) / 255
+                let b = CGFloat(hex & 0xFF) / 255
+                return UIColor(red: r, green: g, blue: b, alpha: 1)
+            }
+        )
+    }
+}
 
 /// App Group bridge for Home Widget today-count / streak + optional pending scene.
 enum WidgetShared {
@@ -6,6 +39,7 @@ enum WidgetShared {
     static let todayCountKey = "widget.todayCount"
     static let streakDaysKey = "widget.streakDays"
     static let pendingSceneKey = "widget.pendingSceneId"
+    static let localeKey = "widget.locale"
     static let urlScheme = "fiveMin"
 
     static var defaults: UserDefaults {
@@ -31,6 +65,27 @@ enum WidgetShared {
     static func setRetentionStats(todayCount: Int, streakDays: Int) {
         setTodayCount(todayCount)
         setStreakDays(streakDays)
+    }
+
+    static func setLocale(_ code: String?) {
+        let trimmed = (code ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            defaults.removeObject(forKey: localeKey)
+        } else {
+            defaults.set(trimmed, forKey: localeKey)
+        }
+    }
+
+    static var locale: String? {
+        let value = defaults.string(forKey: localeKey)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return value.isEmpty ? nil : value
+    }
+
+    /// App Group locale first, else system preferred language — for Widget / Live Activity RTL.
+    static var isRTL: Bool {
+        let tag = (locale ?? Locale.preferredLanguages.first ?? "").lowercased()
+        return tag.hasPrefix("ar") || tag.contains("-ar") || tag.hasPrefix("he") || tag.hasPrefix("fa")
     }
 
     static func setPendingScene(_ id: String?) {

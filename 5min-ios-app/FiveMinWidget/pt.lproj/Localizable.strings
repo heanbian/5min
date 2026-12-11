@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "Iniciar timer do banheiro";
+"intent.startToilet.description" = "Abre o Timer do Banheiro e enfileira a cena do banheiro.";
+"intent.startBrush.title" = "Iniciar timer de escovação";
+"intent.startBrush.description" = "Abre o Timer do Banheiro e enfileira a cena de escovação.";
+"shortcut.startToilet" = "Iniciar banheiro";
+"shortcut.startBrush" = "Iniciar escovação";

@@ -7,7 +7,7 @@ struct KnowledgeListView: View {
 
     private var groupedArticles: [(group: KnowledgeGroupDTO, articles: [KnowledgeArticleDTO])] {
         catalog.listGroups().map { group in
-            let items = group.slugs.compactMap { catalog.article(slug: $0) }
+            let items = group.slugs.compactMap { catalog.article(slug: $0, locale: model.locale) }
             return (group, items)
         }
     }

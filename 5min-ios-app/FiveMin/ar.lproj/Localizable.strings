@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "بدء مؤقّت الحمّام";
+"intent.startToilet.description" = "يفتح مؤقّت الحمّام ويضع مشهد الحمّام في قائمة الانتظار.";
+"intent.startBrush.title" = "بدء مؤقّت تنظيف الأسنان";
+"intent.startBrush.description" = "يفتح مؤقّت الحمّام ويضع مشهد تنظيف الأسنان في قائمة الانتظار.";
+"shortcut.startToilet" = "بدء الحمّام";
+"shortcut.startBrush" = "بدء التنظيف";

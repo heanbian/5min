@@ -1,11 +1,35 @@
 import SwiftUI
+import UIKit
 
 /// Design tokens mirrored from Android `FiveMinColors` / `FiveMinDimens` (5min-web/css/app.css).
 
 /// Plus Jakarta Sans — Latin UI；缺字时系统回退到中日韩字体。
+/// Sizes scale with Dynamic Type via `relativeTo:`.
 enum FiveMinFont {
-    static func ui(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        Font.custom(postScriptName(for: weight), size: size)
+    static func ui(
+        _ size: CGFloat,
+        weight: Font.Weight = .regular,
+        relativeTo style: Font.TextStyle? = nil
+    ) -> Font {
+        Font.custom(
+            postScriptName(for: weight),
+            size: size,
+            relativeTo: style ?? textStyle(for: size)
+        )
+    }
+
+    private static func textStyle(for size: CGFloat) -> Font.TextStyle {
+        switch size {
+        case ..<13: return .caption
+        case ..<14: return .footnote
+        case ..<15: return .subheadline
+        case ..<17: return .body
+        case ..<19: return .callout
+        case ..<21: return .title3
+        case ..<24: return .title2
+        case ..<28: return .title
+        default: return .largeTitle
+        }
     }
 
     private static func postScriptName(for weight: Font.Weight) -> String {
@@ -23,33 +47,31 @@ enum FiveMinFont {
 }
 
 enum FiveMinColor {
-    static let brand = Color(red: 0x2F / 255, green: 0x9A / 255, blue: 0x68 / 255)
-    static let brandStrong = Color(red: 0x24 / 255, green: 0x85 / 255, blue: 0x56 / 255)
-    static let brandSoft = Color(red: 0xE5 / 255, green: 0xF5 / 255, blue: 0xEC / 255)
-    /// Primary gradient top stop — aligned with web `--brand-lift`
-    static let brandLift = Color(red: 0x36 / 255, green: 0xA8 / 255, blue: 0x72 / 255)
-    static let bg = Color(red: 0xEE / 255, green: 0xF6 / 255, blue: 0xF1 / 255)
-    /// Records / Mine list page — aligned with MP `#F2F5F3`
-    static let bg2 = Color(red: 0xF2 / 255, green: 0xF5 / 255, blue: 0xF3 / 255)
-    static let bgBottom = Color(red: 0xF4 / 255, green: 0xF8 / 255, blue: 0xF5 / 255)
-    static let glow = Color(red: 0xDF / 255, green: 0xF0 / 255, blue: 0xE6 / 255)
-    static let surface = Color.white
-    static let ink = Color(red: 0x1F / 255, green: 0x2A / 255, blue: 0x24 / 255)
-    static let muted = Color(red: 0x5F / 255, green: 0x6F / 255, blue: 0x66 / 255)
-    static let line = Color(red: 0xD7 / 255, green: 0xE5 / 255, blue: 0xDC / 255)
-    /// Reset / secondary — aligned with web `.ghost`
-    static let ghostBg = Color(red: 0xE8 / 255, green: 0xEC / 255, blue: 0xEA / 255)
-    static let ghostInk = Color(red: 0x6B / 255, green: 0x75 / 255, blue: 0x70 / 255)
-    static let ghostLine = Color(red: 0xD5 / 255, green: 0xDB / 255, blue: 0xD7 / 255)
-    static let ring = Color(red: 0xCF / 255, green: 0xE0 / 255, blue: 0xD6 / 255)
-    static let warn = Color(red: 0xC9 / 255, green: 0x86 / 255, blue: 0x2D / 255)
-    static let warnSoft = Color(red: 0xFF / 255, green: 0xF6 / 255, blue: 0xE8 / 255)
-    static let warnGlow = Color(red: 0xFF / 255, green: 0xE9 / 255, blue: 0xC8 / 255)
-    static let warnBottom = Color(red: 0xFF / 255, green: 0xFA / 255, blue: 0xF2 / 255)
-    static let danger = Color(red: 0xD2 / 255, green: 0x55 / 255, blue: 0x4A / 255)
-    static let dangerSoft = Color(red: 0xFF / 255, green: 0xEF / 255, blue: 0xED / 255)
-    static let dangerGlow = Color(red: 0xFF / 255, green: 0xD7 / 255, blue: 0xD2 / 255)
-    static let dangerBottom = Color(red: 0xFF / 255, green: 0xF7 / 255, blue: 0xF6 / 255)
+    static let brand = Color(hex: 0x2F9A68)
+    static let brandStrong = Color(hex: 0x248556)
+    static let brandLift = Color(hex: 0x36A872)
+    static let warn = Color(hex: 0xC9862D)
+    static let danger = Color(hex: 0xD2554A)
+
+    static let brandSoft = Color(light: 0xE5F5EC, dark: 0x1A2E24)
+    static let bg = Color(light: 0xEEF6F1, dark: 0x121816)
+    static let bg2 = Color(light: 0xF2F5F3, dark: 0x171C19)
+    static let bgBottom = Color(light: 0xF4F8F5, dark: 0x1A1F1C)
+    static let glow = Color(light: 0xDFF0E6, dark: 0x1C2822)
+    static let surface = Color(light: 0xFFFFFF, dark: 0x232A26)
+    static let ink = Color(light: 0x1F2A24, dark: 0xE8EEEA)
+    static let muted = Color(light: 0x5F6F66, dark: 0x9AA89F)
+    static let line = Color(light: 0xD7E5DC, dark: 0x2F3A34)
+    static let ghostBg = Color(light: 0xE8ECEA, dark: 0x2A302C)
+    static let ghostInk = Color(light: 0x6B7570, dark: 0xA8B2AC)
+    static let ghostLine = Color(light: 0xD5DBD7, dark: 0x3A433E)
+    static let ring = Color(light: 0xCFE0D6, dark: 0x35423B)
+    static let warnSoft = Color(light: 0xFFF6E8, dark: 0x2E2618)
+    static let warnGlow = Color(light: 0xFFE9C8, dark: 0x3A2F1A)
+    static let warnBottom = Color(light: 0xFFFAF2, dark: 0x241E14)
+    static let dangerSoft = Color(light: 0xFFEFED, dark: 0x2E1C1A)
+    static let dangerGlow = Color(light: 0xFFD7D2, dark: 0x3A221E)
+    static let dangerBottom = Color(light: 0xFFF7F6, dark: 0x241816)
 }
 
 enum FiveMinDimens {
@@ -77,7 +99,8 @@ enum FiveMinDimens {
     static let padX: CGFloat = 20
     static let padY: CGFloat = 18
     static let padBody: CGFloat = 16
-    static let stageGap: CGFloat = 18
+    /// Dial ↔ actions vertical rhythm (4pt grid)
+    static let stageGap: CGFloat = 20
     static let sectionGap: CGFloat = 20
     static let listSectionGap: CGFloat = 16
     static let controlGap: CGFloat = 10
@@ -99,5 +122,28 @@ enum TrustedURL {
 
     static func isTrustedHost(_ host: String) -> Bool {
         host == "5min.chat" || host == "www.5min.chat" || host.hasSuffix(".5min.chat")
+    }
+}
+
+// MARK: - Adaptive Color helpers
+
+private extension Color {
+    init(hex: UInt32, alpha: CGFloat = 1) {
+        let r = CGFloat((hex >> 16) & 0xFF) / 255
+        let g = CGFloat((hex >> 8) & 0xFF) / 255
+        let b = CGFloat(hex & 0xFF) / 255
+        self.init(.sRGB, red: r, green: g, blue: b, opacity: alpha)
+    }
+
+    init(light: UInt32, dark: UInt32) {
+        self.init(
+            uiColor: UIColor { traits in
+                let hex = traits.userInterfaceStyle == .dark ? dark : light
+                let r = CGFloat((hex >> 16) & 0xFF) / 255
+                let g = CGFloat((hex >> 8) & 0xFF) / 255
+                let b = CGFloat(hex & 0xFF) / 255
+                return UIColor(red: r, green: g, blue: b, alpha: 1)
+            }
+        )
     }
 }

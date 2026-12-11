@@ -1,0 +1,7 @@
+/* Generated for App Store global localization */
+"intent.startToilet.title" = "Mulai Toilet Timer";
+"intent.startToilet.description" = "Membuka Toilet Timer dan mengantrikan adegan toilet.";
+"intent.startBrush.title" = "Mulai timer sikat gigi";
+"intent.startBrush.description" = "Membuka Toilet Timer dan mengantrikan adegan sikat gigi.";
+"shortcut.startToilet" = "Mulai toilet";
+"shortcut.startBrush" = "Mulai sikat gigi";

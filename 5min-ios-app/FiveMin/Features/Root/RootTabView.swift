@@ -64,7 +64,7 @@ struct RootTabView: View {
                     }
                     .frame(maxWidth: .infinity)
 
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 16) {
                         Text(model.t("privacyTitle"))
                             .font(FiveMinFont.ui(18, weight: .semibold))
                             .foregroundStyle(FiveMinColor.ink)
@@ -85,15 +85,14 @@ struct RootTabView: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             } icon: {
                                 Image(systemName: privacyChecked ? "checkmark.circle.fill" : "circle")
-                                    .font(.system(size: 22))
+                                    .font(FiveMinFont.ui(22, weight: .regular))
                                     .foregroundStyle(privacyChecked ? FiveMinColor.brand : FiveMinColor.muted)
                                     .symbolRenderingMode(.hierarchical)
                             }
                         }
                         .buttonStyle(.plain)
-                        .padding(.vertical, 2)
-                        .accessibilityAddTraits(.isButton)
-                        .accessibilityValue(privacyChecked ? Text("1") : Text("0"))
+                        .padding(.vertical, 4)
+                        .accessibilityAddTraits(privacyChecked ? [.isButton, .isSelected] : .isButton)
 
                         HStack(spacing: 8) {
                             Button(model.t("privacyLink")) {
@@ -131,7 +130,7 @@ struct RootTabView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.top, 2)
                     }
-                    .padding(.horizontal, FiveMinDimens.padY)
+                    .padding(.horizontal, FiveMinDimens.padX)
                     .padding(.vertical, FiveMinDimens.padBody)
                     .frame(maxWidth: 360)
                     .background(FiveMinColor.surface)
@@ -144,7 +143,7 @@ struct RootTabView: View {
                     )
                     .shadow(color: FiveMinColor.ink.opacity(0.12), radius: 24, y: 10)
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, FiveMinDimens.padX)
                 .padding(.vertical, 32)
                 .frame(maxWidth: .infinity)
             }

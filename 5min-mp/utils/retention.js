@@ -327,18 +327,25 @@ function retentionSnapshot() {
 
 /**
  * Request subscribe message for revisit nudge.
- * tmplIds come from app.globalData.subscribeTmplIds (运营需配置模板 ID).
+ * tmplIds：优先 app.globalData.subscribeTmplIds，否则读 utils/subscribeNudge。
  * @returns {Promise<{ ok: boolean, empty?: boolean, auth?: string, result?: object }>}
  */
 function requestSubscribeNudge() {
   const app = typeof getApp === 'function' ? getApp() : null;
-  const tmplIds =
+  let ids =
     (app &&
       app.globalData &&
       Array.isArray(app.globalData.subscribeTmplIds) &&
       app.globalData.subscribeTmplIds) ||
     [];
-  const ids = tmplIds.filter((id) => typeof id === 'string' && id.trim());
+  ids = ids.filter((id) => typeof id === 'string' && id.trim());
+  if (!ids.length) {
+    try {
+      ids = require('./subscribeNudge').getTmplIds();
+    } catch (e) {
+      ids = [];
+    }
+  }
   if (!ids.length) {
     return Promise.resolve({ ok: false, empty: true });
   }
