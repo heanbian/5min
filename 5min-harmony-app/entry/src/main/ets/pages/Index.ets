@@ -1264,7 +1264,8 @@ struct Index {
     const dialogP = alerts.withNotify
       ? this.ackFinishDialog(title, body, ack, again)
       : Promise.resolve(false);
-    const [, wantAgain] = await Promise.all([soundP, dialogP]);
+    const finishPair = await Promise.all([soundP, dialogP]);
+    const wantAgain = finishPair[1] as boolean;
     if (ambientMode !== 'off') {
       await AmbientPlayer.setMode(ambientMode);
     }
