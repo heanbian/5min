@@ -127,6 +127,12 @@ npm run build:pkg
 # 产物旁放置 public/ + server.conf
 ```
 
+`pkg` 首次（或升级后）会从 GitHub Releases 拉取对应 Node 基座到 `~/.pkg-cache`。若出现 `Network error during fetch` / `Not able to build for 'linux' here`：
+
+1. 确认网络可访问 `github.com/yao-pkg/pkg-fetch/releases`（或配置 `HTTPS_PROXY`），再重跑；
+2. 或手工下载所需 `node-v*-{linux-x64,win-x64,macos-arm64}` 放到 `~/.pkg-cache/v3.6/`，文件名加前缀 `fetched-`；
+3. 本仓库将 `@yao-pkg/pkg` 钉在可复用本地已缓存基座的版本，避免无网时被迫升到新的 Node patch。
+
 ## 配置说明
 
 见 `server.conf.example`：

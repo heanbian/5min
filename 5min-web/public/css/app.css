@@ -59,6 +59,8 @@
     --app-pad-y:var(--space-3);
     --dial-size:min(70vw, 268px);
     --chip-h:44px;
+    /* Keep timer shell compact; site pages use tokens --page-max:720px. */
+    --page-max:40rem;
     width:100%;
     max-width:var(--page-max);
     margin:0 auto;
