@@ -1456,7 +1456,7 @@
       width:min(100%, 56rem);
       justify-content:center;
       align-items:center;
-      gap:18px;
+      gap:16px;
     }
     .phone-stage{
       flex:0 0 auto;
@@ -1467,8 +1467,9 @@
       /* Scale down on short viewports so the whole handset stays in frame. */
       --phone-w:min(380px, calc(100vw - 64px), calc((100dvh - 144px) * 0.475));
       --phone-r:54px;
-      --screen-r:44px;
       --bezel:11px;
+      /* Continuous corner: inner arc = outer arc − bezel. */
+      --screen-r:calc(var(--phone-r) - var(--bezel));
       position:relative;
       width:var(--phone-w);
       max-width:380px;
@@ -1567,7 +1568,7 @@
     .phone-island{
       display:block;
       position:absolute;
-      top:calc(var(--bezel) + 12px);
+      top:calc(var(--bezel) + 10px);
       left:50%;
       z-index:6;
       width:118px;
@@ -1618,7 +1619,7 @@
       height:auto;
       max-height:none;
       min-height:0;
-      padding:50px 16px 10px;
+      padding:56px 16px 12px;
       border-radius:var(--screen-r);
       background-color:var(--bg);
       background-image:
@@ -1626,13 +1627,13 @@
         radial-gradient(280px 180px at 92% 108%, color-mix(in srgb, var(--brand-soft) 60%, transparent) 0%, transparent 70%);
       background-repeat:no-repeat;
       overflow:hidden;
-      gap:10px;
+      gap:12px;
       justify-content:flex-start;
       box-shadow:
         0 0 0 1.25px rgba(0,0,0,0.55),
         0 0 0 0.5px rgba(255,255,255,0.06) inset,
         inset 0 1px 0 rgba(255,255,255,0.35);
-      --dial-size:min(58%, 228px);
+      --dial-size:min(62%, 236px);
       --control-h:48px;
       --action-max:100%;
     }
@@ -1667,11 +1668,11 @@
     }
     .phone-screen .topbar{
       flex:0 0 auto;
-      gap:6px;
+      gap:8px;
       --topbar-h:34px;
     }
     .phone-screen .brand{
-      gap:7px;
+      gap:8px;
     }
     .phone-screen .brand img{
       height:20px;
@@ -1702,20 +1703,32 @@
       flex:1 1 auto;
       justify-content:center;
       min-height:0;
-      gap:clamp(10px, 1.6vh, 14px);
+      gap:var(--space-3);
     }
     .phone-screen .stage{
       gap:8px;
     }
+    .phone-screen .actions{
+      gap:12px;
+    }
     .phone-screen .controls{
-      gap:10px;
+      gap:12px;
+    }
+    .phone-screen .setup{
+      gap:8px;
+    }
+    .phone-screen .status{
+      font-size:var(--fs-md);
     }
     .phone-screen .primary,
     .phone-screen .ghost{
-      border-radius:15px;
+      border-radius:16px;
+      font-size:var(--fs-md);
     }
     .phone-screen .scene-trigger{
-      border-radius:15px;
+      border-radius:16px;
+      gap:12px;
+      padding:0 16px;
     }
     .phone-screen .dial{
       filter:drop-shadow(0 10px 22px color-mix(in srgb, var(--brand) 16%, transparent));
@@ -1723,15 +1736,17 @@
     .phone-home{
       display:block;
       flex:0 0 auto;
-      width:112px;
-      height:4.5px;
-      margin:4px auto 4px;
+      /* 38% of content box ≈ 34% of full screen width (padding excluded from %). */
+      width:38%;
+      max-width:136px;
+      height:5px;
+      margin:8px auto 8px;
       border-radius:999px;
       background:color-mix(in srgb, var(--ink) 22%, transparent);
     }
     .site-foot{
       width:min(380px, calc(100vw - 64px));
-      padding-top:4px;
+      padding-top:8px;
       gap:8px;
     }
     .site-foot .footnote{
@@ -1788,19 +1803,19 @@
     .phone-device{
       --phone-w:min(400px, calc(100vw - 72px), calc((100dvh - 148px) * 0.475));
       --phone-r:56px;
-      --screen-r:46px;
       --bezel:12px;
+      --screen-r:calc(var(--phone-r) - var(--bezel));
       max-width:400px;
     }
     .phone-island{
       width:124px;
       height:35px;
-      top:calc(var(--bezel) + 13px);
+      top:calc(var(--bezel) + 11px);
     }
     .phone-screen{
-      padding:54px 18px 12px;
+      padding:58px 16px 12px;
       gap:12px;
-      --dial-size:min(56%, 236px);
+      --dial-size:min(62%, 248px);
     }
     .phone-screen .topbar{
       --topbar-h:34px;
