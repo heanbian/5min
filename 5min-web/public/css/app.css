@@ -76,6 +76,36 @@
     gap:clamp(14px, 2.8vh, 24px);
   }
 
+  /* Phone stage: pass-through on narrow screens; iPhone frame from tablet up. */
+  .phone-stage{
+    flex:0 1 auto;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    min-height:0;
+  }
+  .phone-device{
+    position:relative;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  .phone-island,
+  .phone-home,
+  .phone-btn{
+    display:none;
+  }
+  .phone-screen{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:center;
+    gap:clamp(14px, 2.8vh, 24px);
+    min-height:0;
+    width:100%;
+  }
+
   /* 计时 + 操作：主区域；页头/页脚随主体收拢，多余空白分到外侧 */
   .main-panel{
     flex:0 0 auto;
@@ -1381,6 +1411,7 @@
       --action-max:22rem;
       gap:clamp(16px, 3vh, 28px);
     }
+    .phone-screen{gap:clamp(16px, 3vh, 28px)}
     .main-panel{gap:var(--space-3)}
     .brand h1{font-size:var(--fs-lg)}
     .brand img{height:26px}
@@ -1390,22 +1421,411 @@
     .stage{gap:var(--space-2)}
   }
 
-  @media (min-width: 900px){
+  /* Desktop / tablet: present the timer as an iPhone-sized phone page.
+     Footer links + ICP filing stay outside the device. */
+  @media (min-width: 720px){
     body{
-      background-color:var(--bg);
+      background-color:#c9dbd1;
       background-image:
-        radial-gradient(1100px 520px at 50% -12%, #dff0e6 0%, transparent 55%),
-        radial-gradient(820px 420px at 90% 110%, color-mix(in srgb, var(--brand-soft) 65%, transparent) 0%, transparent 68%);
+        radial-gradient(ellipse 88% 62% at 50% -8%, #f7fbf8 0%, transparent 54%),
+        radial-gradient(ellipse 42% 36% at 12% 100%, color-mix(in srgb, var(--brand-soft) 78%, transparent) 0%, transparent 68%),
+        radial-gradient(ellipse 48% 42% at 94% 88%, color-mix(in srgb, #aec9ba 55%, transparent) 0%, transparent 64%),
+        linear-gradient(180deg, #d7e6de 0%, #c2d4c9 100%);
       background-repeat:no-repeat;
+      background-attachment:fixed;
+    }
+    body.warn{
+      background-color:#e5d7c0;
+      background-image:
+        radial-gradient(ellipse 88% 62% at 50% -8%, #fff8ee 0%, transparent 54%),
+        radial-gradient(ellipse 42% 36% at 12% 100%, color-mix(in srgb, #ffe0b5 55%, transparent) 0%, transparent 68%),
+        linear-gradient(180deg, #f0e4d0 0%, #e0d0b6 100%);
+    }
+    body.danger{
+      background-color:#e0ccc9;
+      background-image:
+        radial-gradient(ellipse 88% 62% at 50% -8%, #fff1ef 0%, transparent 54%),
+        radial-gradient(ellipse 42% 36% at 12% 100%, color-mix(in srgb, #ffc9c2 50%, transparent) 0%, transparent 68%),
+        linear-gradient(180deg, #edd8d5 0%, #dbc4c0 100%);
     }
     .app{
-      --app-pad-x:24px;
-      --app-pad-y:28px;
-      --dial-size:min(42vh, 340px);
+      --app-pad-x:clamp(20px, 4vw, 40px);
+      --app-pad-y:clamp(24px, 4vh, 40px);
+      --dial-size:min(56vw, 236px);
+      max-width:none;
+      width:min(100%, 56rem);
+      justify-content:center;
+      align-items:center;
+      gap:18px;
+    }
+    .phone-stage{
+      flex:0 0 auto;
+      perspective:1400px;
+      filter:drop-shadow(0 28px 48px rgba(18, 32, 26, 0.22));
+    }
+    .phone-device{
+      /* Scale down on short viewports so the whole handset stays in frame. */
+      --phone-w:min(380px, calc(100vw - 64px), calc((100dvh - 144px) * 0.475));
+      --phone-r:54px;
+      --screen-r:44px;
+      --bezel:11px;
+      position:relative;
+      width:var(--phone-w);
+      max-width:380px;
+      padding:var(--bezel);
+      border-radius:var(--phone-r);
+      background:
+        linear-gradient(152deg, #5a5f68 0%, #3a3e46 18%, #22252b 42%, #121416 78%, #070809 100%);
+      box-shadow:
+        0 0 0 1.5px rgba(255,255,255,0.16) inset,
+        0 1.5px 0 rgba(255,255,255,0.1) inset,
+        0 -2px 0 rgba(0,0,0,0.5) inset,
+        0 3px 4px rgba(255,255,255,0.05) inset,
+        0 0 0 1px rgba(0,0,0,0.35),
+        0 2px 4px rgba(0,0,0,0.18);
+      transform:translateZ(0);
+      animation:phone-settle 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .phone-device::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius:inherit;
+      pointer-events:none;
+      z-index:5;
+      background:
+        linear-gradient(115deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 18%, transparent 38%),
+        linear-gradient(295deg, rgba(255,255,255,0.06) 0%, transparent 28%);
+      mix-blend-mode:screen;
+      opacity:0.7;
+    }
+    .phone-device::after{
+      content:"";
+      position:absolute;
+      left:8%;
+      right:8%;
+      bottom:-18px;
+      height:28px;
+      border-radius:50%;
+      background:radial-gradient(ellipse at center, rgba(16, 28, 22, 0.28) 0%, transparent 72%);
+      filter:blur(6px);
+      pointer-events:none;
+      z-index:-1;
+    }
+    @keyframes phone-settle{
+      from{opacity:0; transform:translateY(22px) scale(0.965)}
+      to{opacity:1; transform:translateY(0) scale(1)}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .phone-device{animation:none}
+      .phone-stage{filter:none}
+    }
+    .phone-btn{
+      display:block;
+      position:absolute;
+      z-index:3;
+      background:linear-gradient(90deg, #3a3e45 0%, #1e2126 48%, #101214 100%);
+      box-shadow:
+        0 0 0 0.5px rgba(255,255,255,0.16) inset,
+        0 1px 0 rgba(255,255,255,0.06) inset,
+        1px 0 2px rgba(0,0,0,0.4);
+      pointer-events:none;
+    }
+    .phone-btn-silent{
+      left:-3.5px;
+      top:102px;
+      width:3.5px;
+      height:30px;
+      border-radius:2px 0 0 2px;
+    }
+    .phone-btn-vol-up{
+      left:-3.5px;
+      top:152px;
+      width:3.5px;
+      height:54px;
+      border-radius:2px 0 0 2px;
+    }
+    .phone-btn-vol-down{
+      left:-3.5px;
+      top:218px;
+      width:3.5px;
+      height:54px;
+      border-radius:2px 0 0 2px;
+    }
+    .phone-btn-power{
+      right:-3.5px;
+      top:180px;
+      width:3.5px;
+      height:82px;
+      border-radius:0 2px 2px 0;
+      background:linear-gradient(270deg, #3a3e45 0%, #1e2126 48%, #101214 100%);
+      box-shadow:
+        0 0 0 0.5px rgba(255,255,255,0.16) inset,
+        0 1px 0 rgba(255,255,255,0.06) inset,
+        -1px 0 2px rgba(0,0,0,0.4);
+    }
+    .phone-island{
+      display:block;
+      position:absolute;
+      top:calc(var(--bezel) + 12px);
+      left:50%;
+      z-index:6;
+      width:118px;
+      height:34px;
+      transform:translateX(-50%);
+      border-radius:19px;
+      background:#010102;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.05) inset,
+        0 1px 3px rgba(0,0,0,0.55),
+        0 0 0 0.5px rgba(0,0,0,0.8);
+      pointer-events:none;
+    }
+    .phone-island::before{
+      content:"";
+      position:absolute;
+      top:50%;
+      left:20px;
+      width:9px;
+      height:9px;
+      border-radius:50%;
+      transform:translateY(-50%);
+      background:
+        radial-gradient(circle at 38% 32%, #243040 0%, #0a1018 70%, #05070a 100%);
+      box-shadow:0 0 0 1px rgba(0,0,0,0.55);
+      opacity:0.9;
+    }
+    .phone-island::after{
+      content:"";
+      position:absolute;
+      top:50%;
+      right:16px;
+      width:12px;
+      height:12px;
+      border-radius:50%;
+      transform:translateY(-50%);
+      background:
+        radial-gradient(circle at 32% 28%, #4a5a70 0%, #1a2430 48%, #070a10 100%);
+      box-shadow:
+        0 0 0 1.5px rgba(12, 18, 26, 0.95),
+        inset 0 0 2px rgba(120, 150, 180, 0.25);
+      opacity:0.98;
+    }
+    .phone-screen{
+      position:relative;
+      width:100%;
+      aspect-ratio:390 / 844;
+      height:auto;
+      max-height:none;
+      min-height:0;
+      padding:50px 16px 10px;
+      border-radius:var(--screen-r);
+      background-color:var(--bg);
+      background-image:
+        radial-gradient(460px 240px at 50% -8%, #e6f4eb 0%, transparent 62%),
+        radial-gradient(280px 180px at 92% 108%, color-mix(in srgb, var(--brand-soft) 60%, transparent) 0%, transparent 70%);
+      background-repeat:no-repeat;
+      overflow:hidden;
+      gap:10px;
+      justify-content:flex-start;
+      box-shadow:
+        0 0 0 1.25px rgba(0,0,0,0.55),
+        0 0 0 0.5px rgba(255,255,255,0.06) inset,
+        inset 0 1px 0 rgba(255,255,255,0.35);
+      --dial-size:min(58%, 228px);
+      --control-h:48px;
+      --action-max:100%;
+    }
+    .phone-screen::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius:inherit;
+      pointer-events:none;
+      z-index:0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 12%, transparent 28%);
+      opacity:0.55;
+    }
+    body.warn .phone-screen{
+      background-color:var(--warn-soft);
+      background-image:
+        radial-gradient(460px 240px at 50% -8%, #ffe9c8 0%, transparent 62%),
+        radial-gradient(280px 180px at 92% 108%, color-mix(in srgb, #ffe0b5 50%, transparent) 0%, transparent 70%);
+    }
+    body.danger .phone-screen{
+      background-color:var(--danger-soft);
+      background-image:
+        radial-gradient(460px 240px at 50% -8%, #ffd7d2 0%, transparent 62%),
+        radial-gradient(280px 180px at 92% 108%, color-mix(in srgb, #ffc9c2 45%, transparent) 0%, transparent 70%);
+    }
+    .phone-screen .topbar,
+    .phone-screen .main-panel,
+    .phone-screen .phone-home{
+      position:relative;
+      z-index:1;
+    }
+    .phone-screen .topbar{
+      flex:0 0 auto;
+      gap:6px;
+      --topbar-h:34px;
+    }
+    .phone-screen .brand{
+      gap:7px;
+    }
+    .phone-screen .brand img{
+      height:20px;
+      width:20px;
+    }
+    .phone-screen .brand h1{
+      font-size:var(--fs-md);
+      letter-spacing:0.01em;
+    }
+    .phone-screen .top-tools{
+      gap:0;
+      padding:2px;
+      border-color:color-mix(in srgb, var(--line) 78%, var(--brand));
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #fff 86%, transparent),
+        0 1px 2px rgba(31, 42, 36, 0.04);
+    }
+    .phone-screen .icon-btn{
+      width:30px;
+      height:30px;
+      min-height:30px;
+    }
+    .phone-screen .icon-btn svg{
+      width:16px;
+      height:16px;
+    }
+    .phone-screen .main-panel{
+      flex:1 1 auto;
+      justify-content:center;
+      min-height:0;
+      gap:clamp(10px, 1.6vh, 14px);
+    }
+    .phone-screen .stage{
+      gap:8px;
+    }
+    .phone-screen .controls{
+      gap:10px;
+    }
+    .phone-screen .primary,
+    .phone-screen .ghost{
+      border-radius:15px;
+    }
+    .phone-screen .scene-trigger{
+      border-radius:15px;
+    }
+    .phone-screen .dial{
+      filter:drop-shadow(0 10px 22px color-mix(in srgb, var(--brand) 16%, transparent));
+    }
+    .phone-home{
+      display:block;
+      flex:0 0 auto;
+      width:112px;
+      height:4.5px;
+      margin:4px auto 4px;
+      border-radius:999px;
+      background:color-mix(in srgb, var(--ink) 22%, transparent);
+    }
+    .site-foot{
+      width:min(380px, calc(100vw - 64px));
+      padding-top:4px;
+      gap:8px;
+    }
+    .site-foot .footnote{
+      gap:6px 12px;
+      justify-content:center;
+      color:color-mix(in srgb, var(--ink) 52%, var(--muted));
+      font-size:var(--fs-sm);
+    }
+    .site-foot .footnote a{
+      color:color-mix(in srgb, var(--brand-strong) 78%, var(--ink));
+    }
+    .site-foot .beian{
+      color:color-mix(in srgb, var(--ink) 38%, var(--muted));
+      font-size:0.6875rem;
+      letter-spacing:0.01em;
+    }
+    .site-foot .beian a{
+      color:inherit;
+    }
+    .privacy-gate{
+      background:rgba(18, 28, 24, 0.44);
+      backdrop-filter:blur(10px) saturate(1.08);
+    }
+    .privacy-card{
+      width:min(100%, 340px);
+      border-radius:28px;
+      padding:24px 20px 18px;
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, #fff 85%, transparent),
+        0 28px 72px rgba(16, 28, 22, 0.3);
+    }
+  }
+
+  @media (min-width: 900px){
+    body{
+      background-color:#c9dbd1;
+      background-image:
+        radial-gradient(ellipse 82% 58% at 50% -6%, #f7fbf8 0%, transparent 52%),
+        radial-gradient(ellipse 40% 36% at 10% 100%, color-mix(in srgb, var(--brand-soft) 72%, transparent) 0%, transparent 66%),
+        radial-gradient(ellipse 46% 40% at 92% 90%, color-mix(in srgb, #aec9ba 48%, transparent) 0%, transparent 62%),
+        linear-gradient(180deg, #d7e6de 0%, #c2d4c9 100%);
+      background-repeat:no-repeat;
+      background-attachment:fixed;
+    }
+    .app{
+      --app-pad-x:40px;
+      --app-pad-y:40px;
+      --dial-size:min(40vh, 248px);
       --control-h:48px;
       --chip-h:42px;
       --action-max:22rem;
-      gap:clamp(18px, 3.2vh, 32px);
+      gap:20px;
+    }
+    .phone-device{
+      --phone-w:min(400px, calc(100vw - 72px), calc((100dvh - 148px) * 0.475));
+      --phone-r:56px;
+      --screen-r:46px;
+      --bezel:12px;
+      max-width:400px;
+    }
+    .phone-island{
+      width:124px;
+      height:35px;
+      top:calc(var(--bezel) + 13px);
+    }
+    .phone-screen{
+      padding:54px 18px 12px;
+      gap:12px;
+      --dial-size:min(56%, 236px);
+    }
+    .phone-screen .topbar{
+      --topbar-h:34px;
+    }
+    .phone-screen .brand{
+      gap:8px;
+    }
+    .phone-screen .brand img{
+      height:22px;
+      width:22px;
+    }
+    .phone-screen .brand h1{
+      font-size:var(--fs-md);
+    }
+    .phone-screen .icon-btn{
+      width:30px;
+      height:30px;
+      min-height:30px;
+    }
+    .phone-screen .icon-btn svg{
+      width:16px;
+      height:16px;
+    }
+    .site-foot{
+      width:min(400px, calc(100vw - 72px));
     }
     .main-panel{gap:var(--space-3)}
     .stage{gap:12px}

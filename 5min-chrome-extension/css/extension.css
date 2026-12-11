@@ -23,6 +23,48 @@ body {
   box-sizing: border-box;
 }
 
+/* Side panel is already a phone surface — never show the marketing iPhone frame. */
+.phone-device {
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  max-width: none !important;
+  width: 100% !important;
+  animation: none !important;
+}
+.phone-device::before,
+.phone-device::after,
+.phone-screen::before {
+  content: none !important;
+  display: none !important;
+}
+.phone-island,
+.phone-home,
+.phone-btn {
+  display: none !important;
+}
+.phone-screen {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  aspect-ratio: auto !important;
+}
+.phone-screen .dial {
+  filter: none !important;
+}
+.phone-stage {
+  width: 100%;
+  filter: none !important;
+  perspective: none !important;
+}
+
 /* Side panel is typically ~360–420px; keep dial readable. */
 @media (max-width: 420px) {
   :root {
