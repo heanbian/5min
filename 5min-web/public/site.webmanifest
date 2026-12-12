@@ -29,13 +29,13 @@
    "purpose": "any"
   },
   {
-   "src": "/img/logo.png",
+   "src": "/img/icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "/img/logo.png",
+   "src": "/img/icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
@@ -49,7 +49,7 @@
    "url": "/?scene=toilet&start=1",
    "icons": [
     {
-     "src": "/img/logo.png",
+     "src": "/img/icon-512.png",
      "sizes": "512x512",
      "type": "image/png"
     }
@@ -62,7 +62,7 @@
    "url": "/?scene=brush&start=1",
    "icons": [
     {
-     "src": "/img/logo.png",
+     "src": "/img/icon-512.png",
      "sizes": "512x512",
      "type": "image/png"
     }
@@ -75,7 +75,7 @@
    "url": "/?scene=noodles&start=1",
    "icons": [
     {
-     "src": "/img/logo.png",
+     "src": "/img/icon-512.png",
      "sizes": "512x512",
      "type": "image/png"
     }
@@ -88,7 +88,7 @@
    "url": "/?scene=washHands&start=1",
    "icons": [
     {
-     "src": "/img/logo.png",
+     "src": "/img/icon-512.png",
      "sizes": "512x512",
      "type": "image/png"
     }

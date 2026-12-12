@@ -28,6 +28,9 @@ Construction constants (one geometry for SVG + raster):
   FiveH = DiscØ / φ             → digit inscribed by golden ratio
           (disc radius split φ⁻¹ glyph + φ⁻² padding)
   Center = ink-mass centroid    → shoelace center of the filled 「5」
+  Optical Y = −FiveH/(φ·32)     → classic digit lift (bowl mass reads heavy)
+  Adaptive scale = (66/108)/(26/32)
+          → Android/Harmony safe zone fits outer ring (R+W/2)
 
 Used by sync_brand_assets.py.
 """
@@ -54,6 +57,10 @@ INV_PHI = 1.0 / PHI
 # Visible open arc = five minutes on a 60-minute clock face.
 FIVE_MINUTES_DEG = 360.0 * 5.0 / 60.0  # 30°
 SHEAR = 0.0  # upright 苹果体 — no italic
+# Outer ring diameter / S = 2·(R + W/2) = 26/32. Android adaptive safe = 66/108.
+ADAPTIVE_SCALE = (66.0 / 108.0) / (26.0 / 32.0)
+# Typographic optical lift (y-down): bowl-heavy glyphs sit slightly high of centroid.
+FIVE_OPTICAL_LIFT_DIV = PHI * 32.0
 
 # Upright 苹果体 "5" from SF NS Semibold @ display opsz (y-down outline).
 FIVE_RAW = (
@@ -178,11 +185,17 @@ def transform_five_path(
     target_h: float,
     *,
     shear: float = SHEAR,
+    optical_lift: bool = True,
 ) -> tuple[str, tuple[float, float, float, float]]:
-    """Scale upright SF glyph; translate so ink-mass centroid sits on (cx, cy)."""
+    """Scale upright SF glyph; translate so ink-mass centroid sits on (cx, cy).
+
+    When optical_lift is on, nudge slightly upward (y-down) by FiveH/(φ·32) so the
+    bowl-heavy 「5」 reads optically centered inside the disc.
+    """
     bx0, bx1, by0, by1 = FIVE_BBOX
     bw, bh = bx1 - bx0, by1 - by0
     scale = target_h / bh
+    lift = -(target_h / FIVE_OPTICAL_LIFT_DIV) if optical_lift else 0.0
 
     def xf_local(x: float, y: float) -> tuple[float, float]:
         # Center & scale (path y grows down). Optional shear kept for experiments.
@@ -254,7 +267,7 @@ def transform_five_path(
 
     gcx, gcy = _shoelace_centroid(densified)
     dx = cx - gcx
-    dy = cy - gcy
+    dy = cy - gcy + lift
 
     out: list[str] = []
     xs: list[float] = []
@@ -552,8 +565,14 @@ def _render_five_layer(
 
 
 def _draw_mark_raw(size: int, *, mode: str = "icon") -> Image.Image:
-    """Rasterize mark at exact pixel size (no downsample)."""
-    scale = 0.90 if mode == "adaptive" else 1.0
+    """Rasterize mark at exact pixel size (no downsample).
+
+    Modes:
+      icon     — opaque mint canvas + glow (launcher / favicon / maskable)
+      logo     — transparent canvas (in-app header)
+      adaptive — transparent, mark scaled into Android 66/108 safe zone
+    """
+    scale = ADAPTIVE_SCALE if mode == "adaptive" else 1.0
     s = size * scale
     geo = MarkGeometry(s)
     offset = (size - s) * 0.5
@@ -645,7 +664,8 @@ def write_logo_svg(path: Path, size: int = 32) -> None:
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" '
         f'role="img" aria-label="如厕计时器">\n'
         f'  <!-- φ={PHI:.6f}  visible gap={FIVE_MINUTES_DEG:g}° from 12 CCW toward 11  '
-        f'centerline gap={geo.gap_centerline_deg:.2f}°  five=SFNS Semibold upright  R=3/8 S  W=1/16 S -->\n'
+        f'centerline gap={geo.gap_centerline_deg:.2f}°  five=SFNS Semibold upright+optical  '
+        f'R=3/8 S  W=1/16 S  adaptive={ADAPTIVE_SCALE:.4f} -->\n'
         f'  <circle cx="{cx:.3f}" cy="{cy:.3f}" r="{geo.disc_r:.3f}" '
         f'fill="#FFFFFF" fill-opacity="0.92"/>\n'
         f'  <circle cx="{cx:.3f}" cy="{cy:.3f}" r="{r:.3f}" fill="none" '
@@ -657,6 +677,39 @@ def write_logo_svg(path: Path, size: int = 32) -> None:
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(svg, encoding="utf-8")
+
+
+def write_android_monochrome_xml(path: Path, viewport: float = 108.0) -> None:
+    """Themed-icon silhouette from the same φ geometry (arc gap + SF 「5」)."""
+    s = viewport * ADAPTIVE_SCALE
+    geo = MarkGeometry(s)
+    offset = (viewport - s) * 0.5
+    cx, cy = geo.cx + offset, geo.cy + offset
+    a_12, a_11 = geo.gap_end_angles()
+    prog = _arc_svg(cx, cy, geo.r_mid, a_12, a_11 + 360.0, screen_cw=True)
+    five, _ = transform_five_path(cx, cy, geo.five_h)
+    # Android Vector uses the same path commands as SVG for M/L/Q/A/Z.
+    xml = (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+        f'    android:width="{viewport:.0f}dp"\n'
+        f'    android:height="{viewport:.0f}dp"\n'
+        f'    android:viewportWidth="{viewport:g}"\n'
+        f'    android:viewportHeight="{viewport:g}">\n'
+        "    <!-- Same construction as brand_mark: 30° gap + SF 5, scaled to 66/108 safe zone -->\n"
+        "    <path\n"
+        '        android:fillColor="#00000000"\n'
+        '        android:strokeColor="#000000"\n'
+        f'        android:strokeWidth="{geo.stroke:.3f}"\n'
+        '        android:strokeLineCap="round"\n'
+        f'        android:pathData="{prog}" />\n'
+        "    <path\n"
+        '        android:fillColor="#000000"\n'
+        f'        android:pathData="{five}" />\n'
+        "</vector>\n"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(xml, encoding="utf-8")
 
 
 def save_png(

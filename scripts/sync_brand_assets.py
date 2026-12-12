@@ -33,12 +33,14 @@ from PIL import Image, ImageChops, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from brand_mark import (  # noqa: E402
+    ADAPTIVE_SCALE,
     BG,
     BRAND,
     GLOW,
     draw_mark,
     resize_mark,
     save_png,
+    write_android_monochrome_xml,
     write_logo_svg,
 )
 
@@ -92,25 +94,28 @@ def write_ico(path: Path, images: list[tuple[int, bytes]]) -> None:
     path.write_bytes(head + b"".join(entries) + b"".join(png for _, png in images))
 
 
+def _png_bytes(im: Image.Image) -> bytes:
+    from io import BytesIO
+
+    buf = BytesIO()
+    im.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def sync_web(icon: Image.Image, logo: Image.Image) -> None:
     img = WEB / "img"
     img.mkdir(parents=True, exist_ok=True)
     write_logo_svg(img / "logo.svg")
     save_png(resize_mark(logo, 512), img / "logo.png")
+    # Opaque icon art for PWA / maskable (transparent logo.png is wrong for maskable).
+    save_png(resize_mark(icon, 512), img / "icon-512.png")
     fav16 = resize_mark(icon, 16)
     fav32 = resize_mark(icon, 32)
     save_png(fav32, img / "favicon-32.png")
     save_png(resize_mark(icon, 180), img / "apple-touch-icon.png")
-    from io import BytesIO
-
-    def png_bytes(im: Image.Image) -> bytes:
-        buf = BytesIO()
-        im.save(buf, format="PNG", optimize=True)
-        return buf.getvalue()
-
     write_ico(
         WEB / "favicon.ico",
-        [(16, png_bytes(fav16)), (32, png_bytes(fav32))],
+        [(16, _png_bytes(fav16)), (32, _png_bytes(fav32))],
     )
 
 
@@ -135,6 +140,8 @@ def sync_android(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
         save_png(round_mask(square), res / folder / "ic_launcher_round.png")
 
     save_png(resize_mark(logo, 512), res / "drawable" / "logo.png")
+    # Themed icon silhouette — same φ geometry as the colour mark.
+    write_android_monochrome_xml(res / "drawable" / "ic_launcher_monochrome.xml")
 
 
 def sync_ios(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
@@ -162,14 +169,20 @@ def sync_ios(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
 """,
         encoding="utf-8",
     )
+    # Header mark ≈ 26–32 pt → ship true 1x/2x/3x (96/192/288) for crisp φ edges.
+    logo1 = resize_mark(logo, 96)
+    logo2 = resize_mark(logo, 192)
+    logo3 = resize_mark(logo, 288)
     logo512 = resize_mark(logo, 512)
-    save_png(logo512, logoset / "logo.png")
+    save_png(logo1, logoset / "logo.png")
+    save_png(logo2, logoset / "wendy.h@example.net")
+    save_png(logo3, logoset / "carol.w@example.org")
     (logoset / "Contents.json").write_text(
         """{
   "images" : [
     { "filename" : "logo.png", "idiom" : "universal", "scale" : "1x" },
-    { "filename" : "logo.png", "idiom" : "universal", "scale" : "2x" },
-    { "filename" : "logo.png", "idiom" : "universal", "scale" : "3x" }
+    { "filename" : "wendy.h@example.net", "idiom" : "universal", "scale" : "2x" },
+    { "filename" : "carol.w@example.org", "idiom" : "universal", "scale" : "3x" }
   ],
   "info" : { "author" : "xcode", "version" : 1 }
 }
@@ -191,9 +204,22 @@ def sync_harmony(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
     store.mkdir(parents=True, exist_ok=True)
 
     bg = Image.new("RGBA", (1080, 1080), BG)
-    # Supersampled glow disc — avoids jagged adaptive-icon background edges.
+    # Glow diameter matches adaptive mark glow (φ air outside outer ring).
+    from brand_mark import MarkGeometry
+
+    geo_fg = MarkGeometry(1080 * ADAPTIVE_SCALE)
+    glow_d = 2.0 * geo_fg.glow_r
+    glow_pad = (1080 - glow_d) * 0.5
     glow = Image.new("RGBA", (1080 * 4, 1080 * 4), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse((180 * 4, 180 * 4, 900 * 4, 900 * 4), fill=GLOW)
+    ImageDraw.Draw(glow).ellipse(
+        (
+            glow_pad * 4,
+            glow_pad * 4,
+            (glow_pad + glow_d) * 4,
+            (glow_pad + glow_d) * 4,
+        ),
+        fill=GLOW,
+    )
     glow = resize_mark(glow, 1080)
     bg.alpha_composite(glow)
     save_png(resize_mark(bg, 512), app_media / "background.png")
@@ -237,8 +263,14 @@ def sync_chrome(logo: Image.Image, icon: Image.Image) -> None:
     store.mkdir(parents=True, exist_ok=True)
     write_logo_svg(img / "logo.svg")
     save_png(resize_mark(logo, 512), img / "logo.png")
-    save_png(resize_mark(icon, 32), img / "favicon-32.png")
+    fav16 = resize_mark(icon, 16)
+    fav32 = resize_mark(icon, 32)
+    save_png(fav32, img / "favicon-32.png")
     save_png(resize_mark(icon, 180), img / "apple-touch-icon.png")
+    write_ico(
+        CHROME / "favicon.ico",
+        [(16, _png_bytes(fav16)), (32, _png_bytes(fav32))],
+    )
     for size in (16, 32, 48, 128):
         save_png(resize_mark(icon, size), icons / f"icon-{size}.png")
     save_png(resize_mark(icon, 128), store / "icon-128.png")
@@ -257,15 +289,19 @@ def main() -> None:
     sync_harmony(icon, fg, logo)
     sync_mp(logo, icon)
 
-    print("OK — unified brand mark synced (no wordmark)")
+    print("OK — unified brand mark synced (数学之美)")
     print(f"  brand green #{BRAND[0]:02X}{BRAND[1]:02X}{BRAND[2]:02X}")
+    print(f"  adaptive scale {ADAPTIVE_SCALE:.4f} (66/108 safe · outer 26/32 S)")
     for rel in (
         "5min-web/public/img/logo.svg",
         "5min-web/public/img/logo.png",
+        "5min-web/public/img/icon-512.png",
+        "5min-chrome-extension/favicon.ico",
         "5min-chrome-extension/icons/icon-128.png",
         "5min-android-app/app/src/main/res/drawable/logo.png",
+        "5min-android-app/app/src/main/res/drawable/ic_launcher_monochrome.xml",
         "5min-android-app/store/artwork/ic_launcher_1024.png",
-        "5min-ios-app/FiveMin/Assets.xcassets/Logo.imageset/logo.png",
+        "5min-ios-app/FiveMin/Assets.xcassets/Logo.imageset/carol.w@example.org",
         "5min-ios-app/FiveMin/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
         "5min-harmony-app/entry/src/main/resources/base/media/logo.png",
         "5min-mp/assets/logo.png",

@@ -69,7 +69,7 @@ cd ../5min-web && npm run export-shared
 写入：
 
 - `FiveMin/Assets.xcassets/AppIcon.appiconset/AppIcon.png`（1024，无透明）
-- `FiveMin/Assets.xcassets/Logo.imageset/logo.png`（页眉字标）
+- `FiveMin/Assets.xcassets/Logo.imageset/`（页眉圆形品牌标：timer ring + 5，1x/2x/3x）
 - `store/artwork/ic_launcher_*.png`、`logo.png`
 
 ---
