@@ -24,7 +24,7 @@ struct RootTabView: View {
                         MineView()
                     }
                 }
-                .tint(FiveMinColor.brand)
+                .tint(FiveMinColor.brandStrong)
             }
         }
         .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)

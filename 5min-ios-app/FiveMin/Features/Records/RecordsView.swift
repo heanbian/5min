@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 private let historyFilterAll = "__all__"
 
@@ -60,12 +61,19 @@ struct RecordsView: View {
                 Section {
                     HStack(spacing: 0) {
                         statMetric(title: model.t("weekStatsCountLabel"), value: "\(periodCount)", unit: nil)
-                        Divider()
-                            .padding(.vertical, 12)
+                        Rectangle()
+                            .fill(FiveMinColor.recordsAccent.opacity(0.18))
+                            .frame(width: 1 / UIScreen.main.scale)
+                            .padding(.vertical, FiveMinDimens.spaceSm)
                         statMetric(title: model.t("weekStatsMinsLabel"), value: "\(periodMins)", unit: model.t("customUnit"))
                     }
-                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
-                    .listRowBackground(FiveMinColor.brandSoft.opacity(0.55))
+                    .listRowInsets(EdgeInsets(
+                        top: FiveMinDimens.spaceSm,
+                        leading: FiveMinDimens.padBody,
+                        bottom: FiveMinDimens.spaceSm,
+                        trailing: FiveMinDimens.padBody
+                    ))
+                    .listRowBackground(FiveMinColor.recordsStatWash)
                     .listRowSeparator(.hidden)
                 } header: {
                     sectionHeader(model.t("weekStatsLabel"))
@@ -76,13 +84,18 @@ struct RecordsView: View {
                 // Separate sections so insetGrouped applies the same continuous corners as stats/history.
                 Section {
                     insightBody {
-                        insightKicker(model.t("weekInsightTitle"))
+                        insightKicker(model.t("weekInsightTitle"), tone: .brand)
                         Text(weekInsightLineText)
                             .font(FiveMinFont.ui(15, weight: weekInsightHasData ? .semibold : .medium))
                             .foregroundStyle(weekInsightHasData ? FiveMinColor.ink : FiveMinColor.muted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                    .listRowInsets(EdgeInsets(
+                        top: FiveMinDimens.spaceSm,
+                        leading: FiveMinDimens.padBody,
+                        bottom: FiveMinDimens.spaceSm,
+                        trailing: FiveMinDimens.padBody
+                    ))
                     .listRowBackground(insightFill(tone: .brand, isEmpty: !weekInsightHasData))
                     .listRowSeparator(.hidden)
                 }
@@ -90,7 +103,7 @@ struct RecordsView: View {
                 if P0Features.getShowOvertimeInsight() {
                     Section {
                         insightBody {
-                            insightKicker(model.t("overtimeInsightTitle"))
+                            insightKicker(model.t("overtimeInsightTitle"), tone: .warn)
                             Text(overtimeLineText)
                                 .font(FiveMinFont.ui(15, weight: overtimeStats.count > 0 ? .semibold : .medium))
                                 .foregroundStyle(overtimeStats.count > 0 ? FiveMinColor.ink : FiveMinColor.muted)
@@ -100,7 +113,12 @@ struct RecordsView: View {
                                 .foregroundStyle(FiveMinColor.muted)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        .listRowInsets(EdgeInsets(
+                            top: FiveMinDimens.spaceSm,
+                            leading: FiveMinDimens.padBody,
+                            bottom: FiveMinDimens.spaceSm,
+                            trailing: FiveMinDimens.padBody
+                        ))
                         .listRowBackground(insightFill(tone: .warn, isEmpty: overtimeStats.count <= 0))
                         .listRowSeparator(.hidden)
                     }
@@ -113,17 +131,20 @@ struct RecordsView: View {
                             Text(opt.label).tag(opt.id)
                         }
                     }
-                    .tint(FiveMinColor.brandStrong)
+                    .tint(FiveMinColor.recordsAccent)
+                    .listRowBackground(FiveMinColor.surface)
 
                     if rows.isEmpty {
                         Text(model.t("historyEmpty"))
                             .font(FiveMinFont.ui(15))
                             .foregroundStyle(FiveMinColor.muted)
                             .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.vertical, 16)
+                            .padding(.vertical, FiveMinDimens.padBody)
+                            .listRowBackground(FiveMinColor.surface)
                     } else {
                         ForEach(rows) { item in
                             historyRow(item)
+                                .listRowBackground(FiveMinColor.surface)
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     Button(role: .destructive) {
                                         pendingDeleteId = item.id
@@ -143,6 +164,7 @@ struct RecordsView: View {
                                 .frame(maxWidth: .infinity)
                         }
                         .tint(FiveMinColor.danger)
+                        .listRowBackground(FiveMinColor.surface)
                     }
                 } header: {
                     sectionHeader(model.t("historyLabel"))
@@ -152,7 +174,11 @@ struct RecordsView: View {
             .scrollContentBackground(.hidden)
             .background(
                 LinearGradient(
-                    colors: [FiveMinColor.bg, FiveMinColor.bg2, FiveMinColor.bgBottom],
+                    colors: [
+                        FiveMinColor.recordsBg,
+                        FiveMinColor.recordsBgMid,
+                        FiveMinColor.recordsBgBottom,
+                    ],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -169,19 +195,19 @@ struct RecordsView: View {
                         ) {
                             Label(model.t("weeklyShareCard"), systemImage: "square.and.arrow.up")
                         }
-                        .tint(FiveMinColor.brandStrong)
+                        .tint(FiveMinColor.recordsAccent)
                     } else {
                         ShareLink(item: shareText) {
                             Label(model.t("shareLabel"), systemImage: "square.and.arrow.up")
                         }
-                        .tint(FiveMinColor.brandStrong)
+                        .tint(FiveMinColor.recordsAccent)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     ShareLink(item: exportCsvURL) {
                         Label(model.t("exportLabel"), systemImage: "square.and.arrow.down")
                     }
-                    .tint(FiveMinColor.brandStrong)
+                    .tint(FiveMinColor.recordsAccent)
                 }
             }
         }
@@ -212,7 +238,7 @@ struct RecordsView: View {
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .font(FiveMinFont.ui(13, weight: .medium))
+            .font(FiveMinFont.ui(13, weight: .semibold))
             .foregroundStyle(FiveMinColor.muted)
             .textCase(nil)
     }
@@ -232,12 +258,12 @@ struct RecordsView: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value)
                     .font(FiveMinFont.ui(28, weight: .semibold))
-                    .foregroundStyle(FiveMinColor.brandStrong)
+                    .foregroundStyle(FiveMinColor.recordsFigure)
                     .monospacedDigit()
                 if let unit {
                     Text(unit)
-                        .font(FiveMinFont.ui(13))
-                        .foregroundStyle(FiveMinColor.muted)
+                        .font(FiveMinFont.ui(13, weight: .medium))
+                        .foregroundStyle(FiveMinColor.recordsAccent.opacity(0.85))
                 }
             }
         }
@@ -254,7 +280,7 @@ struct RecordsView: View {
                         : model.t("streakDays", ["n": "\(streakDays)"])
                 )
                 .font(FiveMinFont.ui(13, weight: .medium))
-                .foregroundStyle(FiveMinColor.muted)
+                .foregroundStyle(FiveMinColor.recordsAccent)
                 if let next = nextMilestone, streakDays != milestoneHit {
                     Text(model.t("streakMilestoneNext", ["n": "\(next)"]))
                         .font(FiveMinFont.ui(12))
@@ -268,7 +294,7 @@ struct RecordsView: View {
             } else if canRecover {
                 Text(model.t("streakRecoverHint"))
                     .font(FiveMinFont.ui(13, weight: .medium))
-                    .foregroundStyle(FiveMinColor.muted)
+                    .foregroundStyle(FiveMinColor.recordsAccent)
             } else {
                 Text(model.t("streakNone"))
                     .font(FiveMinFont.ui(13, weight: .medium))
@@ -329,21 +355,21 @@ struct RecordsView: View {
     private func insightFill(tone: InsightTone, isEmpty: Bool) -> Color {
         switch tone {
         case .brand:
-            return FiveMinColor.brandSoft.opacity(isEmpty ? 0.5 : 0.72)
+            return FiveMinColor.recordsInsightWash.opacity(isEmpty ? 0.72 : 1)
         case .warn:
-            return FiveMinColor.warnSoft.opacity(isEmpty ? 0.55 : 0.78)
+            return FiveMinColor.recordsWarnWash.opacity(isEmpty ? 0.7 : 1)
         }
     }
 
-    private func insightKicker(_ text: String) -> some View {
+    private func insightKicker(_ text: String, tone: InsightTone) -> some View {
         Text(text)
-            .font(FiveMinFont.ui(12, weight: .bold))
-            .foregroundStyle(FiveMinColor.muted)
-            .kerning(0.5)
+            .font(FiveMinFont.ui(12, weight: .semibold))
+            .foregroundStyle(tone == .warn ? FiveMinColor.recordsWarnAccent : FiveMinColor.recordsAccent)
+            .kerning(0.3)
     }
 
     private func insightBody<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: FiveMinDimens.spaceXs) {
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -351,16 +377,23 @@ struct RecordsView: View {
 
     private func historyRow(_ item: HistoryItem) -> some View {
         let scene = sceneName(item.sceneId)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(scene)
-                .font(FiveMinFont.ui(16, weight: .medium))
-                .foregroundStyle(FiveMinColor.ink)
-            Text("\(model.t("historyDurationLine", ["n": "\(item.minutes)"])) · \(formatDateTime(item.at))")
-                .font(FiveMinFont.ui(13, weight: .medium))
-                .foregroundStyle(FiveMinColor.muted)
+        return HStack(alignment: .center, spacing: FiveMinDimens.spaceSm) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(scene)
+                    .font(FiveMinFont.ui(16, weight: .medium))
+                    .foregroundStyle(FiveMinColor.ink)
+                Text(formatDateTime(item.at))
+                    .font(FiveMinFont.ui(13))
+                    .foregroundStyle(FiveMinColor.muted)
+            }
+            Spacer(minLength: FiveMinDimens.spaceXs)
+            Text(model.t("historyDurationLine", ["n": "\(item.minutes)"]))
+                .font(FiveMinFont.ui(15, weight: .semibold))
+                .foregroundStyle(FiveMinColor.recordsFigure)
+                .monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             "\(model.t("historySceneLine", ["scene": scene])), \(model.t("historyDurationLine", ["n": "\(item.minutes)"])), \(model.t("historyTimeLine", ["time": formatDateTime(item.at)]))"

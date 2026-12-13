@@ -72,40 +72,65 @@ enum FiveMinColor {
     static let dangerSoft = Color(light: 0xFFEFED, dark: 0x2E1C1A)
     static let dangerGlow = Color(light: 0xFFD7D2, dark: 0x3A221E)
     static let dangerBottom = Color(light: 0xFFF7F6, dark: 0x241816)
+
+    // MARK: Records — colour theory (analogous mint + warm complementary overtime)
+
+    /// Cool mint page wash (analogous to brand, lower chroma than home glow).
+    static let recordsBg = Color(light: 0xF0F5F2, dark: 0x121816)
+    static let recordsBgMid = Color(light: 0xF5F8F6, dark: 0x171C19)
+    static let recordsBgBottom = Color(light: 0xF8FAF9, dark: 0x1A1F1C)
+    /// Stats wash — soft brand analogous, enough value contrast for white-ish figures.
+    static let recordsStatWash = Color(light: 0xE3F2EA, dark: 0x1C2C24)
+    /// Insight wash — cooler / greyer than stats so sections read apart.
+    static let recordsInsightWash = Color(light: 0xEAF3EE, dark: 0x1A2822)
+    /// Figure / metric ink — deeper brand for WCAG-friendly contrast on wash.
+    static let recordsFigure = Color(light: 0x1A6B4A, dark: 0x6BCF9A)
+    /// Section kicker on brand insights (higher chroma than muted).
+    static let recordsAccent = Color(light: 0x248556, dark: 0x5FBF8E)
+    /// Warm complementary band for overtime (split-comp to green ≈ amber).
+    static let recordsWarnWash = Color(light: 0xFFF3E4, dark: 0x2C2418)
+    static let recordsWarnAccent = Color(light: 0xB87420, dark: 0xE0A85A)
 }
 
 enum FiveMinDimens {
-    static let radiusSm: CGFloat = 12
-    /// 首页操作按钮 / 场景选择 — continuous rounded rect
-    static let radius: CGFloat = 20
-    /// 列表卡片 / 统计卡
-    static let radiusCard: CGFloat = 16
+    /// iOS HIG continuous corners for compact controls / chips.
+    static let radiusSm: CGFloat = 10
+    /// Primary CTA / scene field — iOS filled-button scale (not bubble-20).
+    static let radius: CGFloat = 14
+    /// Tip card / grouped surfaces.
+    static let radiusCard: CGFloat = 12
     /// Sheet / dialog corner (iOS system ≈ 28)
     static let radiusDialog: CGFloat = 28
     /// Bottom sheet presentation chrome
     static let radiusSheet: CGFloat = 28
-    /// Primary CTA height (Start / Reset)
+    /// Primary CTA height (Start / Reset) — above 44pt min target.
     static let controlH: CGFloat = 52
     static let fieldH: CGFloat = 52
-    /// Secondary control (scene menu) — clearly below primary
-    static let secondaryControlH: CGFloat = 40
-    static let rowH: CGFloat = 40
+    /// Secondary control (scene menu) — iOS 44pt minimum.
+    static let secondaryControlH: CGFloat = 44
+    static let rowH: CGFloat = 44
     /// 筛选胶囊 / 快捷分钟芯片高度
     static let chipH: CGFloat = 36
     static let filterChipH: CGFloat = 36
-    /// Tertiary suggested scene chips
-    static let suggestedChipH: CGFloat = 28
-    static let chipRadius: CGFloat = 14
+    /// Suggested scene chips — readable + tappable.
+    static let suggestedChipH: CGFloat = 32
+    static let chipRadius: CGFloat = 16
     static let padX: CGFloat = 20
-    static let padY: CGFloat = 18
-    static let padBody: CGFloat = 16
-    /// Dial ↔ actions vertical rhythm (4pt grid)
-    static let stageGap: CGFloat = 20
-    static let sectionGap: CGFloat = 20
-    static let listSectionGap: CGFloat = 16
-    static let controlGap: CGFloat = 10
+    /// Fibonacci / φ stack (数学之美): 8 · 13 · 21 · 34
+    static let spaceXs: CGFloat = 8
+    static let spaceSm: CGFloat = 13
+    static let spaceMd: CGFloat = 21
+    static let spaceLg: CGFloat = 34
+    static let padY: CGFloat = 13
+    static let padBody: CGFloat = 13
+    /// Dial block → tip / lower panel (larger φ step).
+    static let stageGap: CGFloat = 21
+    /// Tip ↔ actions / scene stack (tighter φ step).
+    static let sectionGap: CGFloat = 13
+    static let listSectionGap: CGFloat = 13
+    static let controlGap: CGFloat = 8
     static let dialSize: CGFloat = 260
-    static let topbarH: CGFloat = 36
+    static let topbarH: CGFloat = 44
 }
 
 /// Official-site HTTPS only — aligned with Android / Harmony / mini-program allowlists.

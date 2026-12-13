@@ -174,15 +174,21 @@ def sync_ios(icon: Image.Image, fg: Image.Image, logo: Image.Image) -> None:
     logo2 = resize_mark(logo, 192)
     logo3 = resize_mark(logo, 288)
     logo512 = resize_mark(logo, 512)
+    # Scale lives in Contents.json. Avoid @2x/@3x in the filename — actool
+    # treats that suffix as a scale marker and then reports a missing extension.
     save_png(logo1, logoset / "logo.png")
-    save_png(logo2, logoset / "wendy.h@example.net")
-    save_png(logo3, logoset / "carol.w@example.org")
+    save_png(logo2, logoset / "logo-2x.png")
+    save_png(logo3, logoset / "logo-3x.png")
+    for stale in ("wendy.h@example.net", "carol.w@example.org"):
+        old = logoset / stale
+        if old.exists():
+            old.unlink()
     (logoset / "Contents.json").write_text(
         """{
   "images" : [
     { "filename" : "logo.png", "idiom" : "universal", "scale" : "1x" },
-    { "filename" : "wendy.h@example.net", "idiom" : "universal", "scale" : "2x" },
-    { "filename" : "carol.w@example.org", "idiom" : "universal", "scale" : "3x" }
+    { "filename" : "logo-2x.png", "idiom" : "universal", "scale" : "2x" },
+    { "filename" : "logo-3x.png", "idiom" : "universal", "scale" : "3x" }
   ],
   "info" : { "author" : "xcode", "version" : 1 }
 }
@@ -301,7 +307,7 @@ def main() -> None:
         "5min-android-app/app/src/main/res/drawable/logo.png",
         "5min-android-app/app/src/main/res/drawable/ic_launcher_monochrome.xml",
         "5min-android-app/store/artwork/ic_launcher_1024.png",
-        "5min-ios-app/FiveMin/Assets.xcassets/Logo.imageset/carol.w@example.org",
+        "5min-ios-app/FiveMin/Assets.xcassets/Logo.imageset/logo-3x.png",
         "5min-ios-app/FiveMin/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
         "5min-harmony-app/entry/src/main/resources/base/media/logo.png",
         "5min-mp/assets/logo.png",
