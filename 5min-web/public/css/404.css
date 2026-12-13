@@ -65,13 +65,30 @@ body::before{
 
 .brand{
   display:inline-flex;
+  align-items:center;
+  gap:10px;
   margin:0 0 28px;
+  padding:4px 8px 4px 4px;
+  margin-left:-4px;
+  border-radius:999px;
+  color:var(--ink);
+  font-size:var(--fs-sm);
+  font-weight:600;
+  letter-spacing:-0.01em;
   text-decoration:none;
+  transition:background .15s ease;
 }
 .brand img{
   height:1.75rem;
-  width:auto;
+  width:1.75rem;
   display:block;
+  flex-shrink:0;
+}
+.brand span{
+  line-height:1.2;
+}
+.brand:hover{
+  background:color-mix(in srgb, var(--brand-soft) 55%, transparent);
 }
 
 .dial{

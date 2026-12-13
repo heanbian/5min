@@ -24,6 +24,7 @@ export default Object.freeze({
     "minutes": "{n} 分",
     "footnote": "トイレの利用はおおむね5分以内が望ましいとされます。スマートフォンの使用は時間感覚を狂わせることがあります。本アプリは習慣のリマインダーであり、医療・健康に関する助言ではありません。",
     "downloadLabel": "ダウンロード",
+    "footerDonate": "寄付",
     "footerKnowledge": "トイレ豆知識",
     "aboutLabel": "このアプリについて",
     "footerPrivacy": "プライバシーポリシー",

@@ -24,6 +24,7 @@ export default Object.freeze({
     "minutes": "{n} min",
     "footnote": "Em geral, recomenda-se que uma visita ao banheiro dure cerca de cinco minutos ou menos. Usar o celular pode distorcer a noção de tempo. Este app é apenas um lembrete de hábito e não constitui aconselhamento médico ou de saúde.",
     "downloadLabel": "Baixar app",
+    "footerDonate": "Doar",
     "footerKnowledge": "Dicas",
     "aboutLabel": "Sobre",
     "footerPrivacy": "Política de Privacidade",

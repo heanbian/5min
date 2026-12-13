@@ -1018,6 +1018,7 @@ const applyStaticI18n = () => {
   resetBtn.textContent = pack.reset;
   if (footnote) {
     const links = [
+      { href: 'donate.html', label: pack.footerDonate || '捐赠' },
       { href: 'knowledge.html', label: pack.footerKnowledge || '如厕小知识' },
       { href: 'download.html', label: pack.downloadLabel || '下载 App' },
       { href: 'privacy.html', label: pack.footerPrivacy },

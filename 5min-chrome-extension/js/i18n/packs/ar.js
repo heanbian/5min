@@ -25,6 +25,7 @@ export default Object.freeze({
     "minutes": "{n} د",
     "footnote": "يُستحسن ألا تتجاوز زيارة الحمّام نحو خمس دقائق. استخدام الهاتف قد يشوّه الإحساس بالوقت. هذا التطبيق تذكير بالعادات فقط ولا يُعدّ نصيحة طبية أو صحية.",
     "downloadLabel": "تنزيل",
+    "footerDonate": "تبرّع",
     "footerKnowledge": "نصائح الحمّام",
     "aboutLabel": "حول",
     "footerPrivacy": "سياسة الخصوصية",

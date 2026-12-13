@@ -24,6 +24,7 @@ export default Object.freeze({
     "minutes": "{n} mnt",
     "footnote": "Kunjungan toilet sekali biasanya disarankan sekitar lima menit atau kurang. Menggunakan ponsel dapat mengaburkan rasa waktu. Aplikasi ini hanya pengingat kebiasaan dan bukan saran medis atau kesehatan.",
     "downloadLabel": "Unduh aplikasi",
+    "footerDonate": "Donasi",
     "footerKnowledge": "Tips toilet",
     "aboutLabel": "Tentang",
     "footerPrivacy": "Kebijakan Privasi",

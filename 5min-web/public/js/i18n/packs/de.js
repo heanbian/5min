@@ -24,6 +24,7 @@ export default Object.freeze({
     "minutes": "{n} Min.",
     "footnote": "Für einen Toilettengang werden in der Regel höchstens etwa fünf Minuten empfohlen. Die Nutzung eines Telefons kann das Zeitgefühl beeinträchtigen. Diese App dient ausschließlich der Gewohnheitserinnerung und stellt keine medizinische oder gesundheitliche Beratung dar.",
     "downloadLabel": "Download",
+    "footerDonate": "Spenden",
     "footerKnowledge": "Tipps",
     "aboutLabel": "Über",
     "footerPrivacy": "Datenschutzerklärung",

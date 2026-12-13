@@ -24,6 +24,7 @@ export default Object.freeze({
     "minutes": "{n} min",
     "footnote": "Il est généralement recommandé de limiter une visite aux toilettes à environ cinq minutes. L’usage du téléphone peut fausser la perception du temps. Cette application constitue uniquement un rappel d’habitude et ne fournit aucun conseil médical ou de santé.",
     "downloadLabel": "Télécharger",
+    "footerDonate": "Faire un don",
     "footerKnowledge": "Astuces toilette",
     "aboutLabel": "À propos",
     "footerPrivacy": "Politique de confidentialité",

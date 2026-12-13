@@ -24,6 +24,7 @@ export default Object.freeze({
     "minutes": "{n} min",
     "footnote": "Se recomienda que una visita al baño dure unos cinco minutos o menos. Usar el teléfono puede distorsionar la percepción del tiempo. Esta aplicación es solo un recordatorio de hábitos y no constituye consejo médico ni de salud.",
     "downloadLabel": "Descargar",
+    "footerDonate": "Donar",
     "footerKnowledge": "Consejos",
     "aboutLabel": "Acerca de",
     "footerPrivacy": "Política de privacidad",

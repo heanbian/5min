@@ -24,6 +24,7 @@ export default Object.freeze({
     "minutes": "{n} 分鐘",
     "footnote": "單次如廁建議控制在約 5 分鐘以內；使用手機時易低估耗時。本產品僅供習慣提醒，不構成醫療或健康建議。",
     "downloadLabel": "下載 App",
+    "footerDonate": "捐贈",
     "footerKnowledge": "如廁小知識",
     "aboutLabel": "關於",
     "footerPrivacy": "隱私權政策",

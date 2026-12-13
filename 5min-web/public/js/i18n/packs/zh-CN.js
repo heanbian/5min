@@ -24,6 +24,7 @@ export default Object.freeze({
     "minutes": "{n} 分钟",
     "footnote": "单次如厕建议控制在约 5 分钟以内；使用手机时易低估耗时。本产品仅供习惯提醒，不构成医疗或健康建议。",
     "downloadLabel": "下载 App",
+    "footerDonate": "捐赠",
     "footerKnowledge": "如厕小知识",
     "aboutLabel": "关于",
     "footerPrivacy": "隐私政策",

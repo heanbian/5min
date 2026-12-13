@@ -59,6 +59,8 @@
 │   └── storage.js            # /api/v1/storage/*
 ├── public/                   # 对外静态根（部署时与二进制同级，勿打进 ncc/pkg）
 │   ├── index.html            # 计时主页
+│   ├── donate.html           # 捐赠（故事、赞赏码、说明）
+│   ├── css/donate.css        # 捐赠页样式
 │   ├── knowledge.html        # 如厕小知识索引
 │   ├── knowledge/            # 如厕小知识文章（中文静态页）
 │   ├── about.html            # 关于

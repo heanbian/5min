@@ -1747,17 +1747,23 @@
       background:color-mix(in srgb, var(--ink) 22%, transparent);
     }
     .site-foot{
-      width:min(380px, calc(100vw - 64px));
+      width:min(720px, calc(100vw - 48px));
+      max-width:720px;
+      margin-inline:auto;
       padding-top:8px;
       gap:8px;
     }
     .site-foot .footnote{
-      gap:6px 12px;
+      flex-wrap:nowrap;
+      width:100%;
+      gap:6px 14px;
       justify-content:center;
+      white-space:nowrap;
       color:color-mix(in srgb, var(--ink) 52%, var(--muted));
       font-size:var(--fs-sm);
     }
     .site-foot .footnote a{
+      flex:0 0 auto;
       color:color-mix(in srgb, var(--brand-strong) 78%, var(--ink));
     }
     .site-foot .beian{
@@ -1842,7 +1848,8 @@
       height:16px;
     }
     .site-foot{
-      width:min(400px, calc(100vw - 72px));
+      width:min(720px, calc(100vw - 48px));
+      max-width:720px;
     }
     .main-panel{gap:var(--space-3)}
     .stage{gap:12px}
