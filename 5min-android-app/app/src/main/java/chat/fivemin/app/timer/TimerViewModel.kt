@@ -10,11 +10,13 @@ import chat.fivemin.app.alert.AmbientPlayer
 import chat.fivemin.app.alert.FinishAlerter
 import chat.fivemin.app.data.AppLocales
 import chat.fivemin.app.data.CustomScene
+import chat.fivemin.app.data.LocalBackup
 import chat.fivemin.app.data.P0Features
 import chat.fivemin.app.data.PrefsStore
 import chat.fivemin.app.data.Scene
 import chat.fivemin.app.data.SceneGroup
 import chat.fivemin.app.data.LocaleSceneProfiles
+import chat.fivemin.app.data.ScenePacks
 import chat.fivemin.app.data.SceneRanker
 import chat.fivemin.app.notify.FinishNotifier
 import chat.fivemin.app.notify.NudgeScheduler
@@ -442,6 +444,69 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         cloud.schedulePushPrefs()
     }
 
+    fun setFocusQuietEnabled(on: Boolean) {
+        prefs.retention.focusQuietEnabled = on
+        NudgeScheduler.reschedule(getApplication())
+        refreshNudgeBanner()
+        cloud.schedulePushPrefs()
+    }
+
+    fun setFocusQuietStart(hour: Int) {
+        prefs.retention.focusQuietStart = hour
+        NudgeScheduler.reschedule(getApplication())
+        refreshNudgeBanner()
+        cloud.schedulePushPrefs()
+    }
+
+    fun setFocusQuietEnd(hour: Int) {
+        prefs.retention.focusQuietEnd = hour
+        NudgeScheduler.reschedule(getApplication())
+        refreshNudgeBanner()
+        cloud.schedulePushPrefs()
+    }
+
+    fun applyScenePack(packId: String): Int {
+        val added = ScenePacks.apply(packId, prefs, catalog) { key -> t(key) }
+        if (added > 0) {
+            _state.update { it.copy(customScenes = prefs.customScenes()) }
+            cloud.schedulePushPrefs()
+        }
+        return added
+    }
+
+    fun addLightProfile(name: String): Boolean {
+        if (prefs.addProfile(name) == null) return false
+        reloadAfterProfileSwitch()
+        return true
+    }
+
+    fun switchLightProfile(id: String): Boolean {
+        if (!prefs.switchProfile(id)) return false
+        reloadAfterProfileSwitch()
+        return true
+    }
+
+    private fun reloadAfterProfileSwitch() {
+        val locale = i18n.resolve(prefs.locale) ?: i18n.resolveInitial()
+        prefs.locale = locale
+        _state.update {
+            it.copy(
+                locale = locale,
+                ambient = prefs.ambient,
+                finishTone = prefs.finishTone,
+                finishVibrate = prefs.finishVibrate,
+                finishNotify = prefs.finishNotify,
+                customMin = prefs.customMin(),
+                customScenes = prefs.customScenes(),
+                standRitual = prefs.p0.standRitual,
+                alertProfile = prefs.p0.alertProfile,
+            )
+        }
+        NudgeScheduler.reschedule(getApplication())
+        refreshNudgeBanner()
+        cloud.schedulePushPrefs()
+    }
+
     fun dismissStandRitual() {
         _state.update { it.copy(showStandRitual = false) }
     }
@@ -551,6 +616,20 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun recoveryCode(): String = prefs.formatRecoveryCode()
+
+    fun exportLocalBackupJson(): String =
+        LocalBackup.backupToJson(prefs, history)
+
+    fun applyLocalBackup(snapshot: Any?): Boolean {
+        if (!LocalBackup.applyBackup(snapshot, prefs, history)) {
+            return false
+        }
+        reloadPrefsFromStore()
+        bumpRecordsEpoch()
+        refreshTodayStats()
+        refreshSuggested()
+        return true
+    }
 
     private fun reloadPrefsFromStore() {
         _state.update {
@@ -867,6 +946,8 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
                         endAt = endAt,
                         totalMs = _state.value.totalMs,
                     )
+                    // Keep home-widget remain in sync with the dial (~1 Hz).
+                    TimerAppWidgetProvider.requestUpdate(getApplication())
                 }
                 delay(250)
             }

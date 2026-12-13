@@ -175,6 +175,145 @@ class PrefsStore(context: Context) {
         sp.edit { putString(KEY_CUSTOM_SCENES, arr.toString()) }
     }
 
+    // —— Light on-device profiles (prefs + scenes; never cloud secrets) ——
+
+    data class LightProfile(val id: String, val name: String, val snapshot: JSONObject)
+
+    fun listProfiles(): List<LightProfile> {
+        val raw = sp.getString(KEY_PROFILES, null) ?: return emptyList()
+        return runCatching {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i ->
+                val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                val id = o.optString("id")
+                val name = CustomScene.normalizedName(o.optString("name"))
+                if (id.isEmpty() || name.isEmpty()) return@mapNotNull null
+                LightProfile(id, name, o.optJSONObject("snapshot") ?: JSONObject())
+            }.take(MAX_PROFILES)
+        }.getOrDefault(emptyList())
+    }
+
+    var activeProfileId: String
+        get() = sp.getString(KEY_ACTIVE_PROFILE, "").orEmpty()
+        set(value) {
+            sp.edit { putString(KEY_ACTIVE_PROFILE, value) }
+        }
+
+    private fun captureSnapshot(): JSONObject {
+        return JSONObject().apply {
+            put("locale", locale)
+            put("ambient", ambient)
+            put("finishTone", finishTone)
+            put("finishVibrate", finishVibrate)
+            put("finishNotify", finishNotify)
+            put("customMin", customMin())
+            put("standRitual", p0.standRitual)
+            put("alertProfile", p0.alertProfile)
+            put("overtimeInsight", p0.showOvertimeInsight)
+            put("nudgeEnabled", retention.nudgeEnabled)
+            put("nudgeHour", retention.nudgeHour)
+            put("nudgeDays", retention.nudgeDays)
+            put("focusQuietEnabled", retention.focusQuietEnabled)
+            put("focusQuietStart", retention.focusQuietStart)
+            put("focusQuietEnd", retention.focusQuietEnd)
+            put(
+                "customScenes",
+                JSONArray().also { arr ->
+                    customScenes().forEach { s ->
+                        arr.put(
+                            JSONObject().apply {
+                                put("id", s.id)
+                                put("name", s.name)
+                                put("min", s.min)
+                            },
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    private fun applySnapshot(snap: JSONObject) {
+        if (snap.has("locale")) locale = snap.optString("locale")
+        if (snap.has("ambient")) ambient = snap.optString("ambient", "off")
+        if (snap.has("finishTone")) finishTone = snap.optBoolean("finishTone", true)
+        if (snap.has("finishVibrate")) finishVibrate = snap.optBoolean("finishVibrate", true)
+        if (snap.has("finishNotify")) finishNotify = snap.optBoolean("finishNotify", true)
+        if (snap.has("customMin")) setCustomMin(snap.optInt("customMin", 5))
+        if (snap.has("standRitual")) p0.standRitual = snap.optString("standRitual")
+        if (snap.has("alertProfile")) p0.alertProfile = snap.optString("alertProfile")
+        if (snap.has("overtimeInsight")) p0.showOvertimeInsight = snap.optBoolean("overtimeInsight", true)
+        if (snap.has("nudgeEnabled")) retention.nudgeEnabled = snap.optBoolean("nudgeEnabled", false)
+        if (snap.has("nudgeHour")) retention.nudgeHour = snap.optInt("nudgeHour", 9)
+        if (snap.has("nudgeDays")) retention.nudgeDays = snap.optString("nudgeDays")
+        if (snap.has("focusQuietEnabled")) retention.focusQuietEnabled = snap.optBoolean("focusQuietEnabled", false)
+        if (snap.has("focusQuietStart")) retention.focusQuietStart = snap.optInt("focusQuietStart", 22)
+        if (snap.has("focusQuietEnd")) retention.focusQuietEnd = snap.optInt("focusQuietEnd", 7)
+        val scenesArr = snap.optJSONArray("customScenes")
+        if (scenesArr != null) {
+            val scenes = (0 until scenesArr.length()).mapNotNull { i ->
+                val o = scenesArr.optJSONObject(i) ?: return@mapNotNull null
+                val name = CustomScene.normalizedName(o.optString("name"))
+                if (name.isEmpty()) return@mapNotNull null
+                CustomScene(
+                    id = o.optString("id").ifEmpty { CustomScene.makeId() },
+                    name = name,
+                    min = CustomScene.clampMinutes(o.optInt("min", 5)),
+                )
+            }
+            setCustomScenes(scenes)
+        }
+    }
+
+    fun saveActiveProfileSnapshot() {
+        val id = activeProfileId
+        if (id.isEmpty()) return
+        val list = listProfiles().toMutableList()
+        val idx = list.indexOfFirst { it.id == id }
+        if (idx < 0) return
+        list[idx] = list[idx].copy(snapshot = captureSnapshot())
+        writeProfiles(list)
+    }
+
+    fun addProfile(name: String): LightProfile? {
+        val list = listProfiles().toMutableList()
+        if (list.size >= MAX_PROFILES) return null
+        val cleaned = CustomScene.normalizedName(name)
+        if (cleaned.isEmpty()) return null
+        saveActiveProfileSnapshot()
+        val profile = LightProfile(
+            id = "profile_${UUID.randomUUID().toString().lowercase()}",
+            name = cleaned,
+            snapshot = captureSnapshot(),
+        )
+        list.add(profile)
+        writeProfiles(list)
+        activeProfileId = profile.id
+        return profile
+    }
+
+    fun switchProfile(id: String): Boolean {
+        val target = listProfiles().firstOrNull { it.id == id } ?: return false
+        saveActiveProfileSnapshot()
+        applySnapshot(target.snapshot)
+        activeProfileId = id
+        return true
+    }
+
+    private fun writeProfiles(list: List<LightProfile>) {
+        val arr = JSONArray()
+        list.take(MAX_PROFILES).forEach { p ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", p.id)
+                    put("name", p.name)
+                    put("snapshot", p.snapshot)
+                },
+            )
+        }
+        sp.edit { putString(KEY_PROFILES, arr.toString()) }
+    }
+
     companion object {
         private const val KEY_LOCALE = "locale"
         private const val KEY_AMBIENT = "ambient"
@@ -185,6 +324,9 @@ class PrefsStore(context: Context) {
         private const val KEY_CUSTOM_MIN = "custom_min"
         private const val KEY_CUSTOM_SCENES = "custom_scenes"
         private const val KEY_STORAGE_MODE = "storage_mode"
+        private const val KEY_PROFILES = "5min.profiles"
+        private const val KEY_ACTIVE_PROFILE = "5min.profiles_active"
+        const val MAX_PROFILES = 3
         const val MODE_LOCAL = "local"
         const val MODE_CLOUD = "cloud"
     }

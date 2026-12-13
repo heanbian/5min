@@ -28,6 +28,23 @@ struct RecordsView: View {
         ])
     }
 
+    private var weeklyShareImageURL: URL? {
+        let values = HistoryStore.shared.shareSummaryValues()
+        let week = RetentionFeatures.weekInsight()
+        return WeeklyShareCard.writeTempPNG(
+            brand: "5min.chat",
+            title: model.t("weeklyShareCard"),
+            lines: [
+                shareText,
+                model.t("weekInsightLine", [
+                    "this": "\(week.thisCount)",
+                    "last": "\(week.lastCount)",
+                ]),
+                model.t("streakDays", ["n": "\(values.streak)"]),
+            ]
+        )
+    }
+
     private var exportCsvURL: URL {
         let csv = HistoryStore.shared.exportHistoryCsv(headerLine: model.t("exportCsvHeader")) { row in
             model.sceneTitle(for: row.sceneId.isEmpty ? nil : row.sceneId) ?? model.t("historySceneDefault")
@@ -145,10 +162,20 @@ struct RecordsView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: shareText) {
-                        Label(model.t("shareLabel"), systemImage: "square.and.arrow.up")
+                    if let url = weeklyShareImageURL {
+                        ShareLink(
+                            item: url,
+                            preview: SharePreview(model.t("weeklyShareCard"), image: Image(systemName: "chart.bar.doc.horizontal"))
+                        ) {
+                            Label(model.t("weeklyShareCard"), systemImage: "square.and.arrow.up")
+                        }
+                        .tint(FiveMinColor.brandStrong)
+                    } else {
+                        ShareLink(item: shareText) {
+                            Label(model.t("shareLabel"), systemImage: "square.and.arrow.up")
+                        }
+                        .tint(FiveMinColor.brandStrong)
                     }
-                    .tint(FiveMinColor.brandStrong)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     ShareLink(item: exportCsvURL) {

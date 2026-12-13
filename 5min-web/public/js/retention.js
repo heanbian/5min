@@ -11,6 +11,9 @@ import { getHistory, getStreak, todayStats } from './history.js';
 const NUDGE_ENABLED_KEY = '5min.nudge_enabled';
 const NUDGE_HOUR_KEY = '5min.nudge_hour';
 const NUDGE_DAYS_KEY = '5min.nudge_days';
+const QUIET_ENABLED_KEY = '5min.focus_quiet_enabled';
+const QUIET_START_KEY = '5min.focus_quiet_start';
+const QUIET_END_KEY = '5min.focus_quiet_end';
 const MILESTONE_SEEN_KEY = '5min.milestone_seen';
 
 /** Streak milestones (local calendar days). */
@@ -71,6 +74,62 @@ export const setNudgeDays = (mode) => {
       : NUDGE_DAYS_EVERYDAY;
   lsSet(NUDGE_DAYS_KEY, next);
   return next;
+};
+
+export const getFocusQuietEnabled = () => {
+  const v = lsGet(QUIET_ENABLED_KEY);
+  if (v === null || v === '') return false;
+  return v === '1' || v === 'true';
+};
+
+export const setFocusQuietEnabled = (on) => {
+  lsSet(QUIET_ENABLED_KEY, on ? '1' : '0');
+};
+
+export const getFocusQuietStart = () => {
+  const n = Number(lsGet(QUIET_START_KEY));
+  if (!Number.isFinite(n)) return 22;
+  return Math.max(0, Math.min(23, Math.floor(n)));
+};
+
+export const setFocusQuietStart = (hour) => {
+  const n = Math.max(0, Math.min(23, Math.floor(Number(hour) || 22)));
+  lsSet(QUIET_START_KEY, String(n));
+  return n;
+};
+
+export const getFocusQuietEnd = () => {
+  const n = Number(lsGet(QUIET_END_KEY));
+  if (!Number.isFinite(n)) return 7;
+  return Math.max(0, Math.min(23, Math.floor(n)));
+};
+
+export const setFocusQuietEnd = (hour) => {
+  const n = Math.max(0, Math.min(23, Math.floor(Number(hour) || 7)));
+  lsSet(QUIET_END_KEY, String(n));
+  return n;
+};
+
+/** True when local hour falls in quiet window (supports overnight start>end). */
+export const isInFocusQuietHours = (now = new Date()) => {
+  if (!getFocusQuietEnabled()) return false;
+  const h = now.getHours();
+  const start = getFocusQuietStart();
+  const end = getFocusQuietEnd();
+  if (start === end) return false;
+  if (start < end) return h >= start && h < end;
+  return h >= start || h < end;
+};
+
+/** Nudge fire hour shifted past quiet window when needed. */
+export const effectiveNudgeHour = (hour = getNudgeHour()) => {
+  const h = Math.max(0, Math.min(23, Math.floor(Number(hour) || 9)));
+  if (!getFocusQuietEnabled()) return h;
+  const start = getFocusQuietStart();
+  const end = getFocusQuietEnd();
+  if (start === end) return h;
+  const inQuiet = start < end ? h >= start && h < end : h >= start || h < end;
+  return inQuiet ? end : h;
 };
 
 /** Highest milestone reached by streak, or 0. */
@@ -222,8 +281,9 @@ export const isNudgeDay = (mode = getNudgeDays(), now = new Date()) => {
  */
 export const shouldShowInAppNudge = (now = new Date()) => {
   if (!getNudgeEnabled()) return false;
+  if (isInFocusQuietHours(now)) return false;
   if (!isNudgeDay(getNudgeDays(), now)) return false;
-  if (now.getHours() < getNudgeHour()) return false;
+  if (now.getHours() < effectiveNudgeHour()) return false;
   const stats = todayStats();
   return stats.count <= 0;
 };
@@ -232,6 +292,9 @@ export const retentionPrefsPayload = () => ({
   nudgeEnabled: getNudgeEnabled(),
   nudgeHour: getNudgeHour(),
   nudgeDays: getNudgeDays(),
+  focusQuietEnabled: getFocusQuietEnabled(),
+  focusQuietStart: getFocusQuietStart(),
+  focusQuietEnd: getFocusQuietEnd(),
 });
 
 export const applyRetentionPrefs = (remote) => {
@@ -239,6 +302,11 @@ export const applyRetentionPrefs = (remote) => {
   if (typeof remote.nudgeEnabled === 'boolean') setNudgeEnabled(remote.nudgeEnabled);
   if (remote.nudgeHour != null) setNudgeHour(remote.nudgeHour);
   if (typeof remote.nudgeDays === 'string') setNudgeDays(remote.nudgeDays);
+  if (typeof remote.focusQuietEnabled === 'boolean') {
+    setFocusQuietEnabled(remote.focusQuietEnabled);
+  }
+  if (remote.focusQuietStart != null) setFocusQuietStart(remote.focusQuietStart);
+  if (remote.focusQuietEnd != null) setFocusQuietEnd(remote.focusQuietEnd);
 };
 
 /** Convenience snapshot for UI. */

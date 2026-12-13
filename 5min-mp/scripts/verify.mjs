@@ -546,7 +546,7 @@ check('retention prefs + milestones + knowledge pages', () => {
   assert.equal(retention.getNudgeHour(), 11);
 
   const knowledge = require('../utils/knowledge.js');
-  assert.equal(knowledge.listGroups().length, 3);
+  assert.equal(knowledge.listGroups().length, 4);
   assert.ok(knowledge.listArticles().length >= 12);
   assert.ok(knowledge.getArticle('why-5-minutes'));
   assert.ok(knowledge.getArticle('myths'));
@@ -582,7 +582,8 @@ check('retention prefs + milestones + knowledge pages', () => {
     path.join(root, 'pages/index/index.wxml'),
     'utf8',
   );
-  assert.ok(!indexWxml.includes('daily-tip'));
+  assert.ok(indexWxml.includes('daily-tip'));
+  assert.ok(indexWxml.includes('scene-block'));
   assert.ok(!indexWxml.includes('week-insight'));
   assert.ok(indexWxml.includes('nudge-banner'));
   assert.ok(indexWxml.includes('milestone-banner'));

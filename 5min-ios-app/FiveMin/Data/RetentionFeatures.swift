@@ -12,6 +12,9 @@ enum RetentionFeatures {
     private static let nudgeEnabledKey = "5min.nudge_enabled"
     private static let nudgeHourKey = "5min.nudge_hour"
     private static let nudgeDaysKey = "5min.nudge_days"
+    private static let quietEnabledKey = "5min.focus_quiet_enabled"
+    private static let quietStartKey = "5min.focus_quiet_start"
+    private static let quietEndKey = "5min.focus_quiet_end"
     private static let milestoneSeenKey = "5min.milestone_seen"
     private static let nudgeBannerDismissKey = "5min.nudge_banner_dismiss"
 
@@ -63,6 +66,63 @@ enum RetentionFeatures {
         }
         defaults.set(next, forKey: nudgeDaysKey)
         return next
+    }
+
+    // MARK: - Quiet hours (skip daily nudge only)
+
+    static func getFocusQuietEnabled() -> Bool {
+        defaults.bool(forKey: quietEnabledKey)
+    }
+
+    static func setFocusQuietEnabled(_ on: Bool) {
+        defaults.set(on, forKey: quietEnabledKey)
+    }
+
+    static func getFocusQuietStart() -> Int {
+        guard let raw = defaults.object(forKey: quietStartKey) else { return 22 }
+        let n = (raw as? NSNumber)?.intValue ?? (raw as? Int) ?? 22
+        return max(0, min(23, n))
+    }
+
+    @discardableResult
+    static func setFocusQuietStart(_ hour: Int) -> Int {
+        let n = max(0, min(23, hour))
+        defaults.set(n, forKey: quietStartKey)
+        return n
+    }
+
+    static func getFocusQuietEnd() -> Int {
+        guard let raw = defaults.object(forKey: quietEndKey) else { return 7 }
+        let n = (raw as? NSNumber)?.intValue ?? (raw as? Int) ?? 7
+        return max(0, min(23, n))
+    }
+
+    @discardableResult
+    static func setFocusQuietEnd(_ hour: Int) -> Int {
+        let n = max(0, min(23, hour))
+        defaults.set(n, forKey: quietEndKey)
+        return n
+    }
+
+    static func isInFocusQuietHours(now: Date = Date()) -> Bool {
+        guard getFocusQuietEnabled() else { return false }
+        let h = Calendar.current.component(.hour, from: now)
+        let start = getFocusQuietStart()
+        let end = getFocusQuietEnd()
+        if start == end { return false }
+        if start < end { return h >= start && h < end }
+        return h >= start || h < end
+    }
+
+    /// Nudge fire hour shifted past quiet window when needed.
+    static func effectiveNudgeHour(_ hour: Int? = nil) -> Int {
+        let h = hour ?? getNudgeHour()
+        guard getFocusQuietEnabled() else { return h }
+        let start = getFocusQuietStart()
+        let end = getFocusQuietEnd()
+        if start == end { return h }
+        let inQuiet = start < end ? (h >= start && h < end) : (h >= start || h < end)
+        return inQuiet ? end : h
     }
 
     // MARK: - Milestones
@@ -191,6 +251,42 @@ enum RetentionFeatures {
         )
     }
 
+    // MARK: - Daily tip (mirrors web retention.js DAILY_TIPS)
+
+    struct DailyTip: Equatable {
+        let slug: String
+        let titleKey: String
+    }
+
+    /// Knowledge tips for homepage rotation (includes story tips when catalog has stories).
+    static let dailyTips: [DailyTip] = [
+        DailyTip(slug: "why-5-minutes", titleKey: "tipWhy5"),
+        DailyTip(slug: "phone-and-time", titleKey: "tipPhoneTime"),
+        DailyTip(slug: "stand-up-habit", titleKey: "tipStandUp"),
+        DailyTip(slug: "start-timer-first", titleKey: "tipStartFirst"),
+        DailyTip(slug: "phone-aside", titleKey: "tipPhoneAside"),
+        DailyTip(slug: "short-scene-practice", titleKey: "tipShortScene"),
+        DailyTip(slug: "handwash-as-end", titleKey: "tipHandwash"),
+        DailyTip(slug: "choose-reminder", titleKey: "tipReminder"),
+        DailyTip(slug: "watch-the-trend", titleKey: "tipTrend"),
+        DailyTip(slug: "scene-beyond-toilet", titleKey: "tipBeyond"),
+        DailyTip(slug: "story-ouyang-san-shang", titleKey: "tipStoryOuyang"),
+        DailyTip(slug: "story-rome-cloaca", titleKey: "tipStoryRome"),
+        DailyTip(slug: "story-harrington-flush", titleKey: "tipStoryHarrington"),
+        DailyTip(slug: "story-zen-toilet", titleKey: "tipStoryZen"),
+        DailyTip(slug: "story-harappa", titleKey: "tipStoryHarappa"),
+        DailyTip(slug: "story-japan-toire", titleKey: "tipStoryJapan"),
+    ]
+
+    static func dailyTipForToday(now: Date = Date()) -> DailyTip {
+        let cal = Calendar.current
+        // Match JS day-of-year rotation (Jan 1 → 1).
+        let day = cal.ordinality(of: .day, in: .year, for: now) ?? 1
+        let tips = dailyTips
+        let idx = tips.isEmpty ? 0 : ((day % tips.count) + tips.count) % tips.count
+        return tips[idx]
+    }
+
     // MARK: - In-app nudge
 
     /// Whether today is a nudge day given mode (Calendar weekday: 1=Sun).
@@ -206,8 +302,9 @@ enum RetentionFeatures {
     /// Soft in-app nudge: enabled, correct day, at/after hour, and no session today.
     static func shouldShowInAppNudge(now: Date = Date()) -> Bool {
         if !getNudgeEnabled() { return false }
+        if isInFocusQuietHours(now: now) { return false }
         if !isNudgeDay(mode: getNudgeDays(), now: now) { return false }
-        if Calendar.current.component(.hour, from: now) < getNudgeHour() { return false }
+        if Calendar.current.component(.hour, from: now) < effectiveNudgeHour() { return false }
         return HistoryStore.shared.todayStats().count <= 0
     }
 
@@ -234,6 +331,9 @@ enum RetentionFeatures {
             "nudgeEnabled": getNudgeEnabled(),
             "nudgeHour": getNudgeHour(),
             "nudgeDays": getNudgeDays(),
+            "focusQuietEnabled": getFocusQuietEnabled(),
+            "focusQuietStart": getFocusQuietStart(),
+            "focusQuietEnd": getFocusQuietEnd(),
         ]
     }
 
@@ -251,6 +351,21 @@ enum RetentionFeatures {
         }
         if let days = remote["nudgeDays"] as? String {
             setNudgeDays(days)
+        }
+        if let q = remote["focusQuietEnabled"] as? Bool {
+            setFocusQuietEnabled(q)
+        } else if let q = remote["focusQuietEnabled"] as? NSNumber {
+            setFocusQuietEnabled(q.boolValue)
+        }
+        if let h = remote["focusQuietStart"] as? Int {
+            setFocusQuietStart(h)
+        } else if let h = remote["focusQuietStart"] as? NSNumber {
+            setFocusQuietStart(h.intValue)
+        }
+        if let h = remote["focusQuietEnd"] as? Int {
+            setFocusQuietEnd(h)
+        } else if let h = remote["focusQuietEnd"] as? NSNumber {
+            setFocusQuietEnd(h.intValue)
         }
     }
 

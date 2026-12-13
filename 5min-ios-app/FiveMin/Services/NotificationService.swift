@@ -102,7 +102,8 @@ enum NotificationService {
         cancelDailyNudge()
         guard RetentionFeatures.getNudgeEnabled() else { return }
         configure()
-        let hour = RetentionFeatures.getNudgeHour()
+        // Shift past quiet hours so daily revisit nudges never fire in the window.
+        let hour = RetentionFeatures.effectiveNudgeHour()
         let weekdays = RetentionFeatures.matchingCalendarWeekdays()
         let todayCount = HistoryStore.shared.todayStats().count
         let todayWeekday = Calendar.current.component(.weekday, from: Date())

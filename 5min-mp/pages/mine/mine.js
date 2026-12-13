@@ -14,6 +14,7 @@ const prefs = require('../../utils/prefs');
 const p0 = require('../../utils/p0Features');
 const retention = require('../../utils/retention');
 const cloudSync = require('../../utils/cloudSync');
+const localBackup = require('../../utils/localBackup');
 const { DEFAULT_MIN } = require('../../utils/catalog');
 const { setAmbientMode, getAmbientMode, initAmbient } = require('../../utils/ambient');
 const privacyGuard = require('../../behaviors/privacyGuard');
@@ -66,12 +67,17 @@ function ambientKeyOf(id) {
 
 function sceneRowsFromPrefs() {
   const unit = t('customUnit');
-  return prefs.getCustomScenes().map((s) => ({
-    id: s.id,
-    name: s.name,
-    min: s.min,
-    minLabel: `${s.min} ${unit}`,
-  }));
+  return prefs.getCustomScenes().map((s) => {
+    const suffix = ` · ${s.min} ${unit}`;
+    const raw = String(s.name || '').trim();
+    const name = raw.endsWith(suffix) ? raw.slice(0, -suffix.length).trim() || raw : raw;
+    return {
+      id: s.id,
+      name,
+      min: s.min,
+      minLabel: `${s.min} ${unit}`,
+    };
+  });
 }
 
 Page({
@@ -159,6 +165,11 @@ Page({
     storageRestorePlaceholder: '',
     storageRestoreAction: '',
     restoreCode: '',
+    localBackupSection: '',
+    localBackupExport: '',
+    localBackupImport: '',
+    localBackupHint: '',
+    localBackupStatus: '',
     nudgeSection: '',
     nudgeEnabled: '',
     nudgeOn: false,
@@ -171,6 +182,26 @@ Page({
     nudgeDaysIndex: 0,
     nudgeDaysOptions: [],
     nudgeHint: '',
+    focusQuietSection: '',
+    focusQuietEnabled: '',
+    focusQuietHint: '',
+    focusQuietStart: '',
+    focusQuietEnd: '',
+    quietOn: false,
+    quietStartIndex: 22,
+    quietEndIndex: 7,
+    quietStartName: '',
+    quietEndName: '',
+    profileSection: '',
+    profileAdd: '',
+    profileSwitch: '',
+    profileHint: '',
+    profiles: [],
+    activeProfileId: '',
+    scenePackSection: '',
+    scenePackHint: '',
+    scenePackApply: '',
+    scenePacks: [],
     subscribeNudgeTitle: '',
     subscribeAuthLabel: '',
     knowledgeSection: '',
@@ -361,6 +392,10 @@ Page({
       storageRestoreHint: t('storageRestoreHint'),
       storageRestorePlaceholder: t('storageRestorePlaceholder'),
       storageRestoreAction: t('storageRestoreAction'),
+      localBackupSection: t('localBackupSection'),
+      localBackupExport: t('localBackupExport'),
+      localBackupImport: t('localBackupImport'),
+      localBackupHint: t('localBackupHint'),
       localeOptions,
       soundOptions,
       nudgeSection: t('nudgeSection'),
@@ -377,6 +412,35 @@ Page({
       nudgeDaysIndex,
       nudgeDaysOptions,
       nudgeHint: t('nudgeHint'),
+      focusQuietSection: t('focusQuietSection'),
+      focusQuietEnabled: t('focusQuietEnabled'),
+      focusQuietHint: t('focusQuietHint'),
+      focusQuietStart: t('focusQuietStart'),
+      focusQuietEnd: t('focusQuietEnd'),
+      quietOn: retention.getFocusQuietEnabled(),
+      quietStartIndex: Math.max(
+        0,
+        nudgeHourOptions.findIndex((o) => o.id === retention.getFocusQuietStart()),
+      ),
+      quietEndIndex: Math.max(
+        0,
+        nudgeHourOptions.findIndex((o) => o.id === retention.getFocusQuietEnd()),
+      ),
+      quietStartName: `${String(retention.getFocusQuietStart()).padStart(2, '0')}:00`,
+      quietEndName: `${String(retention.getFocusQuietEnd()).padStart(2, '0')}:00`,
+      profileSection: t('profileSection'),
+      profileAdd: t('profileAdd'),
+      profileSwitch: t('profileSwitch'),
+      profileHint: t('profileHint'),
+      profiles: prefs.listProfiles(),
+      activeProfileId: prefs.getActiveProfileId(),
+      scenePackSection: t('scenePackSection'),
+      scenePackHint: t('scenePackHint'),
+      scenePackApply: t('scenePackApply'),
+      scenePacks: require('../../utils/scenePacks').SCENE_PACKS.map((p) => ({
+        id: p.id,
+        label: t(p.labelKey),
+      })),
       subscribeNudgeTitle: t('subscribeNudgeTitle'),
       subscribeAuthLabel: subscribeAuthLabelOf(),
       knowledgeSection: t('knowledgeSection'),
@@ -427,6 +491,123 @@ Page({
   onOpenRestore() {
     this.openSheet('restore', {
       dialogTitle: t('storageRestoreLabel'),
+    });
+  },
+
+  onExportLocalBackup() {
+    try {
+      const json = localBackup.backupToJson();
+      if (json.length > localBackup.MAX_BACKUP_BYTES) {
+        this.setData({ localBackupStatus: t('localBackupFail') });
+        return;
+      }
+      const fs = wx.getFileSystemManager();
+      const fileName = localBackup.defaultFileName();
+      const path = `${wx.env.USER_DATA_PATH}/${fileName}`;
+      fs.writeFileSync(path, json, 'utf8');
+      const markOk = () => {
+        this.setData({ localBackupStatus: t('localBackupExportOk') });
+      };
+      const markFail = () => {
+        this.setData({ localBackupStatus: t('localBackupFail') });
+      };
+      if (typeof wx.shareFileMessage === 'function') {
+        wx.shareFileMessage({
+          filePath: path,
+          fileName,
+          success: markOk,
+          fail: () => {
+            if (typeof wx.openDocument === 'function') {
+              wx.openDocument({
+                filePath: path,
+                fileType: 'json',
+                showMenu: true,
+                success: markOk,
+                fail: markFail,
+              });
+              return;
+            }
+            markFail();
+          },
+        });
+        return;
+      }
+      if (typeof wx.openDocument === 'function') {
+        wx.openDocument({
+          filePath: path,
+          fileType: 'json',
+          showMenu: true,
+          success: markOk,
+          fail: markFail,
+        });
+        return;
+      }
+      markFail();
+    } catch (e) {
+      this.setData({ localBackupStatus: t('localBackupFail') });
+    }
+  },
+
+  onImportLocalBackup() {
+    if (typeof wx.chooseMessageFile !== 'function') {
+      this.setData({ localBackupStatus: t('localBackupFail') });
+      return;
+    }
+    wx.chooseMessageFile({
+      count: 1,
+      type: 'file',
+      extension: ['json'],
+      success: (res) => {
+        const file = res.tempFiles && res.tempFiles[0];
+        if (!file || !file.path) {
+          this.setData({ localBackupStatus: t('localBackupInvalid') });
+          return;
+        }
+        if (file.size > localBackup.MAX_BACKUP_BYTES) {
+          this.setData({ localBackupStatus: t('localBackupInvalid') });
+          return;
+        }
+        let text = '';
+        try {
+          text = wx.getFileSystemManager().readFileSync(file.path, 'utf8');
+        } catch (e) {
+          this.setData({ localBackupStatus: t('localBackupFail') });
+          return;
+        }
+        const parsed = localBackup.parseBackup(text);
+        if (!parsed) {
+          this.setData({ localBackupStatus: t('localBackupInvalid') });
+          return;
+        }
+        wx.showModal({
+          title: t('localBackupImport'),
+          content: t('localBackupConfirm'),
+          confirmText: t('confirmLabel'),
+          cancelText: t('cancelLabel'),
+          success: (modalRes) => {
+            if (!modalRes.confirm) return;
+            const ok = localBackup.applyBackup(parsed, {
+              onLocale: (code) => {
+                if (code) setLocale(code);
+              },
+            });
+            if (!ok) {
+              this.setData({ localBackupStatus: t('localBackupInvalid') });
+              return;
+            }
+            try {
+              updateTabBarLabels();
+            } catch (e) {
+              /* ignore */
+            }
+            this.refresh();
+            this.setData({ localBackupStatus: t('localBackupImportOk') });
+          },
+        });
+      },
+      fail: () => {
+        this.setData({ localBackupStatus: t('localBackupFail') });
+      },
     });
   },
 
@@ -784,6 +965,106 @@ Page({
       nudgeDaysName: opt.label,
     });
     cloudSync.pushPrefsOnly().catch(() => {});
+  },
+
+  onToggleQuiet(e) {
+    const on = !!e.detail.value;
+    retention.setFocusQuietEnabled(on);
+    if (on && retention.getFocusQuietStart() === retention.getFocusQuietEnd()) {
+      retention.setFocusQuietWindow(22, 7);
+    }
+    const start = retention.getFocusQuietStart();
+    const end = retention.getFocusQuietEnd();
+    const hours = this.data.nudgeHourOptions || [];
+    this.setData({
+      quietOn: on,
+      quietStartIndex: Math.max(0, hours.findIndex((o) => o.id === start)),
+      quietEndIndex: Math.max(0, hours.findIndex((o) => o.id === end)),
+      quietStartName: `${String(start).padStart(2, '0')}:00`,
+      quietEndName: `${String(end).padStart(2, '0')}:00`,
+    });
+    cloudSync.pushPrefsOnly().catch(() => {});
+  },
+
+  rejectQuietSame(kind, prevIndex) {
+    wx.showToast({ title: t('focusQuietSame'), icon: 'none' });
+    const key = kind === 'start' ? 'quietStartIndex' : 'quietEndIndex';
+    const bounce = prevIndex === 0 ? 1 : 0;
+    const patch = {};
+    patch[key] = bounce;
+    this.setData(patch, () => {
+      const back = {};
+      back[key] = prevIndex;
+      this.setData(back);
+    });
+  },
+
+  onQuietStartChange(e) {
+    const idx = Number(e.detail.value);
+    const opt = (this.data.nudgeHourOptions || [])[idx];
+    if (!opt) return;
+    if (Number(opt.id) === retention.getFocusQuietEnd()) {
+      this.rejectQuietSame('start', this.data.quietStartIndex);
+      return;
+    }
+    const saved = retention.setFocusQuietStart(opt.id);
+    if (saved !== Number(opt.id)) {
+      this.rejectQuietSame('start', this.data.quietStartIndex);
+      return;
+    }
+    this.setData({ quietStartIndex: idx, quietStartName: opt.label });
+    cloudSync.pushPrefsOnly().catch(() => {});
+  },
+
+  onQuietEndChange(e) {
+    const idx = Number(e.detail.value);
+    const opt = (this.data.nudgeHourOptions || [])[idx];
+    if (!opt) return;
+    if (Number(opt.id) === retention.getFocusQuietStart()) {
+      this.rejectQuietSame('end', this.data.quietEndIndex);
+      return;
+    }
+    const saved = retention.setFocusQuietEnd(opt.id);
+    if (saved !== Number(opt.id)) {
+      this.rejectQuietSame('end', this.data.quietEndIndex);
+      return;
+    }
+    this.setData({ quietEndIndex: idx, quietEndName: opt.label });
+    cloudSync.pushPrefsOnly().catch(() => {});
+  },
+
+  onAddProfile() {
+    const that = this;
+    wx.showModal({
+      title: t('profileAdd'),
+      editable: true,
+      placeholderText: t('profileDefault'),
+      success(res) {
+        if (!res.confirm) return;
+        const created = prefs.addProfile(res.content || t('profileDefault'));
+        if (created) that.refresh();
+      },
+    });
+  },
+
+  onSwitchProfile(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id || !prefs.switchProfile(id)) return;
+    this.refresh();
+  },
+
+  onApplyScenePack(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    const result = require('../../utils/scenePacks').applyScenePack(id, t);
+    if (result.added <= 0) return;
+    wx.showToast({ title: t('scenePackApplied'), icon: 'none' });
+    // Sheet dialog id is `scenes` (not `customScenes`); refresh list in place.
+    this.setData({
+      sceneRows: sceneRowsFromPrefs(),
+      canAddScene: prefs.getCustomScenes().length < prefs.MAX_COUNT,
+    });
+    this.refresh();
   },
 
   onRequestSubscribe() {

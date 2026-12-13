@@ -53,15 +53,24 @@ describe('retention helpers', async () => {
       nudgeEnabled: true,
       nudgeHour: 21,
       nudgeDays: 'weekdays',
+      focusQuietEnabled: false,
+      focusQuietStart: 0,
+      focusQuietEnd: 0,
     });
     retention.applyRetentionPrefs({
       nudgeEnabled: false,
       nudgeHour: 8,
       nudgeDays: 'weekends',
+      focusQuietEnabled: true,
+      focusQuietStart: 22,
+      focusQuietEnd: 7,
     });
     assert.equal(retention.getNudgeEnabled(), false);
     assert.equal(retention.getNudgeHour(), 8);
     assert.equal(retention.getNudgeDays(), 'weekends');
+    assert.equal(retention.getFocusQuietEnabled(), true);
+    assert.equal(retention.getFocusQuietStart(), 22);
+    assert.equal(retention.getFocusQuietEnd(), 7);
   });
 
   it('isNudgeDay modes', () => {

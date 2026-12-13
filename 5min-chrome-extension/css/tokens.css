@@ -53,7 +53,8 @@
   --font:"Plus Jakarta Sans","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;
   --control-h:52px;
   --row-h:48px;
-  --page-max:40rem;
+  /* Site pages (about / faq / knowledge / download / 404…). Homepage timer overrides in app.css. */
+  --page-max:720px;
   --page-pad-x:16px;
   --page-pad-y:24px;
 

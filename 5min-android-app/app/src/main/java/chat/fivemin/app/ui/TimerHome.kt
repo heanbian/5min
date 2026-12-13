@@ -72,10 +72,14 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.max
 import kotlin.math.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import chat.fivemin.app.FiveMinApp
 import chat.fivemin.app.R
+import chat.fivemin.app.data.RetentionFeatures
 import chat.fivemin.app.timer.TimerPhase
 import chat.fivemin.app.timer.TimerViewModel
+import chat.fivemin.app.ui.knowledge.KnowledgeDetailScreen
 import chat.fivemin.app.ui.theme.FiveMinColors
 import chat.fivemin.app.ui.theme.FiveMinDimens
 
@@ -91,6 +95,8 @@ fun TimerHome(
     var ritualUp by remember { mutableStateOf(false) }
     var ritualStretch by remember { mutableStateOf(false) }
     var ritualLeave by remember { mutableStateOf(false) }
+    var dailyTipSlug by remember { mutableStateOf<String?>(null) }
+    val dailyTip = remember { RetentionFeatures.dailyTipForToday() }
     LaunchedEffect(state.showStandRitual) {
         if (state.showStandRitual) {
             ritualUp = false
@@ -487,6 +493,60 @@ fun TimerHome(
                 }
             }
 
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { dailyTipSlug = dailyTip.slug },
+                shape = RoundedCornerShape(FiveMinDimens.radiusSm),
+                color = FiveMinColors.brandSoft.copy(alpha = 0.55f),
+                border = BorderStroke(1.dp, FiveMinColors.line.copy(alpha = 0.9f)),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = vm.t("dailyTipLabel"),
+                                color = FiveMinColors.brandStrong,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = vm.t("dailyTipMore"),
+                                color = FiveMinColors.muted,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        Text(
+                            text = vm.t(dailyTip.titleKey),
+                            color = FiveMinColors.ink,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            lineHeight = 21.sp,
+                        )
+                    }
+                    Text(
+                        text = "›",
+                        color = FiveMinColors.muted,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
+
             // —— actions: primary 52 → scene 40 → chips 28 ——
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -733,6 +793,25 @@ fun TimerHome(
             dismissLabel = vm.t("batteryOptLater"),
             onDismiss = { vm.dismissBatteryOptDialog(openSettings = false) },
         )
+    }
+
+    dailyTipSlug?.let { slug ->
+        Dialog(
+            onDismissRequest = { dailyTipSlug = null },
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
+        ) {
+            Surface(modifier = Modifier.fillMaxSize(), color = FiveMinColors.bg) {
+                KnowledgeDetailScreen(
+                    vm = vm,
+                    slug = slug,
+                    onBack = { dailyTipSlug = null },
+                    onOpenRelated = { related -> dailyTipSlug = related },
+                )
+            }
+        }
     }
 }
 

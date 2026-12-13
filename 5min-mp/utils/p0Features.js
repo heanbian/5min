@@ -54,6 +54,19 @@ function writeOvertimeStats(stats) {
   }
 }
 
+function exportOvertimeStats() {
+  return readOvertimeStats();
+}
+
+function importOvertimeStats(raw) {
+  if (!raw || typeof raw !== 'object') return;
+  writeOvertimeStats({
+    weekKey: String(raw.weekKey || weekKey()),
+    count: Math.max(0, Math.floor(Number(raw.count) || 0)),
+    ms: Math.max(0, Math.floor(Number(raw.ms) || 0)),
+  });
+}
+
 /** Record one overtime burst (ms beyond planned). */
 function recordOvertime(overtimeMs) {
   const ms = Math.max(0, Math.floor(Number(overtimeMs) || 0));
@@ -203,6 +216,8 @@ module.exports = {
   PROFILE_SILENT,
   weekKey,
   readOvertimeStats,
+  exportOvertimeStats,
+  importOvertimeStats,
   recordOvertime,
   getShowOvertimeInsight,
   setShowOvertimeInsight,

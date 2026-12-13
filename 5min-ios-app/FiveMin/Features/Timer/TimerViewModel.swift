@@ -60,6 +60,12 @@ final class TimerViewModel {
     var nudgeEnabled = false
     var nudgeHour = 9
     var nudgeDays = RetentionFeatures.nudgeDaysEveryday
+    var focusQuietEnabled = false
+    var focusQuietStart = 22
+    var focusQuietEnd = 7
+    var profiles: [PrefsStore.LightProfile] = []
+    var activeProfileId = ""
+    var scenePackToast = ""
     /// Soft home banner: enabled nudge + no session yet today.
     var showInAppNudge = false
     /// Milestone toast after recording a session (nil = hidden).
@@ -174,6 +180,11 @@ final class TimerViewModel {
         nudgeEnabled = RetentionFeatures.getNudgeEnabled()
         nudgeHour = RetentionFeatures.getNudgeHour()
         nudgeDays = RetentionFeatures.getNudgeDays()
+        focusQuietEnabled = RetentionFeatures.getFocusQuietEnabled()
+        focusQuietStart = RetentionFeatures.getFocusQuietStart()
+        focusQuietEnd = RetentionFeatures.getFocusQuietEnd()
+        profiles = prefs.listProfiles()
+        activeProfileId = prefs.activeProfileId()
         storageMode = prefs.storageMode
         customMin = prefs.customMin(fallback: catalog.defaultMin)
         customScenes = prefs.customScenes()
@@ -480,6 +491,76 @@ final class TimerViewModel {
         cloud.schedulePushPrefs()
     }
 
+    func setFocusQuietEnabled(_ on: Bool) {
+        RetentionFeatures.setFocusQuietEnabled(on)
+        focusQuietEnabled = RetentionFeatures.getFocusQuietEnabled()
+        refreshInAppNudge()
+        refreshDailyNudgeSchedule()
+        cloud.schedulePushPrefs()
+    }
+
+    func setFocusQuietStart(_ hour: Int) {
+        focusQuietStart = RetentionFeatures.setFocusQuietStart(hour)
+        refreshInAppNudge()
+        refreshDailyNudgeSchedule()
+        cloud.schedulePushPrefs()
+    }
+
+    func setFocusQuietEnd(_ hour: Int) {
+        focusQuietEnd = RetentionFeatures.setFocusQuietEnd(hour)
+        refreshInAppNudge()
+        refreshDailyNudgeSchedule()
+        cloud.schedulePushPrefs()
+    }
+
+    func applyScenePack(_ packId: String) {
+        let added = ScenePacks.apply(
+            packId: packId,
+            prefs: prefs,
+            catalog: catalog,
+            localize: { t($0) }
+        )
+        customScenes = prefs.customScenes()
+        if added > 0 {
+            scenePackToast = t("scenePackApplied")
+            cloud.schedulePushPrefs()
+        }
+    }
+
+    func addLightProfile(name: String) {
+        guard prefs.addProfile(name: name) != nil else { return }
+        profiles = prefs.listProfiles()
+        activeProfileId = prefs.activeProfileId()
+        reloadFromPrefsAfterProfileSwitch()
+    }
+
+    func switchLightProfile(id: String) {
+        guard prefs.switchProfile(id: id) else { return }
+        profiles = prefs.listProfiles()
+        activeProfileId = prefs.activeProfileId()
+        reloadFromPrefsAfterProfileSwitch()
+    }
+
+    private func reloadFromPrefsAfterProfileSwitch() {
+        locale = I18n.resolve(catalog: catalog, saved: prefs.locale, preferredLanguages: Locale.preferredLanguages)
+        ambient = prefs.ambient
+        finishTone = prefs.finishTone
+        finishVibrate = prefs.finishVibrate
+        finishNotify = prefs.finishNotify
+        customScenes = prefs.customScenes()
+        standRitual = P0Features.getStandRitual()
+        alertProfile = P0Features.getAlertProfile()
+        nudgeEnabled = RetentionFeatures.getNudgeEnabled()
+        nudgeHour = RetentionFeatures.getNudgeHour()
+        nudgeDays = RetentionFeatures.getNudgeDays()
+        focusQuietEnabled = RetentionFeatures.getFocusQuietEnabled()
+        focusQuietStart = RetentionFeatures.getFocusQuietStart()
+        focusQuietEnd = RetentionFeatures.getFocusQuietEnd()
+        refreshInAppNudge()
+        refreshDailyNudgeSchedule()
+        cloud.schedulePushPrefs()
+    }
+
     func refreshInAppNudge() {
         showInAppNudge = RetentionFeatures.shouldShowInAppNudgeBanner()
     }
@@ -560,6 +641,22 @@ final class TimerViewModel {
         return (false, false)
     }
 
+    func exportLocalBackupJson() throws -> String {
+        try LocalBackup.backupToJson(prefs: prefs, history: HistoryStore.shared)
+    }
+
+    @discardableResult
+    func applyLocalBackup(_ snapshot: Any) -> Bool {
+        guard LocalBackup.applyBackup(snapshot, prefs: prefs, history: HistoryStore.shared) else {
+            return false
+        }
+        reloadPrefsFromStore()
+        recordsEpoch += 1
+        refreshTodayStats()
+        refreshSuggested()
+        return true
+    }
+
     private func reloadPrefsFromStore() {
         let saved = prefs.locale
         if !saved.isEmpty {
@@ -635,6 +732,7 @@ final class TimerViewModel {
         finished = false
         dismissRitual()
         UIApplication.shared.isIdleTimerDisabled = false
+        publishHomeWidget(reload: true)
         refreshPhase()
         resumeAmbientAfterAlertIfNeeded()
     }
@@ -773,10 +871,24 @@ final class TimerViewModel {
         statsMs = stats.ms
         let streak = history.streakDays()
         WidgetShared.setRetentionStats(todayCount: statsCount, streakDays: streak)
-        WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
+        publishHomeWidget(reload: true)
         refreshInAppNudge()
         if statsCount > 0 {
             refreshDailyNudgeSchedule()
+        }
+    }
+
+    /// Push timer remain into App Group for the home widget (Live Activity uses endAt natively).
+    private func publishHomeWidget(reload: Bool) {
+        if running {
+            WidgetShared.setTimerState(running: true, endAt: endAt, remainMs: remainMs)
+        } else if remainMs > 0, remainMs < totalMs, !finished {
+            WidgetShared.setTimerState(running: false, endAt: nil, remainMs: remainMs)
+        } else {
+            WidgetShared.clearTimerState()
+        }
+        if reload {
+            WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
         }
     }
 
@@ -924,6 +1036,8 @@ final class TimerViewModel {
             endAt: end,
             remainMs: remainMs
         )
+        // LA uses Text(timerInterval:) — no per-tick updates. Home widget gets endAt once.
+        publishHomeWidget(reload: true)
     }
 
     private func pause() {
@@ -942,6 +1056,7 @@ final class TimerViewModel {
             running: false,
             sceneTitle: notifySceneName()
         )
+        publishHomeWidget(reload: true)
     }
 
     private func persistRunningSession() {
@@ -966,11 +1081,13 @@ final class TimerViewModel {
             finishedHandled = false
             remainMs = max(0, Int64(end.timeIntervalSinceNow * 1000))
             UIApplication.shared.isIdleTimerDisabled = remainMs > 0
+            publishHomeWidget(reload: true)
         } else if !snap.running, snap.remainMs > 0, snap.remainMs < snap.totalMs {
             remainMs = snap.remainMs
             running = false
             finished = false
             endAt = nil
+            publishHomeWidget(reload: true)
         }
     }
 
@@ -1052,6 +1169,7 @@ final class TimerViewModel {
             )
         }
         LiveActivityController.shared.end(todayCount: statsCount, streakDays: streak)
+        publishHomeWidget(reload: true)
         inOvertime = true
         overtimeStart = Date()
         overtimeMs = 0

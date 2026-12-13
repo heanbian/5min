@@ -107,6 +107,11 @@ Page({
     subscribeNudgeBody: '',
     subscribeLater: '',
     subscribeAllow: '',
+    dailyTipVisible: false,
+    dailyTipLabel: '',
+    dailyTipMore: '',
+    dailyTipTitle: '',
+    dailyTipSlug: '',
   },
 
   totalMs: DEFAULT_MIN * 60 * 1000,
@@ -177,10 +182,10 @@ Page({
     this.syncActiveCustomScene();
     this.refreshStats();
     this.refreshRetentionUi();
+    // Always attempt finish re-alert (privacyGuard also calls; cooldown dedupes).
+    realertFinishIfPending();
     if (this.running && this.endAt) {
       this.tick();
-    } else if (this.finished && !this.running) {
-      realertFinishIfPending();
     }
   },
 
@@ -440,6 +445,7 @@ Page({
       this._milestoneHit = hit;
     }
     const milestone = this._milestoneHit || 0;
+    const tip = snap.tip || retention.dailyTipForToday();
     this.setData({
       streakRecoverVisible: !!snap.recover && snap.streak <= 0,
       streakRecoverHint: t('streakRecoverHint'),
@@ -456,6 +462,19 @@ Page({
       subscribeNudgeBody: t('subscribeNudgeBody'),
       subscribeLater: t('subscribeLater'),
       subscribeAllow: t('subscribeAllow'),
+      dailyTipVisible: !!(tip && tip.slug),
+      dailyTipLabel: t('dailyTipLabel'),
+      dailyTipMore: t('dailyTipMore'),
+      dailyTipTitle: tip && tip.titleKey ? t(tip.titleKey) : '',
+      dailyTipSlug: tip && tip.slug ? tip.slug : '',
+    });
+  },
+
+  onDailyTipTap() {
+    const slug = this.data.dailyTipSlug;
+    if (!slug) return;
+    wx.navigateTo({
+      url: `/pages/knowledge/detail?slug=${encodeURIComponent(slug)}`,
     });
   },
 

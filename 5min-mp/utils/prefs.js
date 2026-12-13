@@ -329,9 +329,120 @@ function parseRecoveryCode(raw) {
   return { deviceId, deviceSecret };
 }
 
+const PROFILES_KEY = '5min.profiles';
+const ACTIVE_PROFILE_KEY = '5min.profiles_active';
+const MAX_PROFILES = 3;
+
+function captureProfileSnapshot() {
+  const retention = require('./retention');
+  const p0 = require('./p0Features');
+  return {
+    locale: getLocale(),
+    ambient: getAmbient(),
+    finishTone: getFinishTone(),
+    finishVibrate: getFinishVibrate(),
+    finishNotify: getFinishNotify(),
+    customMin: getCustomMin(),
+    standRitual: p0.getStandRitual(),
+    alertProfile: p0.getAlertProfile(),
+    overtimeInsight: p0.getShowOvertimeInsight(),
+    ...retention.retentionPrefsPayload(),
+    customScenes: getCustomScenes(),
+  };
+}
+
+function applyProfileSnapshot(snap) {
+  if (!snap || typeof snap !== 'object') return;
+  const retention = require('./retention');
+  const p0 = require('./p0Features');
+  if (typeof snap.locale === 'string') setLocale(snap.locale);
+  if (typeof snap.ambient === 'string') setAmbient(snap.ambient);
+  if (typeof snap.finishTone === 'boolean') setFinishTone(snap.finishTone);
+  if (typeof snap.finishVibrate === 'boolean') setFinishVibrate(snap.finishVibrate);
+  if (typeof snap.finishNotify === 'boolean') setFinishNotify(snap.finishNotify);
+  if (snap.customMin != null) setCustomMin(snap.customMin);
+  if (typeof snap.standRitual === 'string') p0.setStandRitual(snap.standRitual);
+  if (typeof snap.alertProfile === 'string') p0.setAlertProfile(snap.alertProfile);
+  if (typeof snap.overtimeInsight === 'boolean') p0.setShowOvertimeInsight(snap.overtimeInsight);
+  retention.applyRetentionPrefs(snap);
+  if (Array.isArray(snap.customScenes)) setCustomScenes(snap.customScenes);
+}
+
+function listProfiles() {
+  try {
+    const raw = wx.getStorageSync(PROFILES_KEY);
+    const parsed = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((p) => p && p.id && p.name)
+      .slice(0, MAX_PROFILES)
+      .map((p) => ({
+        id: String(p.id),
+        name: String(p.name).slice(0, 24),
+        snapshot: p.snapshot && typeof p.snapshot === 'object' ? p.snapshot : {},
+      }));
+  } catch (e) {
+    return [];
+  }
+}
+
+function getActiveProfileId() {
+  try {
+    return String(wx.getStorageSync(ACTIVE_PROFILE_KEY) || '');
+  } catch (e) {
+    return '';
+  }
+}
+
+function saveActiveProfileSnapshot() {
+  const id = getActiveProfileId();
+  if (!id) return;
+  const list = listProfiles();
+  const idx = list.findIndex((p) => p.id === id);
+  if (idx < 0) return;
+  list[idx].snapshot = captureProfileSnapshot();
+  try {
+    wx.setStorageSync(PROFILES_KEY, JSON.stringify(list.slice(0, MAX_PROFILES)));
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+function addProfile(name) {
+  const list = listProfiles();
+  if (list.length >= MAX_PROFILES) return null;
+  const cleaned = normalizeName(name);
+  if (!cleaned) return null;
+  saveActiveProfileSnapshot();
+  const id = `profile_${makeId().replace(/^custom_/, '')}`;
+  list.push({ id, name: cleaned, snapshot: captureProfileSnapshot() });
+  try {
+    wx.setStorageSync(PROFILES_KEY, JSON.stringify(list));
+    wx.setStorageSync(ACTIVE_PROFILE_KEY, id);
+  } catch (e) {
+    return null;
+  }
+  return { id, name: cleaned };
+}
+
+function switchProfile(id) {
+  const sid = String(id || '');
+  const target = listProfiles().find((p) => p.id === sid);
+  if (!target) return false;
+  saveActiveProfileSnapshot();
+  applyProfileSnapshot(target.snapshot);
+  try {
+    wx.setStorageSync(ACTIVE_PROFILE_KEY, sid);
+  } catch (e) {
+    /* ignore */
+  }
+  return true;
+}
+
 module.exports = {
   MAX_COUNT,
   MAX_NAME,
+  MAX_PROFILES,
   getLocale,
   setLocale,
   getAmbient,
@@ -361,4 +472,9 @@ module.exports = {
   clearDeviceCredentials,
   formatRecoveryCode,
   parseRecoveryCode,
+  listProfiles,
+  getActiveProfileId,
+  addProfile,
+  switchProfile,
+  saveActiveProfileSnapshot,
 };

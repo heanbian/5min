@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { window } from '@kit.ArkUI';
+import { window, router } from '@kit.ArkUI';
 import { SharedCatalog, SceneItem, SceneGroup } from '../common/SharedCatalog';
 import { PrefsStore, CustomScene } from '../common/PrefsStore';
 import { HistoryStore } from '../common/HistoryStore';
@@ -36,7 +36,10 @@ import { WidgetGlance } from '../common/WidgetGlance';
 import {
   dayKeyNow,
   shouldShowInAppNudge,
-  canRecoverStreakToday
+  canRecoverStreakToday,
+  dailyTipForToday,
+  DailyTip,
+  effectiveNudgeHour
 } from '../common/RetentionFeatures';
 import { i18n } from '@kit.LocalizationKit';
 import BuildProfile from 'BuildProfile';
@@ -154,6 +157,8 @@ struct Index {
   @State showNudgeBanner: boolean = false;
   @State streakDays: number = 0;
   @State showStreakRecover: boolean = false;
+  @State dailyTipSlug: string = '';
+  @State dailyTipTitleKey: string = '';
 
   private catalog: SharedCatalog = new SharedCatalog();
   private prefs: PrefsStore = new PrefsStore();
@@ -330,8 +335,11 @@ struct Index {
     }
     const hour = await this.prefs.getNudgeHour();
     const days = await this.prefs.getNudgeDays();
+    const quietOn = await this.prefs.getFocusQuietEnabled();
+    const quietStart = await this.prefs.getFocusQuietStart();
+    const quietEnd = await this.prefs.getFocusQuietEnd();
     const id = await scheduleHabitNudge(
-      hour,
+      effectiveNudgeHour(hour, quietOn, quietStart, quietEnd),
       days,
       this.t('nudgeNotifTitle'),
       this.t('nudgeNotifBody'),
@@ -363,11 +371,28 @@ struct Index {
     const enabled = await this.prefs.getNudgeEnabled();
     const hour = await this.prefs.getNudgeHour();
     const days = await this.prefs.getNudgeDays();
+    const quietOn = await this.prefs.getFocusQuietEnabled();
+    const quietStart = await this.prefs.getFocusQuietStart();
+    const quietEnd = await this.prefs.getFocusQuietEnd();
     const dismissed = await this.prefs.getNudgeBannerDismissDay();
     const today = dayKeyNow();
-    const show = shouldShowInAppNudge(enabled, hour, days, this.state.statsCount) &&
-      dismissed !== today;
+    const show = shouldShowInAppNudge(
+      enabled, hour, days, this.state.statsCount, undefined, quietOn, quietStart, quietEnd
+    ) && dismissed !== today;
     this.showNudgeBanner = show && !this.state.running;
+    const tip: DailyTip = dailyTipForToday();
+    this.dailyTipSlug = tip.slug;
+    this.dailyTipTitleKey = tip.titleKey;
+  }
+
+  private openDailyTip(): void {
+    if (!this.dailyTipSlug) {
+      return;
+    }
+    router.pushUrl({
+      url: 'ui/KnowledgeDetail',
+      params: { slug: this.dailyTipSlug }
+    });
   }
 
   private async dismissNudgeBanner(): Promise<void> {
@@ -751,7 +776,9 @@ struct Index {
       return;
     }
     const now = Date.now();
-    if (!force && now - this.lastGlancePublishAt < 10000) {
+    // While running, refresh remain ~1s; idle stats can wait longer.
+    const minGap = this.state.running ? 1000 : 10000;
+    if (!force && now - this.lastGlancePublishAt < minGap) {
       return;
     }
     this.lastGlancePublishAt = now;
@@ -1979,6 +2006,45 @@ struct Index {
           }
           .width('100%')
           .alignItems(HorizontalAlign.Center)
+
+          if (this.dailyTipSlug) {
+            Column({ space: FiveMinDimens.spaceXs }) {
+              Row() {
+                Text(this.t('dailyTipLabel'))
+                  .fontSize(12)
+                  .fontFamily(FiveMinFont.semiBold)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor($r('app.color.brand_strong'))
+                Blank()
+                Text(this.t('dailyTipMore'))
+                  .fontSize(12)
+                  .fontFamily(FiveMinFont.medium)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.muted'))
+              }
+              .width('100%')
+              Row() {
+                Text(this.t(this.dailyTipTitleKey))
+                  .fontSize(15)
+                  .fontFamily(FiveMinFont.semiBold)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.ink'))
+                  .layoutWeight(1)
+                  .lineHeight(21)
+                Text('›')
+                  .fontSize(20)
+                  .fontColor($r('app.color.muted'))
+              }
+              .width('100%')
+              .alignItems(VerticalAlign.Center)
+            }
+            .width('100%')
+            .padding(FiveMinDimens.padBody)
+            .backgroundColor(FiveMinDimens.brandSoftStat)
+            .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
+            .borderRadius(FiveMinDimens.radiusCard)
+            .onClick(() => this.openDailyTip())
+          }
 
           // —— actions: 52 → 40 → 28 ——
           Column({ space: FiveMinDimens.spaceSm }) {

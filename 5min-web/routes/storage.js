@@ -93,9 +93,9 @@ function registerStorageRoutes(app) {
   router.post('/register', async (req, res) => {
     try {
       if (!allowRegister(req) || !allowWrite(req)) return sendErr(res, 429, '请求过于频繁');
-      if (!requireCloud(res)) return;
       const deviceId = String(req.get('X-Device-Id') || '');
       const deviceSecret = String(req.get('X-Device-Secret') || '');
+      // Validate credential shape before cloud probe so bad headers → 400 even when DB is down.
       const result = await cloud.registerDevice(deviceId, deviceSecret);
       if (!result.ok) return sendErr(res, result.status, result.message);
       return sendOk(res, result.data);

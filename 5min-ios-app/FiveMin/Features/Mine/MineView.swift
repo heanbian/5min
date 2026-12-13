@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 struct MineView: View {
     @Environment(TimerViewModel.self) private var model
@@ -15,11 +16,22 @@ struct MineView: View {
     @State private var restoreCode = ""
     @State private var promptRecoveryOnce = false
     @State private var overtimeInsight = P0Features.getShowOvertimeInsight()
+    @State private var localBackupShareURL: URL?
+    @State private var showLocalBackupShare = false
+    @State private var showLocalBackupImporter = false
+    @State private var pendingLocalBackup: [String: Any]?
+    @State private var showLocalBackupConfirm = false
+    @State private var localBackupStatus = ""
 
     private enum MineSheet: String, Identifiable {
         case lang, sound, storage, customScenes, feedback, standRitual, alertProfile, nudgeHour, nudgeDays
+        case quietStart, quietEnd, profiles
         var id: String { rawValue }
     }
+
+    @State private var profileNameDraft = ""
+    @State private var showProfileAdd = false
+    @State private var packAppliedToast = false
 
     private enum SceneEditor: Identifiable, Hashable {
         case add
@@ -122,6 +134,72 @@ struct MineView: View {
                 }
 
                 Section {
+                    alertToggleRow(model.t("focusQuietEnabled"), isOn: Binding(
+                        get: { model.focusQuietEnabled },
+                        set: { model.setFocusQuietEnabled($0) }
+                    ))
+                    if model.focusQuietEnabled {
+                        prefRow(model.t("focusQuietStart"), value: String(format: "%02d:00", model.focusQuietStart)) {
+                            sheet = .quietStart
+                        }
+                        prefRow(model.t("focusQuietEnd"), value: String(format: "%02d:00", model.focusQuietEnd)) {
+                            sheet = .quietEnd
+                        }
+                    }
+                } header: {
+                    Text(model.t("focusQuietSection"))
+                        .font(FiveMinFont.ui(13, weight: .medium))
+                        .foregroundStyle(FiveMinColor.muted)
+                        .textCase(nil)
+                } footer: {
+                    Text(model.t("focusQuietHint"))
+                        .font(FiveMinFont.ui(12))
+                        .foregroundStyle(FiveMinColor.muted)
+                }
+
+                Section {
+                    ForEach(model.profiles) { profile in
+                        Button {
+                            model.switchLightProfile(id: profile.id)
+                        } label: {
+                            HStack {
+                                Text(profile.name)
+                                    .foregroundStyle(FiveMinColor.ink)
+                                Spacer()
+                                if profile.id == model.activeProfileId {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(FiveMinColor.brand)
+                                } else {
+                                    Text(model.t("profileSwitch"))
+                                        .font(FiveMinFont.ui(13))
+                                        .foregroundStyle(FiveMinColor.muted)
+                                }
+                            }
+                        }
+                    }
+                    if model.profiles.isEmpty {
+                        Text(model.t("profileDefault"))
+                            .foregroundStyle(FiveMinColor.muted)
+                    }
+                    Button {
+                        profileNameDraft = ""
+                        showProfileAdd = true
+                    } label: {
+                        Text(model.t("profileAdd"))
+                    }
+                    .disabled(model.profiles.count >= PrefsStore.maxProfiles)
+                } header: {
+                    Text(model.t("profileSection"))
+                        .font(FiveMinFont.ui(13, weight: .medium))
+                        .foregroundStyle(FiveMinColor.muted)
+                        .textCase(nil)
+                } footer: {
+                    Text(model.t("profileHint"))
+                        .font(FiveMinFont.ui(12))
+                        .foregroundStyle(FiveMinColor.muted)
+                }
+
+                Section {
                     prefRow(
                         model.t("storageModeLabel"),
                         value: model.storageMode == PrefsStore.modeCloud
@@ -206,6 +284,47 @@ struct MineView: View {
                 }
 
                 Section {
+                    Button {
+                        exportLocalBackup()
+                    } label: {
+                        HStack {
+                            Text(model.t("localBackupExport"))
+                                .font(FiveMinFont.ui(15))
+                                .foregroundStyle(FiveMinColor.ink)
+                            Spacer()
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Button {
+                        showLocalBackupImporter = true
+                    } label: {
+                        HStack {
+                            Text(model.t("localBackupImport"))
+                                .font(FiveMinFont.ui(15))
+                                .foregroundStyle(FiveMinColor.ink)
+                            Spacer()
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                } header: {
+                    Text(model.t("localBackupSection"))
+                        .font(FiveMinFont.ui(13, weight: .medium))
+                        .foregroundStyle(FiveMinColor.muted)
+                        .textCase(nil)
+                } footer: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(model.t("localBackupHint"))
+                        if !localBackupStatus.isEmpty {
+                            Text(localBackupStatus)
+                        }
+                    }
+                    .font(FiveMinFont.ui(12))
+                    .foregroundStyle(FiveMinColor.muted)
+                }
+
+                Section {
                     NavigationLink {
                         KnowledgeListView()
                     } label: {
@@ -248,6 +367,9 @@ struct MineView: View {
                     linkRow(model.t("aboutLabel")) {
                         openTrusted("https://5min.chat/about.html")
                     }
+                    linkRow(model.t("footerDonate")) {
+                        openTrusted("https://5min.chat/donate.html")
+                    }
                     linkRow(model.t("feedbackLabel")) {
                         sheet = .feedback
                     }
@@ -289,6 +411,15 @@ struct MineView: View {
         } message: {
             Text(model.t("beianIcp"))
         }
+        .alert(model.t("profileAdd"), isPresented: $showProfileAdd) {
+            TextField(model.t("profileDefault"), text: $profileNameDraft)
+            Button(model.t("cancelLabel"), role: .cancel) {}
+            Button(model.t("confirmLabel")) {
+                model.addLightProfile(name: profileNameDraft)
+            }
+        } message: {
+            Text(model.t("profileHint"))
+        }
         .alert(model.t("storageModeCloud"), isPresented: $showCloudConfirm) {
             Button(model.t("cancelLabel"), role: .cancel) {}
             Button(model.t("confirmLabel")) {
@@ -298,6 +429,33 @@ struct MineView: View {
         } message: {
             Text(model.t("storageCloudConfirm"))
         }
+        .alert(model.t("localBackupImport"), isPresented: $showLocalBackupConfirm) {
+            Button(model.t("cancelLabel"), role: .cancel) {
+                pendingLocalBackup = nil
+            }
+            Button(model.t("confirmLabel")) {
+                confirmLocalBackupImport()
+            }
+        } message: {
+            Text(model.t("localBackupConfirm"))
+        }
+        .sheet(isPresented: $showLocalBackupShare, onDismiss: {
+            if let url = localBackupShareURL {
+                try? FileManager.default.removeItem(at: url)
+            }
+            localBackupShareURL = nil
+        }) {
+            if let url = localBackupShareURL {
+                LocalBackupShareSheet(url: url)
+            }
+        }
+        .fileImporter(
+            isPresented: $showLocalBackupImporter,
+            allowedContentTypes: [.json, .data],
+            allowsMultipleSelection: false
+        ) { result in
+            handleLocalBackupImport(result)
+        }
         .onChange(of: model.storageSyncStatus) { _, status in
             guard promptRecoveryOnce else { return }
             guard model.storageMode == PrefsStore.modeCloud else { return }
@@ -306,6 +464,64 @@ struct MineView: View {
             if !model.recoveryCode().isEmpty {
                 backupRevealed = true
             }
+        }
+    }
+
+    private func exportLocalBackup() {
+        do {
+            let json = try model.exportLocalBackupJson()
+            if json.utf8.count > LocalBackup.maxBackupBytes {
+                localBackupStatus = model.t("localBackupFail")
+                return
+            }
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent(LocalBackup.defaultFileName())
+            try json.write(to: url, atomically: true, encoding: .utf8)
+            localBackupShareURL = url
+            showLocalBackupShare = true
+            localBackupStatus = model.t("localBackupExportOk")
+        } catch {
+            localBackupStatus = model.t("localBackupFail")
+        }
+    }
+
+    private func handleLocalBackupImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case .failure:
+            localBackupStatus = model.t("localBackupFail")
+        case .success(let urls):
+            guard let url = urls.first else { return }
+            let accessed = url.startAccessingSecurityScopedResource()
+            defer {
+                if accessed { url.stopAccessingSecurityScopedResource() }
+            }
+            do {
+                let data = try Data(contentsOf: url)
+                if data.count > LocalBackup.maxBackupBytes {
+                    localBackupStatus = model.t("localBackupInvalid")
+                    return
+                }
+                guard let text = String(data: data, encoding: .utf8),
+                      let parsed = LocalBackup.parseBackup(text) else {
+                    localBackupStatus = model.t("localBackupInvalid")
+                    return
+                }
+                pendingLocalBackup = parsed
+                showLocalBackupConfirm = true
+            } catch {
+                localBackupStatus = model.t("localBackupFail")
+            }
+        }
+    }
+
+    private func confirmLocalBackupImport() {
+        guard let pending = pendingLocalBackup else { return }
+        pendingLocalBackup = nil
+        if model.applyLocalBackup(pending) {
+            overtimeInsight = P0Features.getShowOvertimeInsight()
+            localBackupStatus = model.t("localBackupImportOk")
+        } else {
+            localBackupStatus = model.t("localBackupInvalid")
         }
     }
 
@@ -587,6 +803,38 @@ struct MineView: View {
                         .buttonStyle(.plain)
                     }
                 }
+            case .quietStart:
+                themedPickerList(title: model.t("focusQuietStart")) {
+                    ForEach(0..<24, id: \.self) { hour in
+                        Button {
+                            model.setFocusQuietStart(hour)
+                            sheet = nil
+                        } label: {
+                            optionRow(
+                                title: String(format: "%02d:00", hour),
+                                selected: hour == model.focusQuietStart
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            case .quietEnd:
+                themedPickerList(title: model.t("focusQuietEnd")) {
+                    ForEach(0..<24, id: \.self) { hour in
+                        Button {
+                            model.setFocusQuietEnd(hour)
+                            sheet = nil
+                        } label: {
+                            optionRow(
+                                title: String(format: "%02d:00", hour),
+                                selected: hour == model.focusQuietEnd
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            case .profiles:
+                EmptyView()
             case .customScenes:
                 customScenesList
             case .feedback:
@@ -621,17 +869,31 @@ struct MineView: View {
 
     private var customScenesList: some View {
         Group {
-            if model.customScenes.isEmpty {
-                ContentUnavailableView {
-                    Label(model.t("customScenesEmpty"), systemImage: "square.stack.3d.up")
-                } description: {
-                    Text(model.t("customScenesEmptyHint"))
-                } actions: {
-                    Button(model.t("customSceneAdd")) { openSceneEditor(.add) }
-                        .buttonStyle(PrimaryButtonStyle())
+            List {
+                Section {
+                    Text(model.t("scenePackHint"))
+                        .font(FiveMinFont.ui(13))
+                        .foregroundStyle(FiveMinColor.muted)
+                    ForEach(ScenePacks.packs) { pack in
+                        Button {
+                            model.applyScenePack(pack.id)
+                            packAppliedToast = !model.scenePackToast.isEmpty
+                        } label: {
+                            Text("\(model.t("scenePackApply")) · \(model.t(pack.labelKey))")
+                        }
+                    }
+                } header: {
+                    Text(model.t("scenePackSection"))
+                        .textCase(nil)
                 }
-            } else {
-                List {
+
+                if model.customScenes.isEmpty {
+                    Section {
+                        Text(model.t("customScenesEmptyHint"))
+                            .foregroundStyle(FiveMinColor.muted)
+                        Button(model.t("customSceneAdd")) { openSceneEditor(.add) }
+                    }
+                } else {
                     ForEach(model.customScenes) { scene in
                         HStack(spacing: 12) {
                             Button {
@@ -668,10 +930,10 @@ struct MineView: View {
                         }
                     }
                 }
-                .listStyle(.insetGrouped)
-                .scrollContentBackground(.hidden)
-                .background(FiveMinColor.bg2)
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(FiveMinColor.bg2)
         }
         .background(FiveMinColor.bg2)
         .navigationTitle(model.t("customScenesLabel"))
@@ -692,6 +954,11 @@ struct MineView: View {
         }
         .navigationDestination(item: $sceneEditor) { editor in
             sceneEditorForm(editor)
+        }
+        .alert(model.t("scenePackApplied"), isPresented: $packAppliedToast) {
+            Button(model.t("cancelLabel"), role: .cancel) {
+                model.scenePackToast = ""
+            }
         }
     }
 
@@ -837,4 +1104,14 @@ struct MineView: View {
         guard let url = TrustedURL.parse(string) else { return }
         openURL(url)
     }
+}
+
+private struct LocalBackupShareSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }

@@ -92,11 +92,21 @@ fun RecordsScreen(vm: TimerViewModel) {
                 "streak" to streak.toString(),
             ),
         )
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, text)
+        val title = vm.t("weeklyShareCard")
+        try {
+            chat.fivemin.app.ui.WeeklyShareCard.share(
+                context,
+                title = title,
+                text = text,
+                chooserTitle = title,
+            )
+        } catch (_: Exception) {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+            context.startActivity(Intent.createChooser(intent, vm.t("shareLabel")))
         }
-        context.startActivity(Intent.createChooser(intent, vm.t("shareLabel")))
     }
 
     fun exportCsv() {
@@ -152,7 +162,7 @@ fun RecordsScreen(vm: TimerViewModel) {
                         onClick = { shareSummary() },
                         colors = ButtonDefaults.textButtonColors(contentColor = FiveMinColors.brandStrong),
                     ) {
-                        Text(vm.t("shareLabel"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(vm.t("weeklyShareCard"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     }
                     TextButton(
                         onClick = { exportCsv() },

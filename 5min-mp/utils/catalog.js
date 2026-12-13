@@ -68,10 +68,20 @@ function suggestedSceneIds() {
   ).filter((id) => !!sceneRow(id, customScenes, unit));
 }
 
+function stripDurationSuffix(name, min, unit) {
+  const raw = String(name || '').trim();
+  const suffix = ` · ${min} ${unit}`;
+  if (raw.endsWith(suffix)) {
+    const base = raw.slice(0, -suffix.length).trim();
+    return base || raw;
+  }
+  return raw;
+}
+
 function sceneRow(id, customScenes, unit) {
   const custom = (customScenes || []).find((s) => s.id === id);
   if (custom) {
-    const name = String(custom.name || '').trim();
+    const name = stripDurationSuffix(custom.name, custom.min, unit);
     if (!name) return null;
     return {
       id: custom.id,
@@ -148,7 +158,7 @@ function buildScenePicker() {
 function resolveSceneTitle(id) {
   if (!id) return null;
   const custom = prefs.getCustomScenes().find((s) => s.id === id);
-  if (custom) return custom.name;
+  if (custom) return stripDurationSuffix(custom.name, custom.min, t('customUnit'));
   const scene = sceneById(id);
   if (scene) return t(scene.titleKey);
   return null;

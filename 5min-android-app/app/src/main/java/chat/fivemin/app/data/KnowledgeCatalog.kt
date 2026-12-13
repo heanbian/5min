@@ -1,6 +1,7 @@
 package chat.fivemin.app.data
 
 import android.content.Context
+import chat.fivemin.app.FiveMinApp
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -24,35 +25,61 @@ data class KnowledgeGroup(
 
 /**
  * Native knowledge catalog: groups + article bodies from assets/shared/knowledge-catalog.json
+ * (+ knowledge-catalog.en.json for non-Chinese locales). Groups are loaded from JSON
+ * (including `stories`) — not hardcoded.
  */
 object KnowledgeCatalog {
     @Volatile
     private var groups: List<KnowledgeGroup> = emptyList()
     @Volatile
-    private var articles: Map<String, KnowledgeArticle> = emptyMap()
+    private var articlesZh: Map<String, KnowledgeArticle> = emptyMap()
+    @Volatile
+    private var articlesEn: Map<String, KnowledgeArticle> = emptyMap()
 
     fun load(context: Context) {
         if (groups.isNotEmpty()) return
         synchronized(this) {
             if (groups.isNotEmpty()) return
-            val raw = context.assets.open("shared/knowledge-catalog.json")
-                .bufferedReader()
-                .use { it.readText() }
-            val root = JSONObject(raw)
-            groups = parseGroups(root.getJSONArray("groups"))
-            articles = parseArticles(root.getJSONObject("articles"))
+            val zhRaw = readAsset(context, "shared/knowledge-catalog.json")
+            val zhRoot = JSONObject(zhRaw)
+            groups = parseGroups(zhRoot.getJSONArray("groups"))
+            articlesZh = parseArticles(zhRoot.getJSONObject("articles"))
+            val enRaw = runCatching { readAsset(context, "shared/knowledge-catalog.en.json") }.getOrNull()
+            articlesEn = if (enRaw != null) {
+                parseArticles(JSONObject(enRaw).getJSONObject("articles"))
+            } else {
+                articlesZh
+            }
         }
     }
 
     fun listGroups(): List<KnowledgeGroup> = groups
 
-    fun getArticle(slug: String): KnowledgeArticle? = articles[slug]
+    fun getArticle(slug: String): KnowledgeArticle? {
+        return articlesForLocale()[slug]
+    }
 
     fun relatedSlugs(slug: String, limit: Int = 3): List<String> {
         val article = getArticle(slug) ?: return emptyList()
         val group = groups.find { it.slugs.contains(article.slug) }
-        val pool = (group?.slugs ?: articles.keys.toList()).filter { it != article.slug }
+        val pool = (group?.slugs ?: articlesForLocale().keys.toList())
+            .filter { it != article.slug }
         return pool.take(limit.coerceAtLeast(0))
+    }
+
+    private fun articlesForLocale(): Map<String, KnowledgeArticle> {
+        val code = runCatching {
+            AppLocales.normalize(FiveMinApp.instance.prefs.locale)
+        }.getOrDefault("zh-CN")
+        return if (code.startsWith("zh")) {
+            if (articlesZh.isNotEmpty()) articlesZh else articlesEn
+        } else {
+            if (articlesEn.isNotEmpty()) articlesEn else articlesZh
+        }
+    }
+
+    private fun readAsset(context: Context, path: String): String {
+        return context.assets.open(path).bufferedReader().use { it.readText() }
     }
 
     private fun parseGroups(arr: JSONArray): List<KnowledgeGroup> {

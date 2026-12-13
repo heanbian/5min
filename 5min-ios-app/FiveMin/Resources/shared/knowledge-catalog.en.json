@@ -3,7 +3,12 @@
     {
       "id": "understand",
       "titleKey": "knowledgeGroupUnderstand",
-      "slugs": ["why-5-minutes", "phone-and-time", "myths", "watch-the-trend"]
+      "slugs": [
+        "why-5-minutes",
+        "phone-and-time",
+        "myths",
+        "watch-the-trend"
+      ]
     },
     {
       "id": "skills",
@@ -19,9 +24,23 @@
       ]
     },
     {
+      "id": "stories",
+      "titleKey": "knowledgeGroupStories",
+      "slugs": [
+        "story-ouyang-san-shang",
+        "story-rome-cloaca",
+        "story-harrington-flush",
+        "story-zen-toilet",
+        "story-harappa",
+        "story-japan-toire"
+      ]
+    },
+    {
       "id": "boundary",
       "titleKey": "knowledgeGroupBoundary",
-      "slugs": ["when-to-see-doctor"]
+      "slugs": [
+        "when-to-see-doctor"
+      ]
     }
   ],
   "articles": {
@@ -216,6 +235,174 @@
           "heading": "Habit tools and care can coexist",
           "paragraphs": [
             "Alongside clinician advice, you can still use the countdown as a daily aid—for example to cut mindless sitting from phone use. One does not replace the other."
+          ]
+        }
+      ]
+    },
+    "story-ouyang-san-shang": {
+      "slug": "story-ouyang-san-shang",
+      "titleKey": "tipStoryOuyang",
+      "lede": "Northern Song scholar Ouyang Xiu once said most of his writing took shape on horseback, in bed, or on the toilet. Those few bathroom minutes need not go only to a phone.",
+      "sections": [
+        {
+          "heading": "The story",
+          "paragraphs": [
+            "In Record of Returning to the Fields, Ouyang Xiu described drafting not at a desk but while riding, resting, and using the toilet. Later readers summed it up as the “three places.”",
+            "Alone and briefly quiet, ideas could link into prose. For him that was not wasted time but rare solitude."
+          ]
+        },
+        {
+          "heading": "What it suggests",
+          "paragraphs": [
+            "We often hand toilet time to short videos and message streams, so a few minutes feel both long and empty. Ouyang Xiu hints that the same quiet can sort a day, clear one small matter, or simply bring the mind back.",
+            "No one needs to write essays on the toilet—only to notice that brief solitude has value of its own."
+          ]
+        },
+        {
+          "heading": "Try today",
+          "paragraphs": [
+            "Next time, start the timer first and set the phone a little farther. Keep those minutes for breath, a thought, or idle stillness. Stand when time is up.",
+            "Related skills: “Set the phone aside first” and “Why people mention about five minutes.”"
+          ]
+        }
+      ]
+    },
+    "story-rome-cloaca": {
+      "slug": "story-rome-cloaca",
+      "titleKey": "tipStoryRome",
+      "lede": "Romans praised temples and forums, yet the work that upheld civic dignity ran underground—the Cloaca Maxima.",
+      "sections": [
+        {
+          "heading": "The story",
+          "paragraphs": [
+            "Legend places Rome’s great sewer in the regal period; centuries of expansion made it one of the ancient world’s famous drainage systems. Marble plazas mean little if waste has nowhere to go.",
+            "Public latrines with shared seats and flowing water were engineering and public order—each person handed “the dirty work” to a system so the city could stay clean."
+          ]
+        },
+        {
+          "heading": "What it suggests",
+          "paragraphs": [
+            "Civilization often lives in unseen arrangements everyone benefits from: drainage, cleanliness, standing up on time, not treating shared spaces as endless private lounges.",
+            "Personal toilet habits look trivial, yet they join that invisible order—phone scrolling costs your time; treating the bathroom like a living room shifts the rhythm others share."
+          ]
+        },
+        {
+          "heading": "Try today",
+          "paragraphs": [
+            "Treat “about five minutes” as a small courtesy to public and private rhythm: finish what you came for, stand on time, leave the space for the next person—and for a steadier you.",
+            "See also “A small stand-up habit.”"
+          ]
+        }
+      ]
+    },
+    "story-harrington-flush": {
+      "slug": "story-harrington-flush",
+      "titleKey": "tipStoryHarrington",
+      "lede": "In the late sixteenth century, English courtier John Harington designed a flush toilet for Queen Elizabeth I. At first it was mocked; later it became everyday infrastructure.",
+      "sections": [
+        {
+          "heading": "The story",
+          "paragraphs": [
+            "Harington described a cistern that washed waste away and installed a trial near Richmond Palace. Court and literati often scoffed: talking toilets seemed undignified.",
+            "Centuries later flush toilets entered ordinary homes. People stopped mocking “naming the dirty work and doing it cleanly”—they depended on it."
+          ]
+        },
+        {
+          "heading": "What it suggests",
+          "paragraphs": [
+            "What changes daily life is often careful attention to awkward necessities, not grand speeches. Habit work is similar: admitting you sit too long and setting a small time anchor can look fussy at first, then rewrite a day’s pace.",
+            "Seriousness that once drew laughs often outlasts polite empty talk."
+          ]
+        },
+        {
+          "heading": "Try today",
+          "paragraphs": [
+            "Skip perfect duration. Make “start the timer” a fixed action—turning a vague wish into a visible mechanism, as that early device did.",
+            "See “Start the timer before you sit.”"
+          ]
+        }
+      ]
+    },
+    "story-zen-toilet": {
+      "slug": "story-zen-toilet",
+      "titleKey": "tipStoryZen",
+      "lede": "In many Zen temples, cleaning toilets is not a punishment chore but practice: making the least glamorous place genuinely clean.",
+      "sections": [
+        {
+          "heading": "The story",
+          "paragraphs": [
+            "In monastic tradition the toilet may be called the “eastern office.” Practitioners wash, change water, and keep order; teachers watch not only speed but whether the mind is restless or the hands half-hearted.",
+            "Stories tell of practitioners who, cleaning with sincerity, saw aversion, avoidance, and haste show up in a bucket and a cloth."
+          ]
+        },
+        {
+          "heading": "What it suggests",
+          "paragraphs": [
+            "We pour energy into visible achievements and ignore bathroom delay and scatter. Temple toilet cleaning points elsewhere: care in small tasks is care for life.",
+            "Scrolling past the alert and not standing looks minor, yet the mind is ducking. Stand, wash hands, leave—finishing cleanly is everyday “toilet practice.”"
+          ]
+        },
+        {
+          "heading": "Try today",
+          "paragraphs": [
+            "When the reminder sounds, stand and wash at once. Make ending a clean action instead of negotiating once more.",
+            "See “End with washing hands.”"
+          ]
+        }
+      ]
+    },
+    "story-harappa": {
+      "slug": "story-harappa",
+      "titleKey": "tipStoryHarappa",
+      "lede": "About four thousand years ago, Indus cities such as Harappa and Mohenjo-daro already had private toilets tied into drainage—long before many ideas of “modern sanitation.”",
+      "sections": [
+        {
+          "heading": "The story",
+          "paragraphs": [
+            "Archaeology shows planned streets and drains; many houses had brick toilet seats with waste led to street channels. That was not palace privilege but urban design.",
+            "When a city invests in “carrying it away,” it already knows dignity depends on handling the body’s necessities with care."
+          ]
+        },
+        {
+          "heading": "What it suggests",
+          "paragraphs": [
+            "We often treat hygiene as a gift of technology. Harappa suggests real advance is building basic dignity into shared design.",
+            "Today’s toilet timer is not archaeology, yet it shares a spirit: face body rhythm, use a small arrangement to protect time and dignity, instead of denying the need or stretching it forever."
+          ]
+        },
+        {
+          "heading": "Try today",
+          "paragraphs": [
+            "Treat the countdown as a tiny modern “pipe”: unseen, but it smooths rhythm. Occasional overtime need not sting—watch the trend.",
+            "See “Watch the trend, not a single session.”"
+          ]
+        }
+      ]
+    },
+    "story-japan-toire": {
+      "slug": "story-japan-toire",
+      "titleKey": "tipStoryJapan",
+      "lede": "Public toilets in Japan are often noted for cleanliness and care. Behind that sits a shared habit: leave the next person a decent space.",
+      "sections": [
+        {
+          "heading": "The story",
+          "paragraphs": [
+            "Many learn small acts early: flush, tidy, avoid long occupation, keep quiet. Station and park toilets stay spotless not because unused, but because users write courtesy into motion.",
+            "Public-toilet campaigns often echo the same idea: toilets are public health and respect for strangers."
+          ]
+        },
+        {
+          "heading": "What it suggests",
+          "paragraphs": [
+            "Courtesy need not be spoken. Standing on time, washing, leaving, and not stretching private entertainment into shared rhythm are silent consideration.",
+            "“Leave it a little better than you found it” fits space and state: arrive scattered, leave with rhythm gathered."
+          ]
+        },
+        {
+          "heading": "Try today",
+          "paragraphs": [
+            "Pick a reminder that does not disturb others, stand on time, wash hands, and leave a bit of order for the next person—and for your next moment.",
+            "See “Choose a suitable reminder” and “End with washing hands.”"
           ]
         }
       ]

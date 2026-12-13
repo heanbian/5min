@@ -33,6 +33,12 @@ class RetentionFeatures(private val sp: SharedPreferences) {
         val recover: Boolean,
         val week: WeekInsight,
         val showNudge: Boolean,
+        val tip: DailyTip,
+    )
+
+    data class DailyTip(
+        val slug: String,
+        val titleKey: String,
     )
 
     var nudgeEnabled: Boolean
@@ -65,6 +71,43 @@ class RetentionFeatures(private val sp: SharedPreferences) {
             }
             sp.edit { putString(KEY_NUDGE_DAYS, next) }
         }
+
+    var focusQuietEnabled: Boolean
+        get() = sp.getBoolean(KEY_QUIET_ENABLED, false)
+        set(value) {
+            sp.edit { putBoolean(KEY_QUIET_ENABLED, value) }
+        }
+
+    var focusQuietStart: Int
+        get() = (if (sp.contains(KEY_QUIET_START)) sp.getInt(KEY_QUIET_START, 22) else 22).coerceIn(0, 23)
+        set(value) {
+            sp.edit { putInt(KEY_QUIET_START, value.coerceIn(0, 23)) }
+        }
+
+    var focusQuietEnd: Int
+        get() = (if (sp.contains(KEY_QUIET_END)) sp.getInt(KEY_QUIET_END, 7) else 7).coerceIn(0, 23)
+        set(value) {
+            sp.edit { putInt(KEY_QUIET_END, value.coerceIn(0, 23)) }
+        }
+
+    fun isInFocusQuietHours(nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (!focusQuietEnabled) return false
+        val h = Instant.ofEpochMilli(nowMs).atZone(ZoneId.systemDefault()).hour
+        val start = focusQuietStart
+        val end = focusQuietEnd
+        if (start == end) return false
+        return if (start < end) h >= start && h < end else h >= start || h < end
+    }
+
+    fun effectiveNudgeHour(hour: Int = nudgeHour): Int {
+        val h = hour.coerceIn(0, 23)
+        if (!focusQuietEnabled) return h
+        val start = focusQuietStart
+        val end = focusQuietEnd
+        if (start == end) return h
+        val inQuiet = if (start < end) h >= start && h < end else h >= start || h < end
+        return if (inQuiet) end else h
+    }
 
     /** One-time soft battery-opt dialog dismissed (or already opened settings). */
     var batteryOptDismissed: Boolean
@@ -187,9 +230,10 @@ class RetentionFeatures(private val sp: SharedPreferences) {
         nowMs: Long = System.currentTimeMillis(),
     ): Boolean {
         if (!nudgeEnabled) return false
+        if (isInFocusQuietHours(nowMs)) return false
         if (!isNudgeDay(nudgeDays, nowMs)) return false
         val hour = Instant.ofEpochMilli(nowMs).atZone(ZoneId.systemDefault()).hour
-        if (hour < nudgeHour) return false
+        if (hour < effectiveNudgeHour()) return false
         return todayCount <= 0
     }
 
@@ -209,13 +253,14 @@ class RetentionFeatures(private val sp: SharedPreferences) {
         if (!nudgeEnabled) return null
         val zone = ZoneId.systemDefault()
         val from = Instant.ofEpochMilli(fromMs).atZone(zone)
-        val hour = nudgeHour
+        val hour = effectiveNudgeHour()
         for (i in 0..14) {
             val day = from.toLocalDate().plusDays(i.toLong())
             val candidate = day.atTime(hour, 0).atZone(zone)
             val ms = candidate.toInstant().toEpochMilli()
             if (ms <= fromMs) continue
             if (!isNudgeDay(nudgeDays, ms)) continue
+            if (isInFocusQuietHours(ms)) continue
             return ms
         }
         return null
@@ -234,6 +279,7 @@ class RetentionFeatures(private val sp: SharedPreferences) {
             recover = canRecoverStreakToday(list),
             week = weekInsight(list, weekKeyFn),
             showNudge = shouldShowInAppNudge(todayCount),
+            tip = dailyTipForToday(),
         )
     }
 
@@ -262,9 +308,43 @@ class RetentionFeatures(private val sp: SharedPreferences) {
         const val NUDGE_DAYS_WEEKDAYS = "weekdays"
         const val NUDGE_DAYS_WEEKENDS = "weekends"
 
+        /** Mirrors web `retention.js` DAILY_TIPS (includes story tips). */
+        val DAILY_TIPS = listOf(
+            DailyTip("why-5-minutes", "tipWhy5"),
+            DailyTip("phone-and-time", "tipPhoneTime"),
+            DailyTip("stand-up-habit", "tipStandUp"),
+            DailyTip("start-timer-first", "tipStartFirst"),
+            DailyTip("phone-aside", "tipPhoneAside"),
+            DailyTip("short-scene-practice", "tipShortScene"),
+            DailyTip("handwash-as-end", "tipHandwash"),
+            DailyTip("choose-reminder", "tipReminder"),
+            DailyTip("watch-the-trend", "tipTrend"),
+            DailyTip("scene-beyond-toilet", "tipBeyond"),
+            DailyTip("story-ouyang-san-shang", "tipStoryOuyang"),
+            DailyTip("story-rome-cloaca", "tipStoryRome"),
+            DailyTip("story-harrington-flush", "tipStoryHarrington"),
+            DailyTip("story-zen-toilet", "tipStoryZen"),
+            DailyTip("story-harappa", "tipStoryHarappa"),
+            DailyTip("story-japan-toire", "tipStoryJapan"),
+        )
+
+        fun dailyTipForToday(nowMs: Long = System.currentTimeMillis()): DailyTip {
+            val zone = ZoneId.systemDefault()
+            val d = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+            // Match JS: day-of-year from Jan 0 → Jan 1 yields 1.
+            val day = d.dayOfYear
+            val tips = DAILY_TIPS
+            if (tips.isEmpty()) return DailyTip("why-5-minutes", "tipWhy5")
+            val idx = ((day % tips.size) + tips.size) % tips.size
+            return tips[idx]
+        }
+
         private const val KEY_NUDGE_ENABLED = "5min.nudge_enabled"
         private const val KEY_NUDGE_HOUR = "5min.nudge_hour"
         private const val KEY_NUDGE_DAYS = "5min.nudge_days"
+        private const val KEY_QUIET_ENABLED = "5min.focus_quiet_enabled"
+        private const val KEY_QUIET_START = "5min.focus_quiet_start"
+        private const val KEY_QUIET_END = "5min.focus_quiet_end"
         private const val KEY_MILESTONE_SEEN = "5min.milestone_seen"
         private const val KEY_BATTERY_OPT_DISMISSED = "5min.battery_opt_dismissed"
         private const val KEY_NUDGE_BANNER_DISMISSED = "5min.nudge_banner_dismissed_day"

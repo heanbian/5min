@@ -33,13 +33,16 @@ private extension Color {
     }
 }
 
-/// App Group bridge for Home Widget today-count / streak + optional pending scene.
+/// App Group bridge for Home Widget today-count / streak / timer remain + optional pending scene.
 enum WidgetShared {
     static let appGroupId = "group.chat.5min.app"
     static let todayCountKey = "widget.todayCount"
     static let streakDaysKey = "widget.streakDays"
     static let pendingSceneKey = "widget.pendingSceneId"
     static let localeKey = "widget.locale"
+    static let timerRunningKey = "widget.timerRunning"
+    static let timerEndAtKey = "widget.timerEndAt"
+    static let timerRemainMsKey = "widget.timerRemainMs"
     static let urlScheme = "fiveMin"
 
     static var defaults: UserDefaults {
@@ -65,6 +68,48 @@ enum WidgetShared {
     static func setRetentionStats(todayCount: Int, streakDays: Int) {
         setTodayCount(todayCount)
         setStreakDays(streakDays)
+    }
+
+    /// Publish countdown state for the home widget (mirrors Live Activity App Group usage).
+    static func setTimerState(running: Bool, endAt: Date?, remainMs: Int64) {
+        defaults.set(running, forKey: timerRunningKey)
+        defaults.set(max(0, remainMs), forKey: timerRemainMsKey)
+        if let endAt {
+            defaults.set(endAt.timeIntervalSince1970, forKey: timerEndAtKey)
+        } else {
+            defaults.removeObject(forKey: timerEndAtKey)
+        }
+    }
+
+    static func clearTimerState() {
+        defaults.set(false, forKey: timerRunningKey)
+        defaults.removeObject(forKey: timerEndAtKey)
+        defaults.set(0, forKey: timerRemainMsKey)
+    }
+
+    static var timerRunning: Bool {
+        defaults.bool(forKey: timerRunningKey)
+    }
+
+    static var timerEndAt: Date? {
+        let raw = defaults.double(forKey: timerEndAtKey)
+        guard raw > 0 else { return nil }
+        return Date(timeIntervalSince1970: raw)
+    }
+
+    static var timerRemainMs: Int64 {
+        let n = defaults.object(forKey: timerRemainMsKey) as? NSNumber
+        return max(0, n?.int64Value ?? Int64(defaults.integer(forKey: timerRemainMsKey)))
+    }
+
+    /// Live remain while running (from endAt), else stored remain when paused mid-session.
+    static var displayRemainMs: Int64? {
+        if timerRunning, let end = timerEndAt {
+            let ms = Int64(end.timeIntervalSinceNow * 1000)
+            return ms > 0 ? ms : nil
+        }
+        let remain = timerRemainMs
+        return remain > 0 ? remain : nil
     }
 
     static func setLocale(_ code: String?) {

@@ -7,6 +7,7 @@
 
 const privacy = require('../services/privacy');
 const { updateTabBarLabels } = require('../utils/tabBar');
+const { realertFinishIfPending } = require('../utils/alert');
 
 module.exports = Behavior({
   data: {
@@ -30,6 +31,8 @@ module.exports = Behavior({
   },
 
   onShow() {
+    // Always re-cue pending finish (vibrateLong + modal) when returning to any page.
+    realertFinishIfPending();
     this.guardPrivacy();
   },
 });

@@ -1,5 +1,10 @@
 import SwiftUI
 
+private struct TipSlug: Identifiable, Hashable {
+    let id: String
+    init(_ id: String) { self.id = id }
+}
+
 struct TimerView: View {
     @Environment(TimerViewModel.self) private var model
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -7,6 +12,7 @@ struct TimerView: View {
     @ScaledMetric(relativeTo: .body) private var topChromeIdle: CGFloat = 72
     @ScaledMetric(relativeTo: .body) private var topChromeNudge: CGFloat = 148
     @State private var showScenes = false
+    @State private var dailyTipSlug: String?
 
     private var ringColor: Color {
         switch model.phase {
@@ -90,6 +96,23 @@ struct TimerView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(FiveMinDimens.radiusSheet)
+        }
+        .sheet(item: Binding(
+            get: { dailyTipSlug.map { TipSlug($0) } },
+            set: { dailyTipSlug = $0?.id }
+        )) { tip in
+            NavigationStack {
+                KnowledgeDetailView(slug: tip.id)
+                    .environment(model)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(model.t("nudgeBannerDismiss")) { dailyTipSlug = nil }
+                        }
+                    }
+            }
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(FiveMinDimens.radiusSheet)
         }
         .sheet(isPresented: ritualPresented) {
             ritualSheet
@@ -213,6 +236,7 @@ struct TimerView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: FiveMinDimens.stageGap) {
                     stage(dial: dial)
+                    dailyTipRow
                     actions
                 }
                 .frame(maxWidth: panelWidth)
@@ -245,6 +269,7 @@ struct TimerView: View {
                     .frame(maxWidth: .infinity)
 
                 VStack(spacing: FiveMinDimens.sectionGap) {
+                    dailyTipRow
                     actions
                 }
                 .frame(maxWidth: min(420, size.width * 0.46))
@@ -387,6 +412,54 @@ struct TimerView: View {
     /// Match MP: soft recover cue under stats when yesterday counted but today has not.
     private var showStreakRecoverHint: Bool {
         RetentionFeatures.canRecoverStreakToday()
+    }
+
+    private var dailyTipRow: some View {
+        let tip = RetentionFeatures.dailyTipForToday()
+        return Button {
+            dailyTipSlug = tip.slug
+        } label: {
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(model.t("dailyTipLabel"))
+                            .font(FiveMinFont.ui(12, weight: .bold))
+                            .foregroundStyle(FiveMinColor.brandStrong)
+                        Spacer(minLength: 8)
+                        Text(model.t("dailyTipMore"))
+                            .font(FiveMinFont.ui(12, weight: .semibold))
+                            .foregroundStyle(FiveMinColor.muted)
+                    }
+                    Text(model.t(tip.titleKey))
+                        .font(FiveMinFont.ui(15, weight: .semibold))
+                        .foregroundStyle(FiveMinColor.ink)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Text("›")
+                    .font(FiveMinFont.ui(20, weight: .medium))
+                    .foregroundStyle(FiveMinColor.muted)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(
+                LinearGradient(
+                    colors: [
+                        FiveMinColor.surface.opacity(0.96),
+                        FiveMinColor.brandSoft.opacity(0.55),
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusSm, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: FiveMinDimens.radiusSm, style: .continuous)
+                    .stroke(FiveMinColor.line.opacity(0.9), lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(model.t("dailyTipLabel")), \(model.t(tip.titleKey))")
     }
 
     /// 统计行分隔点：加粗、品牌色更醒目（· 字重几乎无效，用实心圆点）

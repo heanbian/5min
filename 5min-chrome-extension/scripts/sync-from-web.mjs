@@ -36,6 +36,7 @@ const JS_FILES = [
   'persistStorage.js',
   'prefs.js',
   'retention.js',
+  'scene-packs.js',
   'scene-profiles.js',
   'scene-profiles-data.js',
   'scene-ranker.js',

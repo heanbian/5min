@@ -231,6 +231,35 @@ export class HistoryStore {
     await this.store.delete(predicates);
   }
 
+  /** Replace all local sessions (local JSON backup import). Caps at 500 newest-by-`at`. */
+  async replaceAll(rows: SyncSession[]): Promise<void> {
+    if (!this.store) {
+      return;
+    }
+    const cleaned: SyncSession[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row.clientId || row.at <= 0 || row.minutes <= 0) {
+        continue;
+      }
+      cleaned.push(row);
+    }
+    cleaned.sort((a: SyncSession, b: SyncSession): number => b.at - a.at);
+    const capped = cleaned.slice(0, 500);
+    await this.clearHistory();
+    for (let i = 0; i < capped.length; i++) {
+      const row = capped[i];
+      const values: relationalStore.ValuesBucket = {};
+      values['at'] = row.at;
+      values['minutes'] = row.minutes;
+      values['scene_id'] = row.sceneId ? row.sceneId : '';
+      values['elapsed_ms'] = Math.max(0, row.elapsedMs);
+      values['client_id'] = row.clientId;
+      await this.store.insert(TABLE, values);
+    }
+    await HistoryStore.pruneOld(this.store);
+  }
+
   /** Sessions in the last HISTORY_DAYS days, newest first; optional scene filter. */
   async getHistory(sceneId: string = ''): Promise<HistoryItem[]> {
     if (!this.store) {

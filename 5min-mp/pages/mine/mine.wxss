@@ -39,6 +39,20 @@
   padding-top: 24rpx;
 }
 
+/* Even rhythm between titled regions (tips → next title) */
+.body > .weui-cells__tips + .weui-cells__title,
+.body > .weui-cells + .weui-cells__title {
+  padding-top: 28rpx;
+}
+
+.body > .weui-cells__tips {
+  padding-bottom: 4rpx;
+}
+
+.body > .weui-cells__title {
+  padding-bottom: 12rpx;
+}
+
 .knowledge-cells {
   overflow: hidden;
 }

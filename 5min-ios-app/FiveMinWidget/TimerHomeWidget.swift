@@ -5,39 +5,63 @@ struct TimerHomeEntry: TimelineEntry {
     let date: Date
     let todayCount: Int
     let streakDays: Int
+    let running: Bool
+    let endAt: Date?
+    let remainMs: Int64
 }
 
 struct TimerHomeProvider: TimelineProvider {
     func placeholder(in context: Context) -> TimerHomeEntry {
-        TimerHomeEntry(date: Date(), todayCount: 3, streakDays: 7)
+        TimerHomeEntry(
+            date: Date(),
+            todayCount: 3,
+            streakDays: 7,
+            running: true,
+            endAt: Date().addingTimeInterval(185),
+            remainMs: 185_000
+        )
     }
 
     func getSnapshot(in context: Context, completion: @escaping (TimerHomeEntry) -> Void) {
-        completion(
-            TimerHomeEntry(
-                date: Date(),
-                todayCount: WidgetShared.todayCount,
-                streakDays: WidgetShared.streakDays
-            )
-        )
+        completion(makeEntry(at: Date()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TimerHomeEntry>) -> Void) {
-        let entry = TimerHomeEntry(
-            date: Date(),
-            todayCount: WidgetShared.todayCount,
-            streakDays: WidgetShared.streakDays
-        )
-        // Refresh at next local midnight so "today" rolls over even if the app stays closed.
+        let now = Date()
+        let entry = makeEntry(at: now)
+        // When counting down, refresh shortly after endAt so the widget drops remain.
+        // Otherwise refresh at next local midnight (or 15m) so "today" rolls over.
         let cal = Calendar.current
         let nextMidnight = cal.nextDate(
-            after: Date(),
+            after: now,
             matching: DateComponents(hour: 0, minute: 0, second: 5),
             matchingPolicy: .nextTime
-        ) ?? Date().addingTimeInterval(3600)
-        let fallback = Date().addingTimeInterval(15 * 60)
-        let next = min(nextMidnight, fallback)
+        ) ?? now.addingTimeInterval(3600)
+        let fallback = now.addingTimeInterval(15 * 60)
+        var next = min(nextMidnight, fallback)
+        if entry.running, let end = entry.endAt, end > now {
+            next = min(next, end.addingTimeInterval(1))
+        }
         completion(Timeline(entries: [entry], policy: .after(next)))
+    }
+
+    private func makeEntry(at date: Date) -> TimerHomeEntry {
+        let running = WidgetShared.timerRunning
+        let endAt = WidgetShared.timerEndAt
+        let remain: Int64
+        if running, let end = endAt {
+            remain = max(0, Int64(end.timeIntervalSince(date) * 1000))
+        } else {
+            remain = WidgetShared.timerRemainMs
+        }
+        return TimerHomeEntry(
+            date: date,
+            todayCount: WidgetShared.todayCount,
+            streakDays: WidgetShared.streakDays,
+            running: running && remain > 0,
+            endAt: endAt,
+            remainMs: remain
+        )
     }
 }
 
@@ -54,6 +78,9 @@ enum WidgetCopy {
     }
     static func streak(_ n: Int) -> String {
         t("widgetStreak", fallback: "{n}-day streak").replacingOccurrences(of: "{n}", with: "\(n)")
+    }
+    static func remain(_ time: String) -> String {
+        t("widgetRemain", fallback: "Left {time}").replacingOccurrences(of: "{time}", with: time)
     }
     static var startToilet: String { t("widgetStartToilet", fallback: "Start toilet") }
     static var startBrush: String { t("widgetStartBrush", fallback: "Start brushing") }
@@ -176,8 +203,9 @@ struct TimerHomeWidgetView: View {
                 .font(.headline.weight(.semibold))
                 .foregroundStyle(WidgetBrand.greenStrong)
                 .lineLimit(1)
+            remainBlock
             Text(WidgetCopy.todayCount(entry.todayCount))
-                .font(.title2.weight(.bold))
+                .font(.title3.weight(.bold))
                 .foregroundStyle(WidgetBrand.ink)
                 .monospacedDigit()
             if entry.streakDays > 0 {
@@ -201,8 +229,9 @@ struct TimerHomeWidgetView: View {
                     .font(.headline.weight(.semibold))
                     .foregroundStyle(WidgetBrand.greenStrong)
                     .lineLimit(1)
+                remainBlock
                 Text(WidgetCopy.todayCount(entry.todayCount))
-                    .font(.title2.weight(.bold))
+                    .font(.title3.weight(.bold))
                     .foregroundStyle(WidgetBrand.ink)
                     .monospacedDigit()
                 if entry.streakDays > 0 {
@@ -238,5 +267,28 @@ struct TimerHomeWidgetView: View {
             .frame(width: 132)
         }
         .padding(16)
+    }
+
+    @ViewBuilder
+    private var remainBlock: some View {
+        if entry.running, let end = entry.endAt, end > entry.date {
+            Text(timerInterval: entry.date...end, countsDown: true)
+                .font(.title2.monospacedDigit().weight(.bold))
+                .foregroundStyle(WidgetBrand.greenStrong)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+        } else if !entry.running, entry.remainMs > 0 {
+            Text(WidgetCopy.remain(formatMs(entry.remainMs)))
+                .font(.title3.monospacedDigit().weight(.semibold))
+                .foregroundStyle(WidgetBrand.greenStrong)
+                .lineLimit(1)
+        }
+    }
+
+    private func formatMs(_ ms: Int64) -> String {
+        let totalSec = max(0, ms / 1000)
+        let m = totalSec / 60
+        let s = totalSec % 60
+        return String(format: "%02d:%02d", m, s)
     }
 }

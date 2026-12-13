@@ -24,6 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,7 +48,9 @@ fun MaterialPrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(FiveMinDimens.controlH),
+        modifier = modifier
+            .height(FiveMinDimens.controlH)
+            .semantics { contentDescription = text },
         shape = BtnShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = FiveMinColors.brand,
@@ -75,7 +79,9 @@ fun MaterialSecondaryButton(
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(FiveMinDimens.controlH),
+        modifier = modifier
+            .height(FiveMinDimens.controlH)
+            .semantics { contentDescription = text },
         shape = BtnShape,
         border = BorderStroke(1.dp, if (enabled) FiveMinColors.line else FiveMinColors.line.copy(alpha = 0.5f)),
         colors = ButtonDefaults.outlinedButtonColors(

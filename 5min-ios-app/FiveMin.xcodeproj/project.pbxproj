@@ -28,6 +28,9 @@
 		96713C72BB414EC69166AE38 /* PrefsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC1599ED8C6463BAFDB37F9 /* PrefsStore.swift */; };
 		B10000000000000000000008 /* P0Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008 /* P0Features.swift */; };
 		B1000000000000000000000B /* RetentionFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000B /* RetentionFeatures.swift */; };
+		B1000000000000000000000C /* ScenePacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C /* ScenePacks.swift */; };
+		B1000000000000000000000D /* WeeklyShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* WeeklyShareCard.swift */; };
+		B1000000000000000000000F /* LocalBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F /* LocalBackup.swift */; };
 		97D1DB55C3F0481E807AF6C2 /* TimerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD1ABAC3CEFC45B7956958F5 /* TimerViewModel.swift */; };
 		AE58305BC3834AC788440220 /* SharedCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB465B7139E4F758C77DB68 /* SharedCatalog.swift */; };
 		B1645718EB2145A4A1D50559 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB3123630D7407CA4D6CE8D /* NotificationService.swift */; };
@@ -115,6 +118,9 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 		4FC1599ED8C6463BAFDB37F9 /* PrefsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrefsStore.swift; sourceTree = "<group>"; };
 		A10000000000000000000008 /* P0Features.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P0Features.swift; sourceTree = "<group>"; };
 		A1000000000000000000000B /* RetentionFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetentionFeatures.swift; sourceTree = "<group>"; };
+		A1000000000000000000000C /* ScenePacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenePacks.swift; sourceTree = "<group>"; };
+		A1000000000000000000000D /* WeeklyShareCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyShareCard.swift; sourceTree = "<group>"; };
+		A1000000000000000000000F /* LocalBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalBackup.swift; sourceTree = "<group>"; };
 		8AB465B7139E4F758C77DB68 /* SharedCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedCatalog.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F64789A0B1C2D3 /* FiveMinTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinTheme.swift; sourceTree = "<group>"; };
 		B2C3D4E5F6A7489B0C1D2E3F /* DigitalWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigitalWatch.swift; sourceTree = "<group>"; };
@@ -326,9 +332,12 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				4FC1599ED8C6463BAFDB37F9 /* PrefsStore.swift */,
 				A10000000000000000000008 /* P0Features.swift */,
 				A1000000000000000000000B /* RetentionFeatures.swift */,
+				A1000000000000000000000C /* ScenePacks.swift */,
+				A1000000000000000000000D /* WeeklyShareCard.swift */,
 				335D646AD96E42DDBDB9959B /* I18n.swift */,
 				A10000000000000000000001 /* AppLocales.swift */,
 				A10000000000000000000002 /* HistoryStore.swift */,
+				A1000000000000000000000F /* LocalBackup.swift */,
 				A10000000000000000000007 /* CloudSync.swift */,
 				A10000000000000000000006 /* SceneRanker.swift */,
 				A10000000000000000000009 /* LocaleSceneProfiles.swift */,
@@ -642,6 +651,8 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				96713C72BB414EC69166AE38 /* PrefsStore.swift in Sources */,
 				B10000000000000000000008 /* P0Features.swift in Sources */,
 				B1000000000000000000000B /* RetentionFeatures.swift in Sources */,
+				B1000000000000000000000C /* ScenePacks.swift in Sources */,
+				B1000000000000000000000D /* WeeklyShareCard.swift in Sources */,
 				4B2A469DED8F439E8A35DDD6 /* I18n.swift in Sources */,
 				C295C549153E4AABBA0F67CE /* AlertService.swift in Sources */,
 				B1645718EB2145A4A1D50559 /* NotificationService.swift in Sources */,
@@ -656,6 +667,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				7B22D1EF6F1F502B0C3D4E5F /* DigitalWatch.swift in Sources */,
 				B10000000000000000000001 /* AppLocales.swift in Sources */,
 				B10000000000000000000002 /* HistoryStore.swift in Sources */,
+				B1000000000000000000000F /* LocalBackup.swift in Sources */,
 				B10000000000000000000007 /* CloudSync.swift in Sources */,
 				B10000000000000000000006 /* SceneRanker.swift in Sources */,
 				B10000000000000000000009 /* LocaleSceneProfiles.swift in Sources */,
@@ -758,7 +770,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMin/FiveMin.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = Y248NURM5P;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -768,7 +780,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.16;
+				MARKETING_VERSION = 1.0.17;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -787,7 +799,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMin/FiveMin.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = Y248NURM5P;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -797,7 +809,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.16;
+				MARKETING_VERSION = 1.0.17;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -861,7 +873,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinWidget/FiveMinWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = Y248NURM5P;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMinWidget/Info.plist;
@@ -871,7 +883,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.16;
+				MARKETING_VERSION = 1.0.17;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -889,7 +901,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinWidget/FiveMinWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = Y248NURM5P;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMinWidget/Info.plist;
@@ -899,7 +911,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.16;
+				MARKETING_VERSION = 1.0.17;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -916,7 +928,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = Y248NURM5P;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -925,7 +937,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.16;
+				MARKETING_VERSION = 1.0.17;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -942,7 +954,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = Y248NURM5P;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -951,7 +963,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.16;
+				MARKETING_VERSION = 1.0.17;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

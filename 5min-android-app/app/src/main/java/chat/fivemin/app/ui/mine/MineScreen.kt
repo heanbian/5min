@@ -4,6 +4,8 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -80,8 +82,11 @@ import chat.fivemin.app.data.AndroidLatest
 import chat.fivemin.app.data.AppUpdate
 import chat.fivemin.app.data.CustomScene
 import chat.fivemin.app.PermissionHelper
+import chat.fivemin.app.data.LocalBackup
 import chat.fivemin.app.data.P0Features
+import chat.fivemin.app.data.PrefsStore
 import chat.fivemin.app.data.RetentionFeatures
+import chat.fivemin.app.data.ScenePacks
 import chat.fivemin.app.data.UpdateCheckResult
 import chat.fivemin.app.timer.TimerViewModel
 import chat.fivemin.app.ui.theme.FiveMinColors
@@ -93,10 +98,12 @@ import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.nio.charset.StandardCharsets
 
 private enum class MineDialog {
     None, Lang, Sound, CustomScenes, SceneEditor, Feedback, Beian, Storage, StandRitual, AlertProfile,
-    UpdateAvailable, NudgeHour, NudgeDays, KnowledgeList, KnowledgeDetail,
+    UpdateAvailable, NudgeHour, NudgeDays, QuietStart, QuietEnd, KnowledgeList, KnowledgeDetail,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -118,6 +125,9 @@ fun MineScreen(vm: TimerViewModel) {
     var restoreRevealed by remember { mutableStateOf(false) }
     var restoreCode by remember { mutableStateOf("") }
     var promptRecoveryOnce by remember { mutableStateOf(false) }
+    var localBackupStatus by remember { mutableStateOf("") }
+    var pendingLocalBackup by remember { mutableStateOf<JSONObject?>(null) }
+    var confirmLocalBackup by remember { mutableStateOf(false) }
     var overtimeInsight by remember {
         mutableStateOf(FiveMinApp.instance.prefs.p0.showOvertimeInsight)
     }
@@ -130,11 +140,69 @@ fun MineScreen(vm: TimerViewModel) {
     var nudgeDays by remember {
         mutableStateOf(FiveMinApp.instance.prefs.retention.nudgeDays)
     }
+    var quietEnabled by remember {
+        mutableStateOf(FiveMinApp.instance.prefs.retention.focusQuietEnabled)
+    }
+    var quietStart by remember {
+        mutableStateOf(FiveMinApp.instance.prefs.retention.focusQuietStart)
+    }
+    var quietEnd by remember {
+        mutableStateOf(FiveMinApp.instance.prefs.retention.focusQuietEnd)
+    }
+    var profiles by remember { mutableStateOf(FiveMinApp.instance.prefs.listProfiles()) }
+    var activeProfileId by remember { mutableStateOf(FiveMinApp.instance.prefs.activeProfileId) }
+    var profileNameDraft by remember { mutableStateOf("") }
+    var showProfileAdd by remember { mutableStateOf(false) }
     val appVersion = remember(context) { AppUpdate.localVersionName(context) }
     val soundIds = listOf("off", "rain", "waves", "clock")
     val quickMins = listOf(3, 5, 10, 15, 25)
     val recoveryCode = remember(state.storageMode, state.storageSyncStatus) {
         if (state.storageMode == "cloud") vm.recoveryCode() else ""
+    }
+
+    val exportBackupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val json = vm.exportLocalBackupJson()
+                    if (json.toByteArray(StandardCharsets.UTF_8).size > LocalBackup.MAX_BACKUP_BYTES) {
+                        return@runCatching false
+                    }
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(json.toByteArray(StandardCharsets.UTF_8))
+                    } ?: return@runCatching false
+                    true
+                }.getOrDefault(false)
+            }
+            localBackupStatus = if (ok) vm.t("localBackupExportOk") else vm.t("localBackupFail")
+        }
+    }
+
+    val importBackupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val parsed = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        val bytes = input.readBytes()
+                        if (bytes.size > LocalBackup.MAX_BACKUP_BYTES) return@runCatching null
+                        val text = String(bytes, StandardCharsets.UTF_8)
+                        LocalBackup.parseBackup(text)
+                    }
+                }.getOrNull()
+            }
+            if (parsed == null) {
+                localBackupStatus = vm.t("localBackupInvalid")
+            } else {
+                pendingLocalBackup = parsed
+                confirmLocalBackup = true
+            }
+        }
     }
 
     fun openUrl(url: String) {
@@ -339,6 +407,75 @@ fun MineScreen(vm: TimerViewModel) {
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
 
+            SectionTitle(vm.t("focusQuietSection"))
+            CardBlock {
+                PrefSwitchRow(
+                    title = vm.t("focusQuietEnabled"),
+                    checked = quietEnabled,
+                    onCheckedChange = {
+                        quietEnabled = it
+                        vm.setFocusQuietEnabled(it)
+                    },
+                )
+                if (quietEnabled) {
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                    PrefRow(vm.t("focusQuietStart"), String.format("%02d:00", quietStart)) {
+                        dialog = MineDialog.QuietStart
+                    }
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                    PrefRow(vm.t("focusQuietEnd"), String.format("%02d:00", quietEnd)) {
+                        dialog = MineDialog.QuietEnd
+                    }
+                }
+            }
+            Text(
+                text = vm.t("focusQuietHint"),
+                color = FiveMinColors.muted,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+
+            SectionTitle(vm.t("profileSection"))
+            CardBlock {
+                if (profiles.isEmpty()) {
+                    PrefRow(vm.t("profileDefault"), "") {}
+                } else {
+                    profiles.forEachIndexed { idx, profile ->
+                        if (idx > 0) {
+                            HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                        }
+                        PrefRow(
+                            profile.name,
+                            if (profile.id == activeProfileId) "✓" else vm.t("profileSwitch"),
+                        ) {
+                            if (vm.switchLightProfile(profile.id)) {
+                                profiles = FiveMinApp.instance.prefs.listProfiles()
+                                activeProfileId = FiveMinApp.instance.prefs.activeProfileId
+                                quietEnabled = FiveMinApp.instance.prefs.retention.focusQuietEnabled
+                                quietStart = FiveMinApp.instance.prefs.retention.focusQuietStart
+                                quietEnd = FiveMinApp.instance.prefs.retention.focusQuietEnd
+                                nudgeEnabled = FiveMinApp.instance.prefs.retention.nudgeEnabled
+                                nudgeHour = FiveMinApp.instance.prefs.retention.nudgeHour
+                                nudgeDays = FiveMinApp.instance.prefs.retention.nudgeDays
+                            }
+                        }
+                    }
+                }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                PrefRow(vm.t("profileAdd"), "") {
+                    if (profiles.size < PrefsStore.MAX_PROFILES) {
+                        profileNameDraft = ""
+                        showProfileAdd = true
+                    }
+                }
+            }
+            Text(
+                text = vm.t("profileHint"),
+                color = FiveMinColors.muted,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+
             if (!PermissionHelper.isIgnoringBatteryOptimizations(context)) {
                 SectionTitle(vm.t("batteryOptTitle"))
                 CardBlock {
@@ -505,6 +642,51 @@ fun MineScreen(vm: TimerViewModel) {
                 }
             }
 
+            SectionTitle(vm.t("localBackupSection"))
+            CardBlock {
+                ListItem(
+                    onClick = {
+                        exportBackupLauncher.launch(LocalBackup.defaultFileName())
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                ) {
+                    Text(
+                        text = vm.t("localBackupExport"),
+                        color = FiveMinColors.ink,
+                        fontSize = 15.sp,
+                    )
+                }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                ListItem(
+                    onClick = {
+                        importBackupLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                ) {
+                    Text(
+                        text = vm.t("localBackupImport"),
+                        color = FiveMinColors.ink,
+                        fontSize = 15.sp,
+                    )
+                }
+            }
+            Text(
+                text = vm.t("localBackupHint"),
+                color = FiveMinColors.muted,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+            if (localBackupStatus.isNotBlank()) {
+                Text(
+                    text = localBackupStatus,
+                    color = FiveMinColors.muted,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
+
             SectionTitle(vm.t("knowledgeSection"))
             CardBlock {
                 ListItem(
@@ -543,6 +725,8 @@ fun MineScreen(vm: TimerViewModel) {
                 LinkRow(vm.t("termsLink")) { openUrl("https://5min.chat/terms.html") }
                 HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
                 LinkRow(vm.t("aboutLabel")) { openUrl("https://5min.chat/about.html") }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                LinkRow(vm.t("footerDonate")) { openUrl("https://5min.chat/donate.html") }
                 HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
                 LinkRow(vm.t("feedbackLabel")) { dialog = MineDialog.Feedback }
                 HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
@@ -681,7 +865,57 @@ fun MineScreen(vm: TimerViewModel) {
                 )
             }
         }
+        MineDialog.QuietStart -> MaterialPickSheet(
+            title = vm.t("focusQuietStart"),
+            onDismiss = { dialog = MineDialog.None },
+        ) {
+            (0..23).forEach { hour ->
+                MaterialPickRow(
+                    label = String.format("%02d:00", hour),
+                    selected = hour == quietStart,
+                    onClick = {
+                        quietStart = hour
+                        vm.setFocusQuietStart(hour)
+                        dialog = MineDialog.None
+                    },
+                )
+            }
+        }
+        MineDialog.QuietEnd -> MaterialPickSheet(
+            title = vm.t("focusQuietEnd"),
+            onDismiss = { dialog = MineDialog.None },
+        ) {
+            (0..23).forEach { hour ->
+                MaterialPickRow(
+                    label = String.format("%02d:00", hour),
+                    selected = hour == quietEnd,
+                    onClick = {
+                        quietEnd = hour
+                        vm.setFocusQuietEnd(hour)
+                        dialog = MineDialog.None
+                    },
+                )
+            }
+        }
         else -> Unit
+    }
+
+    if (showProfileAdd) {
+        MaterialAlert(
+            onDismissRequest = { showProfileAdd = false },
+            title = vm.t("profileAdd"),
+            text = vm.t("profileHint"),
+            confirmLabel = vm.t("confirmLabel"),
+            onConfirm = {
+                showProfileAdd = false
+                if (vm.addLightProfile(profileNameDraft.ifBlank { vm.t("profileDefault") })) {
+                    profiles = FiveMinApp.instance.prefs.listProfiles()
+                    activeProfileId = FiveMinApp.instance.prefs.activeProfileId
+                }
+            },
+            dismissLabel = vm.t("cancelLabel"),
+            onDismiss = { showProfileAdd = false },
+        )
     }
 
     if (confirmCloud) {
@@ -700,6 +934,37 @@ fun MineScreen(vm: TimerViewModel) {
         )
     }
 
+    if (confirmLocalBackup) {
+        MaterialAlert(
+            onDismissRequest = {
+                confirmLocalBackup = false
+                pendingLocalBackup = null
+            },
+            title = vm.t("localBackupImport"),
+            text = vm.t("localBackupConfirm"),
+            confirmLabel = vm.t("confirmLabel"),
+            onConfirm = {
+                confirmLocalBackup = false
+                val snap = pendingLocalBackup
+                pendingLocalBackup = null
+                if (snap != null && vm.applyLocalBackup(snap)) {
+                    overtimeInsight = FiveMinApp.instance.prefs.p0.showOvertimeInsight
+                    nudgeEnabled = FiveMinApp.instance.prefs.retention.nudgeEnabled
+                    nudgeHour = FiveMinApp.instance.prefs.retention.nudgeHour
+                    nudgeDays = FiveMinApp.instance.prefs.retention.nudgeDays
+                    localBackupStatus = vm.t("localBackupImportOk")
+                } else {
+                    localBackupStatus = vm.t("localBackupInvalid")
+                }
+            },
+            dismissLabel = vm.t("cancelLabel"),
+            onDismiss = {
+                confirmLocalBackup = false
+                pendingLocalBackup = null
+            },
+        )
+    }
+
     LaunchedEffect(state.storageMode, state.storageSyncStatus, promptRecoveryOnce) {
         if (!promptRecoveryOnce) return@LaunchedEffect
         if (state.storageMode != "cloud") return@LaunchedEffect
@@ -715,6 +980,7 @@ fun MineScreen(vm: TimerViewModel) {
         MineDialog.None, MineDialog.Lang, MineDialog.Sound, MineDialog.Storage,
         MineDialog.StandRitual, MineDialog.AlertProfile,
         MineDialog.NudgeHour, MineDialog.NudgeDays,
+        MineDialog.QuietStart, MineDialog.QuietEnd,
         -> Unit
         MineDialog.CustomScenes -> {
             val canAdd = state.customScenes.size < CustomScene.MAX_COUNT
@@ -722,6 +988,34 @@ fun MineScreen(vm: TimerViewModel) {
                 title = vm.t("customScenesLabel"),
                 onDismiss = { dialog = MineDialog.None },
             ) {
+                Text(
+                    text = vm.t("scenePackSection"),
+                    color = FiveMinColors.ink,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                )
+                Text(
+                    text = vm.t("scenePackHint"),
+                    color = FiveMinColors.muted,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                ScenePacks.packs.forEach { pack ->
+                    MaterialTextAction(
+                        text = "${vm.t("scenePackApply")} · ${vm.t(pack.labelKey)}",
+                        onClick = {
+                            val added = vm.applyScenePack(pack.id)
+                            if (added > 0) {
+                                Toast.makeText(context, vm.t("scenePackApplied"), Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        emphatic = true,
+                    )
+                }
+                HorizontalDivider(
+                    color = FiveMinColors.line,
+                    modifier = Modifier.padding(vertical = 12.dp),
+                )
                 if (state.customScenes.isEmpty()) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),

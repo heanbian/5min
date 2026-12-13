@@ -79,6 +79,39 @@ enum P0Features {
         return next
     }
 
+    static func exportOvertimeStats() -> [String: Any] {
+        let s = readOvertimeStats()
+        return [
+            "weekKey": s.weekKey,
+            "count": s.count,
+            "ms": s.ms,
+        ]
+    }
+
+    static func importOvertimeStats(_ raw: [String: Any]?) {
+        guard let raw else { return }
+        let week = (raw["weekKey"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? weekKey()
+        let count: Int
+        if let v = raw["count"] as? Int {
+            count = max(0, v)
+        } else if let v = raw["count"] as? NSNumber {
+            count = max(0, v.intValue)
+        } else {
+            count = 0
+        }
+        let ms: Int64
+        if let v = raw["ms"] as? Int64 {
+            ms = max(0, v)
+        } else if let v = raw["ms"] as? Int {
+            ms = max(0, Int64(v))
+        } else if let v = raw["ms"] as? NSNumber {
+            ms = max(0, v.int64Value)
+        } else {
+            ms = 0
+        }
+        writeOvertimeStats(OvertimeStats(weekKey: week, count: count, ms: ms))
+    }
+
     private static func writeOvertimeStats(_ stats: OvertimeStats) {
         defaults.set(
             [

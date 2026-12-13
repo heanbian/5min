@@ -216,7 +216,11 @@ export struct RecordsTab {
       vars['count'] = `${values[0]}`;
       vars['mins'] = `${values[1]}`;
       vars['streak'] = `${values[2]}`;
-      const text = this.t('shareText', vars);
+      const weekVars: Record<string, string> = {};
+      weekVars['this'] = `${this.periodCount}`;
+      weekVars['last'] = `${this.periodMins}`;
+      const text =
+        `${this.t('weeklyShareCard')}\n${this.t('shareText', vars)}\n${this.weekInsightLine}`;
       const systemPasteboard = pasteboard.getSystemPasteboard();
       const pasteData = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text);
       await systemPasteboard.setData(pasteData);

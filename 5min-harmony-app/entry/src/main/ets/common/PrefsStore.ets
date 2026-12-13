@@ -18,10 +18,14 @@ import {
   NUDGE_ENABLED_KEY,
   NUDGE_HOUR_KEY,
   NUDGE_DAYS_KEY,
+  QUIET_ENABLED_KEY,
+  QUIET_START_KEY,
+  QUIET_END_KEY,
   MILESTONE_SEEN_KEY,
   NUDGE_BANNER_DISMISS_KEY,
   NUDGE_DAYS_EVERYDAY,
   clampNudgeHour,
+  clampQuietHour,
   normalizeNudgeDays,
   consumeNewMilestoneFromSeen
 } from './RetentionFeatures';
@@ -339,6 +343,33 @@ export class PrefsStore {
     }
   }
 
+  async writeOvertimeStats(stats: OvertimeStats): Promise<void> {
+    const payload: Record<string, Object> = {};
+    payload['weekKey'] = stats.weekKey;
+    payload['count'] = stats.count;
+    payload['ms'] = stats.ms;
+    await this.pref?.put(OVERTIME_STATS_KEY, JSON.stringify(payload));
+    await this.pref?.flush();
+  }
+
+  async importOvertimeStats(raw: Record<string, Object> | null | undefined): Promise<void> {
+    if (!raw) {
+      return;
+    }
+    const next = new OvertimeStats();
+    const wk = String(raw['weekKey'] ?? '');
+    next.weekKey = wk.length > 0 ? wk : weekKey();
+    next.count = Math.max(0, Math.floor(Number(raw['count'] ?? 0)));
+    next.ms = Math.max(0, Math.floor(Number(raw['ms'] ?? 0)));
+    if (isNaN(next.count)) {
+      next.count = 0;
+    }
+    if (isNaN(next.ms)) {
+      next.ms = 0;
+    }
+    await this.writeOvertimeStats(next);
+  }
+
   /** Record one overtime burst (ms beyond planned). */
   async recordOvertime(overtimeMs: number): Promise<OvertimeStats> {
     let ms = Math.floor(Number(overtimeMs));
@@ -353,12 +384,7 @@ export class PrefsStore {
     next.weekKey = weekKey();
     next.count = cur.count + 1;
     next.ms = cur.ms + ms;
-    const payload: Record<string, Object> = {};
-    payload['weekKey'] = next.weekKey;
-    payload['count'] = next.count;
-    payload['ms'] = next.ms;
-    await this.pref?.put(OVERTIME_STATS_KEY, JSON.stringify(payload));
-    await this.pref?.flush();
+    await this.writeOvertimeStats(next);
     return next;
   }
 
@@ -427,6 +453,39 @@ export class PrefsStore {
     await this.pref?.put(NUDGE_DAYS_KEY, next);
     await this.pref?.flush();
     return next;
+  }
+
+  async getFocusQuietEnabled(): Promise<boolean> {
+    return Boolean(await this.pref?.get(QUIET_ENABLED_KEY, false) ?? false);
+  }
+
+  async setFocusQuietEnabled(on: boolean): Promise<void> {
+    await this.pref?.put(QUIET_ENABLED_KEY, !!on);
+    await this.pref?.flush();
+  }
+
+  async getFocusQuietStart(): Promise<number> {
+    const n = Number(await this.pref?.get(QUIET_START_KEY, 22) ?? 22);
+    return clampQuietHour(n, 22);
+  }
+
+  async setFocusQuietStart(hour: number): Promise<number> {
+    const n = clampQuietHour(hour, 22);
+    await this.pref?.put(QUIET_START_KEY, n);
+    await this.pref?.flush();
+    return n;
+  }
+
+  async getFocusQuietEnd(): Promise<number> {
+    const n = Number(await this.pref?.get(QUIET_END_KEY, 7) ?? 7);
+    return clampQuietHour(n, 7);
+  }
+
+  async setFocusQuietEnd(hour: number): Promise<number> {
+    const n = clampQuietHour(hour, 7);
+    await this.pref?.put(QUIET_END_KEY, n);
+    await this.pref?.flush();
+    return n;
   }
 
   async getMilestoneSeenRaw(): Promise<string> {

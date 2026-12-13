@@ -200,8 +200,8 @@ test('storage 拒绝 JSON body 中的 deviceId/deviceSecret', async () => {
       body: JSON.stringify({})
     });
     assert.notEqual(shaped.status, 400, 'empty body must not look like body credentials');
-    // DB may be unavailable in this harness → 500; auth shape must still be accepted.
-    assert.ok([200, 500].includes(shaped.status), 'status=' + shaped.status);
+    // DB may be unavailable in this harness → 500/503; auth shape must still be accepted.
+    assert.ok([200, 500, 503].includes(shaped.status), 'status=' + shaped.status);
     if (shaped.status === 200) {
       const ok = JSON.parse(shaped.body.toString('utf8'));
       assert.equal(ok.success, true);

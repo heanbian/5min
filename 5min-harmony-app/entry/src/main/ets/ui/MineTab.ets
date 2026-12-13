@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { promptAction } from '@kit.ArkUI';
-import { pasteboard } from '@kit.BasicServicesKit';
+import { pasteboard, BusinessError } from '@kit.BasicServicesKit';
+import { picker, fileIo } from '@kit.CoreFileKit';
 import { SharedCatalog } from '../common/SharedCatalog';
 import { PrefsStore, CustomScene, STORAGE_MODE_CLOUD, STORAGE_MODE_LOCAL } from '../common/PrefsStore';
 import { HistoryStore } from '../common/HistoryStore';
@@ -16,8 +17,17 @@ import {
   NUDGE_DAYS_EVERYDAY,
   NUDGE_DAYS_WEEKDAYS,
   NUDGE_DAYS_WEEKENDS,
-  clampNudgeHour
+  clampNudgeHour,
+  effectiveNudgeHour
 } from '../common/RetentionFeatures';
+import {
+  backupToJson,
+  parseBackup,
+  applyBackup,
+  defaultBackupFileName,
+  MAX_BACKUP_BYTES
+} from '../common/LocalBackup';
+import { SCENE_PACKS, applyScenePack, ScenePack } from '../common/ScenePacks';
 import { resolveLocale } from '../common/I18n';
 import { APP_LOCALES, normalizeAppLocale } from '../common/AppLocales';
 import { openExternalUrl } from '../common/OpenUrl';
@@ -32,6 +42,7 @@ import {
 } from '../notify/FinishNotifier';
 import { i18n } from '@kit.LocalizationKit';
 import { router } from '@kit.ArkUI';
+import { util } from '@kit.ArkTS';
 
 const NUDGE_DAY_IDS: string[] = [NUDGE_DAYS_EVERYDAY, NUDGE_DAYS_WEEKDAYS, NUDGE_DAYS_WEEKENDS];
 const NUDGE_HOUR_IDS: number[] = [
@@ -41,6 +52,7 @@ const NUDGE_HOUR_IDS: number[] = [
 const PRIVACY_URL = 'https://5min.chat/privacy.html';
 const TERMS_URL = 'https://5min.chat/terms.html';
 const ABOUT_URL = 'https://5min.chat/about.html';
+const DONATE_URL = 'https://5min.chat/donate.html';
 const QUICK_MINS: number[] = [3, 5, 10, 15, 25];
 const SOUND_IDS: string[] = ['off', 'rain', 'waves', 'clock'];
 const STORAGE_IDS: string[] = [STORAGE_MODE_LOCAL, STORAGE_MODE_CLOUD];
@@ -80,6 +92,7 @@ export struct MineTab {
   @State habitNudgeDays: string = NUDGE_DAYS_EVERYDAY;
   @State habitNudgeHourLabel: string = '';
   @State habitNudgeDaysLabel: string = '';
+  @State focusQuietEnabled: boolean = false;
   @State storageMode: string = STORAGE_MODE_LOCAL;
   @State storageModeName: string = '';
   @State storageSyncStatus: string = '';
@@ -88,6 +101,7 @@ export struct MineTab {
   @State backupCode: string = '';
   @State restoreCode: string = '';
   @State promptRecoveryOnce: boolean = false;
+  @State localBackupStatus: string = '';
   @State appVersion: string = '—';
   @State checkingUpdate: boolean = false;
   @State pendingUpdateName: string = '';
@@ -145,6 +159,7 @@ export struct MineTab {
     this.habitNudgeEnabled = await this.prefs.getNudgeEnabled();
     this.habitNudgeHour = await this.prefs.getNudgeHour();
     this.habitNudgeDays = await this.prefs.getNudgeDays();
+    this.focusQuietEnabled = await this.prefs.getFocusQuietEnabled();
     this.storageMode = await this.prefs.getStorageMode();
     this.customMin = await this.prefs.getCustomMin(this.catalog.defaultMin);
     await this.migrateLegacyCustomMinIfNeeded();
@@ -437,8 +452,11 @@ export struct MineTab {
     if (this.context) {
       await ensureNotificationPermission(this.context);
     }
+    const quietOn = await this.prefs.getFocusQuietEnabled();
+    const quietStart = await this.prefs.getFocusQuietStart();
+    const quietEnd = await this.prefs.getFocusQuietEnd();
     const id = await scheduleHabitNudge(
-      this.habitNudgeHour,
+      effectiveNudgeHour(this.habitNudgeHour, quietOn, quietStart, quietEnd),
       this.habitNudgeDays,
       this.t('nudgeNotifTitle'),
       this.t('nudgeNotifBody'),
@@ -612,10 +630,171 @@ export struct MineTab {
     this.habitNudgeEnabled = await this.prefs.getNudgeEnabled();
     this.habitNudgeHour = await this.prefs.getNudgeHour();
     this.habitNudgeDays = await this.prefs.getNudgeDays();
+    this.focusQuietEnabled = await this.prefs.getFocusQuietEnabled();
+    this.standRitual = await this.prefs.getStandRitual();
+    this.alertProfile = await this.prefs.getAlertProfile();
     this.customMin = await this.prefs.getCustomMin(this.catalog.defaultMin);
     await this.reloadCustomScenes();
     this.refreshLabels();
     await this.applyHabitNudgeSchedule();
+  }
+
+  /** DocumentViewPicker cancel / unavailable — degrade without crashing. */
+  private isDocumentPickerCancel(e: Object | null | undefined): boolean {
+    if (!e) {
+      return false;
+    }
+    const err = e as BusinessError;
+    // 13900042: user cancel; 401: param/API unavailable on some builds
+    return err.code === 13900042 || err.code === 401;
+  }
+
+  private createDocumentPicker(): picker.DocumentViewPicker | null {
+    if (!this.context) {
+      return null;
+    }
+    try {
+      return new picker.DocumentViewPicker(this.context);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async exportLocalBackup(): Promise<void> {
+    if (!this.context) {
+      this.localBackupStatus = this.t('localBackupFail');
+      this.uiTick = this.uiTick + 1;
+      return;
+    }
+    try {
+      const json = await backupToJson(this.prefs, this.history);
+      const encoder = new util.TextEncoder();
+      const bytes = encoder.encodeInto(json);
+      if (bytes.length > MAX_BACKUP_BYTES) {
+        this.localBackupStatus = this.t('localBackupFail');
+        this.uiTick = this.uiTick + 1;
+        return;
+      }
+      const documentPicker = this.createDocumentPicker();
+      if (!documentPicker) {
+        this.localBackupStatus = this.t('localBackupFail');
+        this.uiTick = this.uiTick + 1;
+        return;
+      }
+      const saveOptions = new picker.DocumentSaveOptions();
+      saveOptions.newFileNames = [defaultBackupFileName()];
+      saveOptions.fileSuffixChoices = ['JSON|.json'];
+      const uris: Array<string> = await documentPicker.save(saveOptions);
+      if (!uris || uris.length === 0) {
+        return;
+      }
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
+      try {
+        fileIo.writeSync(file.fd, json);
+      } finally {
+        fileIo.closeSync(file);
+      }
+      this.localBackupStatus = this.t('localBackupExportOk');
+    } catch (e) {
+      if (this.isDocumentPickerCancel(e as Object)) {
+        return;
+      }
+      this.localBackupStatus = this.t('localBackupFail');
+    }
+    this.uiTick = this.uiTick + 1;
+  }
+
+  async importLocalBackup(): Promise<void> {
+    if (!this.context) {
+      this.localBackupStatus = this.t('localBackupFail');
+      this.uiTick = this.uiTick + 1;
+      return;
+    }
+    try {
+      const documentPicker = this.createDocumentPicker();
+      if (!documentPicker) {
+        this.localBackupStatus = this.t('localBackupFail');
+        this.uiTick = this.uiTick + 1;
+        return;
+      }
+      const selectOptions = new picker.DocumentSelectOptions();
+      selectOptions.maxSelectNumber = 1;
+      selectOptions.fileSuffixFilters = ['.json'];
+      const uris: Array<string> = await documentPicker.select(selectOptions);
+      if (!uris || uris.length === 0) {
+        return;
+      }
+      const file = fileIo.openSync(uris[0], fileIo.OpenMode.READ_ONLY);
+      let text = '';
+      try {
+        const buf = new ArrayBuffer(MAX_BACKUP_BYTES + 1);
+        const readLen = fileIo.readSync(file.fd, buf);
+        if (readLen > MAX_BACKUP_BYTES) {
+          this.localBackupStatus = this.t('localBackupInvalid');
+          this.uiTick = this.uiTick + 1;
+          return;
+        }
+        const slice = new Uint8Array(buf, 0, readLen);
+        text = util.TextDecoder.create('utf-8', { ignoreBOM: true }).decodeToString(slice);
+      } finally {
+        fileIo.closeSync(file);
+      }
+      const parsed = parseBackup(text);
+      if (!parsed) {
+        this.localBackupStatus = this.t('localBackupInvalid');
+        this.uiTick = this.uiTick + 1;
+        return;
+      }
+      try {
+        const buttons: promptAction.Button[] = [
+          { text: this.t('cancelLabel'), color: '#5F6F66' },
+          { text: this.t('confirmLabel'), color: '#2F9A68' }
+        ];
+        const res = await this.getUIContext().getPromptAction().showDialog({
+          title: this.t('localBackupImport'),
+          message: this.t('localBackupConfirm'),
+          buttons: buttons
+        });
+        if (res.index !== 1) {
+          return;
+        }
+      } catch (_) {
+        return;
+      }
+      const ok = await applyBackup(parsed, this.prefs, this.history);
+      if (ok) {
+        await this.reloadFromPrefsAfterCloud();
+        this.localBackupStatus = this.t('localBackupImportOk');
+      } else {
+        this.localBackupStatus = this.t('localBackupInvalid');
+      }
+    } catch (e) {
+      if (this.isDocumentPickerCancel(e as Object)) {
+        return;
+      }
+      this.localBackupStatus = this.t('localBackupFail');
+    }
+    this.uiTick = this.uiTick + 1;
+  }
+
+  async applyScenePackFromUi(packId: string): Promise<void> {
+    const added = await applyScenePack(
+      packId,
+      this.prefs,
+      this.catalog,
+      (key: string): string => this.t(key)
+    );
+    if (added > 0) {
+      await this.reloadCustomScenes();
+      this.refreshLabels();
+      this.localBackupStatus = '';
+      try {
+        this.getUIContext().getPromptAction().showToast({ message: this.t('scenePackApplied') });
+      } catch (_) {
+        // toast optional
+      }
+      this.uiTick = this.uiTick + 1;
+    }
   }
 
   private clampMin(raw: number): number {
@@ -740,6 +919,12 @@ export struct MineTab {
   async openAbout(): Promise<void> {
     if (this.context) {
       await openExternalUrl(this.context, ABOUT_URL);
+    }
+  }
+
+  async openDonate(): Promise<void> {
+    if (this.context) {
+      await openExternalUrl(this.context, DONATE_URL);
     }
   }
 
@@ -1180,6 +1365,48 @@ export struct MineTab {
               .width('100%')
 
               Column({ space: 8 }) {
+                Text(this.t('focusQuietSection'))
+                  .fontSize(13)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.muted'))
+                  .width('100%')
+                  .padding({ left: 4 })
+
+                Column({ space: 0 }) {
+                  Row() {
+                    Text(this.t('focusQuietEnabled'))
+                      .fontSize(15)
+                      .fontColor($r('app.color.ink'))
+                      .layoutWeight(1)
+                    Toggle({ type: ToggleType.Switch, isOn: this.focusQuietEnabled })
+                      .selectedColor($r('app.color.brand'))
+                      .onChange((on: boolean) => {
+                        this.focusQuietEnabled = on;
+                        this.prefs.setFocusQuietEnabled(on).then(() => {
+                          this.applyHabitNudgeSchedule();
+                        });
+                      })
+                  }
+                  .width('100%')
+                  .height(FiveMinDimens.controlH)
+                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+                }
+                .width('100%')
+                .backgroundColor(HarmonyChrome.cardSurface)
+                .border({ width: 1, color: FiveMinDimens.cardBorder })
+                .borderRadius(FiveMinDimens.radiusCard)
+                .clip(true)
+
+                Text(this.t('focusQuietHint'))
+                  .fontSize(12)
+                  .fontColor($r('app.color.muted'))
+                  .width('100%')
+                  .padding({ left: 4, right: 4 })
+                  .lineHeight(18)
+              }
+              .width('100%')
+
+              Column({ space: 8 }) {
                 Text(this.t('storageSection'))
                   .fontSize(13)
                   .fontWeight(FontWeight.Medium)
@@ -1369,6 +1596,66 @@ export struct MineTab {
               .width('100%')
 
               Column({ space: 8 }) {
+                Text(this.t('localBackupSection'))
+                  .fontSize(13)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor($r('app.color.muted'))
+                  .width('100%')
+                  .padding({ left: 4 })
+
+                Column({ space: 0 }) {
+                  Row() {
+                    Text(this.t('localBackupExport'))
+                      .fontSize(15)
+                      .fontColor($r('app.color.ink'))
+                      .layoutWeight(1)
+                  }
+                  .width('100%')
+                  .height(FiveMinDimens.controlH)
+                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+                  .onClick(() => {
+                    void this.exportLocalBackup();
+                  })
+
+                  Divider().color(FiveMinDimens.cardBorder).margin({ left: FiveMinDimens.padBody })
+
+                  Row() {
+                    Text(this.t('localBackupImport'))
+                      .fontSize(15)
+                      .fontColor($r('app.color.ink'))
+                      .layoutWeight(1)
+                  }
+                  .width('100%')
+                  .height(FiveMinDimens.controlH)
+                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+                  .onClick(() => {
+                    void this.importLocalBackup();
+                  })
+                }
+                .width('100%')
+                .backgroundColor(HarmonyChrome.cardSurface)
+                .border({ width: 1, color: FiveMinDimens.cardBorder })
+                .borderRadius(FiveMinDimens.radiusCard)
+                .clip(true)
+
+                Text(this.t('localBackupHint'))
+                  .fontSize(12)
+                  .fontColor($r('app.color.muted'))
+                  .width('100%')
+                  .padding({ left: 4, right: 4 })
+                  .lineHeight(18)
+
+                if (this.localBackupStatus.length > 0) {
+                  Text(this.localBackupStatus)
+                    .fontSize(12)
+                    .fontColor($r('app.color.muted'))
+                    .width('100%')
+                    .padding({ left: 4, right: 4 })
+                }
+              }
+              .width('100%')
+
+              Column({ space: 8 }) {
                 Text(this.t('knowledgeSection'))
                   .fontSize(13)
                   .fontWeight(FontWeight.Medium)
@@ -1467,6 +1754,22 @@ export struct MineTab {
                   .height(FiveMinDimens.controlH)
                   .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
                   .onClick(() => this.openAbout())
+
+                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
+
+                  Row() {
+                    Text(this.t('footerDonate'))
+                      .fontSize(15)
+                      .fontColor($r('app.color.ink'))
+                      .layoutWeight(1)
+                    SymbolGlyph($r('sys.symbol.chevron_right'))
+                      .fontSize(16)
+                      .fontColor([$r('app.color.muted')])
+                  }
+                  .width('100%')
+                  .height(FiveMinDimens.controlH)
+                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+                  .onClick(() => this.openDonate())
 
                   Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
 
@@ -1937,32 +2240,68 @@ export struct MineTab {
   }
 
   @Builder
-  CustomScenesPane() {
-    if (this.customScenes.length === 0) {
-      Column({ space: 12 }) {
-        Text(this.t('customScenesEmptyHint'))
-          .fontSize(14)
-          .fontColor($r('app.color.muted'))
-          .textAlign(TextAlign.Center)
-          .width('100%')
-          .padding({ left: 8, right: 8 })
-        Button(this.t('customSceneAdd'))
+  ScenePacksBlock() {
+    Column({ space: 8 }) {
+      Text(this.t('scenePackSection'))
+        .fontSize(14)
+        .fontFamily(FiveMinFont.semiBold)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.ink'))
+        .width('100%')
+      Text(this.t('scenePackHint'))
+        .fontSize(12)
+        .fontColor($r('app.color.muted'))
+        .width('100%')
+        .margin({ bottom: 4 })
+      ForEach(SCENE_PACKS, (pack: ScenePack) => {
+        Button(`${this.t('scenePackApply')} · ${this.t(pack.labelKey)}`)
           .type(ButtonType.Normal)
           .width('100%')
-          .height(48)
-          .fontSize(16)
+          .height(44)
+          .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .fontColor(Color.White)
-          .backgroundColor($r('app.color.brand'))
+          .fontColor($r('app.color.brand_strong'))
+          .backgroundColor($r('app.color.brand_soft'))
           .borderRadius(FiveMinDimens.radiusSm)
           .stateEffect(true)
-          .onClick(() => this.openSceneEditor(''))
-      }
-      .width('100%')
-      .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: 28, top: FiveMinDimens.padBody })
-    } else {
-      Scroll() {
-        Column({ space: 0 }) {
+          .enabled(this.customScenes.length < CustomScene.MAX_COUNT)
+          .opacity(this.customScenes.length >= CustomScene.MAX_COUNT ? 0.45 : 1)
+          .onClick(() => {
+            void this.applyScenePackFromUi(pack.id);
+          })
+      }, (pack: ScenePack) => `pack-${pack.id}-${this.uiTick}`)
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+  }
+
+  @Builder
+  CustomScenesPane() {
+    Scroll() {
+      Column({ space: 12 }) {
+        this.ScenePacksBlock()
+
+        Divider().color($r('app.color.line')).margin({ top: 4, bottom: 4 })
+
+        if (this.customScenes.length === 0) {
+          Text(this.t('customScenesEmptyHint'))
+            .fontSize(14)
+            .fontColor($r('app.color.muted'))
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .padding({ left: 8, right: 8, top: 8 })
+          Button(this.t('customSceneAdd'))
+            .type(ButtonType.Normal)
+            .width('100%')
+            .height(48)
+            .fontSize(16)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(Color.White)
+            .backgroundColor($r('app.color.brand'))
+            .borderRadius(FiveMinDimens.radiusSm)
+            .stateEffect(true)
+            .onClick(() => this.openSceneEditor(''))
+        } else {
           ForEach(this.customScenes, (scene: CustomScene) => {
             Row({ space: 10 }) {
               Column({ space: 4 }) {
@@ -2003,19 +2342,25 @@ export struct MineTab {
                 .onClick(() => this.deleteCustomScene(scene.id))
             }
             .width('100%')
-            .padding({ left: 16, right: 12, top: 12, bottom: 12 })
+            .padding({ left: 4, right: 0, top: 12, bottom: 12 })
 
-            Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
+            Divider().color($r('app.color.line'))
           }, (scene: CustomScene) => `scene-${scene.id}-${this.uiTick}`)
         }
-        .width('100%')
-        .padding({ bottom: 20 })
       }
       .width('100%')
-      .constraintSize({ maxHeight: FiveMinDimens.customScenesMaxH })
-      .scrollBar(BarState.Off)
-      .edgeEffect(EdgeEffect.Spring)
+      .padding({
+        left: FiveMinDimens.padX,
+        right: FiveMinDimens.padX,
+        bottom: 28,
+        top: FiveMinDimens.padBody
+      })
+      .alignItems(HorizontalAlign.Start)
     }
+    .width('100%')
+    .constraintSize({ maxHeight: FiveMinDimens.customScenesMaxH })
+    .scrollBar(BarState.Off)
+    .edgeEffect(EdgeEffect.Spring)
   }
 
   @Builder

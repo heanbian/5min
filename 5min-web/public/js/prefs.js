@@ -5,12 +5,21 @@
  * App settings (localStorage). Session history lives in history.js.
  */
 
-import { getAmbientMode } from './ambient.js';
+import { getAmbientMode, setAmbientMode } from './ambient.js';
 import {
   listCustomScenes,
   setCustomScenes as writeCustomScenes,
   clampMinutes,
 } from './custom-scenes.js';
+import * as retention from './retention.js';
+import {
+  getStandRitual,
+  setStandRitual,
+  getAlertProfile,
+  setAlertProfile,
+  getShowOvertimeInsight,
+  setShowOvertimeInsight,
+} from './p0Features.js';
 
 const LOCALE_KEY = '5min.locale';
 const CUSTOM_MIN_KEY = '5min.customMin';
@@ -170,4 +179,118 @@ export const parseRecoveryCode = (raw) => {
   }
   if (!/^[0-9a-f]{32,128}$/i.test(deviceSecret)) return null;
   return { deviceId, deviceSecret };
+};
+
+// —— Light on-device profiles (prefs + custom scenes; never cloud secrets) ——
+
+const PROFILES_KEY = '5min.profiles';
+const ACTIVE_PROFILE_KEY = '5min.profiles_active';
+export const MAX_PROFILES = 3;
+
+const profileMakeId = () => {
+  const uuid =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`;
+  return `profile_${uuid}`;
+};
+
+const captureProfileSnapshot = () => ({
+  locale: getLocale(),
+  ambient: getAmbient(),
+  finishTone: getFinishTone(),
+  finishVibrate: getFinishVibrate(),
+  finishNotify: getFinishNotify(),
+  warnMinute: getWarnMinute(),
+  customMin: getCustomMin(),
+  standRitual: getStandRitual(),
+  alertProfile: getAlertProfile(),
+  overtimeInsight: getShowOvertimeInsight(),
+  ...retention.retentionPrefsPayload(),
+  customScenes: getCustomScenes(),
+});
+
+const applyProfileSnapshot = (snap) => {
+  if (!snap || typeof snap !== 'object') return;
+  if (typeof snap.locale === 'string') setLocale(snap.locale);
+  if (typeof snap.ambient === 'string') void setAmbientMode(snap.ambient);
+  if (typeof snap.finishTone === 'boolean') setFinishTone(snap.finishTone);
+  if (typeof snap.finishVibrate === 'boolean') setFinishVibrate(snap.finishVibrate);
+  if (typeof snap.finishNotify === 'boolean') setFinishNotify(snap.finishNotify);
+  if (typeof snap.warnMinute === 'boolean') setWarnMinute(snap.warnMinute);
+  if (snap.customMin != null) setCustomMin(snap.customMin);
+  if (typeof snap.standRitual === 'string') setStandRitual(snap.standRitual);
+  if (typeof snap.alertProfile === 'string') setAlertProfile(snap.alertProfile);
+  if (typeof snap.overtimeInsight === 'boolean') setShowOvertimeInsight(snap.overtimeInsight);
+  retention.applyRetentionPrefs(snap);
+  if (Array.isArray(snap.customScenes)) setCustomScenes(snap.customScenes);
+};
+
+const readProfiles = () => {
+  try {
+    const raw = lsGet(PROFILES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((p) => p && typeof p === 'object' && p.id && p.name)
+      .slice(0, MAX_PROFILES)
+      .map((p) => ({
+        id: String(p.id),
+        name: String(p.name).slice(0, 24),
+        snapshot: p.snapshot && typeof p.snapshot === 'object' ? p.snapshot : {},
+      }));
+  } catch {
+    return [];
+  }
+};
+
+const writeProfiles = (list) => {
+  lsSet(PROFILES_KEY, JSON.stringify((list || []).slice(0, MAX_PROFILES)));
+};
+
+export const listProfiles = () => readProfiles();
+
+export const getActiveProfileId = () => String(lsGet(ACTIVE_PROFILE_KEY) || '');
+
+export const saveActiveProfileSnapshot = () => {
+  const id = getActiveProfileId();
+  if (!id) return;
+  const list = readProfiles();
+  const idx = list.findIndex((p) => p.id === id);
+  if (idx < 0) return;
+  list[idx] = { ...list[idx], snapshot: captureProfileSnapshot() };
+  writeProfiles(list);
+};
+
+/**
+ * @param {string} name
+ * @returns {{ id: string, name: string } | null}
+ */
+export const addProfile = (name) => {
+  const list = readProfiles();
+  if (list.length >= MAX_PROFILES) return null;
+  const cleaned = String(name || '').trim().slice(0, 24);
+  if (!cleaned) return null;
+  saveActiveProfileSnapshot();
+  const id = profileMakeId();
+  list.push({ id, name: cleaned, snapshot: captureProfileSnapshot() });
+  writeProfiles(list);
+  lsSet(ACTIVE_PROFILE_KEY, id);
+  return { id, name: cleaned };
+};
+
+/**
+ * @param {string} id
+ * @returns {boolean}
+ */
+export const switchProfile = (id) => {
+  const sid = String(id || '');
+  const list = readProfiles();
+  const target = list.find((p) => p.id === sid);
+  if (!target) return false;
+  saveActiveProfileSnapshot();
+  applyProfileSnapshot(target.snapshot);
+  lsSet(ACTIVE_PROFILE_KEY, sid);
+  return true;
 };

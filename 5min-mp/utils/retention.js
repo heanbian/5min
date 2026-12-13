@@ -12,6 +12,9 @@ const { weekKey } = require('./p0Features');
 const NUDGE_ENABLED_KEY = '5min.nudge_enabled';
 const NUDGE_HOUR_KEY = '5min.nudge_hour';
 const NUDGE_DAYS_KEY = '5min.nudge_days';
+const QUIET_ENABLED_KEY = '5min.focus_quiet_enabled';
+const QUIET_START_KEY = '5min.focus_quiet_start';
+const QUIET_END_KEY = '5min.focus_quiet_end';
 const MILESTONE_SEEN_KEY = '5min.milestone_seen';
 const NUDGE_BANNER_DISMISS_KEY = '5min.nudge_banner_dismissed_day';
 /** Subscribe-message authorization snapshot (accept / reject / empty). */
@@ -78,6 +81,85 @@ function setNudgeDays(mode) {
       : NUDGE_DAYS_EVERYDAY;
   wxSet(NUDGE_DAYS_KEY, next);
   return next;
+}
+
+function getFocusQuietEnabled() {
+  const v = wxGet(QUIET_ENABLED_KEY);
+  if (v === '' || v === null) return false;
+  return v === '1' || v === 'true' || v === true || v === 1;
+}
+
+function setFocusQuietEnabled(on) {
+  wxSet(QUIET_ENABLED_KEY, on ? '1' : '0');
+}
+
+function getFocusQuietStart() {
+  const n = Number(wxGet(QUIET_START_KEY));
+  if (!Number.isFinite(n)) return 22;
+  return Math.max(0, Math.min(23, Math.floor(n)));
+}
+
+function setFocusQuietStart(hour) {
+  const raw = Number(hour);
+  const n = Number.isFinite(raw)
+    ? Math.max(0, Math.min(23, Math.floor(raw)))
+    : 22;
+  if (n === getFocusQuietEnd()) return getFocusQuietStart();
+  wxSet(QUIET_START_KEY, String(n));
+  return n;
+}
+
+function getFocusQuietEnd() {
+  const n = Number(wxGet(QUIET_END_KEY));
+  if (!Number.isFinite(n)) return 7;
+  return Math.max(0, Math.min(23, Math.floor(n)));
+}
+
+function setFocusQuietEnd(hour) {
+  const raw = Number(hour);
+  const n = Number.isFinite(raw)
+    ? Math.max(0, Math.min(23, Math.floor(raw)))
+    : 7;
+  if (n === getFocusQuietStart()) return getFocusQuietEnd();
+  wxSet(QUIET_END_KEY, String(n));
+  return n;
+}
+
+/** Write both bounds together. Equal hours are expanded so the window is never empty. */
+function setFocusQuietWindow(startHour, endHour) {
+  const startRaw = Number(startHour);
+  const endRaw = Number(endHour);
+  let start = Number.isFinite(startRaw)
+    ? Math.max(0, Math.min(23, Math.floor(startRaw)))
+    : 22;
+  let end = Number.isFinite(endRaw)
+    ? Math.max(0, Math.min(23, Math.floor(endRaw)))
+    : 7;
+  if (start === end) end = (start + 9) % 24;
+  wxSet(QUIET_START_KEY, String(start));
+  wxSet(QUIET_END_KEY, String(end));
+  return { start, end };
+}
+
+function isInFocusQuietHours(now) {
+  if (!getFocusQuietEnabled()) return false;
+  const n = now instanceof Date ? now : new Date();
+  const h = n.getHours();
+  const start = getFocusQuietStart();
+  const end = getFocusQuietEnd();
+  if (start === end) return false;
+  if (start < end) return h >= start && h < end;
+  return h >= start || h < end;
+}
+
+function effectiveNudgeHour(hour) {
+  const h = Math.max(0, Math.min(23, Math.floor(Number(hour != null ? hour : getNudgeHour()) || 9)));
+  if (!getFocusQuietEnabled()) return h;
+  const start = getFocusQuietStart();
+  const end = getFocusQuietEnd();
+  if (start === end) return h;
+  const inQuiet = start < end ? h >= start && h < end : h >= start || h < end;
+  return inQuiet ? end : h;
 }
 
 /** Highest milestone reached by streak, or 0. */
@@ -206,6 +288,12 @@ const DAILY_TIPS = [
   { slug: 'choose-reminder', titleKey: 'tipReminder' },
   { slug: 'watch-the-trend', titleKey: 'tipTrend' },
   { slug: 'scene-beyond-toilet', titleKey: 'tipBeyond' },
+  { slug: 'story-ouyang-san-shang', titleKey: 'tipStoryOuyang' },
+  { slug: 'story-rome-cloaca', titleKey: 'tipStoryRome' },
+  { slug: 'story-harrington-flush', titleKey: 'tipStoryHarrington' },
+  { slug: 'story-zen-toilet', titleKey: 'tipStoryZen' },
+  { slug: 'story-harappa', titleKey: 'tipStoryHarappa' },
+  { slug: 'story-japan-toire', titleKey: 'tipStoryJapan' },
 ];
 
 /** Curated 5 tips for knowledge list (no medical claims). */
@@ -258,8 +346,9 @@ function isNudgeDay(mode, now) {
 function shouldShowInAppNudge(now) {
   const n = now instanceof Date ? now : new Date();
   if (!getNudgeEnabled()) return false;
+  if (isInFocusQuietHours(n)) return false;
   if (!isNudgeDay(getNudgeDays(), n)) return false;
-  if (n.getHours() < getNudgeHour()) return false;
+  if (n.getHours() < effectiveNudgeHour()) return false;
   const stats = history.todayStats();
   return stats.count <= 0;
 }
@@ -300,6 +389,9 @@ function retentionPrefsPayload() {
     nudgeEnabled: getNudgeEnabled(),
     nudgeHour: getNudgeHour(),
     nudgeDays: getNudgeDays(),
+    focusQuietEnabled: getFocusQuietEnabled(),
+    focusQuietStart: getFocusQuietStart(),
+    focusQuietEnd: getFocusQuietEnd(),
   };
 }
 
@@ -308,6 +400,9 @@ function applyRetentionPrefs(remote) {
   if (typeof remote.nudgeEnabled === 'boolean') setNudgeEnabled(remote.nudgeEnabled);
   if (remote.nudgeHour != null) setNudgeHour(remote.nudgeHour);
   if (typeof remote.nudgeDays === 'string') setNudgeDays(remote.nudgeDays);
+  if (typeof remote.focusQuietEnabled === 'boolean') setFocusQuietEnabled(remote.focusQuietEnabled);
+  if (remote.focusQuietStart != null) setFocusQuietStart(remote.focusQuietStart);
+  if (remote.focusQuietEnd != null) setFocusQuietEnd(remote.focusQuietEnd);
 }
 
 /** Convenience snapshot for UI. */
@@ -330,7 +425,7 @@ function retentionSnapshot() {
  * tmplIds：优先 app.globalData.subscribeTmplIds，否则读 utils/subscribeNudge。
  * @returns {Promise<{ ok: boolean, empty?: boolean, auth?: string, result?: object }>}
  */
-function requestSubscribeNudge() {
+function resolveSubscribeTmplIds() {
   const app = typeof getApp === 'function' ? getApp() : null;
   let ids =
     (app &&
@@ -346,6 +441,11 @@ function requestSubscribeNudge() {
       ids = [];
     }
   }
+  return ids;
+}
+
+function requestSubscribeNudge() {
+  const ids = resolveSubscribeTmplIds();
   if (!ids.length) {
     return Promise.resolve({ ok: false, empty: true });
   }
@@ -371,6 +471,26 @@ function requestSubscribeNudge() {
   });
 }
 
+/**
+ * Optional end-of-session subscribe helper.
+ * Only requests when a real template ID exists in subscribeNudge / globalData —
+ * never invents fake tmplIds. Safe no-op when empty.
+ * @returns {Promise<{ ok: boolean, empty?: boolean, skipped?: boolean, auth?: string, result?: object }>}
+ */
+function maybeRequestSubscribeAfterSession() {
+  if (getSubscribeNudgeAuth() === 'accept') {
+    return Promise.resolve({ ok: true, skipped: true, auth: 'accept' });
+  }
+  if (isSubscribePromptedToday()) {
+    return Promise.resolve({ ok: false, skipped: true });
+  }
+  const ids = resolveSubscribeTmplIds();
+  if (!ids.length) {
+    return Promise.resolve({ ok: false, empty: true });
+  }
+  return requestSubscribeNudge();
+}
+
 module.exports = {
   MILESTONES,
   NUDGE_DAYS_EVERYDAY,
@@ -384,6 +504,15 @@ module.exports = {
   setNudgeHour,
   getNudgeDays,
   setNudgeDays,
+  getFocusQuietEnabled,
+  setFocusQuietEnabled,
+  getFocusQuietStart,
+  setFocusQuietStart,
+  getFocusQuietEnd,
+  setFocusQuietEnd,
+  setFocusQuietWindow,
+  isInFocusQuietHours,
+  effectiveNudgeHour,
   milestoneForStreak,
   nextMilestone,
   consumeNewMilestone,
@@ -404,5 +533,6 @@ module.exports = {
   applyRetentionPrefs,
   retentionSnapshot,
   requestSubscribeNudge,
+  maybeRequestSubscribeAfterSession,
   dayKeyNow,
 };

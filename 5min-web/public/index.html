@@ -354,29 +354,48 @@
  <button type="button" class="sheet-close" id="settingsClose" aria-label="关闭"><svg class="sheet-close-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.2 3.2l9.6 9.6M12.8 3.2l-9.6 9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
  </header>
  <div class="sheet-body settings-body">
+ <section class="settings-section" aria-labelledby="settingsPrefsSectionTitle">
+ <h3 class="settings-section-title" id="settingsPrefsSectionTitle"></h3>
  <div class="settings-group">
  <label class="settings-row">
  <span class="settings-label" id="settingsLangLabel"></span>
  <select class="settings-value" id="settingsLocaleSelect"></select>
  </label>
+ </div>
+ </section>
+
+ <section class="settings-section" aria-labelledby="prefAlertsSectionTitle">
+ <h3 class="settings-section-title" id="prefAlertsSectionTitle"></h3>
+ <div class="settings-group">
  <label class="settings-row">
  <span class="settings-label" id="alertProfileLabel"></span>
  <select class="settings-value" id="alertProfileSelect"></select>
  </label>
- <p class="sheet-hint settings-row-hint" id="alertProfileHint"></p>
  <label class="settings-row settings-toggle">
  <span class="settings-label" id="warnMinutePrefLabel"></span>
  <input type="checkbox" id="warnMinuteToggle">
- </label>
- <label class="settings-row">
- <span class="settings-label" id="standRitualLabel"></span>
- <select class="settings-value" id="standRitualSelect"></select>
  </label>
  <label class="settings-row settings-toggle">
  <span class="settings-label" id="overtimeInsightPrefLabel"></span>
  <input type="checkbox" id="overtimeInsightToggle">
  </label>
- <p class="settings-section-title" id="nudgeSectionTitle"></p>
+ </div>
+ <p class="settings-section-footer" id="alertProfileHint"></p>
+ </section>
+
+ <section class="settings-section" aria-labelledby="standRitualSectionTitle">
+ <h3 class="settings-section-title" id="standRitualSectionTitle"></h3>
+ <div class="settings-group">
+ <label class="settings-row">
+ <span class="settings-label" id="standRitualLabel"></span>
+ <select class="settings-value" id="standRitualSelect"></select>
+ </label>
+ </div>
+ </section>
+
+ <section class="settings-section" aria-labelledby="nudgeSectionTitle">
+ <h3 class="settings-section-title" id="nudgeSectionTitle"></h3>
+ <div class="settings-group">
  <label class="settings-row settings-toggle">
  <span class="settings-label" id="nudgeEnabledLabel"></span>
  <input type="checkbox" id="nudgeEnabledToggle">
@@ -389,12 +408,48 @@
  <span class="settings-label" id="nudgeDaysLabel"></span>
  <select class="settings-value" id="nudgeDaysSelect"></select>
  </label>
- <p class="sheet-hint settings-row-hint" id="nudgeHint"></p>
+ </div>
+ <p class="settings-section-footer" id="nudgeHint"></p>
+ </section>
+
+ <section class="settings-section" aria-labelledby="focusQuietSectionTitle">
+ <h3 class="settings-section-title" id="focusQuietSectionTitle"></h3>
+ <div class="settings-group">
+ <label class="settings-row settings-toggle">
+ <span class="settings-label" id="focusQuietEnabledLabel"></span>
+ <input type="checkbox" id="focusQuietEnabledToggle">
+ </label>
+ <label class="settings-row">
+ <span class="settings-label" id="focusQuietStartLabel"></span>
+ <select class="settings-value" id="focusQuietStartSelect"></select>
+ </label>
+ <label class="settings-row">
+ <span class="settings-label" id="focusQuietEndLabel"></span>
+ <select class="settings-value" id="focusQuietEndSelect"></select>
+ </label>
+ </div>
+ <p class="settings-section-footer" id="focusQuietHint"></p>
+ </section>
+
+ <section class="settings-section" aria-labelledby="profileSectionTitle">
+ <h3 class="settings-section-title" id="profileSectionTitle"></h3>
+ <div class="settings-group">
+ <div id="profileList" class="settings-profile-list"></div>
+ <button type="button" class="settings-drawer-toggle" id="profileAddBtn">
+ <span id="profileAddLabel"></span>
+ <span class="settings-drawer-chevron" aria-hidden="true">›</span>
+ </button>
+ </div>
+ <p class="settings-section-footer" id="profileHint"></p>
+ </section>
+
+ <section class="settings-section" aria-labelledby="storageSectionTitle">
+ <h3 class="settings-section-title" id="storageSectionTitle"></h3>
+ <div class="settings-group">
  <label class="settings-row">
  <span class="settings-label" id="storageModeLabel"></span>
  <select class="settings-value" id="storageModeSelect"></select>
  </label>
- <p class="sheet-hint settings-row-hint" id="storageModeHint"></p>
  <p class="sheet-hint" id="storageSyncStatus" hidden></p>
  <div class="settings-drawer" id="storageBackupBlock" hidden>
  <button type="button" class="settings-drawer-toggle" id="storageBackupShowBtn" aria-expanded="false">
@@ -419,6 +474,13 @@
  <button type="button" class="primary sheet-btn" id="storageRestoreBtn"></button>
  </div>
  </div>
+ </div>
+ <p class="settings-section-footer" id="storageModeHint"></p>
+ </section>
+
+ <section class="settings-section" aria-labelledby="localBackupSectionTitle">
+ <h3 class="settings-section-title" id="localBackupSectionTitle"></h3>
+ <div class="settings-group">
  <button type="button" class="settings-drawer-toggle" id="localBackupExportBtn">
  <span id="localBackupExportLabel"></span>
  <span class="settings-drawer-chevron" aria-hidden="true">›</span>
@@ -432,6 +494,7 @@
  <input type="file" id="localBackupFile" accept="application/json,.json" hidden>
  <p class="sheet-hint" id="localBackupStatus" hidden role="status" aria-live="polite"></p>
  </div>
+ </section>
  </div>
  </div>
 </div>
@@ -469,6 +532,9 @@
  </header>
  <div class="sheet-body">
  <p class="sheet-hint" id="customScenesHint"></p>
+ <p class="settings-section-title" id="scenePackSectionTitle"></p>
+ <p class="sheet-hint" id="scenePackHint"></p>
+ <div id="scenePackList" class="settings-profile-list"></div>
  <ul class="custom-scene-list" id="customSceneList"></ul>
  <form class="custom-scene-form" id="customSceneForm">
  <input type="hidden" id="customSceneEditId" value="">
@@ -489,12 +555,28 @@
  </div>
 </div>
 
+<div class="app-toast" id="appToast" hidden role="status" aria-live="polite"></div>
+
 <div class="confirm-mask" id="confirmMask" hidden>
  <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmMessage">
  <p class="confirm-message" id="confirmMessage"></p>
  <div class="confirm-actions">
  <button type="button" class="confirm-btn confirm-btn-ghost" id="confirmCancel"></button>
  <button type="button" class="confirm-btn confirm-btn-primary" id="confirmOk"></button>
+ </div>
+ </div>
+</div>
+
+<div class="confirm-mask" id="promptMask" hidden>
+ <div class="confirm-card prompt-card" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
+ <h2 class="prompt-title" id="promptTitle"></h2>
+ <label class="prompt-field">
+ <span class="visually-hidden" id="promptInputLabel"></span>
+ <input type="text" id="promptInput" class="prompt-input" maxlength="24" autocomplete="off" spellcheck="false" enterkeyhint="done">
+ </label>
+ <div class="confirm-actions">
+ <button type="button" class="confirm-btn confirm-btn-ghost" id="promptCancel"></button>
+ <button type="button" class="confirm-btn confirm-btn-primary" id="promptOk"></button>
  </div>
  </div>
 </div>

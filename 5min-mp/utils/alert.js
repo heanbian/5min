@@ -14,13 +14,24 @@
  * limitations under the License.
  */
 
+/**
+ * WeChat Mini Program finish alerts.
+ *
+ * LIMITATION: WeChat does not allow Mini Programs to post sticky OS-level push
+ * notifications when a countdown ends in the background. Subscribe Message is
+ * for later revisit nudges (user-authorized templates), not a live timer alarm.
+ * Reliability therefore depends on: wx.vibrateLong pulses + showModal that
+ * requires dismiss, optional WebAudio chime, and re-cue via App/page onShow
+ * while finishAlertPending is set.
+ */
+
 const { ALERT_DURATION_MS, VIBRATE_PATTERN_MS } = require('./catalog');
 const { t } = require('./i18n');
 
 /** Stronger local finish (WeChat has no sticky OS notification). */
-const STRONG_ALERT_DURATION_MS = Math.max(ALERT_DURATION_MS * 2, 10000);
-const STRONG_VIBRATE_STEP_MS = 450;
-const REALERT_COOLDOWN_MS = 2500;
+const STRONG_ALERT_DURATION_MS = Math.max(ALERT_DURATION_MS * 2, 12000);
+const STRONG_VIBRATE_STEP_MS = 400;
+const REALERT_COOLDOWN_MS = 1800;
 
 let vibrateTimer = null;
 let vibrateUntil = 0;
@@ -58,26 +69,35 @@ function clearAlerts() {
   }
   vibrateUntil = 0;
   try {
-    wx.stopVibrateLong && wx.stopVibrateLong();
+    if (typeof wx.stopVibrateLong === 'function') wx.stopVibrateLong();
   } catch (e) {
     /* ignore */
   }
 }
 
+/** Prefer vibrateLong (heavy); fall back to short bursts. */
 function pulseVibrate() {
   try {
-    wx.vibrateLong({
-      type: 'heavy',
-      fail() {
-        wx.vibrateShort({ type: 'heavy' });
-      },
-    });
-  } catch (e) {
-    try {
-      wx.vibrateShort({ type: 'heavy' });
-    } catch (err) {
-      /* ignore */
+    if (typeof wx.vibrateLong === 'function') {
+      wx.vibrateLong({
+        type: 'heavy',
+        fail() {
+          try {
+            wx.vibrateShort({ type: 'heavy' });
+          } catch (e) {
+            /* ignore */
+          }
+        },
+      });
+      return;
     }
+  } catch (e) {
+    /* fall through */
+  }
+  try {
+    wx.vibrateShort({ type: 'heavy' });
+  } catch (err) {
+    /* ignore */
   }
 }
 
@@ -131,14 +151,13 @@ function playFinishTone(durationMs) {
   clearTone();
   const now = ctx.currentTime;
   const total = Math.max(1, (durationMs || ALERT_DURATION_MS) / 1000);
-  // ~5s pulse train similar to native ToneGenerator / web chime.
-  for (let i = 0; i < 8; i += 1) {
-    const t0 = now + i * 0.62;
+  for (let i = 0; i < 10; i += 1) {
+    const t0 = now + i * 0.58;
     if (t0 - now > total) break;
-    beep(ctx, 880, t0, 0.18, 0.22);
-    beep(ctx, 1174, t0 + 0.2, 0.16, 0.18);
+    beep(ctx, 880, t0, 0.18, 0.24);
+    beep(ctx, 1174, t0 + 0.2, 0.16, 0.2);
   }
-  toneTimer = setTimeout(() => clearTone(), Math.min(durationMs || ALERT_DURATION_MS, 5500) + 80);
+  toneTimer = setTimeout(() => clearTone(), Math.min(durationMs || ALERT_DURATION_MS, 6500) + 80);
 }
 
 function getAppSafe() {
@@ -163,6 +182,7 @@ function setFinishAlertPending(opts) {
         withNotify: opts.withNotify !== false,
         withVibrate: opts.withVibrate !== false,
         withTone: opts.withTone === true,
+        at: Date.now(),
       }
     : null;
 }
@@ -173,6 +193,59 @@ function clearFinishAlertPending() {
   app.globalData.finishAlertPending = null;
   app.globalData.finishAlerting = false;
   finishModalOpen = false;
+}
+
+/**
+ * Try non-sticky in-app surfaces only (toast / modal). Do not invent OS push —
+ * WeChat forbids Mini Program background timer notifications without a prior
+ * subscribe-message send from the server, which is not a live alarm.
+ */
+function showFinishNotify(title, body, duration, requireDismiss, onDismiss) {
+  if (requireDismiss) {
+    finishModalOpen = true;
+    try {
+      wx.showModal({
+        title,
+        content: body,
+        showCancel: false,
+        confirmText: t('confirmLabel'),
+        success() {
+          finishModalOpen = false;
+          clearAlerts();
+          clearFinishAlertPending();
+          const app = getAppSafe();
+          if (app && app.globalData) app.globalData.finishAlerting = false;
+          if (typeof onDismiss === 'function') onDismiss();
+        },
+        fail() {
+          finishModalOpen = false;
+          const app = getAppSafe();
+          if (app && app.globalData) app.globalData.finishAlerting = false;
+          try {
+            wx.showToast({
+              title: title || body,
+              icon: 'none',
+              duration: Math.min(duration, 3000),
+            });
+          } catch (e) {
+            /* ignore */
+          }
+        },
+      });
+      return;
+    } catch (e) {
+      finishModalOpen = false;
+    }
+  }
+  try {
+    wx.showToast({
+      title: title || body,
+      icon: 'none',
+      duration: Math.min(duration, 3000),
+    });
+  } catch (e) {
+    /* ignore */
+  }
 }
 
 /**
@@ -230,42 +303,7 @@ function alertFinish(opts) {
   if (withNotify && (options.title || options.body || requireDismiss)) {
     const title = options.title || t('statusDone');
     const body = options.body || t('statusDone');
-    if (requireDismiss) {
-      finishModalOpen = true;
-      try {
-        wx.showModal({
-          title,
-          content: body,
-          showCancel: false,
-          confirmText: t('confirmLabel'),
-          success() {
-            finishModalOpen = false;
-            clearAlerts();
-            const app = getAppSafe();
-            if (app && app.globalData) app.globalData.finishAlerting = false;
-            if (typeof options.onDismiss === 'function') options.onDismiss();
-          },
-          fail() {
-            finishModalOpen = false;
-            const app = getAppSafe();
-            if (app && app.globalData) app.globalData.finishAlerting = false;
-          },
-        });
-      } catch (e) {
-        finishModalOpen = false;
-        wx.showToast({
-          title,
-          icon: 'none',
-          duration: Math.min(duration, 3000),
-        });
-      }
-    } else {
-      wx.showToast({
-        title: title || body,
-        icon: 'none',
-        duration: Math.min(duration, 3000),
-      });
-    }
+    showFinishNotify(title, body, duration, requireDismiss, options.onDismiss);
   }
 }
 
@@ -275,17 +313,22 @@ function alertFinishStrong(opts) {
 }
 
 /**
- * Re-fire pending finish alert (App/page onShow). No-ops if already alerting
- * or within cooldown.
+ * Re-fire pending finish alert (App/page onShow). No-ops within cooldown.
+ * Safe to call on every page show. If WeChat dismissed the modal while the
+ * app was hidden, finishModalOpen / finishAlerting may be stale — reset them
+ * when pending is still set so the user gets vibrateLong + showModal again.
  */
 function realertFinishIfPending() {
   const app = getAppSafe();
   if (!app || !app.globalData) return false;
   const pending = app.globalData.finishAlertPending;
   if (!pending) return false;
-  if (app.globalData.finishAlerting || finishModalOpen) return false;
   const now = Date.now();
   if (now - lastRealertAt < REALERT_COOLDOWN_MS) return false;
+  if (app.globalData.finishAlerting || finishModalOpen) {
+    finishModalOpen = false;
+    app.globalData.finishAlerting = false;
+  }
   lastRealertAt = now;
   app.globalData.finishAlerting = true;
   alertFinishStrong({

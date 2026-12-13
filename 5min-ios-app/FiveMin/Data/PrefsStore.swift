@@ -299,4 +299,175 @@ final class PrefsStore {
         defaults.removeObject(forKey: sessionRemainMsKey)
         defaults.removeObject(forKey: sessionSceneKey)
     }
+
+    // MARK: - Light profiles (prefs + custom scenes; never cloud secrets)
+
+    struct LightProfile: Codable, Identifiable, Equatable {
+        var id: String
+        var name: String
+        var snapshot: [String: AnyCodableValue]
+    }
+
+    /// Type-erased JSON value for profile snapshots.
+    enum AnyCodableValue: Codable, Equatable {
+        case string(String)
+        case int(Int)
+        case bool(Bool)
+        case array([[String: AnyCodableValue]])
+        case object([String: AnyCodableValue])
+        case null
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.singleValueContainer()
+            if c.decodeNil() { self = .null; return }
+            if let v = try? c.decode(Bool.self) { self = .bool(v); return }
+            if let v = try? c.decode(Int.self) { self = .int(v); return }
+            if let v = try? c.decode(String.self) { self = .string(v); return }
+            if let v = try? c.decode([[String: AnyCodableValue]].self) { self = .array(v); return }
+            if let v = try? c.decode([String: AnyCodableValue].self) { self = .object(v); return }
+            self = .null
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.singleValueContainer()
+            switch self {
+            case .string(let v): try c.encode(v)
+            case .int(let v): try c.encode(v)
+            case .bool(let v): try c.encode(v)
+            case .array(let v): try c.encode(v)
+            case .object(let v): try c.encode(v)
+            case .null: try c.encodeNil()
+            }
+        }
+
+        var stringValue: String? {
+            if case .string(let v) = self { return v }
+            return nil
+        }
+
+        var intValue: Int? {
+            if case .int(let v) = self { return v }
+            return nil
+        }
+
+        var boolValue: Bool? {
+            if case .bool(let v) = self { return v }
+            return nil
+        }
+    }
+
+    static let maxProfiles = 3
+    private let profilesKey = "5min.profiles"
+    private let activeProfileKey = "5min.profiles_active"
+
+    func listProfiles() -> [LightProfile] {
+        guard let data = defaults.data(forKey: profilesKey),
+              let list = try? JSONDecoder().decode([LightProfile].self, from: data) else {
+            return []
+        }
+        return Array(list.prefix(Self.maxProfiles))
+    }
+
+    func activeProfileId() -> String {
+        defaults.string(forKey: activeProfileKey) ?? ""
+    }
+
+    private func writeProfiles(_ list: [LightProfile]) {
+        if let data = try? JSONEncoder().encode(Array(list.prefix(Self.maxProfiles))) {
+            defaults.set(data, forKey: profilesKey)
+        }
+    }
+
+    private func captureSnapshot() -> [String: AnyCodableValue] {
+        var snap: [String: AnyCodableValue] = [
+            "locale": .string(locale),
+            "ambient": .string(ambient.isEmpty ? "off" : ambient),
+            "finishTone": .bool(finishTone),
+            "finishVibrate": .bool(finishVibrate),
+            "finishNotify": .bool(finishNotify),
+            "customMin": .int(customMin(fallback: 5)),
+            "standRitual": .string(P0Features.getStandRitual()),
+            "alertProfile": .string(P0Features.getAlertProfile()),
+            "overtimeInsight": .bool(P0Features.getShowOvertimeInsight()),
+            "nudgeEnabled": .bool(RetentionFeatures.getNudgeEnabled()),
+            "nudgeHour": .int(RetentionFeatures.getNudgeHour()),
+            "nudgeDays": .string(RetentionFeatures.getNudgeDays()),
+            "focusQuietEnabled": .bool(RetentionFeatures.getFocusQuietEnabled()),
+            "focusQuietStart": .int(RetentionFeatures.getFocusQuietStart()),
+            "focusQuietEnd": .int(RetentionFeatures.getFocusQuietEnd()),
+        ]
+        let scenes: [[String: AnyCodableValue]] = customScenes().map { s in
+            [
+                "id": .string(s.id),
+                "name": .string(s.name),
+                "min": .int(s.min),
+            ]
+        }
+        snap["customScenes"] = .array(scenes)
+        return snap
+    }
+
+    private func applySnapshot(_ snap: [String: AnyCodableValue]) {
+        if let v = snap["locale"]?.stringValue { locale = v }
+        if let v = snap["ambient"]?.stringValue { ambient = v }
+        if let v = snap["finishTone"]?.boolValue { finishTone = v }
+        if let v = snap["finishVibrate"]?.boolValue { finishVibrate = v }
+        if let v = snap["finishNotify"]?.boolValue { finishNotify = v }
+        if let v = snap["customMin"]?.intValue { setCustomMin(v) }
+        if let v = snap["standRitual"]?.stringValue { P0Features.setStandRitual(v) }
+        if let v = snap["alertProfile"]?.stringValue { P0Features.setAlertProfile(v) }
+        if let v = snap["overtimeInsight"]?.boolValue { P0Features.setShowOvertimeInsight(v) }
+        if let v = snap["nudgeEnabled"]?.boolValue { RetentionFeatures.setNudgeEnabled(v) }
+        if let v = snap["nudgeHour"]?.intValue { RetentionFeatures.setNudgeHour(v) }
+        if let v = snap["nudgeDays"]?.stringValue { RetentionFeatures.setNudgeDays(v) }
+        if let v = snap["focusQuietEnabled"]?.boolValue { RetentionFeatures.setFocusQuietEnabled(v) }
+        if let v = snap["focusQuietStart"]?.intValue { RetentionFeatures.setFocusQuietStart(v) }
+        if let v = snap["focusQuietEnd"]?.intValue { RetentionFeatures.setFocusQuietEnd(v) }
+        if case .array(let rows) = snap["customScenes"] {
+            let scenes: [CustomScene] = rows.compactMap { row in
+                guard let name = row["name"]?.stringValue, !name.isEmpty else { return nil }
+                let id = row["id"]?.stringValue ?? CustomScene.makeId()
+                let min = row["min"]?.intValue ?? 5
+                return CustomScene(id: id, name: CustomScene.normalizedName(name), min: CustomScene.clampMinutes(min))
+            }
+            setCustomScenes(scenes)
+        }
+    }
+
+    func saveActiveProfileSnapshot() {
+        let id = activeProfileId()
+        guard !id.isEmpty else { return }
+        var list = listProfiles()
+        guard let idx = list.firstIndex(where: { $0.id == id }) else { return }
+        list[idx].snapshot = captureSnapshot()
+        writeProfiles(list)
+    }
+
+    @discardableResult
+    func addProfile(name: String) -> LightProfile? {
+        var list = listProfiles()
+        if list.count >= Self.maxProfiles { return nil }
+        let cleaned = CustomScene.normalizedName(name)
+        guard !cleaned.isEmpty else { return nil }
+        saveActiveProfileSnapshot()
+        let profile = LightProfile(
+            id: "profile_\(UUID().uuidString.lowercased())",
+            name: cleaned,
+            snapshot: captureSnapshot()
+        )
+        list.append(profile)
+        writeProfiles(list)
+        defaults.set(profile.id, forKey: activeProfileKey)
+        return profile
+    }
+
+    @discardableResult
+    func switchProfile(id: String) -> Bool {
+        let list = listProfiles()
+        guard let target = list.first(where: { $0.id == id }) else { return false }
+        saveActiveProfileSnapshot()
+        applySnapshot(target.snapshot)
+        defaults.set(id, forKey: activeProfileKey)
+        return true
+    }
 }

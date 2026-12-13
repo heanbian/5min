@@ -85,6 +85,7 @@ import { rank as rankScenes, TOP_N as SUGGESTED_TOP_N, LABEL_KEY as SUGGESTED_LA
 import * as p0 from './p0Features.js';
 import * as retention from './retention.js';
 import * as prefs from './prefs.js';
+import { SCENE_PACKS, applyScenePack } from './scene-packs.js';
 import * as cloudSync from './cloudSync.js';
 import {
   readTimerSession,
@@ -229,6 +230,9 @@ const nudgeBannerDismiss = document.querySelector('#nudgeBannerDismiss');
 const milestoneBanner = document.querySelector('#milestoneBanner');
 const milestoneBannerTitle = document.querySelector('#milestoneBannerTitle');
 const milestoneBannerDismiss = document.querySelector('#milestoneBannerDismiss');
+const settingsPrefsSectionTitle = document.querySelector('#settingsPrefsSectionTitle');
+const prefAlertsSectionTitle = document.querySelector('#prefAlertsSectionTitle');
+const standRitualSectionTitle = document.querySelector('#standRitualSectionTitle');
 const nudgeSectionTitle = document.querySelector('#nudgeSectionTitle');
 const nudgeEnabledLabel = document.querySelector('#nudgeEnabledLabel');
 const nudgeEnabledToggle = document.querySelector('#nudgeEnabledToggle');
@@ -237,6 +241,24 @@ const nudgeHourSelect = document.querySelector('#nudgeHourSelect');
 const nudgeDaysLabel = document.querySelector('#nudgeDaysLabel');
 const nudgeDaysSelect = document.querySelector('#nudgeDaysSelect');
 const nudgeHint = document.querySelector('#nudgeHint');
+const focusQuietSectionTitle = document.querySelector('#focusQuietSectionTitle');
+const focusQuietEnabledLabel = document.querySelector('#focusQuietEnabledLabel');
+const focusQuietEnabledToggle = document.querySelector('#focusQuietEnabledToggle');
+const focusQuietStartLabel = document.querySelector('#focusQuietStartLabel');
+const focusQuietStartSelect = document.querySelector('#focusQuietStartSelect');
+const focusQuietEndLabel = document.querySelector('#focusQuietEndLabel');
+const focusQuietEndSelect = document.querySelector('#focusQuietEndSelect');
+const focusQuietHint = document.querySelector('#focusQuietHint');
+const profileSectionTitle = document.querySelector('#profileSectionTitle');
+const profileHint = document.querySelector('#profileHint');
+const profileList = document.querySelector('#profileList');
+const profileAddBtn = document.querySelector('#profileAddBtn');
+const profileAddLabel = document.querySelector('#profileAddLabel');
+const storageSectionTitle = document.querySelector('#storageSectionTitle');
+const localBackupSectionTitle = document.querySelector('#localBackupSectionTitle');
+const scenePackSectionTitle = document.querySelector('#scenePackSectionTitle');
+const scenePackHint = document.querySelector('#scenePackHint');
+const scenePackList = document.querySelector('#scenePackList');
 const privacyGate = document.querySelector('#privacyGate');
 const privacyTitle = document.querySelector('#privacyTitle');
 const privacyMessage = document.querySelector('#privacyMessage');
@@ -291,9 +313,20 @@ const confirmMask = document.querySelector('#confirmMask');
 const confirmMessage = document.querySelector('#confirmMessage');
 const confirmCancel = document.querySelector('#confirmCancel');
 const confirmOk = document.querySelector('#confirmOk');
+const promptMask = document.querySelector('#promptMask');
+const promptTitle = document.querySelector('#promptTitle');
+const promptInput = document.querySelector('#promptInput');
+const promptInputLabel = document.querySelector('#promptInputLabel');
+const promptCancel = document.querySelector('#promptCancel');
+const promptOk = document.querySelector('#promptOk');
+const appToast = document.querySelector('#appToast');
 
 /** @type {((ok: boolean) => void) | null} */
 let confirmResolver = null;
+/** @type {((value: string | null) => void) | null} */
+let promptResolver = null;
+/** @type {number} */
+let appToastTimer = 0;
 
 /**
  * In-app confirm (replaces window.confirm).
@@ -323,6 +356,78 @@ const closeConfirm = (ok) => {
   const resolve = confirmResolver;
   confirmResolver = null;
   if (resolve) resolve(!!ok);
+};
+
+/**
+ * In-app text prompt (replaces window.prompt).
+ * @param {string} title
+ * @param {string} [defaultValue]
+ * @returns {Promise<string | null>}
+ */
+const showPrompt = (title, defaultValue = '') => {
+  if (
+    !promptMask ||
+    !promptTitle ||
+    !(promptInput instanceof HTMLInputElement) ||
+    !promptCancel ||
+    !promptOk
+  ) {
+    return Promise.resolve(globalThis.prompt(title, defaultValue));
+  }
+  if (promptResolver) {
+    promptResolver(null);
+    promptResolver = null;
+  }
+  promptTitle.textContent = title;
+  if (promptInputLabel) promptInputLabel.textContent = title;
+  promptInput.value = defaultValue;
+  promptCancel.textContent = tr('cancelLabel');
+  promptOk.textContent = tr('confirmLabel');
+  promptMask.hidden = false;
+  window.setTimeout(() => {
+    promptInput.focus();
+    promptInput.select();
+  }, 0);
+  return new Promise((resolve) => {
+    promptResolver = resolve;
+  });
+};
+
+const closePrompt = (ok) => {
+  if (promptMask) promptMask.hidden = true;
+  const resolve = promptResolver;
+  promptResolver = null;
+  if (!resolve) return;
+  if (!ok || !(promptInput instanceof HTMLInputElement)) {
+    resolve(null);
+    return;
+  }
+  resolve(promptInput.value);
+};
+
+/**
+ * Global floating toast (replaces window.alert for soft feedback).
+ * @param {string} message
+ * @param {number} [ms]
+ */
+const showAppToast = (message, ms = 2200) => {
+  if (!appToast) return;
+  appToast.hidden = false;
+  appToast.textContent = message;
+  appToast.classList.remove('is-visible');
+  // Force reflow so the enter transition retriggers when toasts chain.
+  void appToast.offsetWidth;
+  appToast.classList.add('is-visible');
+  if (appToastTimer) clearTimeout(appToastTimer);
+  appToastTimer = window.setTimeout(() => {
+    appToast.classList.remove('is-visible');
+    window.setTimeout(() => {
+      if (!appToast.classList.contains('is-visible')) {
+        appToast.hidden = true;
+        appToast.textContent = '';
+      }
+    }, 220);
+  }, ms);
 };
 
 /** @type {string} */
@@ -1108,6 +1213,12 @@ const fillSelect = (select, options, current) => {
 };
 
 const syncSettingsI18n = () => {
+  if (settingsPrefsSectionTitle) settingsPrefsSectionTitle.textContent = tr('mineSectionPrefs');
+  if (prefAlertsSectionTitle) prefAlertsSectionTitle.textContent = tr('prefAlertsSection');
+  if (standRitualSectionTitle) standRitualSectionTitle.textContent = tr('standRitualSection');
+  if (storageSectionTitle) storageSectionTitle.textContent = tr('storageSection');
+  if (localBackupSectionTitle) localBackupSectionTitle.textContent = tr('localBackupSection');
+
   if (alertProfileLabel) alertProfileLabel.textContent = tr('alertProfileLabel');
   if (alertProfileHint) alertProfileHint.textContent = tr('alertProfileHint');
   fillSelect(alertProfileSelect, [
@@ -1151,6 +1262,27 @@ const syncSettingsI18n = () => {
     retention.getNudgeDays(),
   );
   if (nudgeHint) nudgeHint.textContent = tr('nudgeHint');
+  if (focusQuietSectionTitle) focusQuietSectionTitle.textContent = tr('focusQuietSection');
+  if (focusQuietEnabledLabel) focusQuietEnabledLabel.textContent = tr('focusQuietEnabled');
+  if (focusQuietEnabledToggle instanceof HTMLInputElement) {
+    focusQuietEnabledToggle.checked = retention.getFocusQuietEnabled();
+  }
+  if (focusQuietStartLabel) focusQuietStartLabel.textContent = tr('focusQuietStart');
+  if (focusQuietEndLabel) focusQuietEndLabel.textContent = tr('focusQuietEnd');
+  const quietHours = Array.from({ length: 24 }, (_, h) => ({
+    value: String(h),
+    label: `${String(h).padStart(2, '0')}:00`,
+  }));
+  fillSelect(focusQuietStartSelect, quietHours, String(retention.getFocusQuietStart()));
+  fillSelect(focusQuietEndSelect, quietHours, String(retention.getFocusQuietEnd()));
+  if (focusQuietHint) focusQuietHint.textContent = tr('focusQuietHint');
+  if (profileSectionTitle) profileSectionTitle.textContent = tr('profileSection');
+  if (profileHint) profileHint.textContent = tr('profileHint');
+  if (profileAddLabel) profileAddLabel.textContent = tr('profileAdd');
+  else if (profileAddBtn) profileAddBtn.textContent = tr('profileAdd');
+  renderProfileList();
+  if (scenePackSectionTitle) scenePackSectionTitle.textContent = tr('scenePackSection');
+  if (scenePackHint) scenePackHint.textContent = tr('scenePackHint');
   if (warnMinutePrefLabel) warnMinutePrefLabel.textContent = tr('prefWarnMinute');
   if (warnMinuteToggle instanceof HTMLInputElement) {
     warnMinuteToggle.checked = prefs.getWarnMinute();
@@ -1655,6 +1787,48 @@ const resetCustomSceneForm = () => {
   if (customSceneSaveBtn) customSceneSaveBtn.textContent = tr('customSceneAdd');
 };
 
+const renderScenePackList = () => {
+  if (!scenePackList) return;
+  scenePackList.replaceChildren();
+  for (const pack of SCENE_PACKS) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'settings-drawer-toggle';
+    row.dataset.scenePack = pack.id;
+    const label = document.createElement('span');
+    label.textContent = `${tr('scenePackApply')} · ${tr(pack.labelKey)}`;
+    row.append(label);
+    scenePackList.append(row);
+  }
+};
+
+const renderProfileList = () => {
+  if (!profileList) return;
+  profileList.replaceChildren();
+  const active = prefs.getActiveProfileId();
+  const profiles = prefs.listProfiles();
+  const def = document.createElement('div');
+  def.className = 'sheet-hint';
+  def.textContent = active
+    ? `${tr('profileDefault')} → ${profiles.find((p) => p.id === active)?.name || active}`
+    : tr('profileDefault');
+  profileList.append(def);
+  for (const p of profiles) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'settings-drawer-toggle';
+    row.dataset.profileSwitch = p.id;
+    const label = document.createElement('span');
+    label.textContent =
+      p.id === active ? `✓ ${p.name}` : `${tr('profileSwitch')} · ${p.name}`;
+    row.append(label);
+    profileList.append(row);
+  }
+  if (profileAddBtn instanceof HTMLButtonElement) {
+    profileAddBtn.disabled = profiles.length >= prefs.MAX_PROFILES;
+  }
+};
+
 const renderCustomScenesPanel = () => {
   if (!customSceneList) return;
   const scenes = listCustomScenes();
@@ -1664,6 +1838,7 @@ const renderCustomScenesPanel = () => {
       ? tr('customScenesCount', { n: String(scenes.length) })
       : tr('customScenesEmptyHint');
   }
+  renderScenePackList();
   for (const scene of scenes) {
     const li = document.createElement('li');
     li.className = 'custom-scene-item';
@@ -2237,7 +2412,7 @@ historyList?.addEventListener('click', (event) => {
 shareBtn?.addEventListener('click', () => {
   void (async () => {
     const summary = shareSummaryValues();
-    const title = tr('shareLabel');
+    const title = tr('weeklyShareCard');
     const text = tr('shareText', {
       count: String(summary.count),
       mins: String(summary.minutes),
@@ -2299,6 +2474,60 @@ nudgeDaysSelect?.addEventListener('change', () => {
   retention.setNudgeDays(nudgeDaysSelect.value);
   schedulePrefsPush();
   renderNudgeBanner();
+});
+
+focusQuietEnabledToggle?.addEventListener('change', () => {
+  if (!(focusQuietEnabledToggle instanceof HTMLInputElement)) return;
+  retention.setFocusQuietEnabled(focusQuietEnabledToggle.checked);
+  schedulePrefsPush();
+  renderNudgeBanner();
+});
+
+focusQuietStartSelect?.addEventListener('change', () => {
+  retention.setFocusQuietStart(focusQuietStartSelect.value);
+  schedulePrefsPush();
+  renderNudgeBanner();
+});
+
+focusQuietEndSelect?.addEventListener('change', () => {
+  retention.setFocusQuietEnd(focusQuietEndSelect.value);
+  schedulePrefsPush();
+  renderNudgeBanner();
+});
+
+profileAddBtn?.addEventListener('click', async () => {
+  const name = await showPrompt(tr('profileAdd'), tr('profileDefault'));
+  if (name == null) return;
+  const created = prefs.addProfile(name);
+  if (!created) return;
+  renderProfileList();
+  schedulePrefsPush();
+  applyI18n();
+});
+
+profileList?.addEventListener('click', (ev) => {
+  const btn = ev.target instanceof Element ? ev.target.closest('[data-profile-switch]') : null;
+  if (!(btn instanceof HTMLElement)) return;
+  const id = btn.dataset.profileSwitch;
+  if (!id || !prefs.switchProfile(id)) return;
+  renderProfileList();
+  schedulePrefsPush();
+  applyI18n();
+  renderCustomScenesPanel();
+  renderNudgeBanner();
+});
+
+scenePackList?.addEventListener('click', (ev) => {
+  const btn = ev.target instanceof Element ? ev.target.closest('[data-scene-pack]') : null;
+  if (!(btn instanceof HTMLElement)) return;
+  const packId = btn.dataset.scenePack;
+  if (!packId) return;
+  const result = applyScenePack(packId, tr);
+  renderCustomScenesPanel();
+  if (result.added > 0) {
+    showAppToast(tr('scenePackApplied'));
+    schedulePrefsPush();
+  }
 });
 
 nudgeBannerDismiss?.addEventListener('click', () => {
@@ -2540,6 +2769,14 @@ ritualDone?.addEventListener('click', () => dismissRitual());
 
 confirmCancel?.addEventListener('click', () => closeConfirm(false));
 confirmOk?.addEventListener('click', () => closeConfirm(true));
+promptCancel?.addEventListener('click', () => closePrompt(false));
+promptOk?.addEventListener('click', () => closePrompt(true));
+promptInput?.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    closePrompt(true);
+  }
+});
 
 customSceneList?.addEventListener('click', (event) => {
   const useBtn = event.target.closest('button[data-custom-use]');
@@ -2655,6 +2892,10 @@ stageSection.addEventListener('pointerup', () => {
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
+    if (promptMask && !promptMask.hidden) {
+      closePrompt(false);
+      return;
+    }
     if (confirmMask && !confirmMask.hidden) {
       closeConfirm(false);
       return;

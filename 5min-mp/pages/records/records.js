@@ -310,23 +310,35 @@ Page({
 
   onShareAppMessage() {
     const summary = history.shareSummaryValues();
-    let title = t('brandTitle');
+    const week = retention.weekInsight();
+    let title = t('weeklyShareCard');
     if (summary.streak > 0) {
       const milestone = retention.milestoneForStreak(summary.streak);
       if (milestone > 0 && summary.streak === milestone) {
-        title = `${t('brandTitle')} · ${t('streakMilestoneHit', {
+        title = `${t('weeklyShareCard')} · ${t('streakMilestoneHit', {
           n: String(summary.streak),
         })}`;
       } else {
-        title = `${t('brandTitle')} · ${t('streakDays', {
+        title = `${t('weeklyShareCard')} · ${t('streakDays', {
           n: summary.streak,
         })}`;
       }
     }
+    const desc = t('shareText', {
+      count: summary.count,
+      mins: summary.minutes,
+      streak: summary.streak,
+    });
+    const weekLine = t('weekInsightLine', {
+      this: String(week.thisCount),
+      last: String(week.lastCount),
+    });
     return {
       title,
       path: '/pages/index/index',
       imageUrl: '/assets/share.png',
+      // Richer preview text for friends feed / chat cards.
+      desc: `${desc}\n${weekLine}`,
     };
   },
 

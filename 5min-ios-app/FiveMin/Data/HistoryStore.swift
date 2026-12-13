@@ -204,6 +204,27 @@ final class HistoryStore {
         }
     }
 
+    /// Replace all local sessions (local JSON backup import). Caps at 500 newest-by-`at`.
+    func replaceAll(_ rows: [SyncSession]) {
+        let capped = rows
+            .filter { !$0.clientId.isEmpty && $0.at > 0 && $0.minutes > 0 }
+            .sorted { $0.at > $1.at }
+            .prefix(500)
+        queue.sync {
+            _ = exec("DELETE FROM sessions")
+            for row in capped {
+                _ = insertSessionUnlocked(
+                    at: row.at,
+                    minutes: row.minutes,
+                    sceneId: row.sceneId,
+                    elapsedMs: max(0, row.elapsedMs),
+                    clientId: row.clientId
+                )
+            }
+            pruneOld()
+        }
+    }
+
     func getHistory(sceneId: String? = nil) -> [HistoryItem] {
         queue.sync {
             guard let db else { return [] }

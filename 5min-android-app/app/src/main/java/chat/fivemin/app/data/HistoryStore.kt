@@ -127,6 +127,32 @@ class HistoryStore(context: Context) {
         db.delete(TABLE, null, null)
     }
 
+    /** Replace all local sessions (local JSON backup import). Caps at 500 newest-by-`at`. */
+    fun replaceAll(rows: List<SyncSession>) {
+        val capped = rows
+            .filter { it.clientId.isNotBlank() && it.at > 0L && it.minutes > 0 }
+            .sortedByDescending { it.at }
+            .take(MAX_BACKUP_HISTORY)
+        db.beginTransaction()
+        try {
+            db.delete(TABLE, null, null)
+            for (row in capped) {
+                val values = ContentValues().apply {
+                    put("at", row.at)
+                    put("minutes", row.minutes)
+                    put("scene_id", row.sceneId)
+                    put("elapsed_ms", row.elapsedMs.coerceAtLeast(0L))
+                    put("client_id", row.clientId)
+                }
+                db.insert(TABLE, null, values)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        pruneOld()
+    }
+
     fun getHistory(sceneId: String? = null): List<HistoryItem> {
         val cutoff = cutoffMs()
         val selection: String
@@ -353,6 +379,7 @@ class HistoryStore(context: Context) {
 
     companion object {
         const val HISTORY_DAYS = 14
+        private const val MAX_BACKUP_HISTORY = 500
         private const val DB_DIR = "5min-chat"
         private const val DB_NAME = "5min_chat_history.db"
         private const val TABLE = "sessions"
