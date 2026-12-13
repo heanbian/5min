@@ -80,7 +80,7 @@ struct KnowledgeList {
       const rows: KnowledgeArticleRow[] = [];
       for (let j = 0; j < group.slugs.length; j++) {
         const slug = group.slugs[j];
-        const article: KnowledgeArticle | null = this.knowledge.getArticle(slug);
+        const article: KnowledgeArticle | null = this.knowledge.getArticle(slug, this.locale);
         if (article) {
           rows.push(new KnowledgeArticleRow(article.slug, this.t(article.titleKey)));
         }

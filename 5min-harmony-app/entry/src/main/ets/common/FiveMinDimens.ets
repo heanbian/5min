@@ -33,17 +33,18 @@ export class FiveMinDimens {
   static readonly padY: number = 18;
   static readonly padBody: number = 16;
   /**
-   * Fibonacci rhythm for 数学之美 (aligned with MP 13 / 21 / 34).
-   * Home: stage↔actions = spaceLg; dial↔cue = spaceMd; control clusters = spaceSm.
+   * Fibonacci rhythm for 数学之美 (aligned with iOS / MP 8 · 13 · 21 · 34).
+   * Home: major siblings (stage/tip/actions) = spaceMd;
+   * dial↔cue = stageGap; buttons↔scene = spaceSm; chips = spaceXs.
    */
   static readonly spaceXs: number = 8;
   static readonly spaceSm: number = 13;
   static readonly spaceMd: number = 21;
   static readonly spaceLg: number = 34;
-  static readonly stageGap: number = 21;
-  static readonly sectionGap: number = 20;
-  static readonly listSectionGap: number = 16;
-  static readonly controlGap: number = 10;
+  static readonly stageGap: number = 13;
+  static readonly sectionGap: number = 13;
+  static readonly listSectionGap: number = 13;
+  static readonly controlGap: number = 8;
   static readonly chipGap: number = 8;
 
   /** φ dial: ~61.8% of parent width, capped here (vp). */

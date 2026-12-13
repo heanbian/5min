@@ -76,7 +76,7 @@ struct KnowledgeDetail {
   }
 
   refresh(): void {
-    const article: KnowledgeArticle | null = this.knowledge.getArticle(this.slug);
+    const article: KnowledgeArticle | null = this.knowledge.getArticle(this.slug, this.locale);
     if (!article) {
       try {
         this.getUIContext().getPromptAction().showToast({
@@ -100,10 +100,10 @@ struct KnowledgeDetail {
     this.sections = secViews;
     this.footnote = this.t('footnote');
     this.relatedTitle = this.t('knowledgeRelated');
-    const relSlugs = this.knowledge.relatedSlugs(article.slug, 3);
+    const relSlugs = this.knowledge.relatedSlugs(article.slug, this.locale, 3);
     const relRows: RelatedRow[] = [];
     for (let i = 0; i < relSlugs.length; i++) {
-      const rel = this.knowledge.getArticle(relSlugs[i]);
+      const rel = this.knowledge.getArticle(relSlugs[i], this.locale);
       if (rel) {
         relRows.push(new RelatedRow(rel.slug, this.t(rel.titleKey)));
       }

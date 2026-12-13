@@ -1910,7 +1910,8 @@ struct Index {
       }
 
       Scroll() {
-        Column({ space: FiveMinDimens.spaceLg }) {
+        // 数学之美: major siblings share spaceMd; top-weighted (align top, breath below).
+        Column({ space: FiveMinDimens.spaceMd }) {
           // —— stage: dial + cue ——
           Column({ space: FiveMinDimens.stageGap }) {
             Stack() {
@@ -2217,13 +2218,13 @@ struct Index {
           left: FiveMinDimens.padX,
           right: FiveMinDimens.padX,
           top: FiveMinDimens.spaceSm,
-          bottom: FiveMinDimens.spaceLg
+          bottom: FiveMinDimens.spaceMd
         })
         .alignItems(HorizontalAlign.Center)
       }
       .layoutWeight(1)
       .width('100%')
-      .align(Alignment.Center)
+      .align(Alignment.Top)
       .scrollBar(BarState.Off)
       .edgeEffect(EdgeEffect.Spring)
     }

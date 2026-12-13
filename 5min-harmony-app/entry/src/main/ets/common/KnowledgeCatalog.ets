@@ -1,6 +1,5 @@
 import { util } from '@kit.ArkTS';
 import { common } from '@kit.AbilityKit';
-import { AppStorage } from '@kit.ArkUI';
 import { normalizeAppLocale } from './AppLocales';
 
 export interface KnowledgeSection {
@@ -69,34 +68,26 @@ export class KnowledgeCatalog {
     return this.groups.slice();
   }
 
-  private articlesForLocale(): Map<string, KnowledgeArticle> {
-    let raw = '';
-    try {
-      const stored = AppStorage.get('appLocale');
-      if (typeof stored === 'string') {
-        raw = stored as string;
-      }
-    } catch (_) {
-      raw = '';
-    }
-    const code = normalizeAppLocale(raw || 'zh-CN');
+  /** Prefer locale from UI (@StorageLink); avoid AppStorage in common modules (not a Kit export). */
+  private articlesForLocale(locale: string): Map<string, KnowledgeArticle> {
+    const code = normalizeAppLocale(locale.length > 0 ? locale : 'zh-CN');
     if (code.indexOf('zh') === 0) {
       return this.articlesZh.size > 0 ? this.articlesZh : this.articlesEn;
     }
     return this.articlesEn.size > 0 ? this.articlesEn : this.articlesZh;
   }
 
-  getArticle(slug: string): KnowledgeArticle | null {
+  getArticle(slug: string, locale: string): KnowledgeArticle | null {
     const id = slug ? slug : '';
-    const pack = this.articlesForLocale();
+    const pack = this.articlesForLocale(locale);
     if (!id || !pack.has(id)) {
       return null;
     }
     return pack.get(id) as KnowledgeArticle;
   }
 
-  relatedSlugs(slug: string, limit: number = 3): string[] {
-    const article = this.getArticle(slug);
+  relatedSlugs(slug: string, locale: string, limit: number = 3): string[] {
+    const article = this.getArticle(slug, locale);
     if (!article) {
       return [];
     }
@@ -117,7 +108,7 @@ export class KnowledgeCatalog {
       }
     }
     if (pool.length === 0) {
-      const pack = this.articlesForLocale();
+      const pack = this.articlesForLocale(locale);
       const iter = pack.keys();
       let next = iter.next();
       while (!next.done) {

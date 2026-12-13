@@ -117,15 +117,16 @@ enum FiveMinDimens {
     static let chipRadius: CGFloat = 16
     static let padX: CGFloat = 20
     /// Fibonacci / φ stack (数学之美): 8 · 13 · 21 · 34
+    /// Home: major siblings = spaceMd; dial↔cue = spaceSm; control clusters = spaceXs/controlGap.
     static let spaceXs: CGFloat = 8
     static let spaceSm: CGFloat = 13
     static let spaceMd: CGFloat = 21
     static let spaceLg: CGFloat = 34
     static let padY: CGFloat = 13
     static let padBody: CGFloat = 13
-    /// Dial block → tip / lower panel (larger φ step).
-    static let stageGap: CGFloat = 21
-    /// Tip ↔ actions / scene stack (tighter φ step).
+    /// Dial ↔ cue (alias of spaceSm).
+    static let stageGap: CGFloat = 13
+    /// Buttons ↔ scene cluster (alias of spaceSm).
     static let sectionGap: CGFloat = 13
     static let listSectionGap: CGFloat = 13
     static let controlGap: CGFloat = 8

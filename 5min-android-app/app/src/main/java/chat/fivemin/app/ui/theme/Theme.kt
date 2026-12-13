@@ -79,14 +79,15 @@ object FiveMinDimens {
     val padX = 20.dp
     val padY = 18.dp
     val padBody = 16.dp
-    /** Fibonacci rhythm (MP 13 / 21 / 34) */
+    /** Fibonacci / φ (数学之美): 8 · 13 · 21 — major home siblings = spaceMd */
+    val spaceXs = 8.dp
     val spaceSm = 13.dp
     val spaceMd = 21.dp
     val stageGap = 13.dp
-    val sectionGap = 20.dp
-    val listSectionGap = 16.dp
-    val controlGap = 10.dp
-    val chipGap = 6.dp
+    val sectionGap = 13.dp
+    val listSectionGap = 13.dp
+    val controlGap = 8.dp
+    val chipGap = 8.dp
     val dialSize = 260.dp
     /** Records scene-filter bottom sheet max height */
     val sheetMaxH = 360.dp

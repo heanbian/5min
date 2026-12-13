@@ -547,117 +547,126 @@ fun TimerHome(
                 }
             }
 
-            // —— actions: primary 52 → scene 40 → chips 28 ——
+            // —— actions: primary → (spaceSm) → scene → chips ——
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(FiveMinDimens.controlGap),
+                verticalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceSm),
             ) {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(FiveMinDimens.controlGap),
+                    verticalArrangement = Arrangement.spacedBy(FiveMinDimens.controlGap),
                 ) {
-                    MaterialPrimaryButton(
-                        text = startLabel,
-                        onClick = {
-                            if (state.running) {
-                                vm.toggleStart()
-                            } else {
-                                ensureStartPermissions { vm.toggleStart() }
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                    )
-                    MaterialSecondaryButton(
-                        text = vm.t("reset"),
-                        onClick = { vm.reset() },
-                        enabled = resetEnabled,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-
-                if (state.sessionLogged && state.finished && !state.running) {
-                    MaterialDangerOutlinedButton(
-                        text = vm.t("finishIgnore"),
-                        onClick = { vm.ignoreFinish() },
-                    )
-                }
-
-                MaterialOutlinedTrigger(
-                    value = sceneLabel,
-                    onClick = {
-                        vm.refreshSuggested()
-                        sceneOpen = true
-                    },
-                    enabled = setupEnabled,
-                    expanded = sceneOpen,
-                    placeholder = scenePlaceholder,
-                )
-
-                val chipIds = vm.chipSceneIds()
-                if (chipIds.isNotEmpty()) {
-                    Surface(
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(FiveMinDimens.radiusSm),
-                        color = FiveMinColors.brandSoft.copy(alpha = 0.55f),
-                        border = BorderStroke(
-                            1.dp,
-                            FiveMinColors.brand.copy(alpha = 0.10f),
-                        ),
+                        horizontalArrangement = Arrangement.spacedBy(FiveMinDimens.controlGap),
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 6.dp, vertical = 5.dp)
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(FiveMinDimens.chipGap),
-                            verticalAlignment = Alignment.CenterVertically,
+                        MaterialPrimaryButton(
+                            text = startLabel,
+                            onClick = {
+                                if (state.running) {
+                                    vm.toggleStart()
+                                } else {
+                                    ensureStartPermissions { vm.toggleStart() }
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                        MaterialSecondaryButton(
+                            text = vm.t("reset"),
+                            onClick = { vm.reset() },
+                            enabled = resetEnabled,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    if (state.sessionLogged && state.finished && !state.running) {
+                        MaterialDangerOutlinedButton(
+                            text = vm.t("finishIgnore"),
+                            onClick = { vm.ignoreFinish() },
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceXs),
+                ) {
+                    MaterialOutlinedTrigger(
+                        value = sceneLabel,
+                        onClick = {
+                            vm.refreshSuggested()
+                            sceneOpen = true
+                        },
+                        enabled = setupEnabled,
+                        expanded = sceneOpen,
+                        placeholder = scenePlaceholder,
+                    )
+
+                    val chipIds = vm.chipSceneIds()
+                    if (chipIds.isNotEmpty()) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(FiveMinDimens.radiusSm),
+                            color = FiveMinColors.brandSoft.copy(alpha = 0.55f),
+                            border = BorderStroke(
+                                1.dp,
+                                FiveMinColors.brand.copy(alpha = 0.10f),
+                            ),
                         ) {
-                            chipIds.forEach { id ->
-                                val active = id == state.activeSceneId
-                                Surface(
-                                    onClick = { if (setupEnabled) vm.selectScene(id) },
-                                    enabled = setupEnabled,
-                                    shape = RoundedCornerShape(percent = 50),
-                                    color = if (active) {
-                                        FiveMinColors.brandSoft
-                                    } else {
-                                        FiveMinColors.surface.copy(alpha = 0.72f)
-                                    },
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (active) {
-                                            FiveMinColors.brand.copy(alpha = 0.28f)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 6.dp, vertical = 5.dp)
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(FiveMinDimens.chipGap),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                chipIds.forEach { id ->
+                                    val active = id == state.activeSceneId
+                                    Surface(
+                                        onClick = { if (setupEnabled) vm.selectScene(id) },
+                                        enabled = setupEnabled,
+                                        shape = RoundedCornerShape(percent = 50),
+                                        color = if (active) {
+                                            FiveMinColors.brandSoft
                                         } else {
-                                            FiveMinColors.line.copy(alpha = 0.7f)
+                                            FiveMinColors.surface.copy(alpha = 0.72f)
                                         },
-                                    ),
-                                    modifier = Modifier.height(FiveMinDimens.suggestedChipH),
-                                ) {
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier.fillMaxHeight(),
-                                    ) {
-                                        Text(
-                                            text = vm.sceneTitle(id) ?: id,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            fontWeight = FontWeight.Medium,
-                                            fontSize = 12.sp,
-                                            color = if (active) {
-                                                FiveMinColors.brandStrong
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (active) {
+                                                FiveMinColors.brand.copy(alpha = 0.28f)
                                             } else {
-                                                FiveMinColors.muted
+                                                FiveMinColors.line.copy(alpha = 0.7f)
                                             },
-                                            modifier = Modifier.padding(horizontal = 11.dp),
-                                        )
+                                        ),
+                                        modifier = Modifier.height(FiveMinDimens.suggestedChipH),
+                                    ) {
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = Modifier.fillMaxHeight(),
+                                        ) {
+                                            Text(
+                                                text = vm.sceneTitle(id) ?: id,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                fontWeight = FontWeight.Medium,
+                                                fontSize = 12.sp,
+                                                color = if (active) {
+                                                    FiveMinColors.brandStrong
+                                                } else {
+                                                    FiveMinColors.muted
+                                                },
+                                                modifier = Modifier.padding(horizontal = 11.dp),
+                                            )
+                                        }
                                     }
                                 }
+                                Spacer(modifier = Modifier.width(2.dp))
                             }
-                            Spacer(modifier = Modifier.width(2.dp))
                         }
                     }
                 }
-            }
             }
             }
         }
@@ -812,6 +821,7 @@ fun TimerHome(
                 )
             }
         }
+    }
     }
 }
 

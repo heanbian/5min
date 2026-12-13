@@ -7,79 +7,79 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B10000000000000000000001 /* AppLocales.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* AppLocales.swift */; };
-		B10000000000000000000002 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* HistoryStore.swift */; };
-		B10000000000000000000007 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* CloudSync.swift */; };
-		B10000000000000000000006 /* SceneRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* SceneRanker.swift */; };
-		B10000000000000000000009 /* LocaleSceneProfiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009 /* LocaleSceneProfiles.swift */; };
-		B1000000000000000000000A /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A /* KeychainStore.swift */; };
-		B10000000000000000000003 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* RootTabView.swift */; };
-		B10000000000000000000004 /* RecordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* RecordsView.swift */; };
-		B10000000000000000000005 /* MineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* MineView.swift */; };
-		B1000000000000000000000C /* KnowledgeCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C /* KnowledgeCatalog.swift */; };
-		B1000000000000000000000D /* KnowledgeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* KnowledgeListView.swift */; };
-		B1000000000000000000000E /* KnowledgeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000E /* KnowledgeDetailView.swift */; };
 		43792D06AA234887BEDE1E43 /* shared in Resources */ = {isa = PBXBuildFile; fileRef = CBB26D8D4A3F4970A417872E /* shared */; };
-		F2A3B4C5D6E7489A0B1C2D3E /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D64789A0B1C2D3 /* Fonts */; };
 		4B2A469DED8F439E8A35DDD6 /* I18n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335D646AD96E42DDBDB9959B /* I18n.swift */; };
 		544F1D45EDDB430BA9517F85 /* TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92E9B8A4DDB45B9895F7698 /* TimerView.swift */; };
 		6A11C0DE5E0E4F1A9B2C3D4E /* FiveMinTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F64789A0B1C2D3 /* FiveMinTheme.swift */; };
 		7B22D1EF6F1F502B0C3D4E5F /* DigitalWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6A7489B0C1D2E3F /* DigitalWatch.swift */; };
 		96713C72BB414EC69166AE38 /* PrefsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC1599ED8C6463BAFDB37F9 /* PrefsStore.swift */; };
-		B10000000000000000000008 /* P0Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008 /* P0Features.swift */; };
-		B1000000000000000000000B /* RetentionFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000B /* RetentionFeatures.swift */; };
-		B10000000000000000000010 /* ScenePacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000010 /* ScenePacks.swift */; };
-		B10000000000000000000011 /* WeeklyShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* WeeklyShareCard.swift */; };
-		B1000000000000000000000F /* LocalBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F /* LocalBackup.swift */; };
 		97D1DB55C3F0481E807AF6C2 /* TimerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD1ABAC3CEFC45B7956958F5 /* TimerViewModel.swift */; };
 		AE58305BC3834AC788440220 /* SharedCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB465B7139E4F758C77DB68 /* SharedCatalog.swift */; };
+		B10000000000000000000001 /* AppLocales.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* AppLocales.swift */; };
+		B10000000000000000000002 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* HistoryStore.swift */; };
+		B10000000000000000000003 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* RootTabView.swift */; };
+		B10000000000000000000004 /* RecordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* RecordsView.swift */; };
+		B10000000000000000000005 /* MineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* MineView.swift */; };
+		B10000000000000000000006 /* SceneRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* SceneRanker.swift */; };
+		B10000000000000000000007 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* CloudSync.swift */; };
+		B10000000000000000000008 /* P0Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008 /* P0Features.swift */; };
+		B10000000000000000000009 /* LocaleSceneProfiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009 /* LocaleSceneProfiles.swift */; };
+		B1000000000000000000000A /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A /* KeychainStore.swift */; };
+		B1000000000000000000000B /* RetentionFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000B /* RetentionFeatures.swift */; };
+		B1000000000000000000000C /* KnowledgeCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C /* KnowledgeCatalog.swift */; };
+		B1000000000000000000000D /* KnowledgeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* KnowledgeListView.swift */; };
+		B1000000000000000000000E /* KnowledgeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000E /* KnowledgeDetailView.swift */; };
+		B1000000000000000000000F /* LocalBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F /* LocalBackup.swift */; };
+		B10000000000000000000010 /* ScenePacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000010 /* ScenePacks.swift */; };
+		B10000000000000000000011 /* WeeklyShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* WeeklyShareCard.swift */; };
 		B1645718EB2145A4A1D50559 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB3123630D7407CA4D6CE8D /* NotificationService.swift */; };
-		C295C549153E4AABBA0F67CE /* AlertService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5DD556C779942718E800FF8 /* AlertService.swift */; };
-		E8F9A0B1C2D34E5F6A7B8C9D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E8F9A0B1C24D3E4F5A6B7C /* AppDelegate.swift */; };
-		F1053CCDA8E841519E0597E6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FB77B6B53FAC42049DFAC164 /* Assets.xcassets */; };
-		FE95D03A6EA74FCBA58FE238 /* FiveMinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1758CC71E743D88B154AB4 /* FiveMinApp.swift */; };
 		B20000000000000000000001 /* AmbientPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* AmbientPlayer.swift */; };
 		B20000000000000000000002 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* LiveActivityController.swift */; };
 		B20000000000000000000003 /* ShortcutPending.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* ShortcutPending.swift */; };
 		B20000000000000000000004 /* TimerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* TimerActivityAttributes.swift */; };
 		B20000000000000000000005 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* WidgetShared.swift */; };
+		C295C549153E4AABBA0F67CE /* AlertService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5DD556C779942718E800FF8 /* AlertService.swift */; };
+		E8F9A0B1C2D34E5F6A7B8C9D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E8F9A0B1C24D3E4F5A6B7C /* AppDelegate.swift */; };
+		F1053CCDA8E841519E0597E6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FB77B6B53FAC42049DFAC164 /* Assets.xcassets */; };
+		F2A3B4C5D6E7489A0B1C2D3E /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D64789A0B1C2D3 /* Fonts */; };
+		FE95D03A6EA74FCBA58FE238 /* FiveMinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1758CC71E743D88B154AB4 /* FiveMinApp.swift */; };
+		IPB000000000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000001 /* InfoPlist.strings */; };
+		IPB000000000000000000002 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000002 /* Localizable.strings */; };
+		IPB000000000000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000003 /* InfoPlist.strings */; };
+		IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000004 /* Localizable.strings */; };
+		PRB000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000001 /* PrivacyInfo.xcprivacy */; };
+		PRB000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000002 /* PrivacyInfo.xcprivacy */; };
+		TBF000000000000000000001 /* CoreLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TFR000000000000000000001 /* CoreLogicTests.swift */; };
+		TBF000000000000000000002 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = TFR000000000000000000003 /* XCTest.framework */; };
 		W20000000000000000000001 /* FiveMinWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000001 /* FiveMinWidgetBundle.swift */; };
-		W20000000000000000000020 /* shared in Resources */ = {isa = PBXBuildFile; fileRef = CBB26D8D4A3F4970A417872E /* shared */; };
 		W20000000000000000000002 /* TimerLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000002 /* TimerLiveActivity.swift */; };
 		W20000000000000000000003 /* TimerHomeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000003 /* TimerHomeWidget.swift */; };
 		W20000000000000000000004 /* StartToiletIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000004 /* StartToiletIntent.swift */; };
 		W20000000000000000000014 /* TimerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* TimerActivityAttributes.swift */; };
 		W20000000000000000000015 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* WidgetShared.swift */; };
+		W20000000000000000000020 /* shared in Resources */ = {isa = PBXBuildFile; fileRef = CBB26D8D4A3F4970A417872E /* shared */; };
 		W30000000000000000000011 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000001 /* WidgetKit.framework */; };
 		W30000000000000000000012 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000002 /* SwiftUI.framework */; };
 		W30000000000000000000013 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000003 /* ActivityKit.framework */; };
 		W30000000000000000000014 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000003 /* ActivityKit.framework */; };
 		W30000000000000000000015 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000001 /* WidgetKit.framework */; };
 		W40000000000000000000009 /* FiveMinWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = W10000000000000000000007 /* FiveMinWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		IPB000000000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000001 /* InfoPlist.strings */; };
-		IPB000000000000000000002 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000002 /* Localizable.strings */; };
-		IPB000000000000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000003 /* InfoPlist.strings */; };
-IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000004 /* Localizable.strings */; };
-		PRB000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000001 /* PrivacyInfo.xcprivacy */; };
-		PRB000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000002 /* PrivacyInfo.xcprivacy */; };
-		TBF000000000000000000001 /* CoreLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TFR000000000000000000001 /* CoreLogicTests.swift */; };
-		TBF000000000000000000002 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = TFR000000000000000000003 /* XCTest.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		W4000000000000000000000A /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 34D67B042A6140898FAD179F /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = W40000000000000000000001;
-			remoteInfo = FiveMinWidgetExtension;
-		};
 		TDP000000000000000000001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 34D67B042A6140898FAD179F /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 222A1951B93744FABF19DD06;
 			remoteInfo = FiveMin;
+		};
+		W4000000000000000000000A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 34D67B042A6140898FAD179F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = W40000000000000000000001;
+			remoteInfo = FiveMinWidgetExtension;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -98,45 +98,102 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		A10000000000000000000001 /* AppLocales.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLocales.swift; sourceTree = "<group>"; };
-		A10000000000000000000002 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
-		A10000000000000000000007 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
-		A10000000000000000000006 /* SceneRanker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRanker.swift; sourceTree = "<group>"; };
-		A10000000000000000000009 /* LocaleSceneProfiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocaleSceneProfiles.swift; sourceTree = "<group>"; };
-		A1000000000000000000000A /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
-		A10000000000000000000003 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
-		A10000000000000000000004 /* RecordsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordsView.swift; sourceTree = "<group>"; };
-		A10000000000000000000005 /* MineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MineView.swift; sourceTree = "<group>"; };
-		A1000000000000000000000C /* KnowledgeCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeCatalog.swift; sourceTree = "<group>"; };
-		A1000000000000000000000D /* KnowledgeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeListView.swift; sourceTree = "<group>"; };
-		A1000000000000000000000E /* KnowledgeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeDetailView.swift; sourceTree = "<group>"; };
 		2DB3123630D7407CA4D6CE8D /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		30FFFF9EB0C34F948554807E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		335D646AD96E42DDBDB9959B /* I18n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = I18n.swift; sourceTree = "<group>"; };
 		3D1758CC71E743D88B154AB4 /* FiveMinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinApp.swift; sourceTree = "<group>"; };
 		4CCA38C137CC41B7AC2668FF /* FiveMin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FiveMin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4FC1599ED8C6463BAFDB37F9 /* PrefsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrefsStore.swift; sourceTree = "<group>"; };
+		8AB465B7139E4F758C77DB68 /* SharedCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedCatalog.swift; sourceTree = "<group>"; };
+		A10000000000000000000001 /* AppLocales.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLocales.swift; sourceTree = "<group>"; };
+		A10000000000000000000002 /* HistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryStore.swift; sourceTree = "<group>"; };
+		A10000000000000000000003 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		A10000000000000000000004 /* RecordsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordsView.swift; sourceTree = "<group>"; };
+		A10000000000000000000005 /* MineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MineView.swift; sourceTree = "<group>"; };
+		A10000000000000000000006 /* SceneRanker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRanker.swift; sourceTree = "<group>"; };
+		A10000000000000000000007 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		A10000000000000000000008 /* P0Features.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P0Features.swift; sourceTree = "<group>"; };
+		A10000000000000000000009 /* LocaleSceneProfiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocaleSceneProfiles.swift; sourceTree = "<group>"; };
+		A1000000000000000000000A /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		A1000000000000000000000B /* RetentionFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetentionFeatures.swift; sourceTree = "<group>"; };
+		A1000000000000000000000C /* KnowledgeCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeCatalog.swift; sourceTree = "<group>"; };
+		A1000000000000000000000D /* KnowledgeListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeListView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000E /* KnowledgeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeDetailView.swift; sourceTree = "<group>"; };
+		A1000000000000000000000F /* LocalBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalBackup.swift; sourceTree = "<group>"; };
 		A10000000000000000000010 /* ScenePacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenePacks.swift; sourceTree = "<group>"; };
 		A10000000000000000000011 /* WeeklyShareCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyShareCard.swift; sourceTree = "<group>"; };
-		A1000000000000000000000F /* LocalBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalBackup.swift; sourceTree = "<group>"; };
-		8AB465B7139E4F758C77DB68 /* SharedCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedCatalog.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F64789A0B1C2D3 /* FiveMinTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinTheme.swift; sourceTree = "<group>"; };
-		B2C3D4E5F6A7489B0C1D2E3F /* DigitalWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigitalWatch.swift; sourceTree = "<group>"; };
-		C5DD556C779942718E800FF8 /* AlertService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertService.swift; sourceTree = "<group>"; };
-		CBB26D8D4A3F4970A417872E /* shared */ = {isa = PBXFileReference; lastKnownFileType = folder; name = shared; path = Resources/shared; sourceTree = "<group>"; };
-		E1F2A3B4C5D64789A0B1C2D3 /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fonts; path = Resources/Fonts; sourceTree = "<group>"; };
-		CD1ABAC3CEFC45B7956958F5 /* TimerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerViewModel.swift; sourceTree = "<group>"; };
-		D7E8F9A0B1C24D3E4F5A6B7C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		E92E9B8A4DDB45B9895F7698 /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
-		FB77B6B53FAC42049DFAC164 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000001 /* AmbientPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmbientPlayer.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* ShortcutPending.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutPending.swift; sourceTree = "<group>"; };
 		A20000000000000000000004 /* TimerActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerActivityAttributes.swift; sourceTree = "<group>"; };
 		A20000000000000000000005 /* WidgetShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetShared.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* FiveMin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMin.entitlements; sourceTree = "<group>"; };
+		B2C3D4E5F6A7489B0C1D2E3F /* DigitalWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigitalWatch.swift; sourceTree = "<group>"; };
+		C5DD556C779942718E800FF8 /* AlertService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertService.swift; sourceTree = "<group>"; };
+		CBB26D8D4A3F4970A417872E /* shared */ = {isa = PBXFileReference; lastKnownFileType = folder; name = shared; path = Resources/shared; sourceTree = "<group>"; };
+		CD1ABAC3CEFC45B7956958F5 /* TimerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerViewModel.swift; sourceTree = "<group>"; };
+		D7E8F9A0B1C24D3E4F5A6B7C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		E1F2A3B4C5D64789A0B1C2D3 /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fonts; path = Resources/Fonts; sourceTree = "<group>"; };
+		E92E9B8A4DDB45B9895F7698 /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
+		FB77B6B53FAC42049DFAC164 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		IPA001A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		IPA001B /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		IPA002A /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		IPA002B /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		IPA003A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA003B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPA004A /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA004B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPA005A /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA005B /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPA006A /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA006B /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPA007A /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA007B /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPA008A /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA008B /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPA009A /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA009B /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPA010A /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA010B /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPA011A /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA011B /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPA012A /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA012B /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPA013A /* bo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bo; path = bo.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPA013B /* bo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bo; path = bo.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW001A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		IPW001B /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		IPW002A /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		IPW002B /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		IPW003A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW003B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW004A /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW004B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW005A /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW005B /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW006A /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW006B /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW007A /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW007B /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW008A /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW008B /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW009A /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW009B /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW010A /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW010B /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW011A /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW011B /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW012A /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW012B /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/Localizable.strings; sourceTree = "<group>"; };
+		IPW013A /* bo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bo; path = bo.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		IPW013B /* bo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bo; path = bo.lproj/Localizable.strings; sourceTree = "<group>"; };
+		PRF000000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		PRF000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		TFR000000000000000000001 /* CoreLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreLogicTests.swift; sourceTree = "<group>"; };
+		TFR000000000000000000002 /* FiveMinTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FiveMinTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		TFR000000000000000000003 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
 		W10000000000000000000001 /* FiveMinWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinWidgetBundle.swift; sourceTree = "<group>"; };
 		W10000000000000000000002 /* TimerLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivity.swift; sourceTree = "<group>"; };
 		W10000000000000000000003 /* TimerHomeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerHomeWidget.swift; sourceTree = "<group>"; };
@@ -147,63 +204,6 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 		W30000000000000000000001 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		W30000000000000000000002 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		W30000000000000000000003 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
-		IPA001A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA001B /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW001A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA002A /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA002B /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW002A /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA003A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA003B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW003A /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA004A /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA004B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW004A /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA005A /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ko.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA005B /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ko.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW005A /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ko.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA006A /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "fr"; path = "fr.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA006B /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "fr"; path = "fr.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW006A /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "fr"; path = "fr.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA007A /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "de"; path = "de.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA007B /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "de"; path = "de.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW007A /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "de"; path = "de.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA008A /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "es.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA008B /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "es.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW008A /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "es.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA009A /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ru"; path = "ru.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA009B /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ru"; path = "ru.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW009A /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ru"; path = "ru.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA010A /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ar"; path = "ar.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA010B /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ar"; path = "ar.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW010A /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ar"; path = "ar.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA011A /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt"; path = "pt.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA011B /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt"; path = "pt.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW011A /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt"; path = "pt.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA012A /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "id"; path = "id.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA012B /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "id"; path = "id.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW012A /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "id"; path = "id.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA013A /* bo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "bo"; path = "bo.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPA013B /* bo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "bo"; path = "bo.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW013A /* bo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "bo"; path = "bo.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
-		IPW001B /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW002B /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW003B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW004B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW005B /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ko.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW006B /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "fr"; path = "fr.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW007B /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "de"; path = "de.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW008B /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es"; path = "es.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW009B /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ru"; path = "ru.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW010B /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ar"; path = "ar.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW011B /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt"; path = "pt.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW012B /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "id"; path = "id.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		IPW013B /* bo */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "bo"; path = "bo.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		PRF000000000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		PRF000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		TFR000000000000000000001 /* CoreLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreLogicTests.swift; sourceTree = "<group>"; };
-		TFR000000000000000000002 /* FiveMinTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FiveMinTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		TFR000000000000000000003 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -216,6 +216,14 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		TFW000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				TBF000000000000000000002 /* XCTest.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		W40000000000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -223,14 +231,6 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				W30000000000000000000011 /* WidgetKit.framework in Frameworks */,
 				W30000000000000000000012 /* SwiftUI.framework in Frameworks */,
 				W30000000000000000000013 /* ActivityKit.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		TFW000000000000000000001 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				TBF000000000000000000002 /* XCTest.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -257,6 +257,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				W10000000000000000000008 /* FiveMinWidget */,
 				W30000000000000000000010 /* Frameworks */,
 				31BDDBFA53FE4CDE820B283C /* Products */,
+				CBF4A07530CF03C800652B11 /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
@@ -270,39 +271,6 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				C10000000000000000000003 /* Root */,
 			);
 			path = Features;
-			sourceTree = "<group>";
-		};
-		C10000000000000000000004 /* Knowledge */ = {
-			isa = PBXGroup;
-			children = (
-				A1000000000000000000000D /* KnowledgeListView.swift */,
-				A1000000000000000000000E /* KnowledgeDetailView.swift */,
-			);
-			path = Knowledge;
-			sourceTree = "<group>";
-		};
-		C10000000000000000000001 /* Records */ = {
-			isa = PBXGroup;
-			children = (
-				A10000000000000000000004 /* RecordsView.swift */,
-			);
-			path = Records;
-			sourceTree = "<group>";
-		};
-		C10000000000000000000002 /* Mine */ = {
-			isa = PBXGroup;
-			children = (
-				A10000000000000000000005 /* MineView.swift */,
-			);
-			path = Mine;
-			sourceTree = "<group>";
-		};
-		C10000000000000000000003 /* Root */ = {
-			isa = PBXGroup;
-			children = (
-				A10000000000000000000003 /* RootTabView.swift */,
-			);
-			path = Root;
 			sourceTree = "<group>";
 		};
 		31BDDBFA53FE4CDE820B283C /* Products */ = {
@@ -346,13 +314,37 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			path = Data;
 			sourceTree = "<group>";
 		};
-		D4E5F6A7B8C94D0E1F2A3B4C /* UI */ = {
+		C10000000000000000000001 /* Records */ = {
 			isa = PBXGroup;
 			children = (
-				A1B2C3D4E5F64789A0B1C2D3 /* FiveMinTheme.swift */,
-				B2C3D4E5F6A7489B0C1D2E3F /* DigitalWatch.swift */,
+				A10000000000000000000004 /* RecordsView.swift */,
 			);
-			path = UI;
+			path = Records;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000002 /* Mine */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000005 /* MineView.swift */,
+			);
+			path = Mine;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000003 /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000003 /* RootTabView.swift */,
+			);
+			path = Root;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000004 /* Knowledge */ = {
+			isa = PBXGroup;
+			children = (
+				A1000000000000000000000D /* KnowledgeListView.swift */,
+				A1000000000000000000000E /* KnowledgeDetailView.swift */,
+			);
+			path = Knowledge;
 			sourceTree = "<group>";
 		};
 		C20000000000000000000001 /* LiveActivity */ = {
@@ -362,6 +354,23 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				A20000000000000000000005 /* WidgetShared.swift */,
 			);
 			path = LiveActivity;
+			sourceTree = "<group>";
+		};
+		CBF4A07530CF03C800652B11 /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+				TFR000000000000000000003 /* XCTest.framework */,
+			);
+			name = "Recovered References";
+			sourceTree = "<group>";
+		};
+		D4E5F6A7B8C94D0E1F2A3B4C /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D4E5F64789A0B1C2D3 /* FiveMinTheme.swift */,
+				B2C3D4E5F6A7489B0C1D2E3F /* DigitalWatch.swift */,
+			);
+			path = UI;
 			sourceTree = "<group>";
 		};
 		F0E9D2C7C24F4168BB6B8835 /* FiveMin */ = {
@@ -384,6 +393,14 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				30FFFF9EB0C34F948554807E /* Info.plist */,
 			);
 			path = FiveMin;
+			sourceTree = "<group>";
+		};
+		TGR000000000000000000001 /* FiveMinTests */ = {
+			isa = PBXGroup;
+			children = (
+				TFR000000000000000000001 /* CoreLogicTests.swift */,
+			);
+			path = FiveMinTests;
 			sourceTree = "<group>";
 		};
 		W10000000000000000000008 /* FiveMinWidget */ = {
@@ -412,14 +429,6 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		TGR000000000000000000001 /* FiveMinTests */ = {
-			isa = PBXGroup;
-			children = (
-				TFR000000000000000000001 /* CoreLogicTests.swift */,
-			);
-			path = FiveMinTests;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -442,23 +451,6 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			productReference = 4CCA38C137CC41B7AC2668FF /* FiveMin.app */;
 			productType = "com.apple.product-type.application";
 		};
-		W40000000000000000000001 /* FiveMinWidgetExtension */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = W40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinWidgetExtension" */;
-			buildPhases = (
-				W40000000000000000000002 /* Sources */,
-				W40000000000000000000003 /* Frameworks */,
-				W40000000000000000000004 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = FiveMinWidgetExtension;
-			productName = FiveMinWidgetExtension;
-			productReference = W10000000000000000000007 /* FiveMinWidgetExtension.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 		TNT000000000000000000001 /* FiveMinTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = TCL000000000000000000001 /* Build configuration list for PBXNativeTarget "FiveMinTests" */;
@@ -476,90 +468,24 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			productReference = TFR000000000000000000002 /* FiveMinTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		W40000000000000000000001 /* FiveMinWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = W40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinWidgetExtension" */;
+			buildPhases = (
+				W40000000000000000000002 /* Sources */,
+				W40000000000000000000003 /* Frameworks */,
+				W40000000000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FiveMinWidgetExtension;
+			productName = FiveMinWidgetExtension;
+			productReference = W10000000000000000000007 /* FiveMinWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
-
-/* Begin PBXVariantGroup section */
-		IPV000000000000000000001 /* InfoPlist.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				IPA001A /* zh-Hans */,
-				IPA002A /* zh-Hant */,
-				IPA003A /* en */,
-				IPA004A /* ja */,
-				IPA005A /* ko */,
-				IPA006A /* fr */,
-				IPA007A /* de */,
-				IPA008A /* es */,
-				IPA009A /* ru */,
-				IPA010A /* ar */,
-				IPA011A /* pt */,
-				IPA012A /* id */,
-				IPA013A /* bo */,
-			);
-			name = InfoPlist.strings;
-			sourceTree = "<group>";
-		};
-		IPV000000000000000000002 /* Localizable.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				IPA001B /* zh-Hans */,
-				IPA002B /* zh-Hant */,
-				IPA003B /* en */,
-				IPA004B /* ja */,
-				IPA005B /* ko */,
-				IPA006B /* fr */,
-				IPA007B /* de */,
-				IPA008B /* es */,
-				IPA009B /* ru */,
-				IPA010B /* ar */,
-				IPA011B /* pt */,
-				IPA012B /* id */,
-				IPA013B /* bo */,
-			);
-			name = Localizable.strings;
-			sourceTree = "<group>";
-		};
-		IPV000000000000000000003 /* InfoPlist.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				IPW001A /* zh-Hans */,
-				IPW002A /* zh-Hant */,
-				IPW003A /* en */,
-				IPW004A /* ja */,
-				IPW005A /* ko */,
-				IPW006A /* fr */,
-				IPW007A /* de */,
-				IPW008A /* es */,
-				IPW009A /* ru */,
-				IPW010A /* ar */,
-				IPW011A /* pt */,
-				IPW012A /* id */,
-				IPW013A /* bo */,
-			);
-			name = InfoPlist.strings;
-			sourceTree = "<group>";
-		};
-		IPV000000000000000000004 /* Localizable.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				IPW001B /* zh-Hans */,
-				IPW002B /* zh-Hant */,
-				IPW003B /* en */,
-				IPW004B /* ja */,
-				IPW005B /* ko */,
-				IPW006B /* fr */,
-				IPW007B /* de */,
-				IPW008B /* es */,
-				IPW009B /* ru */,
-				IPW010B /* ar */,
-				IPW011B /* pt */,
-				IPW012B /* id */,
-				IPW013B /* bo */,
-			);
-			name = Localizable.strings;
-			sourceTree = "<group>";
-		};
-/* End PBXVariantGroup section */
 
 /* Begin PBXProject section */
 		34D67B042A6140898FAD179F /* Project object */ = {
@@ -572,12 +498,12 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 					222A1951B93744FABF19DD06 = {
 						CreatedOnToolsVersion = 16.0;
 					};
-					W40000000000000000000001 = {
-						CreatedOnToolsVersion = 16.0;
-					};
 					TNT000000000000000000001 = {
 						CreatedOnToolsVersion = 16.0;
 						TestTargetID = 222A1951B93744FABF19DD06;
+					};
+					W40000000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
 					};
 				};
 			};
@@ -681,6 +607,14 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		TSC000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				TBF000000000000000000001 /* CoreLogicTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		W40000000000000000000002 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -694,28 +628,103 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		TSC000000000000000000001 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				TBF000000000000000000001 /* CoreLogicTests.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		W4000000000000000000000B /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = W40000000000000000000001 /* FiveMinWidgetExtension */;
-			targetProxy = W4000000000000000000000A /* PBXContainerItemProxy */;
-		};
 		TTD000000000000000000001 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 222A1951B93744FABF19DD06 /* FiveMin */;
 			targetProxy = TDP000000000000000000001 /* PBXContainerItemProxy */;
 		};
+		W4000000000000000000000B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = W40000000000000000000001 /* FiveMinWidgetExtension */;
+			targetProxy = W4000000000000000000000A /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		IPV000000000000000000001 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				IPA001A /* zh-Hans */,
+				IPA002A /* zh-Hant */,
+				IPA003A /* en */,
+				IPA004A /* ja */,
+				IPA005A /* ko */,
+				IPA006A /* fr */,
+				IPA007A /* de */,
+				IPA008A /* es */,
+				IPA009A /* ru */,
+				IPA010A /* ar */,
+				IPA011A /* pt */,
+				IPA012A /* id */,
+				IPA013A /* bo */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		IPV000000000000000000002 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				IPA001B /* zh-Hans */,
+				IPA002B /* zh-Hant */,
+				IPA003B /* en */,
+				IPA004B /* ja */,
+				IPA005B /* ko */,
+				IPA006B /* fr */,
+				IPA007B /* de */,
+				IPA008B /* es */,
+				IPA009B /* ru */,
+				IPA010B /* ar */,
+				IPA011B /* pt */,
+				IPA012B /* id */,
+				IPA013B /* bo */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		IPV000000000000000000003 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				IPW001A /* zh-Hans */,
+				IPW002A /* zh-Hant */,
+				IPW003A /* en */,
+				IPW004A /* ja */,
+				IPW005A /* ko */,
+				IPW006A /* fr */,
+				IPW007A /* de */,
+				IPW008A /* es */,
+				IPW009A /* ru */,
+				IPW010A /* ar */,
+				IPW011A /* pt */,
+				IPW012A /* id */,
+				IPW013A /* bo */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		IPV000000000000000000004 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				IPW001B /* zh-Hans */,
+				IPW002B /* zh-Hant */,
+				IPW003B /* en */,
+				IPW004B /* ja */,
+				IPW005B /* ko */,
+				IPW006B /* fr */,
+				IPW007B /* de */,
+				IPW008B /* es */,
+				IPW009B /* ru */,
+				IPW010B /* ar */,
+				IPW011B /* pt */,
+				IPW012B /* id */,
+				IPW013B /* bo */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		266DAC39CC26488F996182AC /* Release */ = {
@@ -745,6 +754,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = Y248NURM5P;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -771,7 +781,6 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				CODE_SIGN_ENTITLEMENTS = FiveMin/FiveMin.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 18;
-				DEVELOPMENT_TEAM = Y248NURM5P;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMin/Info.plist;
@@ -800,7 +809,6 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				CODE_SIGN_ENTITLEMENTS = FiveMin/FiveMin.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 18;
-				DEVELOPMENT_TEAM = Y248NURM5P;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMin/Info.plist;
@@ -847,6 +855,7 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = Y248NURM5P;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -867,6 +876,58 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			};
 			name = Debug;
 		};
+		TBC000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 18;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.17;
+				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FiveMin.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FiveMin";
+			};
+			name = Debug;
+		};
+		TBC000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 18;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.17;
+				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FiveMin.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FiveMin";
+			};
+			name = Release;
+		};
 		W40000000000000000000005 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -874,7 +935,6 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				CODE_SIGN_ENTITLEMENTS = FiveMinWidget/FiveMinWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 18;
-				DEVELOPMENT_TEAM = Y248NURM5P;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMinWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -902,7 +962,6 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				CODE_SIGN_ENTITLEMENTS = FiveMinWidget/FiveMinWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 18;
-				DEVELOPMENT_TEAM = Y248NURM5P;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMinWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -920,58 +979,6 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		TBC000000000000000000001 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
-				DEVELOPMENT_TEAM = Y248NURM5P;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0.17;
-				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FiveMin.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FiveMin";
-			};
-			name = Debug;
-		};
-		TBC000000000000000000002 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
-				DEVELOPMENT_TEAM = Y248NURM5P;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0.17;
-				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FiveMin.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FiveMin";
 			};
 			name = Release;
 		};
@@ -996,20 +1003,20 @@ IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuil
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		W40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinWidgetExtension" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				W40000000000000000000005 /* Debug */,
-				W40000000000000000000006 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		TCL000000000000000000001 /* Build configuration list for PBXNativeTarget "FiveMinTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				TBC000000000000000000001 /* Debug */,
 				TBC000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		W40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				W40000000000000000000005 /* Debug */,
+				W40000000000000000000006 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

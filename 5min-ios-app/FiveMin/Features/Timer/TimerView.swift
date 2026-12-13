@@ -233,20 +233,23 @@ struct TimerView: View {
                     .padding(.top, FiveMinDimens.spaceSm)
             }
 
-            // Dial + actions as one φ composition: stageGap (21) above tip, sectionGap (13) below.
+            // 数学之美: top-weighted φ stack — major siblings share spaceMd (21);
+            // leftover height settles below chips (not as a void under the dial).
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
                     stage(dial: dial)
                     dailyTipRow
-                        .padding(.top, FiveMinDimens.stageGap)
+                        .padding(.top, FiveMinDimens.spaceMd)
                     actions
-                        .padding(.top, FiveMinDimens.sectionGap)
+                        .padding(.top, FiveMinDimens.spaceMd)
+                    Spacer(minLength: FiveMinDimens.spaceLg)
                 }
                 .frame(maxWidth: panelWidth)
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: max(0, size.height - topReserve), alignment: .center)
+                .frame(minHeight: max(0, size.height - topReserve), alignment: .top)
                 .padding(.horizontal, FiveMinDimens.padX)
-                .padding(.vertical, FiveMinDimens.spaceSm)
+                .padding(.top, FiveMinDimens.spaceSm)
+                .padding(.bottom, FiveMinDimens.spaceMd)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -274,7 +277,7 @@ struct TimerView: View {
                 VStack(spacing: 0) {
                     dailyTipRow
                     actions
-                        .padding(.top, FiveMinDimens.sectionGap)
+                        .padding(.top, FiveMinDimens.spaceMd)
                 }
                 .frame(maxWidth: min(420, size.width * 0.46))
             }
@@ -345,7 +348,7 @@ struct TimerView: View {
             }
         }()
         let pulse = !reduceMotion && (model.phase == .warn || model.phase == .done)
-        return VStack(spacing: FiveMinDimens.spaceSm) {
+        return VStack(spacing: FiveMinDimens.stageGap) {
             ZStack {
                 // Soft radial fill — mirrors MP `.dial::before`
                 Circle()

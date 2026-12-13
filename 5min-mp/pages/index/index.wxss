@@ -11,9 +11,9 @@
   --space-xs: 13rpx;
   --space-sm: 21rpx;
   --space-md: 34rpx;
-  /* One rhythm for every major home block (avoid flex gap — flaky on some MP bases) */
-  --stack-gap: 24rpx;
-  --inner-gap: 16rpx;
+  /* Major siblings (stage/tip/actions/scene) share Fibonacci space-sm; inner = space-xs */
+  --stack-gap: var(--space-sm);
+  --inner-gap: var(--space-xs);
   --dial-size: 61.8vw;
   /* Full width minus a single side inset (was max-width + extra pad, ~64rpx each side) */
   --action-max: 100%;
