@@ -462,6 +462,7 @@ module.exports = {
   "focusQuietHint": "Skip daily revisit nudges during this window (finish alerts unchanged).",
   "focusQuietStart": "Start",
   "focusQuietEnd": "End",
+  "focusQuietSame": "Le début et la fin doivent différer",
   "profileSection": "Profiles",
   "profileDefault": "Default profile",
   "profileAdd": "New profile",

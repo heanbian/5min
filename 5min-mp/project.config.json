@@ -23,8 +23,24 @@
         "type": "file"
       },
       {
+        "value": "shared/knowledge-catalog.json",
+        "type": "file"
+      },
+      {
+        "value": "shared/knowledge-catalog.en.json",
+        "type": "file"
+      },
+      {
+        "value": "shared/locale-scene-profiles.json",
+        "type": "file"
+      },
+      {
         "type": "glob",
         "value": "shared/locales/*.json"
+      },
+      {
+        "type": "glob",
+        "value": "components/**"
       },
       {
         "value": "project.private.config.json",
@@ -81,7 +97,7 @@
   },
   "compileType": "miniprogram",
   "libVersion": "3.18.0",
-  "appid": "----",
+  "appid": "wx5644fe2cbfec0410",
   "projectname": "如厕计时器",
   "condition": {},
   "editorSetting": {

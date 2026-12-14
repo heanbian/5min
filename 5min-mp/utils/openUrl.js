@@ -10,24 +10,19 @@ const { t } = require('./i18n');
 const ALLOWED_HTTPS =
   /^https:\/\/(?:[a-z0-9-]+\.)*5min\.chat(?::\d+)?(?:[/?#]|$)/i;
 
-/** In-app web-view may only open known public pages (path allowlist). */
+/**
+ * In-app web-view allowlist (FAQ / download / donate / optional site pages).
+ * Privacy / terms / about / knowledge articles use native pages; listing them
+ * here only supports deep links into webview.
+ */
 const ALLOWED_PATHS = new Set([
   '/privacy.html',
   '/terms.html',
   '/about.html',
+  '/donate.html',
   '/download.html',
   '/faq.html',
   '/knowledge.html',
-  '/knowledge/why-5-minutes.html',
-  '/knowledge/phone-and-time.html',
-  '/knowledge/stand-up-habit.html',
-  '/knowledge/start-timer-first.html',
-  '/knowledge/phone-aside.html',
-  '/knowledge/short-scene-practice.html',
-  '/knowledge/handwash-as-end.html',
-  '/knowledge/choose-reminder.html',
-  '/knowledge/watch-the-trend.html',
-  '/knowledge/scene-beyond-toilet.html',
   '/',
 ]);
 

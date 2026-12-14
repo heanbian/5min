@@ -54,7 +54,7 @@
 
 **勿**在 `app.json` 开启 `lazyCodeLoading`：在开发者工具 2.02 + 基础库 3.18 下会报 `Component is not found in path "wx://not-found"`，页面无法注册。本项目无自定义组件，代码质量里「启用组件按需注入」未通过可忽略（一般不阻断上传审核）。
 
-隐私政策、用户协议与关于在 `pages/legal/` 内嵌展示（与官网文案对齐），无需配置业务域名即可阅读与通过审核。其他外链仍走 `<web-view>`，正式环境若打开需在小程序后台配置业务域名 `5min.chat`。
+隐私政策、用户协议与关于在 `pages/legal/` 内嵌展示；如厕小知识在 `pages/knowledge/` 原生页。均无需业务域名即可阅读与审核。可选 FAQ / 下载等外链走 `pages/webview/`（`<web-view>`），正式环境需配置业务域名 `5min.chat`。「我的」页含官方 `<reward />` 赞赏组件（需在开发者助手开通）。
 
 上传代码密钥（`private.*.key`）仅用于 CI / `miniprogram-ci`，已在 `.gitignore` 与 `packOptions.ignore` 中排除，勿提交仓库。
 
@@ -73,11 +73,12 @@ node scripts/functional-verify.mjs
 ├── pages/
 │   ├── index/      # 计时主页
 │   ├── records/    # 近 14 日记录
-│   ├── mine/       # 语言 / 环境音 / 时长 / 关于 / 备案
-│   ├── legal/      # 隐私政策 / 用户协议（原生页）
-│   └── webview/    # https 外链（关于等；域名白名单）
+│   ├── mine/       # 设置 / 支持（含 <reward />）/ 备案
+│   ├── legal/      # 隐私 / 协议 / 关于（原生页）
+│   ├── knowledge/  # 如厕小知识（原生）
+│   └── webview/    # 可选 https 外链（FAQ / 下载；域名白名单）
 ├── utils/          # i18n、prefs、history、提醒、环境音…
-├── shared/         # scenes + locales（zh-CN / zh-TW / en / de / ru / fr / bo）
+├── shared/         # scenes.js + locales/*.js（JSON 为导出产物，上传忽略）
 ├── scripts/        # 本地校验
 └── assets/         # logo / tab 图标 / 分享图
 ```

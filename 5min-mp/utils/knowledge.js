@@ -3,7 +3,7 @@
  * Licensed under the Apache License, Version 2.0
  *
  * Native 如厕小知识：目录分组 + 文章正文（仅供习惯提醒，无外链）。
- * Mirrors shared/knowledge-catalog.json (zh bodies).
+ * Catalog is inlined here (shared/*.json is export artifact, not loaded at runtime).
  */
 
 /** @typedef {{ heading: string, paragraphs: string[] }} KnowledgeSection */

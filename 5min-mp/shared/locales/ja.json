@@ -462,6 +462,7 @@
   "focusQuietHint": "Skip daily revisit nudges during this window (finish alerts unchanged).",
   "focusQuietStart": "Start",
   "focusQuietEnd": "End",
+  "focusQuietSame": "開始と終了を同じにできません",
   "profileSection": "Profiles",
   "profileDefault": "Default profile",
   "profileAdd": "New profile",

@@ -232,6 +232,10 @@
     </view>
 
     <view class="weui-cells__title">{{mineSectionSupport}}</view>
+    <!-- Official WeChat reward (base lib ≥ 3.17.5). One per mini program; zero business props. -->
+    <view class="reward-wrap">
+      <reward theme="white" width="92" />
+    </view>
     <view class="weui-cells">
       <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenPrivacy">
         <view class="weui-cell__bd">{{privacyLink}}</view>

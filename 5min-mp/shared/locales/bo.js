@@ -462,6 +462,7 @@ module.exports = {
   "focusQuietHint": "Skip daily revisit nudges during this window (finish alerts unchanged).",
   "focusQuietStart": "Start",
   "focusQuietEnd": "End",
+  "focusQuietSame": "འགོ་འཛུགས་དང་མཇུག་མི་འདྲ་དགོས།",
   "profileSection": "Profiles",
   "profileDefault": "Default profile",
   "profileAdd": "New profile",

@@ -77,3 +77,12 @@
 .knowledge-entry:active {
   background: #f3faf6;
 }
+
+/* Official <reward /> — full-bleed under support title; zero height if unavailable */
+.reward-wrap {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 16rpx 8rpx;
+  display: flex;
+  justify-content: center;
+}

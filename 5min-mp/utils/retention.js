@@ -296,23 +296,6 @@ const DAILY_TIPS = [
   { slug: 'story-japan-toire', titleKey: 'tipStoryJapan' },
 ];
 
-/** Curated 5 tips for knowledge list (no medical claims). */
-const CURATED_TIPS = DAILY_TIPS.slice(0, 5);
-
-/** Short zh bodies for native knowledge detail (habit-only). */
-const TIP_BODIES_ZH = {
-  'why-5-minutes':
-    '公开资料中常有「单次如厕宜控制在约 5 分钟内」等一般性表述。本应用用约 5 分钟作时间锚点，便于察觉时长，仅供习惯提醒，不是统一医学标准。',
-  'phone-and-time':
-    '在卫生间使用手机时，对时间的估计往往偏短。把模糊的「勿久坐过久」变成可见倒计时，有助于养成可执行的习惯。',
-  'stand-up-habit':
-    '计时结束后起身活动几步、伸展一下，是把「到点」落到行动上的小仪式。节奏因人而异，按自身舒适度调整即可。',
-  'start-timer-first':
-    '先启动计时再落座，能减少「先坐下再找手机」带来的拖延。习惯提醒，不构成健康建议。',
-  'phone-aside':
-    '将手机放置稍远，可降低无意识刷屏延长静坐的机会。可与较短场景练习搭配使用。',
-};
-
 function dailyTipForToday(now = Date.now()) {
   const d = new Date(now);
   const start = new Date(d.getFullYear(), 0, 0);
@@ -323,10 +306,6 @@ function dailyTipForToday(now = Date.now()) {
 function tipBySlug(slug) {
   const id = String(slug || '');
   return DAILY_TIPS.find((t) => t.slug === id) || null;
-}
-
-function tipBodyZh(slug) {
-  return TIP_BODIES_ZH[String(slug || '')] || '';
 }
 
 /** Whether today is a nudge day given mode (JS getDay: 0=Sun). */
@@ -497,7 +476,6 @@ module.exports = {
   NUDGE_DAYS_WEEKDAYS,
   NUDGE_DAYS_WEEKENDS,
   DAILY_TIPS,
-  CURATED_TIPS,
   getNudgeEnabled,
   setNudgeEnabled,
   getNudgeHour,
@@ -520,7 +498,6 @@ module.exports = {
   weekInsight,
   dailyTipForToday,
   tipBySlug,
-  tipBodyZh,
   isNudgeDay,
   shouldShowInAppNudge,
   isNudgeBannerDismissedToday,

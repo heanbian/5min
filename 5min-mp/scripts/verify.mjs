@@ -141,10 +141,13 @@ check('https allowlist', () => {
   assert.equal(isAllowedHttps('https://5min.chat/privacy.html'), true);
   assert.equal(isAllowedHttps('https://www.5min.chat/about.html'), true);
   assert.equal(isAllowedHttps('https://5min.chat/download.html'), true);
+  assert.equal(isAllowedHttps('https://5min.chat/faq.html'), true);
+  assert.equal(isAllowedHttps('https://5min.chat/donate.html'), true);
   assert.equal(isAllowedHttps('https://5min.chat/knowledge.html'), true);
+  // Article HTML is native in-app; individual knowledge paths are not web-viewed.
   assert.equal(
     isAllowedHttps('https://5min.chat/knowledge/why-5-minutes.html'),
-    true,
+    false,
   );
   assert.equal(isAllowedHttps('https://5min.chat/unknown.html'), false);
   assert.equal(isAllowedHttps('https://5min.chat/privacy.html?x=1'), true);
@@ -201,8 +204,9 @@ check('base library pinned to latest stable 3.18.0', () => {
     fs.readFileSync(path.join(root, 'project.private.config.json'), 'utf8'),
   );
   assert.equal(priv.libVersion, '3.18.0');
-  assert.equal(cfg.setting.swc, true);
-  assert.equal(cfg.setting.disableSWC, false);
+  // DevTools default for this project: SWC off (native-only, no npm UI kit).
+  assert.equal(cfg.setting.swc, false);
+  assert.equal(cfg.setting.disableSWC, true);
   assert.ok(
     !fs.existsSync(path.join(root, 'package.json')),
     'no npm UI kit to upgrade; native components only',
