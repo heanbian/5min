@@ -58,24 +58,24 @@
 }
 
 .knowledge-entry {
-  min-height: 120rpx;
-  background: linear-gradient(180deg, #f7fcf8 0%, #ffffff 72%);
+  min-height: 112rpx;
+  background: #fff;
 }
 
 .knowledge-entry-title {
-  font-size: 32rpx;
-  font-weight: 600;
+  font-size: 34rpx;
+  font-weight: 500;
   color: var(--ink, #191919);
   line-height: 1.35;
 }
 
 .knowledge-entry .weui-cell__desc {
   margin-top: 6rpx;
-  color: #8a8a8a;
+  color: var(--ft, #999);
 }
 
 .knowledge-entry:active {
-  background: #f3faf6;
+  background: #ececec;
 }
 
 /* Official <reward /> — full-bleed under support title; zero height if unavailable */
@@ -85,4 +85,35 @@
   padding: 0 16rpx 8rpx;
   display: flex;
   justify-content: center;
+}
+
+.oa-wrap {
+  margin: 0;
+  overflow: hidden;
+  background: #fff;
+  position: relative;
+}
+
+.oa-wrap::before,
+.oa-wrap::after {
+  content: ' ';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scaleY(0.5);
+  z-index: 1;
+}
+
+.oa-wrap::before {
+  top: 0;
+}
+
+.oa-wrap::after {
+  bottom: 0;
+}
+
+.weui-cell_active {
+  background-color: #ececec !important;
 }

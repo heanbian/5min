@@ -20,6 +20,8 @@ const { setAmbientMode, getAmbientMode, initAmbient } = require('../../utils/amb
 const privacyGuard = require('../../behaviors/privacyGuard');
 const { updateTabBarLabels } = require('../../utils/tabBar');
 const { openLegal } = require('../../utils/legalDocs');
+const growth = require('../../utils/mpGrowth');
+const { getMainTmplId } = require('../../utils/subscribeNudge');
 
 function buildHourOptions() {
   const opts = [];
@@ -204,6 +206,19 @@ Page({
     scenePacks: [],
     subscribeNudgeTitle: '',
     subscribeAuthLabel: '',
+    mpGrowthSection: '',
+    mpAddToMine: '',
+    mpAddToMineAction: '',
+    addMineDesc: '',
+    mpSubscribeStatus: '',
+    mpSubscribeHint: '',
+    subscribeSettingLabel: '',
+    weeklyShareCard: '',
+    mpDesktopEntry: '',
+    channelsFinderUserName: '',
+    mpChannelsEntry: '',
+    showOfficialAccount: true,
+    mpOfficialAccount: '',
     knowledgeSection: '',
     knowledgeTitle: '',
     knowledgeHint: '',
@@ -215,7 +230,41 @@ Page({
 
   onShow() {
     if (!this.guardPrivacy()) return;
+    growth.enableShareMenus();
     this.refresh();
+    this.refreshGrowthStatus();
+  },
+
+  onShareAppMessage() {
+    return growth.buildShareAppMessage({ scene: 'toilet', start: false });
+  },
+
+  onShareTimeline() {
+    return growth.buildShareTimeline({ scene: 'toilet', start: false });
+  },
+
+  onAddToFavorites() {
+    return growth.buildFavorites();
+  },
+
+  refreshGrowthStatus() {
+    const cfg = growth.CONFIG;
+    growth.checkAddedToMyMiniProgram().then((added) => {
+      let addMineDesc = t('mpAddToMineHint');
+      if (added === true) addMineDesc = t('mpAddToMineDone');
+      this.setData({ addMineDesc });
+    });
+    growth.readSubscribeMainStatus(getMainTmplId()).then((status) => {
+      let label = t('mpSubscribeUnknown');
+      if (status === 'accept') label = t('mpSubscribeAccept');
+      else if (status === 'reject') label = t('mpSubscribeReject');
+      else if (status === 'ban') label = t('mpSubscribeBan');
+      this.setData({ subscribeSettingLabel: label });
+    });
+    this.setData({
+      channelsFinderUserName: String(cfg.channelsFinderUserName || ''),
+      showOfficialAccount: true,
+    });
   },
 
   noop() {},
@@ -443,6 +492,18 @@ Page({
       })),
       subscribeNudgeTitle: t('subscribeNudgeTitle'),
       subscribeAuthLabel: subscribeAuthLabelOf(),
+      mpGrowthSection: t('mpGrowthSection'),
+      mpAddToMine: t('mpAddToMine'),
+      mpAddToMineAction: t('mpAddToMineAction'),
+      addMineDesc: this.data.addMineDesc || t('mpAddToMineHint'),
+      mpSubscribeStatus: t('mpSubscribeStatus'),
+      mpSubscribeHint: t('mpSubscribeHint'),
+      subscribeSettingLabel:
+        this.data.subscribeSettingLabel || t('mpSubscribeUnknown'),
+      weeklyShareCard: t('weeklyShareCard'),
+      mpDesktopEntry: t('mpDesktopEntry'),
+      mpChannelsEntry: t('mpChannelsEntry'),
+      mpOfficialAccount: t('mpOfficialAccount'),
       knowledgeSection: t('knowledgeSection'),
       knowledgeTitle: t('knowledgeTitle'),
       knowledgeHint: t('knowledgeHint'),
@@ -1085,6 +1146,53 @@ Page({
 
   onOpenKnowledge() {
     wx.navigateTo({ url: '/pages/knowledge/list' });
+  },
+
+  onOpenShareCard() {
+    wx.navigateTo({ url: '/pages/growth/card' });
+  },
+
+  onAddToMineGuide() {
+    growth.dismissAddMine();
+    wx.showModal({
+      title: t('mpAddToMine'),
+      content: t('mpAddToMineGuide'),
+      showCancel: false,
+      confirmText: t('confirmLabel'),
+    });
+  },
+
+  onOpenSubscribeSetting() {
+    growth.openSubscriptionSettings().then((ok) => {
+      if (!ok) {
+        wx.showToast({ title: t('mpSubscribeOpenSetting'), icon: 'none' });
+      }
+      this.refreshGrowthStatus();
+    });
+  },
+
+  onDesktopHint() {
+    wx.showModal({
+      title: t('mpDesktopEntry'),
+      content: t('mpDesktopHint'),
+      showCancel: false,
+      confirmText: t('confirmLabel'),
+    });
+  },
+
+  onOpenChannels() {
+    const finder = String(growth.CONFIG.channelsFinderUserName || '');
+    if (!finder) return;
+    if (typeof wx.openChannelsUserProfile === 'function') {
+      wx.openChannelsUserProfile({
+        finderUserName: finder,
+        fail: () => {
+          wx.showToast({ title: t('invalidLink'), icon: 'none' });
+        },
+      });
+      return;
+    }
+    wx.showToast({ title: t('mpChannelsEntry'), icon: 'none' });
   },
 
   onFeedback() {

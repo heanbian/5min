@@ -18,20 +18,13 @@
 }
 
 .records-actions {
-  gap: 16rpx;
-  margin: 24rpx 32rpx 0;
-  padding: 0;
-  align-items: stretch;
-  box-sizing: border-box;
-  background: transparent;
+  margin-top: 8rpx;
+  padding-bottom: 16rpx;
 }
 
-.records-actions .weui-btn {
-  height: 80rpx !important;
-  min-height: 80rpx !important;
-  max-height: 80rpx !important;
-  font-size: 30rpx;
-  line-height: normal !important;
+.records-actions-secondary {
+  padding-top: 0;
+  padding-bottom: 8rpx;
 }
 
 .stat-ft {
@@ -50,7 +43,7 @@
   min-height: 0;
   padding-top: 24rpx;
   padding-bottom: 24rpx;
-  background: #f3faf6;
+  background: #fff;
 }
 
 .insight-cell .weui-cell__bd {
@@ -101,6 +94,7 @@
   color: var(--danger, #fa5151);
   padding: 8rpx 0 8rpx 24rpx;
   line-height: 1.4;
+  font-weight: 500;
 }
 
 .clear-link:active {

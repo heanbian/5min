@@ -6,6 +6,7 @@
 @import "./styles/weui-lite.wxss";
 
 page {
+  /* WeChat / WeUI tokens */
   --brand: #07c160;
   --brand-strong: #06ad56;
   --brand-soft: #eafff0;
@@ -13,6 +14,9 @@ page {
   --surface: #ffffff;
   --ink: #191919;
   --muted: #888888;
+  --ft: #999999;
+  --placeholder: #a3a3a3;
+  --link: #576b95;
   --line: rgba(0, 0, 0, 0.1);
   --warn: #c9862d;
   --warn-soft: #fff6e8;
@@ -147,18 +151,20 @@ input {
   min-height: 56rpx;
   padding: 8rpx 20rpx;
   margin-right: 8rpx;
-  background: var(--brand-soft);
+  background: transparent;
   color: var(--brand);
   font-size: 26rpx;
   font-weight: 500;
   border-radius: var(--radius-sm);
+  border: 1px solid var(--brand);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .scene-use:active {
-  opacity: 0.8;
+  background: var(--brand-soft);
+  opacity: 1;
 }
 
 .scene-del {
@@ -180,13 +186,6 @@ input {
   background: #fff;
 }
 
-.editor-input {
-  width: 100%;
-  height: 48rpx;
-  font-size: 32rpx;
-  color: #191919;
-}
-
 .editor-stepper {
   display: flex;
   flex-direction: row;
@@ -195,27 +194,11 @@ input {
   padding-left: 0 !important;
 }
 
-.editor-min-input {
-  width: 96rpx;
-  height: 60rpx;
-  text-align: center;
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #191919;
-  background: #f7f7f7;
-  border-radius: 8rpx;
-}
-
 .quick-row {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
   padding: 24rpx 32rpx 8rpx;
-}
-
-.editor-actions {
-  gap: 16rpx;
-  padding: 16rpx 32rpx 8rpx;
 }
 
 .feedback-box,
@@ -249,17 +232,6 @@ input {
 
 .backup-code-wrap {
   margin: 0 0 20rpx;
-  padding: 20rpx;
-  border-radius: 8rpx;
-  background: #f7f7f7;
-}
-
-.backup-code {
-  font-size: 22rpx;
-  line-height: 1.5;
-  color: #191919;
-  word-break: break-all;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 .backup-sheet .restore-hint {

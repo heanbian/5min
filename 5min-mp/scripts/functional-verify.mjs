@@ -267,7 +267,7 @@ await check('tab pages use privacyGuard; consent is boot-only', () => {
   assert.ok(indexWxml.includes('<picker'));
 });
 
-await check('cloudSync register keeps credentials in headers only', async () => {
+await check('cloudSync keeps credentials in headers only', async () => {
   store.clear();
   requests.length = 0;
   const cloudSync = require('../utils/cloudSync.js');
@@ -278,11 +278,52 @@ await check('cloudSync register keeps credentials in headers only', async () => 
     'ab'.repeat(32),
   );
   await cloudSync.pushPrefsOnly();
-  const reg = requests.find((r) => String(r.url).includes('/register'));
-  assert.ok(reg, 'register request missing');
-  assert.deepStrictEqual(reg.data, {});
-  assert.ok(reg.header['X-Device-Id']);
-  assert.ok(reg.header['X-Device-Secret']);
+  // Happy path: withDeviceAuth writes /prefs directly (no unconditional /register).
+  const put = requests.find((r) => String(r.url).includes('/prefs'));
+  assert.ok(put, 'prefs request missing');
+  assert.ok(put.header['X-Device-Id']);
+  assert.ok(put.header['X-Device-Secret']);
+  assert.ok(!JSON.stringify(put.data || {}).includes('deviceSecret'));
+});
+
+await check('cloudSync trips circuit on 503 register', async () => {
+  store.clear();
+  requests.length = 0;
+  const cloudSync = require('../utils/cloudSync.js');
+  const prefs = require('../utils/prefs.js');
+  prefs.setStorageMode('cloud');
+  prefs.setDeviceCredentials(
+    '550e8400-e29b-41d4-a716-446655440000',
+    'ab'.repeat(32),
+  );
+  const prevRequest = global.wx.request;
+  let hits = 0;
+  global.wx.request = (opts) => {
+    hits += 1;
+    requests.push({
+      url: opts.url,
+      method: opts.method,
+      header: opts.header,
+      data: opts.data,
+    });
+    if (typeof opts.success === 'function') {
+      opts.success({
+        statusCode: 503,
+        data: { success: false, message: '云存储暂时不可用' },
+      });
+    }
+  };
+  try {
+    await assert.rejects(() => cloudSync.pushSnapshot());
+    assert.ok(cloudSync.isCloudDown(), 'circuit should open after 503');
+    requests.length = 0;
+    const skipped = await cloudSync.syncNow();
+    assert.deepStrictEqual(skipped, { skipped: true });
+    assert.equal(requests.length, 0, 'no further requests while circuit open');
+    assert.ok(hits >= 1);
+  } finally {
+    global.wx.request = prevRequest;
+  }
 });
 
 await check('recovery code parse + format', () => {

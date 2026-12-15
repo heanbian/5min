@@ -2,21 +2,83 @@
  * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
- * WeUI-aligned primitives (cells / buttons / dialog / tags).
- * Primary green follows WeChat #07c160.
+ * WeChat / WeUI 产品级基础件。
+ *
+ * 按钮层级（与微信一致）：
+ *   主按钮  weui-btn_primary        实心绿 #07c160 + 白字
+ *   次按钮  weui-btn_plain-primary  白底 + 绿描边 + 绿字
+ *   灰按钮  weui-btn_default        浅灰底 #f2f2f2 + 深字
+ *   三级    weui-btn_plain-default  白底 + 灰描边 + 深字
+ *   文字    weui-btn_text           无底无边，链接绿 / 灰
+ *   警告    weui-btn_warn           白底 + 红描边 + 红字
+ *
+ * 文本：
+ *   weui-text / _title / _desc / _tips / _link / _em / _danger
+ *
+ * 输入：
+ *   weui-input / weui-textarea（用于 cells 表单）
  */
 
+/* ——— Page ——— */
 .weui-page {
   min-height: 100%;
   background: var(--bg, #ededed);
   box-sizing: border-box;
+  color: var(--ink, #191919);
 }
 
+/* ——— Text scale ——— */
+.weui-text {
+  font-size: 28rpx;
+  color: var(--ink, #191919);
+  line-height: 1.5;
+}
+
+.weui-text_title {
+  font-size: 34rpx;
+  font-weight: 500;
+  color: var(--ink, #191919);
+  line-height: 1.4;
+}
+
+.weui-text_desc {
+  font-size: 26rpx;
+  color: var(--ft, #999999);
+  line-height: 1.4;
+}
+
+.weui-text_tips {
+  font-size: 24rpx;
+  color: var(--muted, #888888);
+  line-height: 1.45;
+}
+
+.weui-text_link {
+  font-size: 28rpx;
+  color: var(--link, #576b95);
+  line-height: 1.4;
+}
+
+.weui-text_em {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--brand, #07c160);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.weui-text_danger {
+  font-size: 28rpx;
+  color: var(--danger, #fa5151);
+  line-height: 1.4;
+}
+
+/* ——— Cells ——— */
 .weui-cells__title {
   margin: 0;
   padding: 28rpx 32rpx 12rpx;
   font-size: 26rpx;
-  color: #888;
+  color: var(--muted, #888888);
   line-height: 1.4;
 }
 
@@ -24,7 +86,7 @@
   margin: 0;
   padding: 12rpx 32rpx 8rpx;
   font-size: 24rpx;
-  color: #888;
+  color: var(--muted, #888888);
   line-height: 1.45;
 }
 
@@ -41,12 +103,12 @@
 
 .weui-cells::before,
 .weui-cells::after {
-  content: " ";
+  content: ' ';
   position: absolute;
   left: 0;
   right: 0;
   height: 1px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--line, rgba(0, 0, 0, 0.1));
   transform: scaleY(0.5);
   z-index: 1;
 }
@@ -76,7 +138,7 @@
 }
 
 .weui-cell_access .weui-cell__ft::after {
-  content: " ";
+  content: ' ';
   display: inline-block;
   height: 12rpx;
   width: 12rpx;
@@ -99,13 +161,13 @@
   flex: 1;
   min-width: 0;
   font-size: 34rpx;
-  color: #191919;
+  color: var(--ink, #191919);
   line-height: 1.4;
 }
 
 .weui-cell__ft {
   font-size: 30rpx;
-  color: #999;
+  color: var(--ft, #999999);
   text-align: right;
   padding-left: 16rpx;
   flex-shrink: 0;
@@ -114,32 +176,87 @@
 .weui-cell__desc {
   display: block;
   font-size: 26rpx;
-  color: #999;
+  color: var(--ft, #999999);
   margin-top: 8rpx;
   line-height: 1.4;
 }
 
 .weui-cell_line::after {
-  content: " ";
+  content: ' ';
   position: absolute;
   left: 32rpx;
   right: 0;
   bottom: 0;
   height: 1px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--line, rgba(0, 0, 0, 0.1));
   transform: scaleY(0.5);
 }
 
+.weui-cell_active,
+.weui-cell:active.weui-cell_access {
+  background-color: #ececec;
+}
+
+/* ——— Inputs (form cells) ——— */
+.weui-input,
+.weui-textarea {
+  width: 100%;
+  min-height: 48rpx;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  font-size: 34rpx;
+  color: var(--ink, #191919);
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+.weui-textarea {
+  min-height: 120rpx;
+  line-height: 1.5;
+  padding: 8rpx 0;
+}
+
+.weui-input-placeholder,
+.weui-textarea-placeholder {
+  color: var(--placeholder, #a3a3a3);
+}
+
+/* compact numeric stepper field */
+.weui-input_stepper {
+  width: 96rpx;
+  height: 60rpx;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--ink, #191919);
+  background: #f7f7f7;
+  border-radius: var(--radius-sm, 8rpx);
+}
+
+.weui-code-block {
+  margin: 0;
+  padding: 20rpx;
+  border-radius: var(--radius-sm, 8rpx);
+  background: #f7f7f7;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: var(--ink, #191919);
+  word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ——— Buttons ——— */
 button.weui-btn,
 .weui-btn {
   margin: 0 !important;
   padding: 0 28rpx !important;
-  height: 88rpx;
-  min-height: 88rpx;
-  max-height: 88rpx;
+  height: var(--btn-h, 88rpx);
+  min-height: var(--btn-h, 88rpx);
+  max-height: var(--btn-h, 88rpx);
   font-size: 34rpx;
   font-weight: 500;
-  /* Prefer flex centering; avoid line-height drift on native button */
   line-height: normal !important;
   text-align: center;
   border-radius: var(--radius-sm, 8rpx);
@@ -154,12 +271,17 @@ button.weui-btn,
 }
 
 .weui-btn::after {
-  border: none;
+  border: none !important;
 }
 
+.weui-btn_block {
+  width: 100% !important;
+}
+
+/* 主按钮 */
 .weui-btn_primary {
   background: var(--brand, #07c160);
-  color: #fff;
+  color: #ffffff;
   border-color: var(--brand, #07c160);
 }
 
@@ -170,6 +292,7 @@ button.weui-btn,
   color: rgba(255, 255, 255, 0.6);
 }
 
+/* 灰按钮 */
 .weui-btn_default {
   background: #f2f2f2;
   color: var(--ink, #191919);
@@ -182,14 +305,22 @@ button.weui-btn,
   border-color: #f7f7f7;
 }
 
-.weui-btn_warn {
-  background: #fff;
-  color: var(--danger, #fa5151);
-  border-color: var(--danger, #fa5151);
+/* 次按钮：绿描边 */
+.weui-btn_plain-primary {
+  background: #ffffff;
+  color: var(--brand, #07c160);
+  border-color: var(--brand, #07c160);
 }
 
+.weui-btn_plain-primary[disabled] {
+  color: rgba(7, 193, 96, 0.4);
+  border-color: rgba(7, 193, 96, 0.3);
+  background: #ffffff;
+}
+
+/* 三级：灰描边 */
 .weui-btn_plain-default {
-  background: #fff;
+  background: #ffffff;
   color: #353535;
   border-color: rgba(0, 0, 0, 0.2);
 }
@@ -197,12 +328,40 @@ button.weui-btn,
 .weui-btn_plain-default[disabled] {
   color: rgba(0, 0, 0, 0.3);
   border-color: rgba(0, 0, 0, 0.1);
+  background: #ffffff;
 }
 
-.weui-btn_plain-primary {
-  background: #fff;
+/* 警告描边 */
+.weui-btn_warn {
+  background: #ffffff;
+  color: var(--danger, #fa5151);
+  border-color: var(--danger, #fa5151);
+}
+
+.weui-btn_warn[disabled] {
+  color: rgba(250, 81, 81, 0.4);
+  border-color: rgba(250, 81, 81, 0.3);
+}
+
+/* 文字三级按钮 */
+.weui-btn_text {
+  background: transparent !important;
+  border-color: transparent !important;
   color: var(--brand, #07c160);
-  border-color: var(--brand, #07c160);
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 8rpx 12rpx !important;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.weui-btn_text.weui-btn_text-muted {
+  color: var(--muted, #888888);
+}
+
+.weui-btn_text.weui-btn_text-danger {
+  color: var(--danger, #fa5151);
 }
 
 .weui-btn_mini {
@@ -215,6 +374,7 @@ button.weui-btn,
   border-radius: var(--radius-sm, 8rpx);
 }
 
+/* Press states */
 .weui-btn_active {
   opacity: 0.92;
 }
@@ -225,11 +385,32 @@ button.weui-btn,
   opacity: 1;
 }
 
+.weui-btn_plain-primary.weui-btn_active {
+  background: var(--brand-soft, #eafff0);
+  opacity: 1;
+}
+
+.weui-btn_default.weui-btn_active {
+  background: #e6e6e6;
+  border-color: #e6e6e6;
+  opacity: 1;
+}
+
+.weui-btn_plain-default.weui-btn_active {
+  background: #f7f7f7;
+  opacity: 1;
+}
+
 .weui-btn_warn.weui-btn_active {
   background: var(--danger-soft, #ffefed);
   opacity: 1;
 }
 
+.weui-btn_text.weui-btn_active {
+  opacity: 0.7;
+}
+
+/* Cell-style action rows */
 .weui-btn_cell {
   width: 100% !important;
   border-radius: 0 !important;
@@ -245,13 +426,13 @@ button.weui-btn,
 }
 
 .weui-btn_cell.weui-cell_line::after {
-  content: " ";
+  content: ' ';
   position: absolute;
   left: 32rpx;
   right: 0;
   bottom: 0;
   height: 1px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--line, rgba(0, 0, 0, 0.1));
   transform: scaleY(0.5);
 }
 
@@ -266,6 +447,7 @@ button.weui-btn,
   border-color: transparent;
 }
 
+/* ——— Layout helpers ——— */
 .weui-flex {
   display: flex;
   flex-direction: row;
@@ -275,6 +457,19 @@ button.weui-btn,
 .weui-flex__item {
   flex: 1;
   min-width: 0;
+}
+
+.weui-btn-area {
+  padding: 24rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  box-sizing: border-box;
+}
+
+.weui-btn-area_inline {
+  flex-direction: row;
+  gap: 16rpx;
 }
 
 .weui-panel {
@@ -287,12 +482,12 @@ button.weui-btn,
 
 .weui-panel::before,
 .weui-panel::after {
-  content: " ";
+  content: ' ';
   position: absolute;
   left: 0;
   right: 0;
   height: 1px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--line, rgba(0, 0, 0, 0.1));
   transform: scaleY(0.5);
   z-index: 1;
 }
@@ -385,6 +580,10 @@ button.weui-btn,
 .weui-dialog__bd {
   padding: 0 32rpx 24rpx;
   min-height: 40rpx;
+  font-size: 28rpx;
+  color: #353535;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .weui-dialog__ft {
@@ -394,13 +593,13 @@ button.weui-btn,
 }
 
 .weui-dialog__ft::before {
-  content: " ";
+  content: ' ';
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   height: 1px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--line, rgba(0, 0, 0, 0.1));
   transform: scaleY(0.5);
 }
 
@@ -439,13 +638,13 @@ button.weui-btn,
 }
 
 .weui-dialog__btn + .weui-dialog__btn::before {
-  content: " ";
+  content: ' ';
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--line, rgba(0, 0, 0, 0.1));
   transform: scaleX(0.5);
 }
 
@@ -490,7 +689,7 @@ button.weui-btn,
 .weui-article__p {
   display: block;
   font-size: 28rpx;
-  color: #353535;
+  color: #191919;
   line-height: 1.65;
   margin-bottom: 16rpx;
 }

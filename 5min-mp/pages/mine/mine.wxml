@@ -231,6 +231,48 @@
       </view>
     </view>
 
+    <view class="weui-cells__title">{{mpGrowthSection}}</view>
+    <view class="weui-cells">
+      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onAddToMineGuide">
+        <view class="weui-cell__bd">
+          <view>{{mpAddToMine}}</view>
+          <view class="weui-cell__desc">{{addMineDesc}}</view>
+        </view>
+        <view class="weui-cell__ft">{{mpAddToMineAction}}</view>
+      </view>
+      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenSubscribeSetting">
+        <view class="weui-cell__bd">
+          <view>{{mpSubscribeStatus}}</view>
+          <view class="weui-cell__desc">{{mpSubscribeHint}}</view>
+        </view>
+        <view class="weui-cell__ft">{{subscribeSettingLabel}}</view>
+      </view>
+      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenShareCard">
+        <view class="weui-cell__bd">{{weeklyShareCard}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
+      <view
+        class="weui-cell weui-cell_access {{channelsFinderUserName ? 'weui-cell_line' : ''}}"
+        catchtap="onDesktopHint"
+      >
+        <view class="weui-cell__bd">{{mpDesktopEntry}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
+      <view
+        wx:if="{{channelsFinderUserName}}"
+        class="weui-cell weui-cell_access"
+        catchtap="onOpenChannels"
+      >
+        <view class="weui-cell__bd">{{mpChannelsEntry}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
+    </view>
+
+    <view class="weui-cells__title" wx:if="{{showOfficialAccount}}">{{mpOfficialAccount}}</view>
+    <view class="oa-wrap" wx:if="{{showOfficialAccount}}">
+      <official-account></official-account>
+    </view>
+
     <view class="weui-cells__title">{{mineSectionSupport}}</view>
     <!-- Official WeChat reward (base lib ≥ 3.17.5). One per mini program; zero business props. -->
     <view class="reward-wrap">
@@ -290,7 +332,11 @@
           </view>
           <view class="scenes-box" wx:if="{{sceneRows.length === 0}}">
             <text class="scenes-empty-hint">{{customScenesEmptyHint}}</text>
-            <button class="weui-btn weui-btn_primary" catchtap="onAddScene">{{customSceneAdd}}</button>
+            <button
+              class="weui-btn weui-btn_primary weui-btn_block"
+              hover-class="weui-btn_active"
+              catchtap="onAddScene"
+            >{{customSceneAdd}}</button>
           </view>
           <view class="weui-cells scenes-list" wx:else>
             <view
@@ -314,10 +360,11 @@
               <view class="weui-cell weui-cell_line">
                 <view class="weui-cell__bd">
                   <input
-                    class="editor-input"
+                    class="weui-input"
                     maxlength="{{24}}"
                     value="{{editorName}}"
                     placeholder="{{customSceneNamePlaceholder}}"
+                    placeholder-class="weui-input-placeholder"
                     bindinput="onEditorNameInput"
                   />
                 </view>
@@ -327,7 +374,7 @@
                 <view class="weui-cell__ft editor-stepper">
                   <button class="weui-btn weui-btn_mini weui-btn_default" data-delta="-1" catchtap="onNudgeMinutes">−</button>
                   <input
-                    class="editor-min-input"
+                    class="weui-input_stepper"
                     type="number"
                     maxlength="3"
                     value="{{editorMinutes}}"
@@ -346,10 +393,15 @@
                 catchtap="onQuickMin"
               >{{item}}</view>
             </view>
-            <view class="weui-flex editor-actions">
-              <button class="weui-btn weui-btn_default weui-flex__item" catchtap="onCloseSceneEditor">{{cancelLabel}}</button>
+            <view class="weui-flex weui-btn-area weui-btn-area_inline editor-actions">
+              <button
+                class="weui-btn weui-btn_default weui-flex__item"
+                hover-class="weui-btn_active"
+                catchtap="onCloseSceneEditor"
+              >{{cancelLabel}}</button>
               <button
                 class="weui-btn weui-btn_primary weui-flex__item"
+                hover-class="weui-btn_active"
                 disabled="{{editorConfirmDisabled}}"
                 catchtap="onConfirmSceneEditor"
               >{{confirmLabel}}</button>
@@ -359,19 +411,27 @@
 
         <block wx:if="{{dialog === 'feedback'}}">
           <view class="feedback-box">
-            <text class="feedback-hint">{{feedbackHint}}</text>
-            <text class="feedback-email" user-select="{{true}}">{{feedbackEmail}}</text>
-            <button class="weui-btn weui-btn_primary" catchtap="onCopyFeedbackEmail">{{copyEmailLabel}}</button>
+            <text class="weui-text_tips feedback-hint">{{feedbackHint}}</text>
+            <text class="weui-text_title feedback-email" user-select="{{true}}">{{feedbackEmail}}</text>
+            <button
+              class="weui-btn weui-btn_primary weui-btn_block"
+              hover-class="weui-btn_active"
+              catchtap="onCopyFeedbackEmail"
+            >{{copyEmailLabel}}</button>
           </view>
         </block>
 
         <block wx:if="{{dialog === 'backup'}}">
           <view class="backup-sheet">
             <view class="backup-code-wrap">
-              <text class="backup-code" user-select="{{true}}">{{backupCode}}</text>
+              <text class="weui-code-block backup-code" user-select="{{true}}">{{backupCode}}</text>
             </view>
-            <text class="restore-hint">{{storageBackupHint}}</text>
-            <button class="weui-btn weui-btn_primary" catchtap="onCopyRecoveryCode">{{storageBackupCopy}}</button>
+            <text class="weui-text_tips restore-hint">{{storageBackupHint}}</text>
+            <button
+              class="weui-btn weui-btn_primary weui-btn_block"
+              hover-class="weui-btn_active"
+              catchtap="onCopyRecoveryCode"
+            >{{storageBackupCopy}}</button>
           </view>
         </block>
 
@@ -381,17 +441,22 @@
               <view class="weui-cell">
                 <view class="weui-cell__bd">
                   <input
-                    class="editor-input"
+                    class="weui-input"
                     value="{{restoreCode}}"
                     placeholder="{{storageRestorePlaceholder}}"
+                    placeholder-class="weui-input-placeholder"
                     bindinput="onRestoreInput"
                     confirm-type="done"
                   />
                 </view>
               </view>
             </view>
-            <text class="restore-hint">{{storageRestoreHint}}</text>
-            <button class="weui-btn weui-btn_primary" catchtap="onRestoreWithCode">{{storageRestoreAction}}</button>
+            <text class="weui-text_tips restore-hint">{{storageRestoreHint}}</text>
+            <button
+              class="weui-btn weui-btn_primary weui-btn_block"
+              hover-class="weui-btn_active"
+              catchtap="onRestoreWithCode"
+            >{{storageRestoreAction}}</button>
           </view>
         </block>
       </view>

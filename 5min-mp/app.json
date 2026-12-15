@@ -7,7 +7,8 @@
     "pages/legal/legal",
     "pages/webview/webview",
     "pages/knowledge/list",
-    "pages/knowledge/detail"
+    "pages/knowledge/detail",
+    "pages/growth/card"
   ],
   "window": {
     "navigationBarTitleText": "如厕计时器",
@@ -18,7 +19,7 @@
     "handleWebviewPreload": "auto"
   },
   "tabBar": {
-    "color": "#7A7E83",
+    "color": "#999999",
     "selectedColor": "#07C160",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "black",

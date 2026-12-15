@@ -39,6 +39,7 @@ const p0 = require('../../utils/p0Features');
 const retention = require('../../utils/retention');
 const privacyGuard = require('../../behaviors/privacyGuard');
 const privacy = require('../../services/privacy');
+const growth = require('../../utils/mpGrowth');
 const {
   formatTime,
   formatOvertime,
@@ -133,7 +134,8 @@ Page({
 
   noop() {},
 
-  onLoad() {
+  onLoad(options) {
+    this._boot = growth.parseBootQuery(options);
     const ambient = initAmbient();
     this.migrateLegacyCustomMinIfNeeded();
     const custom = prefs.getCustomMin(DEFAULT_MIN);
@@ -171,6 +173,7 @@ Page({
 
   onShow() {
     if (!this.guardPrivacy()) return;
+    growth.enableShareMenus();
     const locale = getLocale();
     if (locale !== this.lastLocale) {
       this.lastLocale = locale;
@@ -179,6 +182,7 @@ Page({
     }
     this.setData({ ambient: getAmbientMode() });
     this.consumePendingScene();
+    this.applyBootQueryOnce();
     this.syncActiveCustomScene();
     this.refreshStats();
     this.refreshRetentionUi();
@@ -187,6 +191,44 @@ Page({
     if (this.running && this.endAt) {
       this.tick();
     }
+  },
+
+  /** Deep link / share: ?scene=toilet&start=1 */
+  applyBootQueryOnce() {
+    const boot = this._boot;
+    if (!boot || boot._applied) return;
+    boot._applied = true;
+    const sid = boot.scene;
+    if (sid && sceneById(sid)) {
+      this.selectScene(sid);
+    } else if (sid) {
+      // custom scene id
+      const custom = prefs.getCustomScenes().find((s) => s.id === sid);
+      if (custom) this.selectScene(custom.id);
+    }
+    if (boot.start && !this.running && privacy.isAccepted()) {
+      setTimeout(() => {
+        try {
+          this.onToggle();
+        } catch (e) {
+          /* ignore */
+        }
+      }, 120);
+    }
+  },
+
+  onShareAppMessage() {
+    const scene = this.activeSceneId || 'toilet';
+    return growth.buildShareAppMessage({ scene, start: false });
+  },
+
+  onShareTimeline() {
+    const scene = this.activeSceneId || 'toilet';
+    return growth.buildShareTimeline({ scene, start: false });
+  },
+
+  onAddToFavorites() {
+    return growth.buildFavorites();
   },
 
   onUnload() {
@@ -792,6 +834,60 @@ Page({
     alertFinishStrong(finishOpts);
     this.refreshRetentionUi();
     this.maybeShowRitual();
+    this.maybePromptGrowthHints();
+  },
+
+  /** 一次计时结束只提示一项：优先「我的小程序」，其次收藏 */
+  maybePromptGrowthHints() {
+    if (!growth.isAddMineDismissed()) {
+      this.maybePromptAddMine();
+      return;
+    }
+    this.maybePromptFavorite();
+  },
+
+  maybePromptFavorite() {
+    if (!growth.shouldPromptFavorite()) return;
+    growth.markFavoritePrompted();
+    try {
+      wx.showToast({ title: t('mpFavoriteHint'), icon: 'none', duration: 2800 });
+    } catch (e) {
+      /* ignore */
+    }
+  },
+
+  maybePromptAddMine() {
+    if (growth.isAddMineDismissed()) {
+      this.maybePromptFavorite();
+      return;
+    }
+    growth
+      .checkAddedToMyMiniProgram()
+      .then((added) => {
+        if (added === true) {
+          growth.dismissAddMine();
+          this.maybePromptFavorite();
+          return;
+        }
+        try {
+          wx.showModal({
+            title: t('mpAddToMine'),
+            content: t('mpAddToMineGuide'),
+            cancelText: t('subscribeLater'),
+            confirmText: t('confirmLabel'),
+            success(res) {
+              growth.dismissAddMine();
+              if (!res || !res.confirm) return;
+            },
+            complete: () => {},
+          });
+        } catch (e) {
+          growth.dismissAddMine();
+        }
+      })
+      .catch(() => {
+        this.maybePromptFavorite();
+      });
   },
 
   maybeShowRitual() {

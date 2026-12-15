@@ -1,0 +1,113 @@
+/**
+ * Copyright 2026 MA HONG
+ * Licensed under the Apache License, Version 2.0
+ */
+
+const { t } = require('../../utils/i18n');
+const growth = require('../../utils/mpGrowth');
+const shareCard = require('../../utils/shareCard');
+
+Page({
+  data: {
+    cssW: 280,
+    cssH: 373,
+    ready: false,
+    cardHint: '',
+    shareLabel: '',
+    saveLabel: '',
+  },
+
+  tempPath: '',
+
+  onLoad() {
+    this.applyLabels();
+  },
+
+  onReady() {
+    this.renderCard();
+  },
+
+  onShow() {
+    growth.enableShareMenus();
+  },
+
+  applyLabels() {
+    try {
+      wx.setNavigationBarTitle({ title: t('weeklyShareCard') });
+    } catch (e) {
+      /* ignore */
+    }
+    this.setData({
+      cardHint: t('mpShareCardHint'),
+      shareLabel: t('shareLabel'),
+      saveLabel: t('mpSaveCard'),
+    });
+  },
+
+  renderCard() {
+    const query = this.createSelectorQuery();
+    query
+      .select('#shareCanvas')
+      .fields({ node: true, size: true })
+      .exec((res) => {
+        const node = res && res[0] && res[0].node;
+        if (!node) return;
+        const canvas = node;
+        const ctx = canvas.getContext('2d');
+        const dpr = wx.getSystemInfoSync().pixelRatio || 2;
+        canvas.width = shareCard.W * dpr;
+        canvas.height = shareCard.H * dpr;
+        ctx.scale(dpr, dpr);
+        const sys = wx.getSystemInfoSync();
+        const cssW = Math.min(300, Math.floor((sys.windowWidth || 375) * 0.78));
+        const cssH = Math.round((cssW * shareCard.H) / shareCard.W);
+        this.setData({ cssW, cssH });
+        shareCard
+          .drawWeeklyCard(canvas, ctx)
+          .then((path) => {
+            this.tempPath = path;
+            this.setData({ ready: !!path });
+          })
+          .catch(() => {
+            this.setData({ ready: false });
+            wx.showToast({ title: t('shareFailed'), icon: 'none' });
+          });
+      });
+  },
+
+  onShareAppMessage() {
+    const base = growth.buildShareAppMessage({ scene: 'toilet', start: true });
+    if (this.tempPath) {
+      return Object.assign({}, base, { imageUrl: this.tempPath });
+    }
+    return base;
+  },
+
+  onShareTimeline() {
+    const base = growth.buildShareTimeline({ scene: 'toilet', start: true });
+    if (this.tempPath) {
+      return Object.assign({}, base, { imageUrl: this.tempPath });
+    }
+    return base;
+  },
+
+  onAddToFavorites() {
+    return growth.buildFavorites();
+  },
+
+  onSave() {
+    if (!this.tempPath) {
+      wx.showToast({ title: t('shareFailed'), icon: 'none' });
+      return;
+    }
+    wx.saveImageToPhotosAlbum({
+      filePath: this.tempPath,
+      success: () => {
+        wx.showToast({ title: t('mpCardSaved'), icon: 'none' });
+      },
+      fail: () => {
+        wx.showToast({ title: t('mpSaveNeedAuth'), icon: 'none' });
+      },
+    });
+  },
+});

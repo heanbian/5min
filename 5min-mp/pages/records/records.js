@@ -10,6 +10,7 @@ const { resolveSceneTitle } = require('../../utils/catalog');
 const prefs = require('../../utils/prefs');
 const p0 = require('../../utils/p0Features');
 const retention = require('../../utils/retention');
+const growth = require('../../utils/mpGrowth');
 const privacyGuard = require('../../behaviors/privacyGuard');
 
 function formatWeekInsightLine(week) {
@@ -80,6 +81,7 @@ Page({
     weekInsightLine: '',
     shareLabel: '',
     shareCopyLabel: '',
+    weeklyShareCard: '',
     exportLabel: '',
     rows: [],
   },
@@ -96,6 +98,7 @@ Page({
 
   onShow() {
     if (!this.guardPrivacy()) return;
+    growth.enableShareMenus();
     this._openIndex = -1;
     this.reload();
   },
@@ -206,6 +209,7 @@ Page({
       weekInsightTitle: t('weekInsightTitle'),
       weekInsightLine: weekLine,
       shareLabel: t('shareLabel'),
+      weeklyShareCard: t('weeklyShareCard'),
       shareCopyLabel: t('shareCopyAction'),
       exportLabel: t('exportLabel'),
       rows,
@@ -309,37 +313,19 @@ Page({
   },
 
   onShareAppMessage() {
-    const summary = history.shareSummaryValues();
-    const week = retention.weekInsight();
-    let title = t('weeklyShareCard');
-    if (summary.streak > 0) {
-      const milestone = retention.milestoneForStreak(summary.streak);
-      if (milestone > 0 && summary.streak === milestone) {
-        title = `${t('weeklyShareCard')} · ${t('streakMilestoneHit', {
-          n: String(summary.streak),
-        })}`;
-      } else {
-        title = `${t('weeklyShareCard')} · ${t('streakDays', {
-          n: summary.streak,
-        })}`;
-      }
-    }
-    const desc = t('shareText', {
-      count: summary.count,
-      mins: summary.minutes,
-      streak: summary.streak,
-    });
-    const weekLine = t('weekInsightLine', {
-      this: String(week.thisCount),
-      last: String(week.lastCount),
-    });
-    return {
-      title,
-      path: '/pages/index/index',
-      imageUrl: '/assets/share.png',
-      // Richer preview text for friends feed / chat cards.
-      desc: `${desc}\n${weekLine}`,
-    };
+    return growth.buildShareAppMessage({ scene: 'toilet', start: true });
+  },
+
+  onShareTimeline() {
+    return growth.buildShareTimeline({ scene: 'toilet', start: true });
+  },
+
+  onAddToFavorites() {
+    return growth.buildFavorites();
+  },
+
+  onOpenShareCard() {
+    wx.navigateTo({ url: '/pages/growth/card' });
   },
 
   onCopyShare() {

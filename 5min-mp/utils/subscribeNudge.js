@@ -2,24 +2,41 @@
  * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
- * 每日回访 · 订阅消息（公共模板「每日习惯记录提醒」）
+ * 订阅消息模板：
+ *  1) 每日回访（公共模板「每日习惯记录提醒」）
+ *  2) 连续里程碑（可选；填入 TMPL_ID_MILESTONE 后参与授权与下发）
  *
- * 公众平台选用关键词顺序：
+ * 公众平台选用关键词顺序（每日回访）：
  *   1. 习惯名称  → thing1
  *   2. 提醒时间  → time2
  *   3. 温馨提示  → thing3
  *
- * 提交模板后：我的模板 → 复制模板 ID 填入 TMPL_ID；
- * 并核对详情里的字段名，若与下方 FIELD 不一致则改 FIELD。
+ * 里程碑模板建议字段（提交后以控制台为准，可改 FIELD_MILESTONE）：
+ *   1. 习惯名称  → thing1
+ *   2. 连续天数  → number2
+ *   3. 温馨提示  → thing3
  */
 
-/** @type {string} 公众平台「我的模板」中的模板 ID */
+/** @type {string} 每日回访模板 ID */
 const TMPL_ID = 'ZYKpYneDF4g-pmS4aaqN65EmSGTSw1d-3lPTRcYoAbM';
 
-/** 下发 data 的字段名（与选用顺序对应；提交后以控制台为准） */
+/**
+ * 连续里程碑模板 ID（公众平台「我的模板」复制后填入；留空则仅使用每日回访）。
+ * @type {string}
+ */
+const TMPL_ID_MILESTONE = '';
+
+/** 下发 data 的字段名（每日回访） */
 const FIELD = Object.freeze({
   habitName: 'thing1',
   remindAt: 'time2',
+  tip: 'thing3',
+});
+
+/** 里程碑模板字段（可按控制台调整） */
+const FIELD_MILESTONE = Object.freeze({
+  habitName: 'thing1',
+  days: 'number2',
   tip: 'thing3',
 });
 
@@ -53,20 +70,32 @@ function formatRemindAt(date) {
 }
 
 /**
- * @returns {string[]}
+ * @returns {string[]} 已配置的模板 ID（主模板在前）
  */
 function getTmplIds() {
-  const id = String(TMPL_ID || '').trim();
-  return id ? [id] : [];
+  const ids = [];
+  const main = String(TMPL_ID || '').trim();
+  const mile = String(TMPL_ID_MILESTONE || '').trim();
+  if (main) ids.push(main);
+  if (mile && mile !== main) ids.push(mile);
+  return ids;
+}
+
+function getMainTmplId() {
+  return String(TMPL_ID || '').trim();
+}
+
+function getMilestoneTmplId() {
+  return String(TMPL_ID_MILESTONE || '').trim();
 }
 
 /**
- * 组装 subscribeMessage.send / 云函数下发用的 data。
+ * 组装 subscribeMessage.send / 云函数下发用的 data（每日回访）。
  * @param {{ habitName?: string, remindAt?: string|Date, tip?: string }} [opts]
- * @returns {Record<string, { value: string }>|null} 未配置模板 ID 时返回 null
+ * @returns {Record<string, { value: string }>|null}
  */
 function buildSubscribeData(opts) {
-  if (!getTmplIds().length) return null;
+  if (!getMainTmplId()) return null;
   const o = opts && typeof opts === 'object' ? opts : {};
   const remindRaw = o.remindAt;
   const remindAt =
@@ -82,10 +111,33 @@ function buildSubscribeData(opts) {
   };
 }
 
+/**
+ * 里程碑订阅下发 data。
+ * @param {{ habitName?: string, days?: number|string, tip?: string }} [opts]
+ * @returns {Record<string, { value: string }>|null}
+ */
+function buildMilestoneSubscribeData(opts) {
+  if (!getMilestoneTmplId()) return null;
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const days = Math.max(0, Math.floor(Number(o.days) || 0));
+  return {
+    [FIELD_MILESTONE.habitName]: { value: clipThing(o.habitName || '如厕计时器') },
+    [FIELD_MILESTONE.days]: { value: String(days) },
+    [FIELD_MILESTONE.tip]: {
+      value: clipThing(o.tip || '恭喜达成连续打卡，继续保持节奏。'),
+    },
+  };
+}
+
 module.exports = {
   TMPL_ID,
+  TMPL_ID_MILESTONE,
   FIELD,
+  FIELD_MILESTONE,
   getTmplIds,
+  getMainTmplId,
+  getMilestoneTmplId,
   formatRemindAt,
   buildSubscribeData,
+  buildMilestoneSubscribeData,
 };

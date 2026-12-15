@@ -32,7 +32,7 @@
 
 .page.page-running,
 .page.page-idle {
-  background: #f3f7f4;
+  background: var(--bg, #ededed);
 }
 
 .page.page-warn {
@@ -257,7 +257,7 @@
 }
 
 .scene-cells .is-placeholder {
-  color: var(--muted);
+  color: var(--placeholder, #a3a3a3);
 }
 
 .scene-cells .is-disabled {
@@ -349,16 +349,16 @@
 
 .inline-banner {
   padding: 22rpx 26rpx;
-  background: #f3faf6;
-  border: 1px solid rgba(7, 193, 96, 0.14);
-  border-radius: var(--radius);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-left: 6rpx solid var(--brand, #07c160);
+  border-radius: var(--radius-sm, 8rpx);
   display: flex;
   flex-direction: column;
 }
 
 .milestone-banner {
-  background: #fff8ef;
-  border-color: rgba(201, 134, 45, 0.18);
+  border-left-color: var(--warn, #c9862d);
 }
 
 .inline-banner-title {
@@ -413,9 +413,9 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(155deg, #f7fbf8 0%, #ffffff 55%, #f5faf7 100%);
-  border: 1px solid rgba(31, 42, 36, 0.1);
-  border-radius: calc(var(--radius) - 2px);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-sm, 8rpx);
 }
 
 .daily-tip-hover {
@@ -430,8 +430,8 @@
 
 .daily-tip-label {
   font-size: 22rpx;
-  font-weight: 700;
-  color: var(--brand-strong, #06ad56);
+  font-weight: 600;
+  color: var(--brand, #07c160);
   letter-spacing: 0.03em;
 }
 

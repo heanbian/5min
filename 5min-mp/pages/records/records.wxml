@@ -5,17 +5,24 @@
 -->
 <view class="shell weui-page">
   <scroll-view scroll-y class="body" show-scrollbar="{{false}}">
-    <view class="weui-flex records-actions">
+    <view class="weui-flex weui-btn-area weui-btn-area_inline records-actions">
       <button
         class="weui-btn weui-btn_primary weui-flex__item"
         hover-class="weui-btn_active"
         open-type="share"
       >{{shareLabel}}</button>
       <button
-        class="weui-btn weui-btn_default weui-flex__item"
+        class="weui-btn weui-btn_plain-primary weui-flex__item"
         hover-class="weui-btn_active"
         bindtap="onExportCsv"
       >{{exportLabel}}</button>
+    </view>
+    <view class="weui-btn-area records-actions-secondary">
+      <button
+        class="weui-btn weui-btn_plain-primary weui-btn_block"
+        hover-class="weui-btn_active"
+        bindtap="onOpenShareCard"
+      >{{weeklyShareCard}}</button>
     </view>
 
     <view class="weui-cells__title">{{weekStatsLabel}}</view>

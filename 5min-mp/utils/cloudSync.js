@@ -12,8 +12,83 @@ const retention = require('./retention');
 
 const API_BASE = 'https://5min.chat/api/v1/storage';
 
+/** Skip further cloud fetches after transport / 5xx (e.g. DB down → 503). */
+const CLOUD_DOWN_MS = 5 * 60 * 1000;
+/** Align with server register window so reloads do not keep hammering. */
+const RATE_LIMIT_MS = 65 * 1000;
+const RATE_LIMIT_KEY = '5min.cloud_rl_until';
+const CLOUD_DOWN_KEY = '5min.cloud_down_until';
+const HTTP_FAIL_TRIP = 3;
+
+let cloudDownUntil = 0;
+let registeredOk = false;
+let httpFailStreak = 0;
+/** @type {Promise<void>|null} */
+let registerInflight = null;
+
 /** UUID that appears when version/variant bits are stamped onto an all-zero buffer. */
 const WEAK_UUID_RE = /^0{8}-0{4}-4000-8000-0{12}$/i;
+
+function readStoredUntil(key) {
+  try {
+    const n = Number(wx.getStorageSync(key) || 0);
+    return Number.isFinite(n) ? n : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function writeStoredUntil(key, until) {
+  try {
+    wx.setStorageSync(key, until);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+function clearStoredKey(key) {
+  try {
+    wx.removeStorageSync(key);
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+function isCloudDown() {
+  const until = Math.max(
+    cloudDownUntil,
+    readStoredUntil(CLOUD_DOWN_KEY),
+    readStoredUntil(RATE_LIMIT_KEY),
+  );
+  return Date.now() < until;
+}
+
+function markCloudDown(ms) {
+  const wait = typeof ms === 'number' && ms > 0 ? ms : CLOUD_DOWN_MS;
+  const until = Date.now() + wait;
+  cloudDownUntil = Math.max(cloudDownUntil, until);
+  writeStoredUntil(CLOUD_DOWN_KEY, cloudDownUntil);
+  registeredOk = false;
+  httpFailStreak = 0;
+}
+
+function markRateLimited() {
+  const until = Date.now() + RATE_LIMIT_MS;
+  writeStoredUntil(RATE_LIMIT_KEY, until);
+  markCloudDown(RATE_LIMIT_MS);
+}
+
+function clearRateLimit() {
+  clearStoredKey(RATE_LIMIT_KEY);
+}
+
+function clearCloudDown() {
+  cloudDownUntil = 0;
+  clearStoredKey(CLOUD_DOWN_KEY);
+  clearRateLimit();
+  registeredOk = false;
+  httpFailStreak = 0;
+}
 
 function isAllZero(bytes) {
   if (!bytes || !bytes.length) return true;
@@ -132,6 +207,11 @@ async function ensureDeviceCredentials() {
 }
 
 async function request(method, path, body) {
+  if (isCloudDown()) {
+    const offline = new Error('offline');
+    offline.status = 0;
+    throw offline;
+  }
   const { deviceId, deviceSecret } = await ensureDeviceCredentials();
   const opts = {
     url: API_BASE + path,
@@ -144,15 +224,35 @@ async function request(method, path, body) {
     },
     success(res) {
       const data = res.data || {};
-      if (res.statusCode >= 200 && res.statusCode < 300 && data.success) {
+      const status = res.statusCode;
+      if (status >= 200 && status < 300 && data.success) {
+        httpFailStreak = 0;
+        clearRateLimit();
         opts.__resolve(data.data);
         return;
       }
-      const err = new Error((data && data.message) || `HTTP ${res.statusCode}`);
-      err.status = res.statusCode;
+      if (status === 429) {
+        markRateLimited();
+      } else if (status >= 500) {
+        httpFailStreak += 1;
+        // 503 = cloud/DB unavailable; trip circuit immediately.
+        if (
+          status === 502 ||
+          status === 503 ||
+          status === 500 ||
+          httpFailStreak >= HTTP_FAIL_TRIP
+        ) {
+          markCloudDown();
+        }
+      }
+      const err = new Error(
+        String((data && data.message) || `HTTP ${status}`).slice(0, 200),
+      );
+      err.status = status;
       opts.__reject(err);
     },
     fail(err) {
+      markCloudDown();
       opts.__reject(err || new Error('network'));
     },
   };
@@ -258,19 +358,50 @@ async function register() {
   // Credentials only in X-Device-* headers — body must not include them (server 400).
   await ensureDeviceCredentials();
   await request('POST', '/register', {});
+  registeredOk = true;
+}
+
+async function ensureRegistered() {
+  if (registeredOk) return;
+  if (!registerInflight) {
+    registerInflight = register().finally(() => {
+      registerInflight = null;
+    });
+  }
+  await registerInflight;
+}
+
+/**
+ * Run a cloud op; on 401 register once and retry (avoid /register every load).
+ * @param {() => Promise<unknown>} op
+ */
+async function withDeviceAuth(op) {
+  await ensureDeviceCredentials();
+  try {
+    const out = await op();
+    registeredOk = true;
+    return out;
+  } catch (err) {
+    const status = Number(err && err.status) || 0;
+    if (status !== 401) throw err;
+    await ensureRegistered();
+    const out = await op();
+    registeredOk = true;
+    return out;
+  }
 }
 
 async function pushSnapshot() {
-  await register();
-  return request('PUT', '/snapshot', {
-    prefs: prefsPayload(),
-    sessions: sessionsPayload(),
-  });
+  return withDeviceAuth(() =>
+    request('PUT', '/snapshot', {
+      prefs: prefsPayload(),
+      sessions: sessionsPayload(),
+    }),
+  );
 }
 
 async function pullAndMerge() {
-  await register();
-  const snap = await request('GET', '/snapshot');
+  const snap = await withDeviceAuth(() => request('GET', '/snapshot'));
   if (snap && snap.prefs) applyRemotePrefs(snap.prefs);
   if (snap && Array.isArray(snap.sessions)) mergeRemoteSessions(snap.sessions);
   return snap;
@@ -278,37 +409,39 @@ async function pullAndMerge() {
 
 async function syncNow() {
   if (prefs.getStorageMode() !== 'cloud') return { skipped: true };
+  if (isCloudDown()) return { skipped: true };
   await pushSnapshot();
   await pullAndMerge();
   return { ok: true };
 }
 
 async function pushPrefsOnly() {
-  if (prefs.getStorageMode() !== 'cloud') return;
-  await register();
-  await request('PUT', '/prefs', { prefs: prefsPayload() });
+  if (prefs.getStorageMode() !== 'cloud' || isCloudDown()) return;
+  await withDeviceAuth(() => request('PUT', '/prefs', { prefs: prefsPayload() }));
 }
 
 async function pushSessionsOnly() {
-  if (prefs.getStorageMode() !== 'cloud') return;
-  await register();
-  await request('PUT', '/sessions', { sessions: sessionsPayload() });
+  if (prefs.getStorageMode() !== 'cloud' || isCloudDown()) return;
+  await withDeviceAuth(() =>
+    request('PUT', '/sessions', { sessions: sessionsPayload() }),
+  );
 }
 
 async function deleteRemoteSession(clientId) {
-  if (prefs.getStorageMode() !== 'cloud' || !clientId) return;
-  await register();
-  await request('DELETE', `/sessions/${encodeURIComponent(clientId)}`);
+  if (prefs.getStorageMode() !== 'cloud' || isCloudDown() || !clientId) return;
+  await withDeviceAuth(() =>
+    request('DELETE', `/sessions/${encodeURIComponent(clientId)}`),
+  );
 }
 
 async function clearRemoteSessions() {
-  if (prefs.getStorageMode() !== 'cloud') return;
-  await register();
-  await request('POST', '/sessions/clear', {});
+  if (prefs.getStorageMode() !== 'cloud' || isCloudDown()) return;
+  await withDeviceAuth(() => request('POST', '/sessions/clear', {}));
 }
 
 async function enableCloud() {
   prefs.setStorageMode('cloud');
+  clearCloudDown();
   try {
     await syncNow();
   } catch (e) {
@@ -333,6 +466,7 @@ async function restoreWithCode(code) {
   }
   prefs.setDeviceCredentials(parsed.deviceId, parsed.deviceSecret);
   prefs.setStorageMode('cloud');
+  clearCloudDown();
   try {
     await syncNow();
   } catch (e) {
@@ -346,6 +480,7 @@ module.exports = {
   API_BASE,
   ensureDeviceCredentials,
   isWeakDeviceCredentials,
+  isCloudDown,
   syncNow,
   pushSnapshot,
   pullAndMerge,

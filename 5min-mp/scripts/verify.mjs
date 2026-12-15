@@ -229,6 +229,30 @@ check('no @font-face local urls in app.wxss', () => {
   );
 });
 
+check('WeUI button / input / text tokens', () => {
+  const css = fs.readFileSync(path.join(root, 'styles/weui-lite.wxss'), 'utf8');
+  for (const cls of [
+    'weui-btn_primary',
+    'weui-btn_plain-primary',
+    'weui-btn_default',
+    'weui-btn_plain-default',
+    'weui-btn_text',
+    'weui-btn_warn',
+    'weui-input',
+    'weui-textarea',
+    'weui-text_title',
+    'weui-text_tips',
+    'weui-text_link',
+    'weui-btn-area',
+  ]) {
+    assert.ok(css.includes(`.${cls}`), `missing .${cls}`);
+  }
+  const app = fs.readFileSync(path.join(root, 'app.wxss'), 'utf8');
+  assert.ok(app.includes('--link:'));
+  assert.ok(app.includes('--placeholder:'));
+  assert.ok(app.includes('--ft:'));
+});
+
 check('no unsupported glassEaselWebview keys (DevTools rejects them)', () => {
   const app = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
   // Do NOT enable lazyCodeLoading: with DevTools 2.02 + lib 3.18 it yields
@@ -464,6 +488,10 @@ check('cloudSync register body excludes credentials', () => {
   assert.ok(src.includes("'X-Device-Secret'"));
   assert.ok(!/register[\s\S]{0,120}deviceSecret\s*:/.test(src));
   assert.ok(src.includes('ensureDeviceCredentials'));
+  assert.ok(src.includes('markCloudDown'));
+  assert.ok(src.includes('isCloudDown'));
+  assert.ok(src.includes('withDeviceAuth'));
+  assert.ok(src.includes('status === 503'));
 });
 
 check('p0 ritual / alert / overtime packs', () => {
@@ -615,7 +643,9 @@ check('retention prefs + milestones + knowledge pages', () => {
     path.join(root, 'pages/records/records.js'),
     'utf8',
   );
-  assert.ok(recordsJs.includes('imageUrl'));
+  assert.ok(recordsJs.includes("require('../../utils/mpGrowth')"));
+  assert.ok(recordsJs.includes('buildShareAppMessage'));
+  assert.ok(recordsJs.includes('onShareTimeline'));
   assert.ok(recordsJs.includes('milestoneToast'));
   assert.ok(recordsJs.includes('weekInsightEmpty'));
   assert.ok(recordsJs.includes('weekInsightVisible: true'));
@@ -654,6 +684,115 @@ check('retention prefs + milestones + knowledge pages', () => {
   ]) {
     assert.ok(zhCN[key], `zh_CN missing ${key}`);
     assert.ok(en[key], `en missing ${key}`);
+  }
+});
+
+check('mp growth helpers + pages', () => {
+  const growth = require('../utils/mpGrowth.js');
+  const subscribeNudge = require('../utils/subscribeNudge.js');
+  assert.ok(typeof growth.buildShareAppMessage === 'function');
+  assert.ok(typeof growth.buildShareTimeline === 'function');
+  assert.ok(typeof growth.buildFavorites === 'function');
+  assert.ok(typeof growth.parseBootQuery === 'function');
+  assert.ok(typeof growth.deepLinkPath === 'function');
+  assert.ok(typeof growth.checkAddedToMyMiniProgram === 'function');
+  assert.ok(typeof growth.readSubscribeMainStatus === 'function');
+  assert.deepStrictEqual(growth.parseBootQuery({ scene: 'toilet', start: '1' }), {
+    scene: 'toilet',
+    start: true,
+  });
+  assert.deepStrictEqual(growth.parseBootQuery({ scene: '99999', start: '0' }), {
+    scene: '',
+    start: false,
+  });
+  assert.strictEqual(
+    growth.deepLinkPath('toilet', true),
+    '/pages/index/index?scene=toilet&start=1',
+  );
+  const msg = growth.buildShareAppMessage({ scene: 'toilet', start: true });
+  assert.ok(msg.path.includes('scene=toilet'));
+  assert.ok(msg.path.includes('start=1'));
+  assert.ok(msg.title);
+  assert.ok(msg.imageUrl);
+  const tl = growth.buildShareTimeline({ scene: 'toilet', start: false });
+  assert.ok(tl.query.includes('scene=toilet'));
+  assert.ok(Array.isArray(subscribeNudge.getTmplIds()));
+  assert.ok(subscribeNudge.getMainTmplId());
+  assert.strictEqual(subscribeNudge.getMilestoneTmplId(), '');
+  assert.ok(subscribeNudge.buildMilestoneSubscribeData() === null);
+
+  const appJson = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
+  assert.ok(appJson.pages.includes('pages/growth/card'));
+
+  for (const rel of [
+    'utils/mpGrowth.js',
+    'utils/shareCard.js',
+    'pages/growth/card.js',
+    'pages/growth/card.wxml',
+    'pages/growth/card.wxss',
+    'pages/growth/card.json',
+    'assets/share.png',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `missing ${rel}`);
+  }
+
+  const mineWxml = fs.readFileSync(path.join(root, 'pages/mine/mine.wxml'), 'utf8');
+  assert.ok(mineWxml.includes('mpGrowthSection'));
+  assert.ok(mineWxml.includes('onAddToMineGuide'));
+  assert.ok(mineWxml.includes('onOpenSubscribeSetting'));
+  assert.ok(!mineWxml.includes('open-type="contact"'));
+  assert.ok(mineWxml.includes('official-account'));
+  assert.ok(mineWxml.includes('onDesktopHint'));
+  assert.ok(mineWxml.includes('onOpenChannels'));
+  assert.ok(!mineWxml.includes('mpMilestoneSubscribeHint'));
+  assert.ok(!mineWxml.includes('mpOfficialAccountHint'));
+  assert.ok(!mineWxml.includes('mpCustomerService'));
+
+  const cardWxml = fs.readFileSync(
+    path.join(root, 'pages/growth/card.wxml'),
+    'utf8',
+  );
+  assert.ok(cardWxml.includes('shareCanvas'));
+  assert.ok(cardWxml.includes('open-type="share"'));
+  assert.ok(!cardWxml.includes('deepLink'));
+  assert.ok(!cardWxml.includes('onCopyLink'));
+  assert.ok(!cardWxml.includes('mpDeepLink'));
+
+  const mineJs = fs.readFileSync(path.join(root, 'pages/mine/mine.js'), 'utf8');
+  assert.ok(mineJs.includes("require('../../utils/mpGrowth')"));
+  assert.ok(mineJs.includes('refreshGrowthStatus'));
+  assert.ok(mineJs.includes('onShareTimeline'));
+
+  const indexJs = fs.readFileSync(path.join(root, 'pages/index/index.js'), 'utf8');
+  assert.ok(indexJs.includes('parseBootQuery'));
+  assert.ok(indexJs.includes('applyBootQueryOnce'));
+  assert.ok(indexJs.includes('onShareTimeline'));
+  assert.ok(indexJs.includes('maybePromptAddMine'));
+  assert.ok(indexJs.includes('maybePromptFavorite'));
+
+  const recordsWxml = fs.readFileSync(
+    path.join(root, 'pages/records/records.wxml'),
+    'utf8',
+  );
+  assert.ok(recordsWxml.includes('onOpenShareCard'));
+  assert.ok(recordsWxml.includes('weeklyShareCard'));
+
+  for (const key of [
+    'mpGrowthSection',
+    'mpAddToMine',
+    'mpAddToMineGuide',
+    'mpSubscribeStatus',
+    'weeklyShareCard',
+    'mpDesktopEntry',
+    'mpDesktopHint',
+    'mpCustomerService',
+    'mpFavoriteHint',
+    'mpShareCardHint',
+    'mpOfficialAccount',
+  ]) {
+    assert.ok(zhCN[key], `zh_CN missing ${key}`);
+    assert.ok(en[key], `en missing ${key}`);
+    assert.ok(zhTW[key], `zh_TW missing ${key}`);
   }
 });
 

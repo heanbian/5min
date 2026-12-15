@@ -18,14 +18,14 @@
 }
 
 .catalog-intro {
-  margin: 24rpx 32rpx 4rpx;
-  padding: 22rpx 26rpx;
-  background: #f3faf6;
-  border: 1px solid rgba(7, 193, 96, 0.14);
-  border-radius: var(--radius, 12rpx);
-  font-size: 26rpx;
-  color: var(--muted, #888);
-  line-height: 1.55;
+  margin: 0;
+  padding: 24rpx 32rpx 8rpx;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-size: 24rpx;
+  color: #888;
+  line-height: 1.45;
 }
 
 .body > .weui-cells__title:first-of-type {
@@ -34,6 +34,6 @@
 
 .group-count {
   margin-left: 8rpx;
-  color: #b0b0b0;
+  color: #888;
   font-weight: 400;
 }

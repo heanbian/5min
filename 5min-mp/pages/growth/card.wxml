@@ -1,0 +1,32 @@
+<!--
+ Copyright 2026 MA HONG
+ Licensed under the Apache License, Version 2.0
+ Weekly share card — WeChat / WeUI layout
+-->
+<view class="page weui-page">
+  <view class="preview-panel">
+    <canvas
+      type="2d"
+      id="shareCanvas"
+      class="share-canvas"
+      style="width: {{cssW}}px; height: {{cssH}}px;"
+    ></canvas>
+  </view>
+
+  <view class="weui-cells__tips tip">{{cardHint}}</view>
+
+  <view class="weui-btn-area">
+    <button
+      class="weui-btn weui-btn_primary weui-btn_block"
+      open-type="share"
+      disabled="{{!ready}}"
+      hover-class="weui-btn_active"
+    >{{shareLabel}}</button>
+    <button
+      class="weui-btn weui-btn_plain-primary weui-btn_block"
+      bindtap="onSave"
+      disabled="{{!ready}}"
+      hover-class="weui-btn_active"
+    >{{saveLabel}}</button>
+  </view>
+</view>

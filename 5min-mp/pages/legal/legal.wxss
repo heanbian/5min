@@ -32,6 +32,6 @@
 .legal-li-body {
   flex: 1;
   font-size: 28rpx;
-  color: #353535;
+  color: #191919;
   line-height: 1.65;
 }

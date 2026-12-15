@@ -57,10 +57,10 @@
 
 .article-lede {
   font-size: 28rpx;
-  color: #5c5c5c;
+  color: #888;
   line-height: 1.7;
   padding-bottom: 8rpx;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .article-section {
@@ -81,7 +81,7 @@
 
 .article-para {
   font-size: 28rpx;
-  color: #353535;
+  color: #191919;
   line-height: 1.75;
 }
 

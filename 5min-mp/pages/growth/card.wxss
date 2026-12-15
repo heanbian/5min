@@ -1,0 +1,55 @@
+/**
+ * Copyright 2026 MA HONG
+ * Licensed under the Apache License, Version 2.0
+ */
+
+.page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 0 0 calc(32rpx + env(safe-area-inset-bottom));
+  background: var(--bg, #ededed);
+}
+
+.preview-panel {
+  margin: 24rpx 32rpx 0;
+  padding: 32rpx 24rpx;
+  background: #fff;
+  border-radius: var(--radius, 12rpx);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+.preview-panel::before,
+.preview-panel::after {
+  content: ' ';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line, rgba(0, 0, 0, 0.1));
+  transform: scaleY(0.5);
+}
+
+.preview-panel::before {
+  top: 0;
+}
+
+.preview-panel::after {
+  bottom: 0;
+}
+
+.share-canvas {
+  background: #fff;
+  border-radius: var(--radius-sm, 8rpx);
+  overflow: hidden;
+}
+
+.tip {
+  padding-left: 32rpx;
+  padding-right: 32rpx;
+  padding-top: 16rpx;
+}

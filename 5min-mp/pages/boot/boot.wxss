@@ -115,7 +115,7 @@
 
 .boot-link {
   font-size: 26rpx;
-  color: #576b95;
+  color: var(--link, #576b95);
   line-height: 1.4;
 }
 
