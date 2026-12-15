@@ -89,33 +89,6 @@
   justify-content: center;
 }
 
-.oa-wrap {
-  margin: 0;
-  overflow: hidden;
-  background: #fff;
-  position: relative;
-}
-
-.oa-wrap::before,
-.oa-wrap::after {
-  content: ' ';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(0, 0, 0, 0.1);
-  transform: scaleY(0.5);
-  z-index: 1;
-}
-
-.oa-wrap::before {
-  top: 0;
-}
-
-.oa-wrap::after {
-  bottom: 0;
-}
-
 .weui-cell_active {
   background-color: #ececec !important;
 }

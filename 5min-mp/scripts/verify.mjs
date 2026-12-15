@@ -741,8 +741,10 @@ check('mp growth helpers + pages', () => {
   assert.ok(mineWxml.includes('onAddToMineGuide'));
   assert.ok(mineWxml.includes('onOpenSubscribeSetting'));
   assert.ok(!mineWxml.includes('open-type="contact"'));
-  assert.ok(mineWxml.includes('official-account'));
-  assert.ok(mineWxml.includes('onDesktopHint'));
+  assert.ok(!mineWxml.includes('official-account'));
+  assert.ok(!mineWxml.includes('onDesktopHint'));
+  assert.ok(!mineWxml.includes('mpDesktopEntry'));
+  assert.ok(!mineWxml.includes('mpOfficialAccount'));
   assert.ok(mineWxml.includes('onOpenChannels'));
   assert.ok(!mineWxml.includes('mpMilestoneSubscribeHint'));
   assert.ok(!mineWxml.includes('mpOfficialAccountHint'));
@@ -788,7 +790,6 @@ check('mp growth helpers + pages', () => {
     'mpCustomerService',
     'mpFavoriteHint',
     'mpShareCardHint',
-    'mpOfficialAccount',
   ]) {
     assert.ok(zhCN[key], `zh_CN missing ${key}`);
     assert.ok(en[key], `en missing ${key}`);

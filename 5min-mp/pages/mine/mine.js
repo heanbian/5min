@@ -214,11 +214,8 @@ Page({
     mpSubscribeHint: '',
     subscribeSettingLabel: '',
     weeklyShareCard: '',
-    mpDesktopEntry: '',
     channelsFinderUserName: '',
     mpChannelsEntry: '',
-    showOfficialAccount: true,
-    mpOfficialAccount: '',
     knowledgeSection: '',
     knowledgeTitle: '',
     knowledgeHint: '',
@@ -263,7 +260,6 @@ Page({
     });
     this.setData({
       channelsFinderUserName: String(cfg.channelsFinderUserName || ''),
-      showOfficialAccount: true,
     });
   },
 
@@ -501,9 +497,7 @@ Page({
       subscribeSettingLabel:
         this.data.subscribeSettingLabel || t('mpSubscribeUnknown'),
       weeklyShareCard: t('weeklyShareCard'),
-      mpDesktopEntry: t('mpDesktopEntry'),
       mpChannelsEntry: t('mpChannelsEntry'),
-      mpOfficialAccount: t('mpOfficialAccount'),
       knowledgeSection: t('knowledgeSection'),
       knowledgeTitle: t('knowledgeTitle'),
       knowledgeHint: t('knowledgeHint'),
@@ -1168,15 +1162,6 @@ Page({
         wx.showToast({ title: t('mpSubscribeOpenSetting'), icon: 'none' });
       }
       this.refreshGrowthStatus();
-    });
-  },
-
-  onDesktopHint() {
-    wx.showModal({
-      title: t('mpDesktopEntry'),
-      content: t('mpDesktopHint'),
-      showCancel: false,
-      confirmText: t('confirmLabel'),
     });
   },
 

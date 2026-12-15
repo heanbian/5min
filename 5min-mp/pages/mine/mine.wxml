@@ -247,15 +247,11 @@
         </view>
         <view class="weui-cell__ft">{{subscribeSettingLabel}}</view>
       </view>
-      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenShareCard">
-        <view class="weui-cell__bd">{{weeklyShareCard}}</view>
-        <view class="weui-cell__ft"></view>
-      </view>
       <view
         class="weui-cell weui-cell_access {{channelsFinderUserName ? 'weui-cell_line' : ''}}"
-        catchtap="onDesktopHint"
+        catchtap="onOpenShareCard"
       >
-        <view class="weui-cell__bd">{{mpDesktopEntry}}</view>
+        <view class="weui-cell__bd">{{weeklyShareCard}}</view>
         <view class="weui-cell__ft"></view>
       </view>
       <view
@@ -266,11 +262,6 @@
         <view class="weui-cell__bd">{{mpChannelsEntry}}</view>
         <view class="weui-cell__ft"></view>
       </view>
-    </view>
-
-    <view class="weui-cells__title" wx:if="{{showOfficialAccount}}">{{mpOfficialAccount}}</view>
-    <view class="oa-wrap" wx:if="{{showOfficialAccount}}">
-      <official-account></official-account>
     </view>
 
     <view class="weui-cells__title">{{mineSectionSupport}}</view>
