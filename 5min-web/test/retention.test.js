@@ -54,8 +54,8 @@ describe('retention helpers', async () => {
       nudgeHour: 21,
       nudgeDays: 'weekdays',
       focusQuietEnabled: false,
-      focusQuietStart: 0,
-      focusQuietEnd: 0,
+      focusQuietStart: 22,
+      focusQuietEnd: 7,
     });
     retention.applyRetentionPrefs({
       nudgeEnabled: false,
@@ -71,6 +71,13 @@ describe('retention helpers', async () => {
     assert.equal(retention.getFocusQuietEnabled(), true);
     assert.equal(retention.getFocusQuietStart(), 22);
     assert.equal(retention.getFocusQuietEnd(), 7);
+    // Atomic swap must not no-op when applying reversed window.
+    retention.applyRetentionPrefs({ focusQuietStart: 7, focusQuietEnd: 22 });
+    assert.equal(retention.getFocusQuietStart(), 7);
+    assert.equal(retention.getFocusQuietEnd(), 22);
+    // Equal hours rejected by single setters.
+    assert.equal(retention.setFocusQuietStart(22), 7);
+    assert.equal(retention.getFocusQuietStart(), 7);
   });
 
   it('isNudgeDay modes', () => {

@@ -81,6 +81,25 @@ test('cloudSync skips further fetches after transport failure', async () => {
   assert.equal(n, 1);
 });
 
+test('cloudSync does not trip circuit on a single bare 500', async () => {
+  mockStorage();
+  globalThis.localStorage.setItem('5min.storage_mode', 'cloud');
+  let n = 0;
+  globalThis.fetch = async () => {
+    n += 1;
+    return new Response(JSON.stringify({ success: false, message: 'error' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+  const cloud = await import(`${publicJs('cloudSync.js')}?t=${Date.now() + 3}`);
+  await assert.rejects(() => cloud.pushPrefsOnly());
+  assert.equal(n, 1);
+  assert.equal(cloud.isCloudDown(), false);
+  await assert.rejects(() => cloud.pushPrefsOnly());
+  assert.equal(n, 2);
+});
+
 test('scene ranker scoring 200 sessions stays fast', async () => {
   mockStorage();
   const ranker = await import(`${publicJs('scene-ranker.js')}?t=${Date.now()}`);

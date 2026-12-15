@@ -258,6 +258,7 @@ export default Object.freeze({
     "storageSyncing": "正在同步…",
     "storageSyncOk": "已同步",
     "storageSyncFail": "同步失败，请稍后重试",
+    "storageCloudDegraded": "云同步暂停中（服务暂不可用），本机数据仍可用。",
     "storageCloudConfirm": "开启云端存储后，本机记录将上传至中国境内服务器。是否继续？",
     "storageBackupLabel": "备份数据码",
     "storageBackupHint": "请妥善保存数据码。换机时可粘贴以恢复云端数据。勿分享给他人。",

@@ -86,11 +86,14 @@ async function enqueueIntents(deviceId, intents) {
 async function listPendingIntents(limit) {
   const db = cloud.pool();
   const lim = Math.max(1, Math.min(100, Math.floor(Number(limit) || 20)));
+  // Only intents with a bound openid — avoids head-of-line blocking forever.
   const res = await db.query(
     `SELECT i.id, i.device_id, i.kind, i.tmpl_id, i.payload, i.client_at_ms, l.openid
      FROM fivemin_subscribe_intents i
-     LEFT JOIN fivemin_mp_links l ON l.device_id = i.device_id
+     INNER JOIN fivemin_mp_links l ON l.device_id = i.device_id
      WHERE i.status = 'pending'
+       AND l.openid IS NOT NULL
+       AND l.openid <> ''
      ORDER BY i.created_at ASC
      LIMIT $1`,
     [lim]
@@ -128,6 +131,11 @@ async function upsertMpLink(deviceId, openid) {
     return { ok: false, status: 400, message: '无效的 openid' };
   }
   const db = cloud.pool();
+  // Same WeChat openid may reinstall with a new deviceId — move the link.
+  await db.query(
+    `DELETE FROM fivemin_mp_links WHERE openid = $1 AND device_id <> $2`,
+    [oid, deviceId]
+  );
   await db.query(
     `INSERT INTO fivemin_mp_links (device_id, openid, linked_at, updated_at)
      VALUES ($1, $2, NOW(), NOW())

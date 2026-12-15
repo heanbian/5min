@@ -182,8 +182,10 @@ export const replaceAll = (list) => {
  * @param {string} [sceneId]
  */
 export const getHistory = (sceneId) => {
-  // Read-only: pruning persists on write paths (record/delete/clear/replace).
-  let list = prune(readAll());
+  const raw = readAll();
+  let list = prune(raw);
+  // Persist prune when rows expired (avoid re-parsing dead history every read).
+  if (list.length !== raw.length) writeAll(list);
   if (sceneId) {
     const sid = String(sceneId);
     list = list.filter((row) => row.sceneId === sid);

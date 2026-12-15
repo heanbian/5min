@@ -5,6 +5,9 @@ const assert = require('node:assert/strict');
 const {
   sanitizePrefs,
   sanitizeSession,
+  isCloudUnavailable,
+  markCloudUnavailable,
+  markCloudAvailable,
 } = require('../bizjs/cloud-storage');
 
 describe('cloud-storage sanitize', () => {
@@ -77,5 +80,14 @@ describe('cloud-storage sanitize', () => {
     const s = sanitizeSession({ clientId: 'x', at: 1, deleted: true, minutes: 0 });
     assert.ok(s);
     assert.equal(s.deleted, true);
+  });
+
+  it('cloud latch opens on connectivity error and clears on available', () => {
+    markCloudAvailable();
+    assert.equal(isCloudUnavailable(), false);
+    markCloudUnavailable({ code: 'ECONNREFUSED' });
+    assert.equal(isCloudUnavailable(), true);
+    markCloudAvailable();
+    assert.equal(isCloudUnavailable(), false);
   });
 });

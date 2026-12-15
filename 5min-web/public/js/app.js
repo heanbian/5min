@@ -439,6 +439,7 @@ let prefsPushTimer = 0;
 let inOvertime = false;
 let overtimeAt = 0;
 let overtimeMs = 0;
+let lastOvertimeLabel = '';
 /** @type {string} */
 let lastRecordedSessionId = '';
 let warnMinuteFired = false;
@@ -1329,6 +1330,18 @@ const syncStorageBackupUi = () => {
     setDrawerOpen(storageBackupShowBtn, storageBackupBody, false);
     if (storageBackupCode) storageBackupCode.textContent = '';
     setBackupStatus('', false);
+    if (storageSyncStatus && storageSyncStatus.dataset.degraded === '1') {
+      setStorageStatus('', false);
+      delete storageSyncStatus.dataset.degraded;
+    }
+    return;
+  }
+  if (cloudSync.isCloudDown()) {
+    setStorageStatus(tr('storageCloudDegraded'));
+    if (storageSyncStatus) storageSyncStatus.dataset.degraded = '1';
+  } else if (storageSyncStatus && storageSyncStatus.dataset.degraded === '1') {
+    setStorageStatus('', false);
+    delete storageSyncStatus.dataset.degraded;
   }
 };
 
@@ -1604,6 +1617,7 @@ const clearOvertimeState = () => {
   inOvertime = false;
   overtimeAt = 0;
   overtimeMs = 0;
+  lastOvertimeLabel = '';
 };
 
 const refreshRitualLabels = () => {
@@ -2085,7 +2099,8 @@ const clearTick = () => {
 const scheduleTick = () => {
   clearTick();
   if (inOvertime) {
-    tickId = window.setTimeout(tick, 200);
+    // Overtime label is second-resolution; avoid 200ms DOM thrash.
+    tickId = window.setTimeout(tick, 1000);
     return;
   }
   if (!running) return;
@@ -2108,7 +2123,11 @@ const fireWarnMinuteIfNeeded = () => {
 const tick = () => {
   if (inOvertime) {
     overtimeMs = Math.max(0, Date.now() - overtimeAt);
-    render();
+    const ot = fmtOvertime(overtimeMs);
+    if (ot !== lastOvertimeLabel) {
+      lastOvertimeLabel = ot;
+      render();
+    }
     scheduleTick();
     return;
   }
@@ -2478,19 +2497,39 @@ nudgeDaysSelect?.addEventListener('change', () => {
 
 focusQuietEnabledToggle?.addEventListener('change', () => {
   if (!(focusQuietEnabledToggle instanceof HTMLInputElement)) return;
+  if (
+    focusQuietEnabledToggle.checked &&
+    retention.getFocusQuietStart() === retention.getFocusQuietEnd()
+  ) {
+    retention.setFocusQuietWindow(22, 7);
+    if (focusQuietStartSelect) focusQuietStartSelect.value = '22';
+    if (focusQuietEndSelect) focusQuietEndSelect.value = '7';
+  }
   retention.setFocusQuietEnabled(focusQuietEnabledToggle.checked);
   schedulePrefsPush();
   renderNudgeBanner();
 });
 
 focusQuietStartSelect?.addEventListener('change', () => {
-  retention.setFocusQuietStart(focusQuietStartSelect.value);
+  const next = Number(focusQuietStartSelect.value);
+  const applied = retention.setFocusQuietStart(next);
+  if (applied !== next) {
+    focusQuietStartSelect.value = String(applied);
+    showAppToast(tr('focusQuietSame'));
+    return;
+  }
   schedulePrefsPush();
   renderNudgeBanner();
 });
 
 focusQuietEndSelect?.addEventListener('change', () => {
-  retention.setFocusQuietEnd(focusQuietEndSelect.value);
+  const next = Number(focusQuietEndSelect.value);
+  const applied = retention.setFocusQuietEnd(next);
+  if (applied !== next) {
+    focusQuietEndSelect.value = String(applied);
+    showAppToast(tr('focusQuietSame'));
+    return;
+  }
   schedulePrefsPush();
   renderNudgeBanner();
 });

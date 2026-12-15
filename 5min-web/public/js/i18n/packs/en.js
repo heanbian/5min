@@ -258,6 +258,7 @@ export default Object.freeze({
     "storageSyncing": "Syncing…",
     "storageSyncOk": "Synced",
     "storageSyncFail": "Sync failed. Please try again later.",
+    "storageCloudDegraded": "Cloud sync paused (service unavailable). Local data still works.",
     "storageCloudConfirm": "Cloud storage will upload local sessions to servers in mainland China. Continue?",
     "storageBackupLabel": "Backup data code",
     "storageBackupHint": "Keep this data code safe. On a new device, paste it to restore cloud data. Do not share it.",

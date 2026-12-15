@@ -87,27 +87,57 @@ export const setFocusQuietEnabled = (on) => {
 };
 
 export const getFocusQuietStart = () => {
-  const n = Number(lsGet(QUIET_START_KEY));
+  const v = lsGet(QUIET_START_KEY);
+  if (v === null || v === '') return 22;
+  const n = Number(v);
   if (!Number.isFinite(n)) return 22;
   return Math.max(0, Math.min(23, Math.floor(n)));
 };
 
+/** Reject equal hours (empty window). Returns previous start when rejected. */
 export const setFocusQuietStart = (hour) => {
-  const n = Math.max(0, Math.min(23, Math.floor(Number(hour) || 22)));
+  const raw = Number(hour);
+  const n = Number.isFinite(raw)
+    ? Math.max(0, Math.min(23, Math.floor(raw)))
+    : 22;
+  if (n === getFocusQuietEnd()) return getFocusQuietStart();
   lsSet(QUIET_START_KEY, String(n));
   return n;
 };
 
 export const getFocusQuietEnd = () => {
-  const n = Number(lsGet(QUIET_END_KEY));
+  const v = lsGet(QUIET_END_KEY);
+  if (v === null || v === '') return 7;
+  const n = Number(v);
   if (!Number.isFinite(n)) return 7;
   return Math.max(0, Math.min(23, Math.floor(n)));
 };
 
+/** Reject equal hours (empty window). Returns previous end when rejected. */
 export const setFocusQuietEnd = (hour) => {
-  const n = Math.max(0, Math.min(23, Math.floor(Number(hour) || 7)));
+  const raw = Number(hour);
+  const n = Number.isFinite(raw)
+    ? Math.max(0, Math.min(23, Math.floor(raw)))
+    : 7;
+  if (n === getFocusQuietStart()) return getFocusQuietEnd();
   lsSet(QUIET_END_KEY, String(n));
   return n;
+};
+
+/** Write both bounds together. Equal hours are expanded so the window is never empty. */
+export const setFocusQuietWindow = (startHour, endHour) => {
+  const startRaw = Number(startHour);
+  const endRaw = Number(endHour);
+  let start = Number.isFinite(startRaw)
+    ? Math.max(0, Math.min(23, Math.floor(startRaw)))
+    : 22;
+  let end = Number.isFinite(endRaw)
+    ? Math.max(0, Math.min(23, Math.floor(endRaw)))
+    : 7;
+  if (start === end) end = (start + 9) % 24;
+  lsSet(QUIET_START_KEY, String(start));
+  lsSet(QUIET_END_KEY, String(end));
+  return { start, end };
 };
 
 /** True when local hour falls in quiet window (supports overnight start>end). */
@@ -305,8 +335,12 @@ export const applyRetentionPrefs = (remote) => {
   if (typeof remote.focusQuietEnabled === 'boolean') {
     setFocusQuietEnabled(remote.focusQuietEnabled);
   }
-  if (remote.focusQuietStart != null) setFocusQuietStart(remote.focusQuietStart);
-  if (remote.focusQuietEnd != null) setFocusQuietEnd(remote.focusQuietEnd);
+  if (remote.focusQuietStart != null || remote.focusQuietEnd != null) {
+    setFocusQuietWindow(
+      remote.focusQuietStart != null ? remote.focusQuietStart : getFocusQuietStart(),
+      remote.focusQuietEnd != null ? remote.focusQuietEnd : getFocusQuietEnd(),
+    );
+  }
 };
 
 /** Convenience snapshot for UI. */

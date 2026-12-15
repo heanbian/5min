@@ -164,6 +164,9 @@ const request = async (method, path, body) => {
   }
   if (res.ok && data && data.success) {
     httpFailStreak = 0;
+    // Clear connectivity latch only (keep 429 window if still active).
+    cloudDownUntil = 0;
+    clearStoredKey(CLOUD_DOWN_KEY);
     return data.data;
   }
   const status = res.status;
@@ -171,8 +174,8 @@ const request = async (method, path, body) => {
     markRateLimited();
   } else if (status >= 500) {
     httpFailStreak += 1;
-    // 503 = cloud/DB unavailable; trip circuit immediately. Other 5xx after a few tries.
-    if (status === 502 || status === 503 || status === 500 || httpFailStreak >= HTTP_FAIL_TRIP) {
+    // 502/503 = upstream/DB unavailable; trip immediately. Bare 500 after a few tries.
+    if (status === 502 || status === 503 || httpFailStreak >= HTTP_FAIL_TRIP) {
       markCloudDown();
     }
   }

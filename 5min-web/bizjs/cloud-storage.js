@@ -18,16 +18,26 @@ function pool() {
   return require('./db');
 }
 
-/** null = unknown / not yet probed; true/false after ensureCloudStorageTables */
+/** null = unknown / not yet probed; true after success; false during backoff window */
 let cloudReady = null;
+let cloudSkipUntil = 0;
+let cloudFailStreak = 0;
 
 function isCloudReady() {
   return cloudReady === true;
 }
 
-/** Only true after a failed probe/connect — unknown (null) still allows a try. */
+/**
+ * True only while inside a connectivity backoff window.
+ * After TTL expires, resets to unknown so the next request can probe again.
+ */
 function isCloudUnavailable() {
-  return cloudReady === false;
+  if (cloudReady !== false) return false;
+  if (Date.now() >= cloudSkipUntil) {
+    cloudReady = null;
+    return false;
+  }
+  return true;
 }
 
 function isDbConnectivityError(err) {
@@ -46,9 +56,18 @@ function isDbConnectivityError(err) {
   );
 }
 
+function markCloudAvailable() {
+  cloudReady = true;
+  cloudFailStreak = 0;
+  cloudSkipUntil = 0;
+}
+
 function markCloudUnavailable(err) {
   if (err == null || isDbConnectivityError(err)) {
     cloudReady = false;
+    cloudFailStreak += 1;
+    const backoffMs = Math.min(60_000, 2_000 * Math.pow(2, Math.min(cloudFailStreak, 5)));
+    cloudSkipUntil = Date.now() + backoffMs;
   }
 }
 
@@ -159,9 +178,9 @@ async function ensureCloudStorageTables() {
     CREATE UNIQUE INDEX IF NOT EXISTS idx_fivemin_mp_links_openid
       ON fivemin_mp_links (openid)
   `);
-    cloudReady = true;
+    markCloudAvailable();
   } catch (err) {
-    cloudReady = false;
+    markCloudUnavailable(err);
     throw err;
   }
 }
@@ -182,7 +201,7 @@ function validateCredentials(deviceId, deviceSecret) {
 async function registerDevice(deviceId, deviceSecret) {
   const err = validateCredentials(deviceId, deviceSecret);
   if (err) return { ok: false, status: 400, message: err };
-  if (cloudReady === false) return { ok: false, status: 503, message: '云存储暂时不可用' };
+  if (isCloudUnavailable()) return { ok: false, status: 503, message: '云存储暂时不可用' };
   const hash = hashSecret(deviceSecret);
   const db = pool();
   try {
@@ -195,7 +214,7 @@ async function registerDevice(deviceId, deviceSecret) {
         return { ok: false, status: 403, message: '设备凭证不匹配' };
       }
       await db.query('UPDATE fivemin_devices SET updated_at = NOW() WHERE device_id = $1', [deviceId]);
-      cloudReady = true;
+      markCloudAvailable();
       return { ok: true, data: { deviceId, created: false } };
     }
     await db.query(
@@ -207,7 +226,7 @@ async function registerDevice(deviceId, deviceSecret) {
      ON CONFLICT (device_id) DO NOTHING`,
       [deviceId]
     );
-    cloudReady = true;
+    markCloudAvailable();
     return { ok: true, data: { deviceId, created: true } };
   } catch (e) {
     return mapDbError(e, '注册失败');
@@ -218,7 +237,7 @@ async function authenticate(req) {
   const { deviceId, deviceSecret } = readAuth(req);
   const err = validateCredentials(deviceId, deviceSecret);
   if (err) return { ok: false, status: 401, message: err };
-  if (cloudReady === false) {
+  if (isCloudUnavailable()) {
     return { ok: false, status: 503, message: '云存储暂时不可用' };
   }
   const db = pool();
@@ -231,6 +250,7 @@ async function authenticate(req) {
     if (!hashesEqual(res.rows[0].device_secret_hash, hashSecret(deviceSecret))) {
       return { ok: false, status: 403, message: '设备凭证不匹配' };
     }
+    markCloudAvailable();
     return { ok: true, deviceId };
   } catch (e) {
     return mapDbError(e, '鉴权失败');
@@ -436,6 +456,7 @@ module.exports = {
   isCloudUnavailable,
   isDbConnectivityError,
   markCloudUnavailable,
+  markCloudAvailable,
   validateCredentials,
   registerDevice,
   authenticate,
