@@ -19,12 +19,13 @@
 
 .records-actions {
   margin-top: 8rpx;
-  padding-bottom: 16rpx;
+  padding-top: 24rpx;
+  padding-bottom: 12rpx;
 }
 
 .records-actions-secondary {
-  padding-top: 0;
-  padding-bottom: 8rpx;
+  padding-top: 8rpx;
+  padding-bottom: 16rpx;
 }
 
 .stat-ft {
@@ -54,9 +55,9 @@
 
 .insight-kicker {
   display: block;
-  font-size: 22rpx;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 24rpx;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--muted, #888);
   line-height: 1.35;
 }
@@ -65,7 +66,7 @@
   display: block;
   font-size: 28rpx;
   color: var(--ink, #191919);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.45;
 }
 

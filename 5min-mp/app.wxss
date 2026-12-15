@@ -213,17 +213,17 @@ input {
 
 .feedback-hint,
 .restore-hint {
-  font-size: 26rpx;
-  color: #888;
+  font-size: 24rpx;
+  color: var(--muted, #888);
   text-align: center;
-  line-height: 1.5;
+  line-height: 1.45;
   margin-bottom: 16rpx;
 }
 
 .feedback-email {
   font-size: 30rpx;
-  font-weight: 600;
-  color: #191919;
+  font-weight: 500;
+  color: var(--ink, #191919);
   text-align: center;
   line-height: 1.4;
   word-break: break-all;

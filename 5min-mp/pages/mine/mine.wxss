@@ -36,21 +36,22 @@
 
 /* First section breathes under native nav */
 .body > .weui-cells__title:first-child {
-  padding-top: 24rpx;
+  padding-top: 20rpx;
 }
 
 /* Even rhythm between titled regions (tips → next title) */
 .body > .weui-cells__tips + .weui-cells__title,
 .body > .weui-cells + .weui-cells__title {
-  padding-top: 28rpx;
+  padding-top: 24rpx;
 }
 
 .body > .weui-cells__tips {
+  padding-top: 10rpx;
   padding-bottom: 4rpx;
 }
 
 .body > .weui-cells__title {
-  padding-bottom: 12rpx;
+  padding-bottom: 10rpx;
 }
 
 .knowledge-cells {
@@ -58,20 +59,21 @@
 }
 
 .knowledge-entry {
-  min-height: 112rpx;
+  min-height: 104rpx;
   background: #fff;
 }
 
 .knowledge-entry-title {
   font-size: 34rpx;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--ink, #191919);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .knowledge-entry .weui-cell__desc {
   margin-top: 6rpx;
-  color: var(--ft, #999);
+  font-size: 24rpx;
+  color: var(--muted, #888);
 }
 
 .knowledge-entry:active {

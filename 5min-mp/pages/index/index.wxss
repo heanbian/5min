@@ -363,7 +363,7 @@
 
 .inline-banner-title {
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
   line-height: 1.4;
 }
@@ -430,9 +430,9 @@
 
 .daily-tip-label {
   font-size: 22rpx;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--brand, #07c160);
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
 }
 
 .daily-tip-more {
