@@ -151,6 +151,25 @@ enum TrustedURL {
     }
 }
 
+// MARK: - Platform / Duo / Mac
+
+/// Display helpers that avoid reading the main screen object (required for iPhone Duo resize / multi-scene).
+enum PlatformDisplay {
+    /// Hairline width for the current display scale.
+    static func hairline(scale: CGFloat) -> CGFloat {
+        let s = scale > 0 ? scale : 2
+        return 1 / s
+    }
+
+}
+
+extension View {
+    /// Prefer system adaptive tabs on iPad / large Duo / Mac windows.
+    func fiveMinAdaptiveTabs() -> some View {
+        self.tabViewStyle(.sidebarAdaptable)
+    }
+}
+
 // MARK: - Adaptive Color helpers
 
 private extension Color {

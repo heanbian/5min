@@ -6,10 +6,10 @@
 |------|------|
 | Bundle ID | `chat.5min.app` |
 | 显示名 | 如厕计时器（`CFBundleDisplayName`） |
-| 版本 | `FiveMin/Info.plist` → `CFBundleShortVersionString` / `CFBundleVersion`（与工程 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` 保持一致；当前 `1.0.17` / `18`） |
+| 版本 | `FiveMin/Info.plist` → `CFBundleShortVersionString` / `CFBundleVersion`（与工程 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` 保持一致；当前 `1.0.18` / `19`） |
 | 技术 | SwiftUI · UserNotifications · AVAudioEngine · Core Haptics |
-| 最低系统 | iOS 18（建议用 **Xcode 27.1+ / iOS 27.1 SDK** 构建以优化 iPhone Duo） |
-| 设备 | iPhone / iPad；支持 **iPhone Duo**（外屏紧凑 + 内屏宽布局自适应） |
+| 最低系统 | **iOS / iPadOS / macOS 26+**（建议用 **Xcode 27.1+ / iOS 27.1 SDK** 构建以完整适配 iPhone Duo） |
+| 设备 | iPhone（含 **iPhone Duo**）/ iPad / Mac（Mac Catalyst + Designed for iPad） |
 | 工程 | `FiveMin.xcodeproj` |
 | 许可 | [LICENSE](./LICENSE)（Apache-2.0） |
 
@@ -21,15 +21,23 @@
 - 首次启动隐私政策同意；语言：联合国六种工作语文（简体/繁体中文、English、Français、Русский、Español、العربية）及 Deutsch、བོད་ཡིག、日本語、한국어、Português、Bahasa Indonesia
 - 记录页：近 14 日统计与明细（SQLite：`Application Support/5min-chat/5min_chat_history.db`）
 - 今日累计；计时中常亮（`isIdleTimerDisabled`）；结束后轻触表盘可再次提醒
-- **iPhone Duo**：按窗口尺寸自适应；外屏竖排，内屏/横屏/分屏双栏
+- **iPhone Duo**：按窗口尺寸自适应；外屏竖排，内屏/横屏/分屏双栏；Tab 使用 `sidebarAdaptable`
+- **iPadOS**：`TARGETED_DEVICE_FAMILY = 1,2`；自适应侧栏 Tab；全方向
+- **macOS**：Mac Catalyst + Designed for iPad；沙盒 + 网络客户端权限；Live Activity 在 Mac 上自动停用
 
-### iPhone Duo 说明
+### iPhone Duo / 多窗口说明
 
 依据 [Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)：
 
 - 布局依据 `GeometryReader` / size class，**不**用 `UIScreen.main` 或固定机型尺寸
 - 展开内屏或横屏时自动切到宽布局；折叠回外屏恢复紧凑布局
-- 正式优化建议使用 **Xcode 27.1** 构建；本工程最低系统为 iOS 18
+- 正式优化建议使用 **Xcode 27.1+** 构建；本工程最低系统为 **26+**
+
+本地静态校验：
+
+```bash
+python3 scripts/verify-ios-functional.py
+```
 
 ---
 
@@ -37,7 +45,7 @@
 
 | 工具 | 用途 |
 |------|------|
-| macOS + **Xcode 16+**（iOS 18 SDK） | 编译、模拟器、真机、Archive |
+| macOS + **Xcode 27.1+**（iOS / macOS 27 SDK） | 编译、模拟器（含 iPhone Duo）、真机、Archive、Mac Catalyst |
 | Apple ID / Developer Program | 真机与上架 |
 | **Node.js 18+** | 导出共享文案 |
 | **Python3 + Pillow** | 重出图标（可复用 Android `.tools-venv`） |
@@ -45,8 +53,8 @@
 ### 打开并运行
 
 1. 用 Xcode 打开 `FiveMin.xcodeproj`。
-2. **Signing & Capabilities** → 选择 **Team**（`DEVELOPMENT_TEAM` 默认为空）。
-3. 顶部目标选 **模拟器**（如 iPhone 16）或已连接真机（勿长期停在 `Any iOS Device` 却无真机）。
+2. **Signing & Capabilities** → 选择 **Team**。
+3. 顶部目标选 **iPhone / iPad 模拟器**、**iPhone Duo**（Device Hub）、**My Mac (Mac Catalyst)** 或已连接真机。
 4. `⌘R` 运行。
 
 通知 / 声触 / 触觉建议真机验收。
@@ -107,7 +115,7 @@ cp ExportOptions.plist.example ExportOptions.plist
 2. Xcode Target → General → Version / Build
  （或 `project.pbxproj` 的 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`）
 
-当前：`1.0.17`（Build `18`）。每次上架递增 Build；对外版本变了再改 Version。
+当前：`1.0.18`（Build `19`）。每次上架递增 Build；对外版本变了再改 Version。
 
 ---
 
@@ -120,7 +128,7 @@ chmod +x scripts/release.sh
 cp ExportOptions.plist.example ExportOptions.plist # 首次
 # 编辑 teamID
 ./scripts/release.sh
-# → store/release/5min-ios-app-1.0.17.ipa
+# → store/release/5min-ios-app-1.0.18.ipa
 ```
 
 ### 方式 B：Xcode

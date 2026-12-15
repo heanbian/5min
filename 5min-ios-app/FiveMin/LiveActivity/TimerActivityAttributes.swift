@@ -1,5 +1,7 @@
-import ActivityKit
 import Foundation
+
+#if !targetEnvironment(macCatalyst)
+import ActivityKit
 
 public struct TimerActivityAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
@@ -36,3 +38,4 @@ public struct TimerActivityAttributes: ActivityAttributes {
         self.sceneTitle = sceneTitle
     }
 }
+#endif

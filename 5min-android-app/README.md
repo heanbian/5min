@@ -56,8 +56,8 @@ keytool -genkeypair -v \
 ```bash
 # 推荐：脚本自动选用 JDK 25 / Studio JBR
 chmod +x scripts/release.sh
-./scripts/release.sh apk # → app/build/outputs/apk/release/5min-android-app-1.0.22.apk
-./scripts/release.sh bundle # → app/build/outputs/bundle/release/5min-android-app-1.0.22.aab
+./scripts/release.sh apk # → app/build/outputs/apk/release/5min-android-app-1.0.23.apk
+./scripts/release.sh bundle # → app/build/outputs/bundle/release/5min-android-app-1.0.23.aab
 
 # 或手动：
 export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home

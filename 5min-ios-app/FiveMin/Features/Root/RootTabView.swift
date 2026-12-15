@@ -24,10 +24,13 @@ struct RootTabView: View {
                         MineView()
                     }
                 }
+                .fiveMinAdaptiveTabs()
                 .tint(FiveMinColor.brandStrong)
             }
         }
         .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
+        // Cap readable width on iPad / Mac / Duo inner display without locking phone outer display.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onChange(of: model.selectedTab) { _, newValue in
             if newValue == 0 {
                 model.recordsEpoch += 1

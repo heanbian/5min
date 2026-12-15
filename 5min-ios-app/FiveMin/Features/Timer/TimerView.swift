@@ -9,11 +9,14 @@ private struct TipSlug: Identifiable, Hashable {
 struct TimerView: View {
     @Environment(TimerViewModel.self) private var model
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var topChromeIdle: CGFloat = 72
     @ScaledMetric(relativeTo: .body) private var topChromeNudge: CGFloat = 148
     @State private var showScenes = false
     @State private var dailyTipSlug: String?
+
+    private var hairline: CGFloat { PlatformDisplay.hairline(scale: displayScale) }
 
     private var ringColor: Color {
         switch model.phase {
@@ -182,7 +185,7 @@ struct TimerView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
-                .strokeBorder(FiveMinColor.brand.opacity(0.14), lineWidth: 1 / UIScreen.main.scale)
+                .strokeBorder(FiveMinColor.brand.opacity(0.14), lineWidth: hairline)
         )
         .accessibilityElement(children: .combine)
     }
@@ -456,7 +459,7 @@ struct TimerView: View {
             .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
-                    .strokeBorder(FiveMinColor.line.opacity(0.85), lineWidth: 1 / UIScreen.main.scale)
+                    .strokeBorder(FiveMinColor.line.opacity(0.85), lineWidth: hairline)
             )
         }
         .buttonStyle(.plain)
@@ -550,7 +553,7 @@ struct TimerView: View {
             .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
-                    .strokeBorder(FiveMinColor.line.opacity(0.7), lineWidth: 1 / UIScreen.main.scale)
+                    .strokeBorder(FiveMinColor.line.opacity(0.7), lineWidth: hairline)
             )
         }
         .buttonStyle(.plain)
@@ -580,7 +583,7 @@ struct TimerView: View {
                                 Capsule()
                                     .strokeBorder(
                                         active ? FiveMinColor.brand.opacity(0.32) : FiveMinColor.line.opacity(0.8),
-                                        lineWidth: 1 / UIScreen.main.scale
+                                        lineWidth: hairline
                                     )
                             )
                     }
@@ -757,6 +760,7 @@ struct PrimaryButtonStyle: ButtonStyle {
 struct SecondaryButtonStyle: ButtonStyle {
     var enabled: Bool = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -774,7 +778,7 @@ struct SecondaryButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
                     .strokeBorder(
                         enabled ? FiveMinColor.line : FiveMinColor.line.opacity(0.5),
-                        lineWidth: 1 / UIScreen.main.scale
+                        lineWidth: PlatformDisplay.hairline(scale: displayScale)
                     )
             )
             .opacity(configuration.isPressed ? 0.92 : 1)

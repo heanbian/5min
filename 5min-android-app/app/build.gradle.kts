@@ -27,8 +27,8 @@ android {
         applicationId = "chat.fivemin.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 22
-        versionName = "1.0.22"
+        versionCode = 23
+        versionName = "1.0.23"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

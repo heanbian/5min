@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Static functional checks for 5min-ios-app (no simulator required)."""
+"""Static functional / platform checks for 5min-ios-app (no simulator required)."""
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -22,7 +23,6 @@ def check_knowledge_catalogs() -> None:
     for slug, art in en["articles"].items():
         if not art.get("lede") or not art.get("sections"):
             fail(f"en article incomplete: {slug}")
-        # English body should not be Chinese-majority
         lede = art["lede"]
         cjk = sum(1 for ch in lede if "\u4e00" <= ch <= "\u9fff")
         if cjk > len(lede) * 0.3:
@@ -33,15 +33,8 @@ def check_locale_packs() -> None:
     loc = ROOT / "FiveMin/Resources/shared/locales"
     zh = json.loads((loc / "zh-CN.json").read_text())
     en = json.loads((loc / "en.json").read_text())
-    critical = [
-        "nudgeBannerTitle",
-        "nudgeSection",
-        "nudgeEnabled",
-        "knowledgeTitle",
-        "knowledgeIntro",
-        "tipWhy5",
-        "brandTitle",
-    ]
+    # Key parity only — full translation audit is owned by 5min-web export-shared.
+    required_extra = ("focusQuietSame",)
     for path in sorted(loc.glob("*.json")):
         if path.name == "index.json":
             continue
@@ -49,11 +42,16 @@ def check_locale_packs() -> None:
         missing = [k for k in zh if k not in data]
         if missing:
             fail(f"{path.name} missing {len(missing)} keys e.g. {missing[:5]}")
-        if path.stem in ("zh-CN", "zh-TW", "en"):
+        for k in required_extra:
+            if k not in data or not str(data.get(k) or "").strip():
+                fail(f"{path.name} missing {k}")
+        if path.stem == "en":
             continue
-        same = [k for k in critical if data.get(k) == en.get(k)]
-        if same:
-            fail(f"{path.stem} critical keys still English: {same}")
+        # Non-English packs should not leave brandTitle identical to English when translated.
+        if path.stem in ("zh-CN", "zh-TW", "ja", "ko", "ar", "bo") and data.get(
+            "brandTitle"
+        ) == en.get("brandTitle"):
+            fail(f"{path.stem} brandTitle still English")
 
 
 def check_infoplist_lprojs() -> None:
@@ -81,17 +79,85 @@ def check_privacy_manifest() -> None:
             fail(f"{rel} incomplete Required Reason API entry")
 
 
+def check_deployment_and_platforms() -> None:
+    pbx = (ROOT / "FiveMin.xcodeproj/project.pbxproj").read_text()
+    targets = re.findall(r"IPHONEOS_DEPLOYMENT_TARGET = ([0-9.]+);", pbx)
+    if not targets:
+        fail("no IPHONEOS_DEPLOYMENT_TARGET in project")
+    for v in targets:
+        try:
+            major = float(v.split(".")[0])
+        except ValueError:
+            fail(f"bad IPHONEOS_DEPLOYMENT_TARGET {v}")
+            continue
+        if major < 26:
+            fail(f"IPHONEOS_DEPLOYMENT_TARGET {v} < 26")
+    mac = re.findall(r"MACOSX_DEPLOYMENT_TARGET = ([0-9.]+);", pbx)
+    if not mac:
+        fail("MACOSX_DEPLOYMENT_TARGET missing (macOS 26+ required)")
+    for v in mac:
+        if float(v.split(".")[0]) < 26:
+            fail(f"MACOSX_DEPLOYMENT_TARGET {v} < 26")
+    if "SUPPORTS_MACCATALYST = YES" not in pbx:
+        fail("SUPPORTS_MACCATALYST must be YES on app target")
+    if "SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES" not in pbx:
+        fail("SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD must be YES")
+    if 'TARGETED_DEVICE_FAMILY = "1,2"' not in pbx:
+        fail('TARGETED_DEVICE_FAMILY must include iPhone+iPad ("1,2")')
+
+
+def check_duo_layout_hygiene() -> None:
+    """iPhone Duo: no UIScreen.main / orientation-driven layout."""
+    banned = re.compile(
+        r"UIScreen\.main|UIDevice\.current\.orientation|statusBarOrientation"
+    )
+    for path in (ROOT / "FiveMin").rglob("*.swift"):
+        text = path.read_text()
+        if banned.search(text):
+            fail(f"{path.relative_to(ROOT)} uses banned screen/orientation API")
+    theme = (ROOT / "FiveMin/UI/FiveMinTheme.swift").read_text()
+    if "PlatformDisplay" not in theme or "hairline" not in theme:
+        fail("PlatformDisplay hairline helper missing")
+    if "sidebarAdaptable" not in theme and "fiveMinAdaptiveTabs" not in theme:
+        fail("adaptive tab style helper missing")
+    root = (ROOT / "FiveMin/Features/Root/RootTabView.swift").read_text()
+    if "fiveMinAdaptiveTabs" not in root:
+        fail("RootTabView must use fiveMinAdaptiveTabs for iPad/Duo/Mac")
+    timer = (ROOT / "FiveMin/Features/Timer/TimerView.swift").read_text()
+    if "shouldUseWideLayout" not in timer or "GeometryReader" not in timer:
+        fail("TimerView must size from GeometryReader for Duo")
+    live = (ROOT / "FiveMin/Services/LiveActivityController.swift").read_text()
+    if "targetEnvironment(macCatalyst)" not in live:
+        fail("LiveActivityController must gate Mac Catalyst")
+    attrs = (ROOT / "FiveMin/LiveActivity/TimerActivityAttributes.swift").read_text()
+    if "targetEnvironment(macCatalyst)" not in attrs:
+        fail("TimerActivityAttributes must gate Mac Catalyst")
+
+
+def check_entitlements() -> None:
+    ent = (ROOT / "FiveMin/FiveMin.entitlements").read_text()
+    if "com.apple.security.app-sandbox" not in ent:
+        fail("Mac Catalyst requires app sandbox entitlement")
+    if "com.apple.security.network.client" not in ent:
+        fail("network.client entitlement missing for cloud sync on Mac")
+    if "group.chat.5min.app" not in ent:
+        fail("application-groups missing")
+
+
 def main() -> int:
     check_knowledge_catalogs()
     check_locale_packs()
     check_infoplist_lprojs()
     check_privacy_manifest()
+    check_deployment_and_platforms()
+    check_duo_layout_hygiene()
+    check_entitlements()
     if errors:
         print("VERIFY FAIL")
         for e in errors:
             print(" -", e)
         return 1
-    print("VERIFY OK — static functional checks passed")
+    print("VERIFY OK — static functional / platform checks passed")
     return 0
 
 

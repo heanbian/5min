@@ -468,5 +468,6 @@
   "profileAdd": "New profile",
   "profileSwitch": "Switch profile",
   "profileHint": "On-device light profiles for prefs and scenes; no cloud secrets.",
-  "weeklyShareCard": "Weekly share card"
+  "weeklyShareCard": "Weekly share card",
+  "focusQuietSame": "Start and end must differ"
 }

@@ -5,6 +5,7 @@ private let historyFilterAll = "__all__"
 
 struct RecordsView: View {
     @Environment(TimerViewModel.self) private var model
+    @Environment(\.displayScale) private var displayScale
     @State private var rows: [HistoryItem] = []
     @State private var periodCount = 0
     @State private var periodMins = 0
@@ -63,7 +64,7 @@ struct RecordsView: View {
                         statMetric(title: model.t("weekStatsCountLabel"), value: "\(periodCount)", unit: nil)
                         Rectangle()
                             .fill(FiveMinColor.recordsAccent.opacity(0.18))
-                            .frame(width: 1 / UIScreen.main.scale)
+                            .frame(width: PlatformDisplay.hairline(scale: displayScale))
                             .padding(.vertical, FiveMinDimens.spaceSm)
                         statMetric(title: model.t("weekStatsMinsLabel"), value: "\(periodMins)", unit: model.t("customUnit"))
                     }

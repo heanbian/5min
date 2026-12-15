@@ -69,8 +69,8 @@ final class AmbientPlayer {
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
         let node = AVAudioSourceNode(format: format) { [weak self] _, _, frameCount, audioBufferList -> OSStatus in
             guard let self else { return noErr }
-            let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
-            guard let buf = abl.first?.mData?.assumingMemoryBound(to: Float.self) else {
+            // Avoid UnsafeMutableAudioBufferListPointer — unavailable under Mac Catalyst.
+            guard let buf = audioBufferList.pointee.mBuffers.mData?.assumingMemoryBound(to: Float.self) else {
                 return noErr
             }
             let n = Int(frameCount)

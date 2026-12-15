@@ -12,15 +12,14 @@ struct FiveMinApp: App {
                 .environment(model)
                 .task {
                     model.bootstrap()
-                    let vm = model
-                    AppDelegate.onOpenURL = { [weak vm] url in
-                        vm?.handleDeepLink(url)
-                    }
                 }
                 .onOpenURL { url in
+                    // UIScene / SwiftUI path (replaces deprecated UIApplicationDelegate open-URL APIs).
                     model.handleDeepLink(url)
                 }
         }
+        // Resizable windows for Mac Catalyst / Designed for iPad on Mac / Duo poses.
+        .defaultSize(width: 420, height: 780)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 model.reconcileTimerAfterForeground()
