@@ -15,9 +15,11 @@ Page({
     cardHint: '',
     shareLabel: '',
     saveLabel: '',
+    retryLabel: '',
   },
 
   tempPath: '',
+  _rendering: false,
 
   onLoad() {
     this.applyLabels();
@@ -41,25 +43,50 @@ Page({
       cardHint: t('mpShareCardHint'),
       shareLabel: t('shareLabel'),
       saveLabel: t('mpSaveCard'),
+      retryLabel: t('mpCardRetry'),
     });
   },
 
+  onRetry() {
+    this.renderCard();
+  },
+
   renderCard() {
+    if (this._rendering) return;
+    this._rendering = true;
+    this.setData({ ready: false });
+    this.tempPath = '';
     const query = this.createSelectorQuery();
     query
       .select('#shareCanvas')
       .fields({ node: true, size: true })
       .exec((res) => {
         const node = res && res[0] && res[0].node;
-        if (!node) return;
+        if (!node) {
+          this._rendering = false;
+          wx.showToast({ title: t('shareFailed'), icon: 'none' });
+          return;
+        }
         const canvas = node;
         const ctx = canvas.getContext('2d');
-        const dpr = wx.getSystemInfoSync().pixelRatio || 2;
+        // Cap dpr: Android often fails canvasToTempFilePath above ~2×750×1000.
+        let dpr = 2;
+        try {
+          dpr = Math.min(2, Number(wx.getSystemInfoSync().pixelRatio) || 2);
+        } catch (e) {
+          /* ignore */
+        }
+        if (!(dpr > 0)) dpr = 2;
         canvas.width = shareCard.W * dpr;
         canvas.height = shareCard.H * dpr;
         ctx.scale(dpr, dpr);
-        const sys = wx.getSystemInfoSync();
-        const cssW = Math.min(300, Math.floor((sys.windowWidth || 375) * 0.78));
+        let cssW = 280;
+        try {
+          const sys = wx.getSystemInfoSync();
+          cssW = Math.min(300, Math.floor((sys.windowWidth || 375) * 0.78));
+        } catch (e) {
+          /* ignore */
+        }
         const cssH = Math.round((cssW * shareCard.H) / shareCard.W);
         this.setData({ cssW, cssH });
         shareCard
@@ -71,6 +98,9 @@ Page({
           .catch(() => {
             this.setData({ ready: false });
             wx.showToast({ title: t('shareFailed'), icon: 'none' });
+          })
+          .finally(() => {
+            this._rendering = false;
           });
       });
   },

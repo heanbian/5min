@@ -498,5 +498,17 @@ module.exports = {
   "mpDesktopHint": "安卓微信：右上角 ··· → 添加到桌面。",
   "mpDesktopEntry": "添加到桌面",
   "mpMilestoneSubscribe": "连续里程碑提醒",
-  "mpMilestoneSubscribeHint": "可选第二类订阅模板；需在公众平台配置模板 ID 后生效。"
+  "mpMilestoneSubscribeHint": "可选第二类订阅模板；需在公众平台配置模板 ID 后生效。",
+  "storageCloudUnavailable": "云存储暂时不可用，已改回本机。请稍后再试。",
+  "storageCloudDegraded": "云同步暂停中（服务暂不可用），本机数据仍可用。",
+  "mpWxacodeTip": "分享可带「如厕·开始」；小程序码可在公众平台生成后用于海报。",
+  "mpCardRetry": "重新生成",
+  "mpShareCardEmpty": "开始第一次计时，再来生成周报卡。",
+  "mpShareCardMilestone": "连续打卡达成",
+  "scenePackOnboardTitle": "添加常用场景？",
+  "scenePackOnboardBody": "一键加入日常模板（洗手、刷牙、如厕），可随时在「我的」里改。",
+  "scenePackOnboardOk": "添加",
+  "scenePackOnboardSkip": "暂不",
+  "insightTapShare": "生成周报卡片",
+  "subscribeIntentOk": "提醒已就绪",
 };

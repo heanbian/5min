@@ -53,9 +53,13 @@
 │   ├── db.js                 # PostgreSQL 连接池（读 server.conf）
 │   ├── paths.js              # 应用根 / public 路径解析（pkg 友好）
 │   ├── visitor-log.js        # 访客 DDL、中间件、地理解析与限流
-│   └── cloud-storage.js      # 设备云存储 DDL / 鉴权 / 偏好与会话
+│   ├── cloud-storage.js      # 设备云存储 DDL / 鉴权 / 偏好与会话
+│   ├── subscribe-intent.js   # 小程序订阅意图入队 / openid 绑定
+│   └── wechat-mp.js          # code2session + 订阅消息发送
+├── scripts/
+│   └── dispatch-subscribe.mjs # cron：派发 pending 订阅意图
 ├── routes/
-│   ├── public.js             # GET /api/status
+│   ├── public.js             # GET /api/status（含 storage / wechatMp）
 │   └── storage.js            # /api/v1/storage/*
 ├── public/                   # 对外静态根（部署时与二进制同级，勿打进 ncc/pkg）
 │   ├── index.html            # 计时主页
@@ -145,14 +149,16 @@ npm run build:pkg
 | `TRUST_PROXY` | 置于可信反代后设为 `1`；须由反代剥离/覆写伪造头 |
 | `DB_*` | PostgreSQL 连接；启动时确保访客表与云存储表 |
 | `STORAGE_PEPPER` | 设备 secret 哈希盐（生产务必更换） |
+| `WECHAT_MP_APPID` / `WECHAT_MP_SECRET` | 小程序凭证（`/mp-link` + 订阅消息派发） |
+| `WECHAT_MP_STATE` | 订阅消息跳转态，默认 `formal` |
 | `VISITOR_GEO_ENABLED` | 访客地理解析（默认开；可关） |
 | `FIVEMIN_ROOT` / `FIVEMIN_PUBLIC` | 覆盖应用根 / `public` 路径（打包部署用） |
 
-无独立 migration 目录；表结构在进程监听后按需确保（与 `tools` 一致）。
+无独立 migration 目录；表结构在进程监听后按需确保（与 `tools` 一致）。含 `fivemin_subscribe_intents`、`fivemin_mp_links`。
 
 ### 云存储 API（`/api/v1/storage`）
 
-端侧在「我的 › 数据存储」选择云端后，用本机生成的 `deviceId`（UUID）+ `deviceSecret`（≥32 位 hex）注册并同步。服务端只存 secret 的 SHA-256（加 pepper）。云存储部署于中国境内。
+端侧在「我的 › 数据存储」选择云端后，用本机生成的 `deviceId`（UUID）+ `deviceSecret`（≥32 位 hex）注册并同步。服务端只存 secret 的 SHA-256（加 pepper）。云存储部署于中国境内。偏好字段与小程序对齐（含 `warnMinute`、`focusQuiet*`、回访 nudge）。DB 不可达时接口返回 503，进程内熔断；端侧亦缓存熔断窗口。
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
@@ -163,8 +169,12 @@ npm run build:pkg
 | `PUT` | `/snapshot` | 偏好与会话一并写入后返回快照 |
 | `DELETE` | `/sessions/:clientId` | 软删除单条 |
 | `POST` | `/sessions/clear` | 清空该设备云端会话 |
+| `POST` | `/subscribe-intent` | 小程序订阅意图入队（需已注册设备） |
+| `POST` | `/mp-link` | `wx.login` code → 绑定 openid |
 
 鉴权头：`X-Device-Id`、`X-Device-Secret`。写操作按 IP 限流。响应形如 `{ success, data }` / `{ success: false, message }`。
+
+订阅消息派发（运维）：配置微信凭证后执行 `node scripts/dispatch-subscribe.mjs`（cron）。`GET /api/status` 可查看 `storage.ready` / `wechatMp.configured`。
 
 ## 共享文案导出
 

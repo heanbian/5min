@@ -29,6 +29,7 @@ function buildBackup() {
       finishTone: prefs.getFinishTone(),
       finishVibrate: prefs.getFinishVibrate(),
       finishNotify: prefs.getFinishNotify(),
+      warnMinute: prefs.getWarnMinute(),
       standRitual: p0.getStandRitual(),
       alertProfile: p0.getAlertProfile(),
       overtimeInsight: p0.getShowOvertimeInsight(),
@@ -117,6 +118,9 @@ function applyBackup(snapshot, hooks) {
   }
   if (typeof remote.finishNotify === 'boolean') {
     prefs.setFinishNotify(remote.finishNotify);
+  }
+  if (typeof remote.warnMinute === 'boolean') {
+    prefs.setWarnMinute(remote.warnMinute);
   }
   if (remote.standRitual === 'off' || remote.standRitual === 'basic') {
     p0.setStandRitual(remote.standRitual);

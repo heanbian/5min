@@ -52,6 +52,10 @@
         <switch checked="{{finishNotify}}" color="#07c160" bindchange="onToggleFinishNotify" />
       </view>
       <view class="weui-cell weui-cell_line">
+        <view class="weui-cell__bd">{{prefWarnMinute}}</view>
+        <switch checked="{{warnMinute}}" color="#07c160" bindchange="onToggleWarnMinute" />
+      </view>
+      <view class="weui-cell weui-cell_line">
         <view class="weui-cell__bd">{{prefOvertimeInsight}}</view>
         <switch checked="{{overtimeInsight}}" color="#07c160" bindchange="onToggleOvertimeInsight" />
       </view>
@@ -191,6 +195,7 @@
       </picker>
     </view>
     <view class="weui-cells__tips" wx:if="{{storageModeHint}}">{{storageModeHint}}</view>
+    <view class="weui-cells__tips" wx:if="{{storageCloudDegraded}}">{{storageCloudDegraded}}</view>
     <view class="weui-cells__tips sync-ok" wx:if="{{storageSyncStatus}}">{{storageSyncStatus}}</view>
 
     <view class="weui-cells storage-extra">

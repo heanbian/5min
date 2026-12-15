@@ -697,6 +697,35 @@ check('mp growth helpers + pages', () => {
   assert.ok(typeof growth.deepLinkPath === 'function');
   assert.ok(typeof growth.checkAddedToMyMiniProgram === 'function');
   assert.ok(typeof growth.readSubscribeMainStatus === 'function');
+  const shareCard = require('../utils/shareCard.js');
+  assert.strictEqual(shareCard.resolveVariant({ count: 0, streak: 0 }), 'empty');
+  assert.ok(typeof shareCard.drawWeeklyCard === 'function');
+  const shareCardSrc = fs.readFileSync(path.join(root, 'utils/shareCard.js'), 'utf8');
+  assert.ok(
+    !shareCardSrc.includes('deepLinkPath'),
+    'share card must not paint deep-link paths',
+  );
+  const dispatch = require('../utils/subscribeDispatch.js');
+  assert.ok(typeof dispatch.enqueue === 'function');
+  assert.ok(typeof dispatch.flushOnce === 'function');
+  const cloudSync = require('../utils/cloudSync.js');
+  assert.ok(typeof cloudSync.authenticatedPost === 'function');
+  assert.ok(typeof cloudSync.clearCloudDown === 'function');
+  const prefsMod = require('../utils/prefs.js');
+  assert.ok(typeof prefsMod.getWarnMinute === 'function');
+  assert.ok(typeof prefsMod.setWarnMinute === 'function');
+  assert.ok(typeof prefsMod.isScenePackOnboarded === 'function');
+  assert.ok(typeof prefsMod.markScenePackOnboarded === 'function');
+  const cardJs = fs.readFileSync(path.join(root, 'pages/growth/card.js'), 'utf8');
+  assert.ok(cardJs.includes('Math.min(2'), 'share card must cap canvas dpr');
+  const mineWxmlWarn = fs.readFileSync(path.join(root, 'pages/mine/mine.wxml'), 'utf8');
+  assert.ok(mineWxmlWarn.includes('onToggleWarnMinute'));
+  assert.ok(mineWxmlWarn.includes('prefWarnMinute'));
+  const indexJsWarn = fs.readFileSync(path.join(root, 'pages/index/index.js'), 'utf8');
+  assert.ok(indexJsWarn.includes('fireWarnMinuteIfNeeded'));
+  const flushSrc = fs.readFileSync(path.join(root, 'utils/subscribeDispatch.js'), 'utf8');
+  assert.ok(flushSrc.includes('authenticatedPost'));
+  assert.ok(flushSrc.includes('isCloudDown'));
   assert.deepStrictEqual(growth.parseBootQuery({ scene: 'toilet', start: '1' }), {
     scene: 'toilet',
     start: true,
@@ -759,6 +788,8 @@ check('mp growth helpers + pages', () => {
   assert.ok(!cardWxml.includes('deepLink'));
   assert.ok(!cardWxml.includes('onCopyLink'));
   assert.ok(!cardWxml.includes('mpDeepLink'));
+  assert.ok(!cardWxml.includes('wxacodeTip'), 'card page must not show wxacode tip');
+  assert.ok(!cardWxml.includes('mpWxacodeTip'));
 
   const mineJs = fs.readFileSync(path.join(root, 'pages/mine/mine.js'), 'utf8');
   assert.ok(mineJs.includes("require('../../utils/mpGrowth')"));

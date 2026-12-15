@@ -42,6 +42,30 @@ describe('cloud-storage sanitize', () => {
     assert.equal(sanitizePrefs({ storageMode: 'usb' }).storageMode, 'local');
   });
 
+  it('keeps focusQuiet and warnMinute for MP/web parity', () => {
+    const p = sanitizePrefs({
+      warnMinute: true,
+      focusQuietEnabled: true,
+      focusQuietStart: 23,
+      focusQuietEnd: 6,
+      nudgeEnabled: true,
+      nudgeHour: 8,
+      nudgeDays: 'weekdays',
+    });
+    assert.equal(p.warnMinute, true);
+    assert.equal(p.focusQuietEnabled, true);
+    assert.equal(p.focusQuietStart, 23);
+    assert.equal(p.focusQuietEnd, 6);
+    assert.equal(p.nudgeEnabled, true);
+    assert.equal(p.nudgeHour, 8);
+    assert.equal(p.nudgeDays, 'weekdays');
+    const same = sanitizePrefs({ focusQuietStart: 10, focusQuietEnd: 10 });
+    assert.notEqual(same.focusQuietEnd, same.focusQuietStart);
+    // Omitted warnMinute must default on (older MP clients must not wipe web).
+    assert.equal(sanitizePrefs({}).warnMinute, true);
+    assert.equal(sanitizePrefs({ warnMinute: false }).warnMinute, false);
+  });
+
   it('accepts session clientId alias id', () => {
     const s = sanitizeSession({ id: 'abc', at: 1000, minutes: 5, sceneId: 'toilet' });
     assert.equal(s.clientId, 'abc');

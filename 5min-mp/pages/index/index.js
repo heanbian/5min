@@ -488,15 +488,19 @@ Page({
     }
     const milestone = this._milestoneHit || 0;
     const tip = snap.tip || retention.dailyTipForToday();
+    const showNudge = !!snap.showNudge;
+    const showMilestone = !!milestone;
+    // 首屏减负：横幅出现时暂藏「今日一条」
+    const dailyTipVisible = !!(tip && tip.slug) && !showNudge && !showMilestone && !this.running;
     this.setData({
       streakRecoverVisible: !!snap.recover && snap.streak <= 0,
       streakRecoverHint: t('streakRecoverHint'),
-      showNudgeBanner: !!snap.showNudge,
+      showNudgeBanner: showNudge,
       nudgeBannerTitle: t('nudgeBannerTitle'),
       nudgeBannerBody: t('nudgeBannerBody'),
       nudgeBannerAction: t('nudgeBannerAction'),
       nudgeBannerDismiss: t('nudgeBannerDismiss'),
-      showMilestone: !!milestone,
+      showMilestone,
       milestoneTitle: milestone
         ? t('milestoneToast', { n: String(milestone) })
         : '',
@@ -504,12 +508,47 @@ Page({
       subscribeNudgeBody: t('subscribeNudgeBody'),
       subscribeLater: t('subscribeLater'),
       subscribeAllow: t('subscribeAllow'),
-      dailyTipVisible: !!(tip && tip.slug),
+      dailyTipVisible,
       dailyTipLabel: t('dailyTipLabel'),
       dailyTipMore: t('dailyTipMore'),
       dailyTipTitle: tip && tip.titleKey ? t(tip.titleKey) : '',
       dailyTipSlug: tip && tip.slug ? tip.slug : '',
     });
+    this.maybeScenePackOnboard();
+  },
+
+  /** 新用户一次：日常场景模板 */
+  maybeScenePackOnboard() {
+    if (prefs.isScenePackOnboarded()) return;
+    if (!privacy.isAccepted()) return;
+    if (this.data.showRitual || this.data.showSubscribePrompt) return;
+    if (this.running || this.finished) return;
+    if (prefs.getCustomScenes().length > 0) {
+      prefs.markScenePackOnboarded();
+      return;
+    }
+    prefs.markScenePackOnboarded();
+    try {
+      wx.showModal({
+        title: t('scenePackOnboardTitle'),
+        content: t('scenePackOnboardBody'),
+        confirmText: t('scenePackOnboardOk'),
+        cancelText: t('scenePackOnboardSkip'),
+        success: (res) => {
+          if (!res || !res.confirm) return;
+          try {
+            require('../../utils/scenePacks').applyScenePack('daily', t);
+            wx.showToast({ title: t('scenePackApplied'), icon: 'none' });
+            this.applyLabels(true);
+            this.refreshUi();
+          } catch (e) {
+            /* ignore */
+          }
+        },
+      });
+    } catch (e) {
+      /* ignore */
+    }
   },
 
   onDailyTipTap() {
@@ -526,10 +565,24 @@ Page({
   },
 
   onNudgeBannerAction() {
+    retention.dismissNudgeBannerToday();
     this.setData({ showNudgeBanner: false });
-    if (!this.running && !this.finished) {
-      this.onToggle();
+    if (this.running) return;
+    // 一键：切到如厕场景并开始
+    try {
+      this.selectScene('toilet');
+    } catch (e) {
+      /* ignore */
     }
+    setTimeout(() => {
+      if (!this.running && !this.finished) {
+        try {
+          this.onToggle();
+        } catch (e) {
+          /* ignore */
+        }
+      }
+    }, 60);
   },
 
   onMilestoneDismiss() {
@@ -569,7 +622,14 @@ Page({
       }
       if (res && res.ok) {
         retention.setNudgeEnabled(true);
-        wx.showToast({ title: t('subscribeAllow'), icon: 'none' });
+        try {
+          const dispatch = require('../../utils/subscribeDispatch');
+          dispatch.enqueue('daily');
+          dispatch.flushOnce().catch(() => {});
+        } catch (e) {
+          /* ignore */
+        }
+        wx.showToast({ title: t('subscribeIntentOk'), icon: 'none' });
       }
     });
   },
@@ -769,6 +829,23 @@ Page({
     this.drawDial(dialProgress, timeText, phase);
   },
 
+  fireWarnMinuteIfNeeded() {
+    if (!prefs.getWarnMinute() || this.warnMinuteFired || this.totalMs <= WARN_MS) {
+      return;
+    }
+    if (this.remainMs > WARN_MS) return;
+    this.warnMinuteFired = true;
+    const alerts = p0.resolveFinishAlerts(prefs);
+    if (!alerts.withVibrate && !alerts.withTone) return;
+    try {
+      if (alerts.withVibrate && typeof wx.vibrateShort === 'function') {
+        wx.vibrateShort({ type: 'medium' });
+      }
+    } catch (e) {
+      /* ignore */
+    }
+  },
+
   tick() {
     if (this.inOvertime) {
       this.overtimeMs = Math.max(0, Date.now() - this.overtimeAt);
@@ -789,6 +866,7 @@ Page({
       this.onFinished();
       return;
     }
+    this.fireWarnMinuteIfNeeded();
     const dial = formatTime(remain);
     // Throttle setData to ~1Hz when only the dial second changes.
     if (dial !== this.lastTickDial) {
@@ -835,6 +913,22 @@ Page({
     this.refreshRetentionUi();
     this.maybeShowRitual();
     this.maybePromptGrowthHints();
+    this.queueSubscribeIntentAfterFinish();
+  },
+
+  /** 已授权时上报下发意图（服务端可接微信 send；失败不影响本机） */
+  queueSubscribeIntentAfterFinish() {
+    if (retention.getSubscribeNudgeAuth() !== 'accept') return;
+    try {
+      const dispatch = require('../../utils/subscribeDispatch');
+      dispatch.enqueue('daily');
+      if (this._milestoneHit) {
+        dispatch.enqueue('milestone', { days: this._milestoneHit });
+      }
+      dispatch.flushOnce().catch(() => {});
+    } catch (e) {
+      /* ignore */
+    }
   },
 
   /** 一次计时结束只提示一项：优先「我的小程序」，其次收藏 */
@@ -1021,6 +1115,7 @@ Page({
     clearFinishAlertPending();
     unlockAlertAudio();
     this.finishedHandled = false;
+    this.warnMinuteFired = this.remainMs <= WARN_MS;
     this.finished = false;
     this.endAt = Date.now() + this.remainMs;
     this.running = true;
@@ -1049,6 +1144,7 @@ Page({
     clearAlerts();
     clearFinishAlertPending();
     this.finishedHandled = false;
+    this.warnMinuteFired = false;
     this.clearOvertimeState();
     this.lastRecordedSessionId = '';
     this.running = false;

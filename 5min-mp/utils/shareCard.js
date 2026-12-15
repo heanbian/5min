@@ -2,10 +2,11 @@
  * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
- * Canvas 周报分享卡（竖卡导出 PNG）。色彩对齐微信：#07c160 / #191919 / #888 / #ededed。
+ * Canvas 周报分享卡。变体：weekly / milestone / empty。
  */
 
 const growth = require('./mpGrowth');
+const retention = require('./retention');
 const { t } = require('./i18n');
 
 const W = 750;
@@ -17,8 +18,17 @@ const C = Object.freeze({
   ink: '#191919',
   muted: '#888888',
   brand: '#07c160',
+  warn: '#c9862d',
   line: 'rgba(0, 0, 0, 0.08)',
 });
+
+function resolveVariant(summary) {
+  if (!summary || summary.count <= 0) return 'empty';
+  const streak = summary.streak || 0;
+  const milestone = retention.milestoneForStreak(streak);
+  if (milestone > 0 && streak === milestone) return 'milestone';
+  return 'weekly';
+}
 
 /**
  * @param {WechatMiniprogram.Canvas} canvas
@@ -27,8 +37,17 @@ const C = Object.freeze({
  */
 function drawWeeklyCard(canvas, ctx) {
   const { summary, week } = growth.shareSummary();
+  const variant = resolveVariant(summary);
   const brand = t('brandTitle') || '如厕计时器';
-  const subtitle = t('weekStatsLabel') || '近 14 日';
+  let subtitle = t('weekStatsLabel') || '近 14 日';
+  let accent = C.brand;
+  if (variant === 'milestone') {
+    subtitle = t('mpShareCardMilestone') || subtitle;
+    accent = C.warn;
+  } else if (variant === 'empty') {
+    subtitle = t('mpShareCardEmpty') || subtitle;
+  }
+
   const streakLine =
     summary.streak > 0
       ? t('streakDays', { n: summary.streak })
@@ -37,19 +56,20 @@ function drawWeeklyCard(canvas, ctx) {
     this: String(week.thisCount),
     last: String(week.lastCount),
   });
-  const minsLine = t('shareText', {
-    count: summary.count,
-    mins: summary.minutes,
-    streak: summary.streak,
-  });
+  const minsLine =
+    variant === 'empty'
+      ? t('mpShareCardEmpty')
+      : t('shareText', {
+          count: summary.count,
+          mins: summary.minutes,
+          streak: summary.streak,
+        });
   const foot = String(t('footnote') || '').slice(0, 42);
 
   ctx.clearRect(0, 0, W, H);
-
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, W, H);
 
-  // White card panel
   roundRect(ctx, 40, 56, W - 80, H - 160, 16);
   ctx.fillStyle = C.surface;
   ctx.fill();
@@ -57,19 +77,17 @@ function drawWeeklyCard(canvas, ctx) {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Brand bar
-  ctx.fillStyle = C.brand;
+  ctx.fillStyle = accent;
   ctx.fillRect(40, 56, W - 80, 8);
 
   ctx.fillStyle = C.ink;
   ctx.font = 'bold 44px sans-serif';
   ctx.fillText(brand, 80, 140);
 
-  ctx.fillStyle = C.brand;
+  ctx.fillStyle = accent;
   ctx.font = '28px sans-serif';
   ctx.fillText(subtitle, 80, 188);
 
-  // Divider
   ctx.strokeStyle = C.line;
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -77,29 +95,35 @@ function drawWeeklyCard(canvas, ctx) {
   ctx.lineTo(W - 80, 220);
   ctx.stroke();
 
-  drawMetric(ctx, 80, 300, String(summary.count), t('weekStatsCountLabel') || '次数');
-  drawMetric(ctx, 290, 300, String(summary.minutes), t('weekStatsMinsLabel') || '时长');
-  drawMetric(ctx, 500, 300, String(summary.streak), t('streakLabel') || '连续');
+  drawMetric(ctx, 80, 300, String(summary.count), t('weekStatsCountLabel') || '次数', accent);
+  drawMetric(ctx, 290, 300, String(summary.minutes), t('weekStatsMinsLabel') || '时长', accent);
+  drawMetric(ctx, 500, 300, String(summary.streak), t('streakLabel') || '连续', accent);
 
   ctx.fillStyle = C.muted;
   ctx.font = '26px sans-serif';
   wrapText(ctx, streakLine, 80, 420, W - 160, 36);
-  wrapText(ctx, countLine, 80, 468, W - 160, 36);
+  if (variant !== 'empty') {
+    wrapText(ctx, countLine, 80, 468, W - 160, 36);
+  }
 
   ctx.fillStyle = C.ink;
   ctx.font = '28px sans-serif';
-  wrapText(ctx, minsLine, 80, 560, W - 160, 40);
+  wrapText(ctx, minsLine, 80, variant === 'empty' ? 500 : 560, W - 160, 40);
 
-  if (foot) {
+  if (foot && variant !== 'empty') {
     ctx.fillStyle = C.muted;
     ctx.font = '22px sans-serif';
     wrapText(ctx, foot, 80, 720, W - 160, 32);
   }
 
-  ctx.fillStyle = C.brand;
+  ctx.fillStyle = accent;
   ctx.font = '24px sans-serif';
   ctx.fillText('5min.chat · 仅供习惯提醒', 80, H - 120);
 
+  return exportPng(canvas);
+}
+
+function exportPng(canvas) {
   return new Promise((resolve, reject) => {
     try {
       wx.canvasToTempFilePath({
@@ -110,8 +134,8 @@ function drawWeeklyCard(canvas, ctx) {
         height: H,
         destWidth: W,
         destHeight: H,
-        fileType: 'png',
-        quality: 1,
+        fileType: 'jpg',
+        quality: 0.92,
         success(res) {
           resolve(res.tempFilePath || '');
         },
@@ -125,8 +149,8 @@ function drawWeeklyCard(canvas, ctx) {
   });
 }
 
-function drawMetric(ctx, x, y, value, label) {
-  ctx.fillStyle = C.brand;
+function drawMetric(ctx, x, y, value, label, accent) {
+  ctx.fillStyle = accent || C.brand;
   ctx.font = 'bold 56px sans-serif';
   ctx.fillText(String(value), x, y);
   ctx.fillStyle = C.muted;
@@ -165,5 +189,6 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
 module.exports = {
   W,
   H,
+  resolveVariant,
   drawWeeklyCard,
 };

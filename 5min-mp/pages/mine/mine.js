@@ -132,9 +132,11 @@ Page({
     prefFinishTone: '',
     prefFinishVibrate: '',
     prefFinishNotify: '',
+    prefWarnMinute: '',
     finishTone: true,
     finishVibrate: true,
     finishNotify: true,
+    warnMinute: true,
     standRitualSection: '',
     standRitualLabel: '',
     standRitualName: '',
@@ -154,6 +156,7 @@ Page({
     storageMode: 'local',
     storageModeName: '',
     storageModeHint: '',
+    storageCloudDegraded: '',
     storageSyncStatus: '',
     storageOptions: [],
     storageIndex: 0,
@@ -404,9 +407,11 @@ Page({
       prefFinishTone: t('prefFinishTone'),
       prefFinishVibrate: t('prefFinishVibrate'),
       prefFinishNotify: t('prefFinishNotify'),
+      prefWarnMinute: t('prefWarnMinute'),
       finishTone: prefs.getFinishTone(),
       finishVibrate: prefs.getFinishVibrate(),
       finishNotify: prefs.getFinishNotify(),
+      warnMinute: prefs.getWarnMinute(),
       standRitualSection: t('standRitualSection'),
       standRitualLabel: t('standRitualLabel'),
       standRitual,
@@ -427,6 +432,10 @@ Page({
       storageModeName:
         storageMode === 'cloud' ? t('storageModeCloud') : t('storageModeLocal'),
       storageModeHint: t('storageModeHint'),
+      storageCloudDegraded:
+        prefs.getStorageMode() === 'cloud' && cloudSync.isCloudDown()
+          ? t('storageCloudDegraded')
+          : '',
       storageOptions,
       storageIndex,
       showBackupBlock: storageMode === 'cloud',
@@ -745,9 +754,14 @@ Page({
           this.refresh();
           this.maybePromptRecoveryCode();
         })
-        .catch(() => {
+        .catch((err) => {
           // enableCloud already reverts mode + clears credentials
-          this.setData({ storageSyncStatus: t('storageSyncFail') });
+          const status = Number(err && err.status) || 0;
+          const msg =
+            status === 503 || status === 502 || status === 0
+              ? t('storageCloudUnavailable')
+              : t('storageSyncFail');
+          this.setData({ storageSyncStatus: msg });
           this.refresh();
         });
       return;
@@ -960,6 +974,13 @@ Page({
     const on = !!e.detail.value;
     prefs.setFinishNotify(on);
     this.setData({ finishNotify: on });
+    cloudSync.pushPrefsOnly().catch(() => {});
+  },
+
+  onToggleWarnMinute(e) {
+    const on = !!e.detail.value;
+    prefs.setWarnMinute(on);
+    this.setData({ warnMinute: on });
     cloudSync.pushPrefsOnly().catch(() => {});
   },
 

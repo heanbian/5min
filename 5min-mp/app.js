@@ -38,9 +38,16 @@ App({
     try {
       const prefs = require('./utils/prefs');
       if (prefs.getStorageMode() !== 'cloud') return;
-      require('./utils/cloudSync')
-        .syncNow()
-        .catch(() => {});
+      const cloudSync = require('./utils/cloudSync');
+      cloudSync.syncNow().catch(() => {});
+      cloudSync.linkMpOpenid().catch(() => {});
+      try {
+        require('./utils/subscribeDispatch')
+          .flushOnce()
+          .catch(() => {});
+      } catch (e2) {
+        /* ignore */
+      }
     } catch (e) {
       /* ignore */
     }

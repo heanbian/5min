@@ -14,6 +14,7 @@ const CUSTOM_SCENES_MIGRATED_KEY = '5min.custom_scenes_migrated';
 const FINISH_TONE_KEY = '5min.finish_tone';
 const FINISH_VIBRATE_KEY = '5min.finish_vibrate';
 const FINISH_NOTIFY_KEY = '5min.finish_notify';
+const WARN_MINUTE_KEY = '5min.warn_minute';
 const STORAGE_MODE_KEY = '5min.storage_mode';
 const DEVICE_ID_KEY = '5min.device_id';
 const DEVICE_SECRET_KEY = '5min.device_secret';
@@ -21,6 +22,7 @@ const DEVICE_SECRET_KEY = '5min.device_secret';
 const MAX_COUNT = 30;
 const MAX_NAME = 24;
 const ID_PREFIX = 'custom_';
+const SCENE_PACK_ONBOARD_KEY = '5min.scene_pack_onboarded';
 
 function getLocale() {
   try {
@@ -244,6 +246,25 @@ function setFinishNotify(on) {
   }
 }
 
+/** One-minute remaining cue; default on (parity with web). */
+function getWarnMinute() {
+  try {
+    const v = wx.getStorageSync(WARN_MINUTE_KEY);
+    if (v === '' || v == null) return true;
+    return v === true || v === '1' || v === 1;
+  } catch (e) {
+    return true;
+  }
+}
+
+function setWarnMinute(on) {
+  try {
+    wx.setStorageSync(WARN_MINUTE_KEY, on ? '1' : '0');
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 function getStorageMode() {
   try {
     const v = String(wx.getStorageSync(STORAGE_MODE_KEY) || 'local');
@@ -342,6 +363,7 @@ function captureProfileSnapshot() {
     finishTone: getFinishTone(),
     finishVibrate: getFinishVibrate(),
     finishNotify: getFinishNotify(),
+    warnMinute: getWarnMinute(),
     customMin: getCustomMin(),
     standRitual: p0.getStandRitual(),
     alertProfile: p0.getAlertProfile(),
@@ -360,6 +382,7 @@ function applyProfileSnapshot(snap) {
   if (typeof snap.finishTone === 'boolean') setFinishTone(snap.finishTone);
   if (typeof snap.finishVibrate === 'boolean') setFinishVibrate(snap.finishVibrate);
   if (typeof snap.finishNotify === 'boolean') setFinishNotify(snap.finishNotify);
+  if (typeof snap.warnMinute === 'boolean') setWarnMinute(snap.warnMinute);
   if (snap.customMin != null) setCustomMin(snap.customMin);
   if (typeof snap.standRitual === 'string') p0.setStandRitual(snap.standRitual);
   if (typeof snap.alertProfile === 'string') p0.setAlertProfile(snap.alertProfile);
@@ -439,6 +462,22 @@ function switchProfile(id) {
   return true;
 }
 
+function isScenePackOnboarded() {
+  try {
+    return wx.getStorageSync(SCENE_PACK_ONBOARD_KEY) === '1';
+  } catch (e) {
+    return false;
+  }
+}
+
+function markScenePackOnboarded() {
+  try {
+    wx.setStorageSync(SCENE_PACK_ONBOARD_KEY, '1');
+  } catch (e) {
+    /* ignore */
+  }
+}
+
 module.exports = {
   MAX_COUNT,
   MAX_NAME,
@@ -458,12 +497,16 @@ module.exports = {
   setCustomScenes,
   isCustomScenesMigrated,
   markCustomScenesMigrated,
+  isScenePackOnboarded,
+  markScenePackOnboarded,
   getFinishTone,
   setFinishTone,
   getFinishVibrate,
   setFinishVibrate,
   getFinishNotify,
   setFinishNotify,
+  getWarnMinute,
+  setWarnMinute,
   getStorageMode,
   setStorageMode,
   getDeviceId,

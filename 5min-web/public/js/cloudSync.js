@@ -20,6 +20,8 @@ const CLOUD_DOWN_MS = 5 * 60 * 1000;
 /** Align with server register window (10/min) so reloads do not keep hammering. */
 const RATE_LIMIT_MS = 65 * 1000;
 const RATE_LIMIT_KEY = '5min_cloud_rl_until';
+/** Persist 503/circuit across reloads (localStorage; sessionStorage alone resets too often). */
+const CLOUD_DOWN_KEY = '5min_cloud_down_until';
 const HTTP_FAIL_TRIP = 3;
 let cloudDownUntil = 0;
 let registeredOk = false;
@@ -27,39 +29,65 @@ let httpFailStreak = 0;
 /** @type {Promise<void> | null} */
 let registerInflight = null;
 
-const readRateLimitUntil = () => {
+const readStoredUntil = (key) => {
   try {
-    const n = Number(sessionStorage.getItem(RATE_LIMIT_KEY) || 0);
+    const n = Number(localStorage.getItem(key) || 0);
     return Number.isFinite(n) ? n : 0;
   } catch {
     return 0;
   }
 };
 
-const isCloudDown = () => Date.now() < cloudDownUntil || Date.now() < readRateLimitUntil();
+const writeStoredUntil = (key, until) => {
+  try {
+    localStorage.setItem(key, String(until));
+  } catch {
+    /* ignore */
+  }
+};
+
+const clearStoredKey = (key) => {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+};
+
+export const isCloudDown = () => {
+  const until = Math.max(
+    cloudDownUntil,
+    readStoredUntil(CLOUD_DOWN_KEY),
+    readStoredUntil(RATE_LIMIT_KEY),
+  );
+  return Date.now() < until;
+};
 
 const markCloudDown = (ms = CLOUD_DOWN_MS) => {
-  cloudDownUntil = Math.max(cloudDownUntil, Date.now() + ms);
+  const wait = typeof ms === 'number' && ms > 0 ? ms : CLOUD_DOWN_MS;
+  const until = Date.now() + wait;
+  cloudDownUntil = Math.max(cloudDownUntil, until);
+  writeStoredUntil(CLOUD_DOWN_KEY, cloudDownUntil);
   registeredOk = false;
   httpFailStreak = 0;
 };
 
 const markRateLimited = () => {
   const until = Date.now() + RATE_LIMIT_MS;
-  try {
-    sessionStorage.setItem(RATE_LIMIT_KEY, String(until));
-  } catch {
-    /* ignore */
-  }
+  writeStoredUntil(RATE_LIMIT_KEY, until);
   markCloudDown(RATE_LIMIT_MS);
 };
 
 const clearRateLimit = () => {
-  try {
-    sessionStorage.removeItem(RATE_LIMIT_KEY);
-  } catch {
-    /* ignore */
-  }
+  clearStoredKey(RATE_LIMIT_KEY);
+};
+
+const clearCloudDown = () => {
+  cloudDownUntil = 0;
+  clearStoredKey(CLOUD_DOWN_KEY);
+  clearRateLimit();
+  registeredOk = false;
+  httpFailStreak = 0;
 };
 
 const requireWebCrypto = () => {
@@ -331,9 +359,7 @@ export const clearRemoteSessions = async () => {
 
 export const enableCloud = async (hooks) => {
   prefs.setStorageMode('cloud');
-  cloudDownUntil = 0;
-  registeredOk = false;
-  clearRateLimit();
+  clearCloudDown();
   try {
     await ensureRegistered();
     await syncNow(hooks);
@@ -347,10 +373,7 @@ export const enableCloud = async (hooks) => {
 export const disableCloud = () => {
   prefs.setStorageMode('local');
   prefs.clearDeviceCredentials();
-  registeredOk = false;
-  cloudDownUntil = 0;
-  httpFailStreak = 0;
-  clearRateLimit();
+  clearCloudDown();
 };
 
 /**
@@ -367,9 +390,7 @@ export const restoreWithCode = async (code, hooks) => {
   }
   prefs.setDeviceCredentials(parsed.deviceId, parsed.deviceSecret);
   prefs.setStorageMode('cloud');
-  cloudDownUntil = 0;
-  registeredOk = false;
-  clearRateLimit();
+  clearCloudDown();
   try {
     await syncNow(hooks);
   } catch (e) {

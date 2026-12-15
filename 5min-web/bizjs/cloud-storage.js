@@ -46,9 +46,15 @@ function isDbConnectivityError(err) {
   );
 }
 
+function markCloudUnavailable(err) {
+  if (err == null || isDbConnectivityError(err)) {
+    cloudReady = false;
+  }
+}
+
 function mapDbError(err, fallbackMessage) {
   if (isDbConnectivityError(err)) {
-    cloudReady = false;
+    markCloudUnavailable(err);
     return { ok: false, status: 503, message: '云存储暂时不可用' };
   }
   return { ok: false, status: 500, message: fallbackMessage || '服务异常' };
@@ -123,6 +129,36 @@ async function ensureCloudStorageTables() {
     CREATE INDEX IF NOT EXISTS idx_fivemin_cloud_sessions_device_at
       ON fivemin_cloud_sessions (device_id, at_ms DESC)
   `);
+    await db.query(`
+    CREATE TABLE IF NOT EXISTS fivemin_subscribe_intents (
+      id           TEXT PRIMARY KEY,
+      device_id    TEXT NOT NULL REFERENCES fivemin_devices(device_id) ON DELETE CASCADE,
+      kind         TEXT NOT NULL,
+      tmpl_id      TEXT NOT NULL,
+      payload      JSONB NOT NULL DEFAULT '{}'::jsonb,
+      client_at_ms BIGINT NOT NULL DEFAULT 0,
+      status       TEXT NOT NULL DEFAULT 'pending',
+      created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      sent_at      TIMESTAMPTZ
+    )
+  `);
+    await db.query(`
+    CREATE INDEX IF NOT EXISTS idx_fivemin_subscribe_intents_pending
+      ON fivemin_subscribe_intents (status, created_at)
+      WHERE status = 'pending'
+  `);
+    await db.query(`
+    CREATE TABLE IF NOT EXISTS fivemin_mp_links (
+      device_id    TEXT PRIMARY KEY REFERENCES fivemin_devices(device_id) ON DELETE CASCADE,
+      openid       TEXT NOT NULL,
+      linked_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+    await db.query(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_fivemin_mp_links_openid
+      ON fivemin_mp_links (openid)
+  `);
     cloudReady = true;
   } catch (err) {
     cloudReady = false;
@@ -182,16 +218,23 @@ async function authenticate(req) {
   const { deviceId, deviceSecret } = readAuth(req);
   const err = validateCredentials(deviceId, deviceSecret);
   if (err) return { ok: false, status: 401, message: err };
-  const db = pool();
-  const res = await db.query(
-    'SELECT device_secret_hash FROM fivemin_devices WHERE device_id = $1',
-    [deviceId]
-  );
-  if (res.rowCount === 0) return { ok: false, status: 401, message: '设备未注册' };
-  if (!hashesEqual(res.rows[0].device_secret_hash, hashSecret(deviceSecret))) {
-    return { ok: false, status: 403, message: '设备凭证不匹配' };
+  if (cloudReady === false) {
+    return { ok: false, status: 503, message: '云存储暂时不可用' };
   }
-  return { ok: true, deviceId };
+  const db = pool();
+  try {
+    const res = await db.query(
+      'SELECT device_secret_hash FROM fivemin_devices WHERE device_id = $1',
+      [deviceId]
+    );
+    if (res.rowCount === 0) return { ok: false, status: 401, message: '设备未注册' };
+    if (!hashesEqual(res.rows[0].device_secret_hash, hashSecret(deviceSecret))) {
+      return { ok: false, status: 403, message: '设备凭证不匹配' };
+    }
+    return { ok: true, deviceId };
+  } catch (e) {
+    return mapDbError(e, '鉴权失败');
+  }
 }
 
 function sanitizePrefs(raw) {
@@ -202,6 +245,11 @@ function sanitizePrefs(raw) {
   const standRitual = clampStr(raw.standRitual, 16);
   const alertProfile = clampStr(raw.alertProfile, 16);
   const nudgeDays = clampStr(raw.nudgeDays, 16);
+  const quietStart = Math.max(0, Math.min(23, Math.floor(Number(raw.focusQuietStart) || 22)));
+  let quietEnd = Math.max(0, Math.min(23, Math.floor(Number(raw.focusQuietEnd) || 7)));
+  if (quietEnd === quietStart) {
+    quietEnd = (quietStart + 1) % 24;
+  }
   const out = {
     locale: locale || '',
     ambient: ['off', 'rain', 'waves', 'clock'].includes(ambient) ? ambient : 'off',
@@ -213,10 +261,15 @@ function sanitizePrefs(raw) {
     alertProfile:
       alertProfile === 'quiet' || alertProfile === 'silent' ? alertProfile : 'normal',
     overtimeInsight: raw.overtimeInsight !== false,
+    // Default on when omitted so older MP clients do not wipe web/extension prefs.
+    warnMinute: raw.warnMinute !== false,
     nudgeEnabled: raw.nudgeEnabled === true,
     nudgeHour: Math.max(0, Math.min(23, Math.floor(Number(raw.nudgeHour) || 9))),
     nudgeDays:
       nudgeDays === 'weekdays' || nudgeDays === 'weekends' ? nudgeDays : 'everyday',
+    focusQuietEnabled: raw.focusQuietEnabled === true,
+    focusQuietStart: quietStart,
+    focusQuietEnd: quietEnd,
     customMin: Math.max(1, Math.min(90, Math.floor(Number(raw.customMin) || 5))),
     customScenes: []
   };
@@ -382,6 +435,7 @@ module.exports = {
   isCloudReady,
   isCloudUnavailable,
   isDbConnectivityError,
+  markCloudUnavailable,
   validateCredentials,
   registerDevice,
   authenticate,
@@ -391,5 +445,7 @@ module.exports = {
   deleteSession,
   clearSessions,
   sanitizePrefs,
-  sanitizeSession
+  sanitizeSession,
+  readAuth,
+  pool,
 };

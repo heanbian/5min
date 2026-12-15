@@ -380,8 +380,12 @@ function applyRetentionPrefs(remote) {
   if (remote.nudgeHour != null) setNudgeHour(remote.nudgeHour);
   if (typeof remote.nudgeDays === 'string') setNudgeDays(remote.nudgeDays);
   if (typeof remote.focusQuietEnabled === 'boolean') setFocusQuietEnabled(remote.focusQuietEnabled);
-  if (remote.focusQuietStart != null) setFocusQuietStart(remote.focusQuietStart);
-  if (remote.focusQuietEnd != null) setFocusQuietEnd(remote.focusQuietEnd);
+  if (remote.focusQuietStart != null || remote.focusQuietEnd != null) {
+    setFocusQuietWindow(
+      remote.focusQuietStart != null ? remote.focusQuietStart : getFocusQuietStart(),
+      remote.focusQuietEnd != null ? remote.focusQuietEnd : getFocusQuietEnd(),
+    );
+  }
 }
 
 /** Convenience snapshot for UI. */

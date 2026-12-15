@@ -25,6 +25,12 @@ let registeredOk = false;
 let httpFailStreak = 0;
 /** @type {Promise<void>|null} */
 let registerInflight = null;
+/** @type {Promise<{ ok?: boolean, skipped?: boolean }>|null} */
+let syncInflight = null;
+let lastSyncAt = 0;
+const FOREGROUND_SYNC_MS = 90 * 1000;
+const MP_LINK_AT_KEY = '5min.mp_linked_at';
+const MP_LINK_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 
 /** UUID that appears when version/variant bits are stamped onto an all-zero buffer. */
 const WEAK_UUID_RE = /^0{8}-0{4}-4000-8000-0{12}$/i;
@@ -274,6 +280,7 @@ function prefsPayload() {
     finishTone: prefs.getFinishTone(),
     finishVibrate: prefs.getFinishVibrate(),
     finishNotify: prefs.getFinishNotify(),
+    warnMinute: prefs.getWarnMinute(),
     standRitual: p0.getStandRitual(),
     alertProfile: p0.getAlertProfile(),
     overtimeInsight: p0.getShowOvertimeInsight(),
@@ -300,6 +307,7 @@ function applyRemotePrefs(remote) {
   if (typeof remote.finishTone === 'boolean') prefs.setFinishTone(remote.finishTone);
   if (typeof remote.finishVibrate === 'boolean') prefs.setFinishVibrate(remote.finishVibrate);
   if (typeof remote.finishNotify === 'boolean') prefs.setFinishNotify(remote.finishNotify);
+  if (typeof remote.warnMinute === 'boolean') prefs.setWarnMinute(remote.warnMinute);
   if (remote.standRitual === 'off' || remote.standRitual === 'basic') {
     p0.setStandRitual(remote.standRitual);
   }
@@ -407,12 +415,26 @@ async function pullAndMerge() {
   return snap;
 }
 
-async function syncNow() {
+/**
+ * @param {{ force?: boolean }} [opts]
+ */
+async function syncNow(opts) {
+  const force = !!(opts && opts.force);
   if (prefs.getStorageMode() !== 'cloud') return { skipped: true };
   if (isCloudDown()) return { skipped: true };
-  await pushSnapshot();
-  await pullAndMerge();
-  return { ok: true };
+  if (!force && lastSyncAt && Date.now() - lastSyncAt < FOREGROUND_SYNC_MS) {
+    return { skipped: true, reason: 'cooldown' };
+  }
+  if (syncInflight) return syncInflight;
+  syncInflight = (async () => {
+    await pushSnapshot();
+    await pullAndMerge();
+    lastSyncAt = Date.now();
+    return { ok: true };
+  })().finally(() => {
+    syncInflight = null;
+  });
+  return syncInflight;
 }
 
 async function pushPrefsOnly() {
@@ -439,11 +461,70 @@ async function clearRemoteSessions() {
   await withDeviceAuth(() => request('POST', '/sessions/clear', {}));
 }
 
+/**
+ * Authenticated JSON POST (401 → register → retry). Honors cloud circuit.
+ * @param {string} path
+ * @param {object} [body]
+ */
+async function authenticatedPost(path, body) {
+  if (isCloudDown()) {
+    const offline = new Error('offline');
+    offline.status = 0;
+    throw offline;
+  }
+  return withDeviceAuth(() => request('POST', path, body));
+}
+
+/**
+ * Bind wx.login code → server openid (needed for subscribe-message dispatch).
+ * Best-effort; failures do not disable cloud sync.
+ * @param {{ force?: boolean }} [opts]
+ */
+function linkMpOpenid(opts) {
+  const force = !!(opts && opts.force);
+  return new Promise((resolve) => {
+    if (typeof wx === 'undefined' || typeof wx.login !== 'function') {
+      resolve({ skipped: true });
+      return;
+    }
+    if (isCloudDown()) {
+      resolve({ skipped: true });
+      return;
+    }
+    if (!force) {
+      const last = readStoredUntil(MP_LINK_AT_KEY);
+      if (last && Date.now() - last < MP_LINK_COOLDOWN_MS) {
+        resolve({ skipped: true, reason: 'cooldown' });
+        return;
+      }
+    }
+    wx.login({
+      success(loginRes) {
+        const code = loginRes && loginRes.code ? String(loginRes.code) : '';
+        if (!code) {
+          resolve({ ok: false });
+          return;
+        }
+        withDeviceAuth(() => request('POST', '/mp-link', { code }))
+          .then(() => {
+            writeStoredUntil(MP_LINK_AT_KEY, Date.now());
+            resolve({ ok: true });
+          })
+          .catch(() => resolve({ ok: false }));
+      },
+      fail() {
+        resolve({ ok: false });
+      },
+    });
+  });
+}
+
 async function enableCloud() {
   prefs.setStorageMode('cloud');
   clearCloudDown();
   try {
-    await syncNow();
+    await syncNow({ force: true });
+    linkMpOpenid({ force: true }).catch(() => {});
   } catch (e) {
     prefs.setStorageMode('local');
     prefs.clearDeviceCredentials();
@@ -454,6 +535,8 @@ async function enableCloud() {
 function disableCloud() {
   prefs.setStorageMode('local');
   prefs.clearDeviceCredentials();
+  clearCloudDown();
+  lastSyncAt = 0;
 }
 
 /** Restore from user-held recovery code, then sync. */
@@ -468,7 +551,8 @@ async function restoreWithCode(code) {
   prefs.setStorageMode('cloud');
   clearCloudDown();
   try {
-    await syncNow();
+    await syncNow({ force: true });
+    linkMpOpenid({ force: true }).catch(() => {});
   } catch (e) {
     prefs.setStorageMode('local');
     prefs.clearDeviceCredentials();
@@ -481,6 +565,7 @@ module.exports = {
   ensureDeviceCredentials,
   isWeakDeviceCredentials,
   isCloudDown,
+  clearCloudDown,
   syncNow,
   pushSnapshot,
   pullAndMerge,
@@ -491,4 +576,6 @@ module.exports = {
   enableCloud,
   disableCloud,
   restoreWithCode,
+  linkMpOpenid,
+  authenticatedPost,
 };

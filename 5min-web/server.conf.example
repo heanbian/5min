@@ -26,6 +26,12 @@ DB_NAME=fivemin
 # 云存储设备凭证哈希盐（生产 NODE_ENV=production 时必填，≥16 字符，勿用示例值）
 # STORAGE_PEPPER=please-change-to-a-long-random-secret
 
+# 微信小程序（订阅消息发送 / code2session 绑定 openid；未配置时 /mp-link 返回 503）
+# WECHAT_MP_APPID=
+# WECHAT_MP_SECRET=
+# WECHAT_MP_STATE=formal
+# 定时派发：node scripts/dispatch-subscribe.mjs（需 DB + 上述凭证）
+
 # 正式站点 https://5min.chat（写在 public/site.json，不从这里读取）
 # ASSET_VERSION=
 # DOTENV_CONFIG_PATH=

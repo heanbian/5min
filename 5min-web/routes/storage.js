@@ -2,6 +2,8 @@
 
 const express = require('express');
 const cloud = require('../bizjs/cloud-storage');
+const subscribeIntent = require('../bizjs/subscribe-intent');
+const wechatMp = require('../bizjs/wechat-mp');
 
 function sendOk(res, data) {
   res.setHeader('Cache-Control', 'no-store');
@@ -70,6 +72,7 @@ function rejectBodyAuth(req, res, next) {
 
 function sendStorageErr(res, err, fallbackMessage) {
   if (cloud.isDbConnectivityError(err)) {
+    cloud.markCloudUnavailable(err);
     console.error('storage unavailable', err && err.message ? err.message : err);
     return sendErr(res, 503, '云存储暂时不可用');
   }
@@ -188,6 +191,54 @@ function registerStorageRoutes(app) {
       return sendOk(res, { cleared: true });
     } catch (err) {
       return sendStorageErr(res, err, '清空失败');
+    }
+  });
+
+  /**
+   * Queue subscribe-message intents from Mini Program for later WeChat send.
+   * Requires registered device; persists when DB is available.
+   */
+  router.post('/subscribe-intent', async (req, res) => {
+    try {
+      if (!allowWrite(req)) return sendErr(res, 429, '请求过于频繁');
+      if (!requireCloud(res)) return;
+      const auth = await cloud.authenticate(req);
+      if (!auth.ok) return sendErr(res, auth.status, auth.message);
+      const items = subscribeIntent.sanitizeSubscribeIntents(
+        req.body && req.body.intents,
+      );
+      if (!items.length) return sendErr(res, 400, '无有效意图');
+      const result = await subscribeIntent.enqueueIntents(auth.deviceId, items);
+      return sendOk(res, {
+        queued: result.queued,
+        accepted: true,
+        received: items.length,
+      });
+    } catch (err) {
+      return sendStorageErr(res, err, '队列失败');
+    }
+  });
+
+  /**
+   * Bind wx.login code → openid for this device (needed to send subscribe messages).
+   */
+  router.post('/mp-link', async (req, res) => {
+    try {
+      if (!allowWrite(req)) return sendErr(res, 429, '请求过于频繁');
+      if (!requireCloud(res)) return;
+      const auth = await cloud.authenticate(req);
+      if (!auth.ok) return sendErr(res, auth.status, auth.message);
+      const code = String((req.body && req.body.code) || '').trim();
+      if (!code) return sendErr(res, 400, '缺少 code');
+      const session = await wechatMp.code2Session(code);
+      if (!session.ok) {
+        return sendErr(res, session.status || 400, session.message || '绑定失败');
+      }
+      const linked = await subscribeIntent.upsertMpLink(auth.deviceId, session.openid);
+      if (!linked.ok) return sendErr(res, linked.status, linked.message);
+      return sendOk(res, { linked: true });
+    } catch (err) {
+      return sendStorageErr(res, err, '绑定失败');
     }
   });
 

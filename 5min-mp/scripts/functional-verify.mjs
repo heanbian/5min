@@ -267,10 +267,28 @@ await check('tab pages use privacyGuard; consent is boot-only', () => {
   assert.ok(indexWxml.includes('<picker'));
 });
 
+await check('warnMinute + focusQuiet cloud prefs parity', () => {
+  store.clear();
+  const prefs = require('../utils/prefs.js');
+  const retention = require('../utils/retention.js');
+  assert.equal(prefs.getWarnMinute(), true);
+  prefs.setWarnMinute(false);
+  assert.equal(prefs.getWarnMinute(), false);
+  prefs.setWarnMinute(true);
+  retention.setFocusQuietWindow(22, 7);
+  assert.equal(retention.getFocusQuietStart(), 22);
+  assert.equal(retention.getFocusQuietEnd(), 7);
+  // Swap bounds must apply atomically (sequential setters would no-op).
+  retention.applyRetentionPrefs({ focusQuietStart: 7, focusQuietEnd: 22 });
+  assert.equal(retention.getFocusQuietStart(), 7);
+  assert.equal(retention.getFocusQuietEnd(), 22);
+});
+
 await check('cloudSync keeps credentials in headers only', async () => {
   store.clear();
   requests.length = 0;
   const cloudSync = require('../utils/cloudSync.js');
+  cloudSync.clearCloudDown();
   const prefs = require('../utils/prefs.js');
   prefs.setStorageMode('cloud');
   prefs.setDeviceCredentials(
@@ -284,12 +302,80 @@ await check('cloudSync keeps credentials in headers only', async () => {
   assert.ok(put.header['X-Device-Id']);
   assert.ok(put.header['X-Device-Secret']);
   assert.ok(!JSON.stringify(put.data || {}).includes('deviceSecret'));
+  assert.equal(put.data.prefs.warnMinute, true);
+});
+
+await check('subscribe flush honors circuit and uses auth headers', async () => {
+  store.clear();
+  requests.length = 0;
+  const cloudSync = require('../utils/cloudSync.js');
+  const dispatch = require('../utils/subscribeDispatch.js');
+  const prefs = require('../utils/prefs.js');
+  const nudge = require('../utils/subscribeNudge.js');
+  cloudSync.clearCloudDown();
+  prefs.setDeviceCredentials(
+    '550e8400-e29b-41d4-a716-446655440000',
+    'ab'.repeat(32),
+  );
+  // Seed queue even if tmpl id empty by writing storage directly.
+  const payload = nudge.buildSubscribeData({}) || {
+    thing1: { value: '如厕计时器' },
+    time2: { value: nudge.formatRemindAt() },
+    thing3: { value: '今天还没用过计时，轻触打开即可开始。' },
+  };
+  wx.setStorageSync('5min.subscribe_intent_queue', [
+    {
+      id: 't1',
+      kind: 'daily',
+      tmplId: 'TMPL_TEST',
+      data: payload,
+      at: Date.now(),
+    },
+  ]);
+  const flushed = await dispatch.flushOnce();
+  assert.equal(flushed.ok, true);
+  const hit = requests.find((r) => String(r.url).includes('/subscribe-intent'));
+  assert.ok(hit);
+  assert.ok(hit.header['X-Device-Secret']);
+  assert.ok(!JSON.stringify(hit.data || {}).includes('deviceSecret'));
+
+  // Trip circuit then flush must skip without network.
+  const prevRequest = global.wx.request;
+  global.wx.request = (opts) => {
+    if (typeof opts.success === 'function') {
+      opts.success({
+        statusCode: 503,
+        data: { success: false, message: '云存储暂时不可用' },
+      });
+    }
+  };
+  try {
+    wx.setStorageSync('5min.subscribe_intent_queue', [
+      {
+        id: 't2',
+        kind: 'daily',
+        tmplId: 'TMPL_TEST',
+        data: payload,
+        at: Date.now(),
+      },
+    ]);
+    await assert.rejects(() => cloudSync.authenticatedPost('/subscribe-intent', { intents: [] }));
+    assert.ok(cloudSync.isCloudDown());
+    requests.length = 0;
+    const skipped = await dispatch.flushOnce();
+    assert.deepStrictEqual(skipped, { skipped: true });
+    assert.equal(requests.length, 0);
+  } finally {
+    global.wx.request = prevRequest;
+    cloudSync.clearCloudDown();
+  }
 });
 
 await check('cloudSync trips circuit on 503 register', async () => {
   store.clear();
   requests.length = 0;
   const cloudSync = require('../utils/cloudSync.js');
+  cloudSync.clearCloudDown();
   const prefs = require('../utils/prefs.js');
   prefs.setStorageMode('cloud');
   prefs.setDeviceCredentials(

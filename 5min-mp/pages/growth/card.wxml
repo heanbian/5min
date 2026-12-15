@@ -28,5 +28,11 @@
       disabled="{{!ready}}"
       hover-class="weui-btn_active"
     >{{saveLabel}}</button>
+    <button
+      wx:if="{{!ready}}"
+      class="weui-btn weui-btn_default weui-btn_block"
+      bindtap="onRetry"
+      hover-class="weui-btn_active"
+    >{{retryLabel}}</button>
   </view>
 </view>

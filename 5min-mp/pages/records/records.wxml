@@ -39,11 +39,16 @@
     <view class="weui-cells__tips" wx:if="{{streakText}}">{{streakText}}</view>
 
     <view class="weui-cells insight-cells">
-      <view class="weui-cell insight-cell {{weekInsightEmpty ? 'is-empty' : ''}} {{showOvertimeInsight ? 'weui-cell_line' : ''}}">
+      <view
+        class="weui-cell weui-cell_access insight-cell {{weekInsightEmpty ? 'is-empty' : ''}} {{showOvertimeInsight ? 'weui-cell_line' : ''}}"
+        catchtap="onOpenShareCard"
+      >
         <view class="weui-cell__bd">
           <text class="insight-kicker">{{weekInsightTitle}}</text>
           <text class="insight-line">{{weekInsightLine}}</text>
+          <text class="insight-hint" wx:if="{{insightTapShare}}">{{insightTapShare}}</text>
         </view>
+        <view class="weui-cell__ft"></view>
       </view>
       <view class="weui-cell insight-cell" wx:if="{{showOvertimeInsight}}">
         <view class="weui-cell__bd">

@@ -13,6 +13,7 @@
     "clean": "rm -rf dist fivemin-linux-x64 fivemin-macos-arm64 fivemin-win-x64.exe && find . -path ./node_modules -prune -o -name '*.log' -delete",
     "export-shared": "node scripts/export-shared.mjs",
     "sync-icons": "python3 ../scripts/sync_brand_assets.py",
+    "dispatch-subscribe": "node scripts/dispatch-subscribe.mjs",
     "test": "node --test",
     "lint": "eslint ."
   },

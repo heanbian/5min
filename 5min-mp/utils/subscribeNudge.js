@@ -98,10 +98,14 @@ function buildSubscribeData(opts) {
   if (!getMainTmplId()) return null;
   const o = opts && typeof opts === 'object' ? opts : {};
   const remindRaw = o.remindAt;
-  const remindAt =
-    typeof remindRaw === 'string' && remindRaw.trim()
-      ? remindRaw.trim()
-      : formatRemindAt(remindRaw instanceof Date ? remindRaw : undefined);
+  let remindAt = formatRemindAt(remindRaw instanceof Date ? remindRaw : undefined);
+  if (typeof remindRaw === 'string' && remindRaw.trim()) {
+    const candidate = clipThing(remindRaw, 40);
+    // Only accept our formatted time-like strings (reject arbitrary paste into queue).
+    if (/^\d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2}$/.test(candidate)) {
+      remindAt = candidate;
+    }
+  }
   return {
     [FIELD.habitName]: { value: clipThing(o.habitName || '如厕计时器') },
     [FIELD.remindAt]: { value: remindAt },

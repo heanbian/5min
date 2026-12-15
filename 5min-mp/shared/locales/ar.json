@@ -499,5 +499,17 @@
   "mpDesktopHint": "Android WeChat: ··· → Add to Home Screen for a quicker shortcut.",
   "mpDesktopEntry": "Add to Home Screen",
   "mpMilestoneSubscribe": "Streak milestone alerts",
-  "mpMilestoneSubscribeHint": "Optional second subscribe template; configure the template ID in the admin console."
+  "mpMilestoneSubscribeHint": "Optional second subscribe template; configure the template ID in the admin console.",
+  "storageCloudUnavailable": "Cloud storage is temporarily unavailable. Switched back to local.",
+  "storageCloudDegraded": "Cloud sync paused (service unavailable). Local data still works.",
+  "mpWxacodeTip": "Shares can open toilet + start. Create a Mini Program code in WeChat admin for posters.",
+  "mpCardRetry": "Retry",
+  "mpShareCardEmpty": "Finish one session, then make a weekly card.",
+  "mpShareCardMilestone": "Streak milestone",
+  "scenePackOnboardTitle": "Add everyday scenes?",
+  "scenePackOnboardBody": "Add wash, brush, and toilet in one tap. Edit anytime in Mine.",
+  "scenePackOnboardOk": "Add",
+  "scenePackOnboardSkip": "Not now",
+  "insightTapShare": "Weekly card",
+  "subscribeIntentOk": "Reminders ready"
 }

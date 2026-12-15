@@ -498,5 +498,17 @@
   "mpDesktopHint": "Android 微信：右上角 ··· → 加到桌面。",
   "mpDesktopEntry": "加到桌面",
   "mpMilestoneSubscribe": "連續里程碑提醒",
-  "mpMilestoneSubscribeHint": "可選第二類訂閱模板；需在公眾平台配置後生效。"
+  "mpMilestoneSubscribeHint": "可選第二類訂閱模板；需在公眾平台配置後生效。",
+  "storageCloudUnavailable": "雲端儲存暫時不可用，已改回本機。請稍後再試。",
+  "storageCloudDegraded": "雲端同步暫停中（服務暫不可用），本機資料仍可用。",
+  "mpWxacodeTip": "分享可帶「如廁·開始」；小程式碼可在公眾平台產生後用於海報。",
+  "mpCardRetry": "重新產生",
+  "mpShareCardEmpty": "開始第一次計時，再來產生週報卡。",
+  "mpShareCardMilestone": "連續打卡達成",
+  "scenePackOnboardTitle": "新增常用場景？",
+  "scenePackOnboardBody": "一鍵加入日常模板（洗手、刷牙、如廁），可隨時在「我的」裡改。",
+  "scenePackOnboardOk": "新增",
+  "scenePackOnboardSkip": "暫不",
+  "insightTapShare": "產生週報卡片",
+  "subscribeIntentOk": "提醒已就緒"
 }
