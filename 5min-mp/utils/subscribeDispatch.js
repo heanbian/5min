@@ -10,8 +10,10 @@ const prefs = require('./prefs');
 const {
   getMainTmplId,
   getMilestoneTmplId,
+  getTimerEndTmplId,
   buildSubscribeData,
   buildMilestoneSubscribeData,
+  buildTimerEndSubscribeData,
 } = require('./subscribeNudge');
 
 const QUEUE_KEY = '5min.subscribe_intent_queue';
@@ -39,7 +41,7 @@ function writeQueue(list) {
 }
 
 /**
- * @param {'daily'|'milestone'} kind
+ * @param {'daily'|'milestone'|'timer_end'} kind
  * @param {object} [extra]
  */
 function enqueue(kind, extra) {
@@ -49,6 +51,9 @@ function enqueue(kind, extra) {
   if (kind === 'milestone') {
     tmplId = getMilestoneTmplId();
     payload = buildMilestoneSubscribeData(o);
+  } else if (kind === 'timer_end') {
+    tmplId = getTimerEndTmplId();
+    payload = buildTimerEndSubscribeData(o);
   } else {
     tmplId = getMainTmplId();
     payload = buildSubscribeData(o);
@@ -60,6 +65,11 @@ function enqueue(kind, extra) {
     tmplId,
     data: payload,
     at: Date.now(),
+    clientAtMs:
+      kind === 'timer_end' && o.endAt
+        ? Math.max(Date.now(), Math.floor(Number(o.endAt) || Date.now()))
+        : Date.now(),
+    page: String(o.page || '/pages/index/index'),
   };
   const q = readQueue();
   q.push(item);

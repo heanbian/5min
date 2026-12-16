@@ -14,14 +14,31 @@ Page({
     ready: false,
     cardHint: '',
     shareLabel: '',
+    timelineLabel: '',
     saveLabel: '',
     retryLabel: '',
   },
 
   tempPath: '',
   _rendering: false,
+  _sceneId: 'toilet',
+  _sceneTitle: '',
 
-  onLoad() {
+  onLoad(query) {
+    let scene = 'toilet';
+    try {
+      scene = decodeURIComponent((query && query.scene) || 'toilet');
+    } catch (e) {
+      scene = 'toilet';
+    }
+    if (!/^[a-zA-Z][a-zA-Z0-9_-]{0,31}$/.test(scene)) scene = 'toilet';
+    this._sceneId = scene;
+    try {
+      const { resolveSceneTitle } = require('../../utils/catalog');
+      this._sceneTitle = resolveSceneTitle(scene) || '';
+    } catch (e2) {
+      this._sceneTitle = '';
+    }
     this.applyLabels();
   },
 
@@ -42,6 +59,7 @@ Page({
     this.setData({
       cardHint: t('mpShareCardHint'),
       shareLabel: t('shareLabel'),
+      timelineLabel: t('mpTimelineShare'),
       saveLabel: t('mpSaveCard'),
       retryLabel: t('mpCardRetry'),
     });
@@ -90,7 +108,10 @@ Page({
         const cssH = Math.round((cssW * shareCard.H) / shareCard.W);
         this.setData({ cssW, cssH });
         shareCard
-          .drawWeeklyCard(canvas, ctx)
+          .drawWeeklyCard(canvas, ctx, {
+            sceneId: this._sceneId,
+            sceneTitle: this._sceneTitle,
+          })
           .then((path) => {
             this.tempPath = path;
             this.setData({ ready: !!path });
@@ -105,8 +126,18 @@ Page({
       });
   },
 
-  onShareAppMessage() {
-    const base = growth.buildShareAppMessage({ scene: 'toilet', start: true });
+  onShareAppMessage(res) {
+    try {
+      require('../../utils/groupShare').captureFromShareResult(res, {
+        scene: this._sceneId,
+      });
+    } catch (e) {
+      /* ignore */
+    }
+    const base = growth.buildShareAppMessage({
+      scene: this._sceneId || 'toilet',
+      start: true,
+    });
     if (this.tempPath) {
       return Object.assign({}, base, { imageUrl: this.tempPath });
     }
@@ -114,7 +145,10 @@ Page({
   },
 
   onShareTimeline() {
-    const base = growth.buildShareTimeline({ scene: 'toilet', start: true });
+    const base = growth.buildShareTimeline({
+      scene: this._sceneId || 'toilet',
+      start: true,
+    });
     if (this.tempPath) {
       return Object.assign({}, base, { imageUrl: this.tempPath });
     }
@@ -123,6 +157,15 @@ Page({
 
   onAddToFavorites() {
     return growth.buildFavorites();
+  },
+
+  onTimelineHint() {
+    wx.showModal({
+      title: t('mpTimelineShare'),
+      content: t('mpTimelineShareHint'),
+      showCancel: false,
+      confirmText: t('confirmLabel'),
+    });
   },
 
   onSave() {

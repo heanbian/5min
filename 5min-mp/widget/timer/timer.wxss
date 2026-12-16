@@ -1,0 +1,30 @@
+.wg {
+  padding: 16rpx 20rpx;
+  background: #ffffff;
+  color: #191919;
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.wg-brand {
+  font-size: 22rpx;
+  color: #07c160;
+  font-weight: 600;
+}
+.wg-scene {
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+.wg-count {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #888;
+}
+.wg-state {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #888;
+}

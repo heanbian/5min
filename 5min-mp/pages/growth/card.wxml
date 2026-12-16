@@ -23,6 +23,12 @@
       hover-class="weui-btn_active"
     >{{shareLabel}}</button>
     <button
+      class="weui-btn weui-btn_plain-default weui-btn_block"
+      bindtap="onTimelineHint"
+      disabled="{{!ready}}"
+      hover-class="weui-btn_active"
+    >{{timelineLabel}}</button>
+    <button
       class="weui-btn weui-btn_plain-primary weui-btn_block"
       bindtap="onSave"
       disabled="{{!ready}}"

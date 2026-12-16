@@ -40,13 +40,6 @@ function nudgeDaysLabelOf(mode) {
   return t('nudgeDaysEveryday');
 }
 
-function subscribeAuthLabelOf() {
-  const auth = retention.getSubscribeNudgeAuth();
-  if (auth === 'accept') return t('subscribeAllow');
-  if (auth === 'reject') return t('subscribeLater');
-  return '';
-}
-
 function ritualLabel(mode) {
   return mode === p0.RITUAL_BASIC ? t('standRitualBasic') : t('standRitualOff');
 }
@@ -191,6 +184,8 @@ Page({
     quietStartName: '',
     quietEndName: '',
     profileSection: '',
+    profileSectionTitle: '',
+    profileActiveHint: '',
     profileAdd: '',
     profileSwitch: '',
     profileHint: '',
@@ -200,18 +195,16 @@ Page({
     scenePackHint: '',
     scenePackApply: '',
     scenePacks: [],
-    subscribeNudgeTitle: '',
-    subscribeAuthLabel: '',
     mpGrowthSection: '',
-    mpAddToMine: '',
-    mpAddToMineAction: '',
-    addMineDesc: '',
     mpSubscribeStatus: '',
     mpSubscribeHint: '',
     subscribeSettingLabel: '',
-    weeklyShareCard: '',
     channelsFinderUserName: '',
     mpChannelsEntry: '',
+    mpChannelsHint: '',
+    mpOfficialAccount: '',
+    mpOfficialAccountHint: '',
+    showOfficialAccount: false,
   },
 
   onLoad() {
@@ -239,11 +232,6 @@ Page({
 
   refreshGrowthStatus() {
     const cfg = growth.CONFIG;
-    growth.checkAddedToMyMiniProgram().then((added) => {
-      let addMineDesc = t('mpAddToMineHint');
-      if (added === true) addMineDesc = t('mpAddToMineDone');
-      this.setData({ addMineDesc });
-    });
     growth.readSubscribeMainStatus(getMainTmplId()).then((status) => {
       let label = t('mpSubscribeUnknown');
       if (status === 'accept') label = t('mpSubscribeAccept');
@@ -253,6 +241,7 @@ Page({
     });
     this.setData({
       channelsFinderUserName: String(cfg.channelsFinderUserName || ''),
+      showOfficialAccount: !!String(cfg.officialAccountUsername || '').trim(),
     });
   },
 
@@ -469,6 +458,16 @@ Page({
       quietStartName: `${String(retention.getFocusQuietStart()).padStart(2, '0')}:00`,
       quietEndName: `${String(retention.getFocusQuietEnd()).padStart(2, '0')}:00`,
       profileSection: t('profileSection'),
+      profileSectionTitle: (() => {
+        const list = prefs.listProfiles();
+        const aid = prefs.getActiveProfileId();
+        const cur = list.find((p) => p.id === aid);
+        const name = (cur && cur.name) || '';
+        return name
+          ? t('profileActiveLabel', { n: name })
+          : t('profileSection');
+      })(),
+      profileActiveHint: t('profileActiveHint'),
       profileAdd: t('profileAdd'),
       profileSwitch: t('profileSwitch'),
       profileHint: t('profileHint'),
@@ -481,18 +480,16 @@ Page({
         id: p.id,
         label: t(p.labelKey),
       })),
-      subscribeNudgeTitle: t('subscribeNudgeTitle'),
-      subscribeAuthLabel: subscribeAuthLabelOf(),
       mpGrowthSection: t('mpGrowthSection'),
-      mpAddToMine: t('mpAddToMine'),
-      mpAddToMineAction: t('mpAddToMineAction'),
-      addMineDesc: this.data.addMineDesc || t('mpAddToMineHint'),
       mpSubscribeStatus: t('mpSubscribeStatus'),
       mpSubscribeHint: t('mpSubscribeHint'),
       subscribeSettingLabel:
         this.data.subscribeSettingLabel || t('mpSubscribeUnknown'),
-      weeklyShareCard: t('weeklyShareCard'),
       mpChannelsEntry: t('mpChannelsEntry'),
+      mpChannelsHint: t('mpChannelsHint'),
+      mpOfficialAccount: t('mpOfficialAccount'),
+      mpOfficialAccountHint: t('mpOfficialAccountHint'),
+      showOfficialAccount: !!String(growth.CONFIG.officialAccountUsername || '').trim(),
     });
     if (prefs.getStorageMode() !== 'cloud') {
       this.setData({ backupCode: '' });
@@ -1127,6 +1124,13 @@ Page({
       }
       if (res && res.ok) {
         retention.setNudgeEnabled(true);
+        try {
+          const dispatch = require('../../utils/subscribeDispatch');
+          dispatch.enqueue('daily');
+          dispatch.flushOnce().catch(() => {});
+        } catch (e) {
+          /* ignore */
+        }
         wx.showToast({ title: t('subscribeAllow'), icon: 'none' });
       }
       this.refresh();
@@ -1134,15 +1138,11 @@ Page({
     });
   },
 
-  onOpenShareCard() {
-    wx.navigateTo({ url: '/pages/growth/card' });
-  },
-
-  onAddToMineGuide() {
-    growth.dismissAddMine();
+  onOpenOfficialAccountHint() {
+    if (this.data.showOfficialAccount) return;
     wx.showModal({
-      title: t('mpAddToMine'),
-      content: t('mpAddToMineGuide'),
+      title: t('mpOfficialAccount'),
+      content: t('mpOfficialAccountHint'),
       showCancel: false,
       confirmText: t('confirmLabel'),
     });
@@ -1159,7 +1159,10 @@ Page({
 
   onOpenChannels() {
     const finder = String(growth.CONFIG.channelsFinderUserName || '');
-    if (!finder) return;
+    if (!finder) {
+      wx.showToast({ title: t('mpChannelsHint'), icon: 'none' });
+      return;
+    }
     if (typeof wx.openChannelsUserProfile === 'function') {
       wx.openChannelsUserProfile({
         finderUserName: finder,

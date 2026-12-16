@@ -33,19 +33,27 @@ function resolveVariant(summary) {
 /**
  * @param {WechatMiniprogram.Canvas} canvas
  * @param {CanvasRenderingContext2D} ctx
+ * @param {{ sceneId?: string, sceneTitle?: string }} [opts]
  * @returns {Promise<string>} tempFilePath
  */
-function drawWeeklyCard(canvas, ctx) {
+function drawWeeklyCard(canvas, ctx, opts) {
+  const o = opts && typeof opts === 'object' ? opts : {};
   const { summary, week } = growth.shareSummary();
   const variant = resolveVariant(summary);
   const brand = t('brandTitle') || '如厕计时器';
   let subtitle = t('weekStatsLabel') || '近 14 日';
   let accent = C.brand;
-  if (variant === 'milestone') {
+  const sceneTitle = String(o.sceneTitle || '').trim();
+  if (sceneTitle) {
+    subtitle = sceneTitle;
+  } else if (variant === 'milestone') {
     subtitle = t('mpShareCardMilestone') || subtitle;
     accent = C.warn;
   } else if (variant === 'empty') {
     subtitle = t('mpShareCardEmpty') || subtitle;
+  }
+  if (variant === 'milestone' && !sceneTitle) {
+    accent = C.warn;
   }
 
   const streakLine =
@@ -118,7 +126,7 @@ function drawWeeklyCard(canvas, ctx) {
 
   ctx.fillStyle = accent;
   ctx.font = '24px sans-serif';
-  ctx.fillText('5min.chat · 仅供习惯提醒', 80, H - 120);
+  ctx.fillText('5min.chat', 80, H - 120);
 
   return exportPng(canvas);
 }

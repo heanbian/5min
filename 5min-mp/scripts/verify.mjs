@@ -376,9 +376,9 @@ check('app entry is home tab; pages use pageLifecycle', () => {
   assert.ok(!mineWxml.includes('onOpenTerms'));
   assert.ok(!mineWxml.includes('onFeedback'));
   assert.ok(!mineWxml.includes('onOpenBeian'));
-  const indexWxml = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
-  assert.ok(indexWxml.includes('<canvas'));
-  assert.ok(indexWxml.includes('<picker'));
+  const indexWxmlHome = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
+  assert.ok(indexWxmlHome.includes('<canvas'));
+  assert.ok(indexWxmlHome.includes('onOpenSceneSheet'));
 });
 
 check('parseRecoveryCode rejects malformed secrets', () => {
@@ -590,7 +590,7 @@ check('retention prefs + milestones (no knowledge)', () => {
   assert.ok(!mineWxml.includes('onOpenKnowledge'));
   assert.ok(!mineWxml.includes('knowledgeSection'));
   assert.ok(!mineWxml.includes('knowledge-entry'));
-  assert.ok(mineWxml.includes('onRequestSubscribe'));
+  assert.ok(!mineWxml.includes('onRequestSubscribe'));
 
   const indexWxml = fs.readFileSync(
     path.join(root, 'pages/index/index.wxml'),
@@ -642,7 +642,16 @@ check('mp growth helpers + pages', () => {
   assert.ok(typeof growth.buildShareTimeline === 'function');
   assert.ok(typeof growth.buildFavorites === 'function');
   assert.ok(typeof growth.parseBootQuery === 'function');
+  assert.ok(typeof growth.parseLaunchOptions === 'function');
   assert.ok(typeof growth.deepLinkPath === 'function');
+  const sceneFilter = require('../utils/sceneListFilter.js');
+  assert.ok(typeof sceneFilter.flattenSceneRows === 'function');
+  assert.ok(typeof sceneFilter.filterSceneRows === 'function');
+  const groupShare = require('../utils/groupShare.js');
+  assert.ok(typeof groupShare.captureFromShareResult === 'function');
+  const widgetGlance = require('../utils/widgetGlance.js');
+  assert.ok(typeof widgetGlance.writeGlance === 'function');
+  assert.ok(fs.existsSync(path.join(root, 'widget/timer/timer.js')));
   assert.ok(typeof growth.checkAddedToMyMiniProgram === 'function');
   assert.ok(typeof growth.readSubscribeMainStatus === 'function');
   const shareCard = require('../utils/shareCard.js');
@@ -695,8 +704,16 @@ check('mp growth helpers + pages', () => {
   assert.ok(tl.query.includes('scene=toilet'));
   assert.ok(Array.isArray(subscribeNudge.getTmplIds()));
   assert.ok(subscribeNudge.getMainTmplId());
-  assert.strictEqual(subscribeNudge.getMilestoneTmplId(), '');
-  assert.ok(subscribeNudge.buildMilestoneSubscribeData() === null);
+  assert.ok(typeof subscribeNudge.getMilestoneTmplId === 'function');
+  assert.ok(typeof subscribeNudge.getTimerEndTmplId === 'function');
+  assert.ok(typeof subscribeNudge.buildTimerEndSubscribeData === 'function');
+  // Template IDs may be empty until ops fills 公众平台 IDs.
+  if (!subscribeNudge.getMilestoneTmplId()) {
+    assert.ok(subscribeNudge.buildMilestoneSubscribeData() === null);
+  }
+  if (!subscribeNudge.getTimerEndTmplId()) {
+    assert.ok(subscribeNudge.buildTimerEndSubscribeData() === null);
+  }
 
   const appJson = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
   assert.ok(appJson.pages.includes('pages/growth/card'));
@@ -715,17 +732,19 @@ check('mp growth helpers + pages', () => {
 
   const mineWxml = fs.readFileSync(path.join(root, 'pages/mine/mine.wxml'), 'utf8');
   assert.ok(mineWxml.includes('mpGrowthSection'));
-  assert.ok(mineWxml.includes('onAddToMineGuide'));
+  assert.ok(!mineWxml.includes('onAddToMineGuide'));
   assert.ok(mineWxml.includes('onOpenSubscribeSetting'));
   assert.ok(!mineWxml.includes('open-type="contact"'));
-  assert.ok(!mineWxml.includes('official-account'));
+  assert.ok(mineWxml.includes('official-account') || mineWxml.includes('onOpenOfficialAccountHint'));
   assert.ok(!mineWxml.includes('onDesktopHint'));
   assert.ok(!mineWxml.includes('mpDesktopEntry'));
-  assert.ok(!mineWxml.includes('mpOfficialAccount'));
+  assert.ok(mineWxml.includes('mpOfficialAccount'));
   assert.ok(mineWxml.includes('onOpenChannels'));
-  assert.ok(!mineWxml.includes('mpMilestoneSubscribeHint'));
-  assert.ok(!mineWxml.includes('mpOfficialAccountHint'));
+  assert.ok(mineWxml.includes('mpOfficialAccountHint'));
   assert.ok(!mineWxml.includes('mpCustomerService'));
+  assert.ok(!mineWxml.includes('weeklyShareCard'));
+  assert.ok(!mineWxml.includes('onOpenShareCard'));
+  assert.ok(mineWxml.includes('profileSectionTitle') || mineWxml.includes('profile-cell-active'));
 
   const cardWxml = fs.readFileSync(
     path.join(root, 'pages/growth/card.wxml'),
@@ -733,6 +752,7 @@ check('mp growth helpers + pages', () => {
   );
   assert.ok(cardWxml.includes('shareCanvas'));
   assert.ok(cardWxml.includes('open-type="share"'));
+  assert.ok(cardWxml.includes('onTimelineHint'));
   assert.ok(!cardWxml.includes('deepLink'));
   assert.ok(!cardWxml.includes('onCopyLink'));
   assert.ok(!cardWxml.includes('mpDeepLink'));
@@ -743,20 +763,31 @@ check('mp growth helpers + pages', () => {
   assert.ok(mineJs.includes("require('../../utils/mpGrowth')"));
   assert.ok(mineJs.includes('refreshGrowthStatus'));
   assert.ok(mineJs.includes('onShareTimeline'));
+  assert.ok(mineJs.includes('onRequestSubscribe'));
 
   const indexJs = fs.readFileSync(path.join(root, 'pages/index/index.js'), 'utf8');
-  assert.ok(indexJs.includes('parseBootQuery'));
+  assert.ok(indexJs.includes('parseLaunchOptions'));
   assert.ok(indexJs.includes('applyBootQueryOnce'));
   assert.ok(indexJs.includes('onShareTimeline'));
   assert.ok(indexJs.includes('maybePromptAddMine'));
   assert.ok(indexJs.includes('maybePromptFavorite'));
+  assert.ok(indexJs.includes('onOpenSceneSheet'));
+  assert.ok(indexJs.includes('onHomeLongPress'));
+  assert.ok(indexJs.includes('requestSubscribeOnTimerStart'));
+  assert.ok(!indexJs.includes('onBannerSubscribe'));
+  const indexWxml = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
+  assert.ok(indexWxml.includes('scene-sheet'));
+  assert.ok(indexWxml.includes('bindlongpress="onHomeLongPress"'));
+  assert.ok(!indexWxml.includes('onBannerSubscribe'));
+  assert.ok(indexWxml.includes('scenesLabel'));
 
   const recordsWxml = fs.readFileSync(
     path.join(root, 'pages/records/records.wxml'),
     'utf8',
   );
   assert.ok(recordsWxml.includes('onOpenShareCard'));
-  assert.ok(recordsWxml.includes('weeklyShareCard'));
+  assert.ok(recordsWxml.includes('insightTapShare'));
+  assert.ok(!recordsWxml.includes('weeklyShareCard'));
 
   for (const key of [
     'mpGrowthSection',
@@ -764,8 +795,6 @@ check('mp growth helpers + pages', () => {
     'mpAddToMineGuide',
     'mpSubscribeStatus',
     'weeklyShareCard',
-    'mpDesktopEntry',
-    'mpDesktopHint',
     'mpCustomerService',
     'mpFavoriteHint',
     'mpShareCardHint',

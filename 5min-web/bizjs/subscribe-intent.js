@@ -9,7 +9,7 @@ const cloud = require('./cloud-storage');
 const MAX_BATCH = 10;
 const MAX_TMPL = 128;
 const MAX_ID = 80;
-const KIND_RE = /^(daily|milestone)$/;
+const KIND_RE = /^(daily|milestone|timer_end)$/;
 
 function clampStr(value, max) {
   return String(value == null ? '' : value).trim().slice(0, max);

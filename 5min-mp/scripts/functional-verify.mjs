@@ -234,7 +234,7 @@ await check('tab pages use pageLifecycle; no consent boot', () => {
   }
   const indexWxml = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
   assert.ok(indexWxml.includes('<canvas'));
-  assert.ok(indexWxml.includes('<picker'));
+  assert.ok(indexWxml.includes('onOpenSceneSheet'));
 });
 
 await check('warnMinute + focusQuiet cloud prefs parity', () => {
@@ -466,6 +466,10 @@ await check('mine.js uses native pickers + sheets for complex flows', () => {
   assert.ok(!js.includes('onOpenPrivacy'));
   assert.ok(!js.includes('onOpenTerms'));
   assert.ok(js.includes('onOpenAbout'));
+  assert.ok(!js.includes('onDesktopHint'));
+  assert.ok(!wxml.includes('mpDesktopEntry'));
+  assert.ok(!js.includes('onAddToMineGuide'));
+  assert.ok(!wxml.includes('mpAddToMine'));
   assert.ok(!js.includes("openLegal('privacy')"));
   assert.ok(!js.includes("openLegal('terms')"));
   assert.ok(js.includes("openLegal('about')"));

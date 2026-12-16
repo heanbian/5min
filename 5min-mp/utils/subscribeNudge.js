@@ -4,16 +4,22 @@
  *
  * 订阅消息模板：
  *  1) 每日回访（公共模板「每日习惯记录提醒」）
- *  2) 连续里程碑（可选；填入 TMPL_ID_MILESTONE 后参与授权与下发）
+ *  2) 连续里程碑（可选；填入 TMPL_ID_MILESTONE）
+ *  3) 计时结束提醒（可选；填入 TMPL_ID_TIMER_END；开始计时时授权）
  *
  * 公众平台选用关键词顺序（每日回访）：
  *   1. 习惯名称  → thing1
  *   2. 提醒时间  → time2
  *   3. 温馨提示  → thing3
  *
- * 里程碑模板建议字段（提交后以控制台为准，可改 FIELD_MILESTONE）：
+ * 里程碑模板建议字段（可改 FIELD_MILESTONE）：
  *   1. 习惯名称  → thing1
  *   2. 连续天数  → number2
+ *   3. 温馨提示  → thing3
+ *
+ * 计时结束模板建议字段（可改 FIELD_TIMER_END）：
+ *   1. 习惯名称  → thing1
+ *   2. 提醒时间  → time2
  *   3. 温馨提示  → thing3
  */
 
@@ -21,10 +27,16 @@
 const TMPL_ID = 'ZYKpYneDF4g-pmS4aaqN65EmSGTSw1d-3lPTRcYoAbM';
 
 /**
- * 连续里程碑模板 ID（公众平台「我的模板」复制后填入；留空则仅使用每日回访）。
+ * 连续里程碑模板 ID（公众平台复制后填入；留空则跳过）。
  * @type {string}
  */
-const TMPL_ID_MILESTONE = '';
+const TMPL_ID_MILESTONE = 'S2QG2O6JeJzjo6n9RG6K44kydKAE1RLA6aWziC_T-RA';
+
+/**
+ * 计时结束提醒模板 ID（公众平台复制后填入；留空则跳过）。
+ * @type {string}
+ */
+const TMPL_ID_TIMER_END = 'k4-EtRqj_n0jzS0RaKziHSilqO-YlN55XScLHpwAcqQ';
 
 /** 下发 data 的字段名（每日回访） */
 const FIELD = Object.freeze({
@@ -33,10 +45,17 @@ const FIELD = Object.freeze({
   tip: 'thing3',
 });
 
-/** 里程碑模板字段（可按控制台调整） */
+/** 里程碑模板字段 */
 const FIELD_MILESTONE = Object.freeze({
   habitName: 'thing1',
   days: 'number2',
+  tip: 'thing3',
+});
+
+/** 计时结束模板字段（与每日同类时可复用 thing/time） */
+const FIELD_TIMER_END = Object.freeze({
+  habitName: 'thing1',
+  remindAt: 'time2',
   tip: 'thing3',
 });
 
@@ -48,7 +67,9 @@ const THING_MAX = 20;
  * @returns {string}
  */
 function clipThing(text, max) {
-  const s = String(text || '').trim().replace(/\s+/g, ' ');
+  const s = String(text || '')
+    .trim()
+    .replace(/\s+/g, ' ');
   const lim = max || THING_MAX;
   if (s.length <= lim) return s;
   return `${s.slice(0, Math.max(1, lim - 1))}…`;
@@ -60,7 +81,8 @@ function clipThing(text, max) {
  * @returns {string}
  */
 function formatRemindAt(date) {
-  const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
+  const d =
+    date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
   const y = d.getFullYear();
   const m = d.getMonth() + 1;
   const day = d.getDate();
@@ -69,16 +91,27 @@ function formatRemindAt(date) {
   return `${y}年${m}月${day}日 ${hh}:${mm}`;
 }
 
+function uniqueIds(list) {
+  const out = [];
+  const seen = Object.create(null);
+  for (let i = 0; i < list.length; i += 1) {
+    const id = String(list[i] || '').trim();
+    if (!id || seen[id]) continue;
+    seen[id] = true;
+    out.push(id);
+  }
+  return out;
+}
+
 /**
- * @returns {string[]} 已配置的模板 ID（主模板在前）
+ * @returns {string[]} 已配置的模板 ID（主模板在前，最多 3 个供一次授权）
  */
 function getTmplIds() {
-  const ids = [];
-  const main = String(TMPL_ID || '').trim();
-  const mile = String(TMPL_ID_MILESTONE || '').trim();
-  if (main) ids.push(main);
-  if (mile && mile !== main) ids.push(mile);
-  return ids;
+  return uniqueIds([
+    getMainTmplId(),
+    getMilestoneTmplId(),
+    getTimerEndTmplId(),
+  ]).slice(0, 3);
 }
 
 function getMainTmplId() {
@@ -89,8 +122,11 @@ function getMilestoneTmplId() {
   return String(TMPL_ID_MILESTONE || '').trim();
 }
 
+function getTimerEndTmplId() {
+  return String(TMPL_ID_TIMER_END || '').trim();
+}
+
 /**
- * 组装 subscribeMessage.send / 云函数下发用的 data（每日回访）。
  * @param {{ habitName?: string, remindAt?: string|Date, tip?: string }} [opts]
  * @returns {Record<string, { value: string }>|null}
  */
@@ -98,10 +134,11 @@ function buildSubscribeData(opts) {
   if (!getMainTmplId()) return null;
   const o = opts && typeof opts === 'object' ? opts : {};
   const remindRaw = o.remindAt;
-  let remindAt = formatRemindAt(remindRaw instanceof Date ? remindRaw : undefined);
+  let remindAt = formatRemindAt(
+    remindRaw instanceof Date ? remindRaw : undefined,
+  );
   if (typeof remindRaw === 'string' && remindRaw.trim()) {
     const candidate = clipThing(remindRaw, 40);
-    // Only accept our formatted time-like strings (reject arbitrary paste into queue).
     if (/^\d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2}$/.test(candidate)) {
       remindAt = candidate;
     }
@@ -116,7 +153,6 @@ function buildSubscribeData(opts) {
 }
 
 /**
- * 里程碑订阅下发 data。
  * @param {{ habitName?: string, days?: number|string, tip?: string }} [opts]
  * @returns {Record<string, { value: string }>|null}
  */
@@ -133,15 +169,47 @@ function buildMilestoneSubscribeData(opts) {
   };
 }
 
+/**
+ * 计时结束提醒 data（建议在「开始计时」时授权，按 endAt 下发）。
+ * @param {{ habitName?: string, scene?: string, remindAt?: string|Date, tip?: string }} [opts]
+ * @returns {Record<string, { value: string }>|null}
+ */
+function buildTimerEndSubscribeData(opts) {
+  if (!getTimerEndTmplId()) return null;
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const remindRaw = o.remindAt;
+  let remindAt = formatRemindAt(
+    remindRaw instanceof Date ? remindRaw : undefined,
+  );
+  if (typeof remindRaw === 'string' && remindRaw.trim()) {
+    const candidate = clipThing(remindRaw, 40);
+    if (/^\d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2}$/.test(candidate)) {
+      remindAt = candidate;
+    }
+  }
+  const scene = clipThing(o.scene || o.habitName || '如厕计时器');
+  return {
+    [FIELD_TIMER_END.habitName]: { value: scene },
+    [FIELD_TIMER_END.remindAt]: { value: remindAt },
+    [FIELD_TIMER_END.tip]: {
+      value: clipThing(o.tip || '时间到了，起身活动一下吧。'),
+    },
+  };
+}
+
 module.exports = {
   TMPL_ID,
   TMPL_ID_MILESTONE,
+  TMPL_ID_TIMER_END,
   FIELD,
   FIELD_MILESTONE,
+  FIELD_TIMER_END,
   getTmplIds,
   getMainTmplId,
   getMilestoneTmplId,
+  getTimerEndTmplId,
   formatRemindAt,
   buildSubscribeData,
   buildMilestoneSubscribeData,
+  buildTimerEndSubscribeData,
 };

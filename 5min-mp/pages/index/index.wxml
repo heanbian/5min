@@ -7,9 +7,9 @@
   <!-- φ layout: dial + actions as one centered composition -->
   <view class="main-panel">
     <view class="stage" aria-label="{{stageLabel}}">
-      <view class="dial" bindtap="onDialTap">
+      <view class="dial" bindtap="onDialTap" bindlongpress="onHomeLongPress">
         <canvas
-          wx:if="{{!showRitual && !showSubscribePrompt}}"
+          wx:if="{{!showRitual && !showSubscribePrompt && !sceneSheetVisible}}"
           type="2d"
           id="progressCanvas"
           class="dial-canvas"
@@ -49,6 +49,7 @@
       <view class="inline-banner milestone-banner" wx:if="{{showMilestone}}">
         <text class="inline-banner-title">{{milestoneTitle}}</text>
         <view class="inline-banner-actions">
+          <text class="inline-banner-action" bindtap="onMilestoneSubscribe">{{milestoneSubscribeAction}}</text>
           <text class="inline-banner-dismiss" bindtap="onMilestoneDismiss">{{nudgeBannerDismiss}}</text>
         </view>
       </view>
@@ -84,20 +85,13 @@
 
     <view class="scene-block">
       <view class="weui-cells scene-cells">
-        <picker
-          mode="multiSelector"
-          range="{{sceneRange}}"
-          range-key="label"
-          value="{{sceneIndex}}"
-          bindchange="onSceneChange"
-          bindcolumnchange="onSceneColumnChange"
-          disabled="{{running}}"
+        <view
+          class="weui-cell weui-cell_access {{running ? 'is-disabled' : ''}}"
+          catchtap="onOpenSceneSheet"
         >
-          <view class="weui-cell weui-cell_access {{running ? 'is-disabled' : ''}}">
-            <view class="weui-cell__bd {{scenePlaceholder ? 'is-placeholder' : ''}}">{{sceneTriggerLabel}}</view>
-            <view class="weui-cell__ft"></view>
-          </view>
-        </picker>
+          <view class="weui-cell__bd {{scenePlaceholder ? 'is-placeholder' : ''}}">{{sceneTriggerLabel}}</view>
+          <view class="weui-cell__ft"></view>
+        </view>
       </view>
 
       <scroll-view
@@ -165,4 +159,57 @@
       </view>
     </view>
   </view>
+
+  <root-portal wx:if="{{sceneSheetVisible}}" enable="{{true}}">
+    <view class="sheet-mask" catchtouchmove="noop" bindtap="onCloseSceneSheet">
+      <view class="sheet scene-sheet" catchtap="noop">
+        <view class="sheet-head">
+          <text class="sheet-title">{{scenesLabel}}</text>
+          <text class="sheet-close" catchtap="onCloseSceneSheet">✕</text>
+        </view>
+        <view class="scene-search-wrap">
+          <input
+            class="weui-input scene-search"
+            value="{{sceneSearchQuery}}"
+            placeholder="{{sceneSearchPlaceholder}}"
+            placeholder-class="weui-input-placeholder"
+            bindinput="onSceneSearchInput"
+            confirm-type="search"
+          />
+        </view>
+        <scroll-view scroll-x class="scene-filter-chips" show-scrollbar="{{false}}" enable-flex>
+          <view
+            class="weui-tag {{!sceneFilterGroupId ? 'weui-tag_on' : ''}}"
+            data-id=""
+            bindtap="onSceneFilterChip"
+          >{{sceneFilterAll}}</view>
+          <view
+            wx:for="{{sceneFilterChips}}"
+            wx:key="id"
+            class="weui-tag {{sceneFilterGroupId === item.id ? 'weui-tag_on' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSceneFilterChip"
+          >{{item.label}}</view>
+        </scroll-view>
+        <scroll-view scroll-y class="scene-sheet-list" show-scrollbar="{{false}}">
+          <view class="weui-cells">
+            <view
+              wx:for="{{sceneSheetRows}}"
+              wx:key="id"
+              class="weui-cell weui-cell_access"
+              data-id="{{item.id}}"
+              catchtap="onPickSceneRow"
+            >
+              <view class="weui-cell__bd">
+                <view>{{item.title}}</view>
+                <view class="weui-cell__desc">{{item.groupLabel}} · {{item.min}}′</view>
+              </view>
+              <view class="weui-cell__ft"></view>
+            </view>
+          </view>
+          <view class="weui-cells__tips" wx:if="{{!sceneSheetRows.length}}">{{sceneSheetEmpty}}</view>
+        </scroll-view>
+      </view>
+    </view>
+  </root-portal>
 </view>

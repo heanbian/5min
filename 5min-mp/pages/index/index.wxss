@@ -396,3 +396,37 @@
   font-weight: 600;
   color: var(--muted);
 }
+
+.scene-sheet {
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scene-search-wrap {
+  padding: 8rpx 24rpx 16rpx;
+}
+
+.scene-search {
+  background: #f7f7f7;
+  border-radius: 8rpx;
+  padding: 16rpx 20rpx;
+  font-size: 28rpx;
+}
+
+.scene-filter-chips {
+  white-space: nowrap;
+  padding: 0 20rpx 12rpx;
+  box-sizing: border-box;
+}
+
+.scene-filter-chips .weui-tag {
+  display: inline-flex;
+  margin-right: 12rpx;
+}
+
+.scene-sheet-list {
+  flex: 1;
+  max-height: 52vh;
+  padding-bottom: env(safe-area-inset-bottom);
+}

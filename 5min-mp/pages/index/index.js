@@ -38,6 +38,10 @@ const prefs = require('../../utils/prefs');
 const p0 = require('../../utils/p0Features');
 const retention = require('../../utils/retention');
 const pageLifecycle = require('../../behaviors/pageLifecycle');
+const sceneListFilter = require('../../utils/sceneListFilter');
+const groupShare = require('../../utils/groupShare');
+const widgetGlance = require('../../utils/widgetGlance');
+const { getTimerEndTmplId } = require('../../utils/subscribeNudge');
 const growth = require('../../utils/mpGrowth');
 const {
   formatTime,
@@ -107,6 +111,17 @@ Page({
     subscribeNudgeBody: '',
     subscribeLater: '',
     subscribeAllow: '',
+    sceneSheetVisible: false,
+    sceneSearchQuery: '',
+    sceneFilterGroupId: '',
+    sceneFilterChips: [],
+    sceneSheetRows: [],
+    sceneSheetEmpty: '',
+    sceneSearchPlaceholder: '',
+    scenesLabel: '',
+    sceneFilterAll: '',
+    milestoneSubscribeAction: '',
+    profilePill: '',
   },
 
   totalMs: DEFAULT_MIN * 60 * 1000,
@@ -129,7 +144,7 @@ Page({
   noop() {},
 
   onLoad(options) {
-    this._boot = growth.parseBootQuery(options);
+    this._boot = growth.parseLaunchOptions(options);
     const ambient = initAmbient();
     this.migrateLegacyCustomMinIfNeeded();
     const custom = prefs.getCustomMin(DEFAULT_MIN);
@@ -211,8 +226,13 @@ Page({
     }
   },
 
-  onShareAppMessage() {
+  onShareAppMessage(res) {
     const scene = this.activeSceneId || 'toilet';
+    try {
+      groupShare.captureFromShareResult(res, { scene });
+    } catch (e) {
+      /* ignore */
+    }
     return growth.buildShareAppMessage({ scene, start: false });
   },
 
@@ -499,8 +519,10 @@ Page({
       subscribeNudgeBody: t('subscribeNudgeBody'),
       subscribeLater: t('subscribeLater'),
       subscribeAllow: t('subscribeAllow'),
+      milestoneSubscribeAction: t('milestoneSubscribeAction'),
     });
     this.maybeScenePackOnboard();
+    this.syncWidgetGlance();
   },
 
   /** 新用户一次：日常场景模板 */
@@ -533,6 +555,174 @@ Page({
       });
     } catch (e) {
       /* ignore */
+    }
+  },
+
+
+  syncWidgetGlance() {
+    try {
+      const today = getTodayStats() || {};
+      widgetGlance.writeGlance({
+        todayCount: Number(today.count) || 0,
+        remainMs: this.remainMs,
+        running: !!this.running && !this.finished,
+        paused:
+          !this.running &&
+          this.remainMs > 0 &&
+          this.remainMs < this.totalMs &&
+          !this.finished,
+        sceneId: this.activeSceneId || 'toilet',
+        sceneTitle: this.notifySceneName(),
+      });
+    } catch (e) {
+      /* ignore */
+    }
+  },
+
+  requestSubscribeOnTimerStart() {
+    // Authorize daily + milestone + timer_end (up to 3) on user start gesture.
+    if (retention.getSubscribeNudgeAuth() === 'accept' && !getTimerEndTmplId()) {
+      return;
+    }
+    retention.requestSubscribeNudge().then((res) => {
+      if (res && res.ok) {
+        try {
+          const dispatch = require('../../utils/subscribeDispatch');
+          if (this.endAt && getTimerEndTmplId()) {
+            dispatch.enqueue('timer_end', {
+              scene: this.notifySceneName(),
+              remindAt: new Date(this.endAt),
+              endAt: this.endAt,
+              tip: t('timerEndSubscribeHint'),
+              page: growth.deepLinkPath(this.activeSceneId || 'toilet', false),
+            });
+            dispatch.flushOnce().catch(() => {});
+          }
+        } catch (e) {
+          /* ignore */
+        }
+      }
+    });
+  },
+
+  onOpenSceneSheet() {
+    if (this.running) return;
+    this._allSceneRows = sceneListFilter.flattenSceneRows(
+      this.scenePicker || buildScenePicker(),
+    );
+    const chips = (this.scenePicker && this.scenePicker.range
+      ? this.scenePicker.range
+      : []
+    ).map((g) => ({ id: g.id, label: g.label }));
+    this.setData({
+      sceneSheetVisible: true,
+      sceneSearchQuery: '',
+      sceneFilterGroupId: '',
+      sceneFilterChips: chips,
+      sceneSearchPlaceholder: t('sceneSearchPlaceholder'),
+      scenesLabel: t('scenesLabel'),
+      sceneFilterAll: t('sceneFilterAll'),
+      sceneSheetEmpty: t('sceneFilterEmpty'),
+    });
+    this.refreshSceneSheetRows();
+  },
+
+  onCloseSceneSheet() {
+    this.setData({ sceneSheetVisible: false, sceneSearchQuery: '' });
+  },
+
+  onSceneSearchInput(e) {
+    this.setData({ sceneSearchQuery: (e.detail && e.detail.value) || '' });
+    this.refreshSceneSheetRows();
+  },
+
+  onSceneFilterChip(e) {
+    const id = (e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.id) || '';
+    this.setData({ sceneFilterGroupId: id });
+    this.refreshSceneSheetRows();
+  },
+
+  refreshSceneSheetRows() {
+    const rows = sceneListFilter.filterSceneRows(this._allSceneRows || [], {
+      query: this.data.sceneSearchQuery,
+      groupId: this.data.sceneFilterGroupId,
+    });
+    this.setData({ sceneSheetRows: rows });
+  },
+
+  onPickSceneRow(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    this.selectScene(id);
+    this.onCloseSceneSheet();
+  },
+
+  onHomeLongPress() {
+    const pins = ((this.scenePicker && this.scenePicker.suggested) || ['toilet', 'brush']).slice(0, 3);
+    const itemList = [];
+    const actions = [];
+    if (this.running) {
+      itemList.push(t('homeLongPressPause'));
+      actions.push('pause');
+    } else {
+      itemList.push(t('homeLongPressStart'));
+      actions.push('start');
+    }
+    itemList.push(t('homeLongPressReset'));
+    actions.push('reset');
+    pins.forEach((id) => {
+      const title = resolveSceneTitle(id);
+      if (!title) return;
+      itemList.push(`${t('homeQuickScene')}: ${title}`);
+      actions.push(`scene:${id}`);
+    });
+    wx.showActionSheet({
+      itemList: itemList.slice(0, 6),
+      success: (res) => {
+        const act = actions[res.tapIndex];
+        if (!act) return;
+        if (act === 'pause' || act === 'start') {
+          try {
+            this.onToggle();
+          } catch (e) {
+            /* ignore */
+          }
+          return;
+        }
+        if (act === 'reset') {
+          try {
+            this.onReset();
+          } catch (e2) {
+            /* ignore */
+          }
+          return;
+        }
+        if (act.indexOf('scene:') === 0) {
+          const sid = act.slice(6);
+          if (this.running) return;
+          this.selectScene(sid);
+          setTimeout(() => {
+            try {
+              this.onToggle();
+            } catch (e3) {
+              /* ignore */
+            }
+          }, 40);
+        }
+      },
+    });
+  },
+
+  onMilestoneSubscribe() {
+    this.onSubscribeAllow();
+    if (this._milestoneHit) {
+      try {
+        const dispatch = require('../../utils/subscribeDispatch');
+        dispatch.enqueue('milestone', { days: this._milestoneHit });
+        dispatch.flushOnce().catch(() => {});
+      } catch (e) {
+        /* ignore */
+      }
     }
   },
 
@@ -902,6 +1092,17 @@ Page({
       if (this._milestoneHit) {
         dispatch.enqueue('milestone', { days: this._milestoneHit });
       }
+      // timer_end usually scheduled at start; also enqueue tip-of-finish if template set
+      if (getTimerEndTmplId()) {
+        dispatch.enqueue('timer_end', {
+          scene: this.notifySceneName(),
+          tip: t('notifyTitle', {
+            n: Math.max(1, Math.round(this.totalMs / 60000)),
+            scene: this.notifySceneName(),
+          }),
+          page: growth.deepLinkPath(this.activeSceneId || 'toilet', false),
+        });
+      }
       dispatch.flushOnce().catch(() => {});
     } catch (e) {
       /* ignore */
@@ -1103,6 +1304,8 @@ Page({
     }
     this.startTicker();
     this.refreshUi();
+    this.syncWidgetGlance();
+    this.requestSubscribeOnTimerStart();
   },
 
   pause() {
@@ -1113,6 +1316,7 @@ Page({
     this.endAt = 0;
     this.setKeepScreenOn(false);
     this.refreshUi();
+    this.syncWidgetGlance();
   },
 
   onReset() {
@@ -1130,6 +1334,7 @@ Page({
     this.remainMs = this.totalMs;
     this.setKeepScreenOn(false);
     this.refreshUi();
+    this.syncWidgetGlance();
   },
 
 });

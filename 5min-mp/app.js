@@ -13,6 +13,7 @@ const { getTmplIds } = require('./utils/subscribeNudge');
 App({
   globalData: {
     pendingSceneId: null,
+    launchAttribution: null,
     appVersion: '1.0.19',
     finishAlertPending: null,
     finishAlerting: false,
@@ -23,10 +24,16 @@ App({
     subscribeTmplIds: [],
   },
 
-  onLaunch() {
+  onLaunch(options) {
     initLocale();
     initAmbient();
     this.globalData.subscribeTmplIds = getTmplIds();
+    try {
+      const growth = require('./utils/mpGrowth');
+      this.globalData.launchAttribution = growth.parseLaunchOptions(options || {});
+    } catch (e) {
+      /* ignore */
+    }
   },
 
   onShow() {

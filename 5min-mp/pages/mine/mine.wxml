@@ -5,7 +5,29 @@
 -->
 <view class="shell weui-page">
   <scroll-view scroll-y class="body" show-scrollbar="{{false}}">
-<view class="weui-cells__title">{{mineSectionPrefs}}</view>
+<view class="weui-cells__title">{{profileSectionTitle}}</view>
+    <view class="weui-cells profile-cells">
+      <block wx:for="{{profiles}}" wx:key="id">
+        <view
+          class="weui-cell weui-cell_access {{item.id === activeProfileId ? 'profile-cell-active' : ''}}"
+          data-id="{{item.id}}"
+          catchtap="onSwitchProfile"
+        >
+          <view class="weui-cell__bd">
+            <view>{{item.name}}</view>
+            <view class="weui-cell__desc" wx:if="{{item.id === activeProfileId}}">{{profileActiveHint}}</view>
+          </view>
+          <view class="weui-cell__ft">{{item.id === activeProfileId ? '✓' : profileSwitch}}</view>
+        </view>
+      </block>
+      <view class="weui-cell weui-cell_access" catchtap="onAddProfile" wx:if="{{profiles.length < 3}}">
+        <view class="weui-cell__bd">{{profileAdd}}</view>
+        <view class="weui-cell__ft"></view>
+      </view>
+    </view>
+    <view class="weui-cells__tips" wx:if="{{profileHint}}">{{profileHint}}</view>
+
+    <view class="weui-cells__title">{{mineSectionPrefs}}</view>
     <view class="weui-cells">
       <picker
         mode="selector"
@@ -122,10 +144,6 @@
           <view class="weui-cell__ft">{{nudgeDaysName}}</view>
         </view>
       </picker>
-      <view class="weui-cell weui-cell_access" catchtap="onRequestSubscribe">
-        <view class="weui-cell__bd">{{subscribeNudgeTitle}}</view>
-        <view class="weui-cell__ft">{{subscribeAuthLabel}}</view>
-      </view>
     </view>
     <view class="weui-cells__tips" wx:if="{{nudgeHint}}">{{nudgeHint}}</view>
 
@@ -163,21 +181,6 @@
       </picker>
     </view>
     <view class="weui-cells__tips" wx:if="{{focusQuietHint}}">{{focusQuietHint}}</view>
-
-    <view class="weui-cells__title">{{profileSection}}</view>
-    <view class="weui-cells">
-      <block wx:for="{{profiles}}" wx:key="id">
-        <view class="weui-cell weui-cell_access" data-id="{{item.id}}" catchtap="onSwitchProfile">
-          <view class="weui-cell__bd">{{item.name}}</view>
-          <view class="weui-cell__ft">{{item.id === activeProfileId ? '✓' : profileSwitch}}</view>
-        </view>
-      </block>
-      <view class="weui-cell weui-cell_access" catchtap="onAddProfile" wx:if="{{profiles.length < 3}}">
-        <view class="weui-cell__bd">{{profileAdd}}</view>
-        <view class="weui-cell__ft"></view>
-      </view>
-    </view>
-    <view class="weui-cells__tips" wx:if="{{profileHint}}">{{profileHint}}</view>
 
     <view class="weui-cells__title">{{storageSection}}</view>
     <view class="weui-cells">
@@ -227,13 +230,6 @@
 
     <view class="weui-cells__title">{{mpGrowthSection}}</view>
     <view class="weui-cells">
-      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onAddToMineGuide">
-        <view class="weui-cell__bd">
-          <view>{{mpAddToMine}}</view>
-          <view class="weui-cell__desc">{{addMineDesc}}</view>
-        </view>
-        <view class="weui-cell__ft">{{mpAddToMineAction}}</view>
-      </view>
       <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenSubscribeSetting">
         <view class="weui-cell__bd">
           <view>{{mpSubscribeStatus}}</view>
@@ -241,21 +237,23 @@
         </view>
         <view class="weui-cell__ft">{{subscribeSettingLabel}}</view>
       </view>
-      <view
-        class="weui-cell weui-cell_access {{channelsFinderUserName ? 'weui-cell_line' : ''}}"
-        catchtap="onOpenShareCard"
-      >
-        <view class="weui-cell__bd">{{weeklyShareCard}}</view>
+      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenChannels">
+        <view class="weui-cell__bd">
+          <view>{{mpChannelsEntry}}</view>
+          <view class="weui-cell__desc">{{mpChannelsHint}}</view>
+        </view>
         <view class="weui-cell__ft"></view>
       </view>
-      <view
-        wx:if="{{channelsFinderUserName}}"
-        class="weui-cell weui-cell_access"
-        catchtap="onOpenChannels"
-      >
-        <view class="weui-cell__bd">{{mpChannelsEntry}}</view>
+      <view class="weui-cell weui-cell_access" catchtap="onOpenOfficialAccountHint">
+        <view class="weui-cell__bd">
+          <view>{{mpOfficialAccount}}</view>
+          <view class="weui-cell__desc">{{mpOfficialAccountHint}}</view>
+        </view>
         <view class="weui-cell__ft"></view>
       </view>
+    </view>
+    <view class="oa-wrap" wx:if="{{showOfficialAccount}}">
+      <official-account></official-account>
     </view>
 
     <view class="weui-cells__title">{{mineSectionSupport}}</view>

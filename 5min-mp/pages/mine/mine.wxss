@@ -54,6 +54,18 @@
   padding-bottom: 10rpx;
 }
 
+.profile-cells .profile-cell-active {
+  background: rgba(7, 193, 96, 0.06);
+}
+
+.profile-cell-active .weui-cell__bd {
+  font-weight: 600;
+}
+
+.oa-wrap {
+  padding: 8rpx 16rpx 0;
+}
+
 /* Official <reward /> — full-bleed under support title; zero height if unavailable */
 .reward-wrap {
   width: 100%;

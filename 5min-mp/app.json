@@ -42,5 +42,14 @@
     ]
   },
   "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "widgets": [
+    {
+      "name": "timer",
+      "path": "widget/timer/timer",
+      "engines": {
+        "miniprogram": ">=3.0.0"
+      }
+    }
+  ]
 }

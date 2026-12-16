@@ -17,14 +17,6 @@
         bindtap="onExportCsv"
       >{{exportLabel}}</button>
     </view>
-    <view class="weui-btn-area records-actions-secondary">
-      <button
-        class="weui-btn weui-btn_plain-primary weui-btn_block"
-        hover-class="weui-btn_active"
-        bindtap="onOpenShareCard"
-      >{{weeklyShareCard}}</button>
-    </view>
-
     <view class="weui-cells__title">{{weekStatsLabel}}</view>
     <view class="weui-cells">
       <view class="weui-cell weui-cell_line">

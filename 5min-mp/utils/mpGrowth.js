@@ -9,20 +9,23 @@
 const history = require('./history');
 const retention = require('./retention');
 const { t } = require('./i18n');
+const { resolveSceneTitle } = require('./catalog');
 
 const ADD_MINE_DISMISS_KEY = '5min.add_mine_dismissed';
 const FAVORITE_PROMPTED_KEY = '5min.favorite_prompted';
+const ATTR_KEY = '5min.launch_attribution';
 const SHARE_IMAGE = '/assets/share.png';
 
 /**
- * Optional ops config — leave empty to hide entries.
+ * Optional ops config — leave empty to hide Channels / OA profile rows.
  * Fill after WeChat admin setup (公众号 / 视频号).
+ * <official-account> still follows platform visibility rules.
  */
 const CONFIG = Object.freeze({
-  /** 视频号 finderUserName；空则不展示入口 */
-  channelsFinderUserName: '',
-  /** 公众号原始 ID（gh_…）；空则仅依赖 <official-account> 自动展示条件 */
-  officialAccountUsername: '',
+  /** 视频号 finderUserName；空则仅展示说明入口 */
+  channelsFinderUserName: 'sphFmW9Z7LyPApI',
+  /** 公众号原始 ID（gh_…）；空则依赖 <official-account> 自动展示条件 */
+  officialAccountUsername: 'gh_1e8683251da6',
 });
 
 function wxGet(key) {
@@ -48,9 +51,16 @@ function shareSummary() {
   return { summary, week };
 }
 
-function shareTitle() {
+function shareTitle(opts) {
+  const o = opts && typeof opts === 'object' ? opts : {};
   const { summary } = shareSummary();
   const brand = t('brandTitle') || '如厕计时器';
+  const sceneTitle = o.scene
+    ? resolveSceneTitle(String(o.scene)) || String(o.sceneTitle || '')
+    : String(o.sceneTitle || '');
+  if (sceneTitle) {
+    return `${brand} · ${sceneTitle}`;
+  }
   if (summary.streak > 0) {
     const milestone = retention.milestoneForStreak(summary.streak);
     if (milestone > 0 && summary.streak === milestone) {
@@ -84,9 +94,9 @@ function buildShareAppMessage(opts) {
   const start = o.start ? '1' : '0';
   const path = `/pages/index/index?scene=${encodeURIComponent(scene)}&start=${start}`;
   return {
-    title: shareTitle(),
+    title: shareTitle({ scene }),
     path,
-    imageUrl: SHARE_IMAGE,
+    imageUrl: o.imageUrl || SHARE_IMAGE,
     desc: shareDesc(),
   };
 }
@@ -97,9 +107,9 @@ function buildShareTimeline(opts) {
   const scene = String(o.scene || 'toilet');
   const start = o.start ? '1' : '0';
   return {
-    title: shareTitle(),
+    title: shareTitle({ scene }),
     query: `scene=${encodeURIComponent(scene)}&start=${start}`,
-    imageUrl: SHARE_IMAGE,
+    imageUrl: o.imageUrl || SHARE_IMAGE,
   };
 }
 
@@ -236,6 +246,86 @@ function parseBootQuery(options) {
   return { scene, start };
 }
 
+/**
+ * Merge page onLoad options with launch/enter options (QR / timeline / channel).
+ * Numeric WeChat `scene` codes are kept for attribution only.
+ */
+function parseLaunchOptions(pageOptions) {
+  const page = pageOptions && typeof pageOptions === 'object' ? pageOptions : {};
+  let launch = {};
+  let enter = {};
+  try {
+    if (typeof wx.getLaunchOptionsSync === 'function') {
+      launch = wx.getLaunchOptionsSync() || {};
+    }
+  } catch (e) {
+    /* ignore */
+  }
+  try {
+    if (typeof wx.getEnterOptionsSync === 'function') {
+      enter = wx.getEnterOptionsSync() || {};
+    }
+  } catch (e2) {
+    /* ignore */
+  }
+  const qLaunch = (launch && launch.query) || {};
+  const qEnter = (enter && enter.query) || {};
+  const merged = Object.assign({}, qLaunch, qEnter, page);
+  // Compact QR scene string sometimes lands on options.scene as encoded query.
+  if (!merged.scene && launch && launch.scene != null) {
+    const raw = String(launch.scene);
+    if (/^[a-zA-Z][a-zA-Z0-9_-]{0,31}$/.test(raw)) {
+      merged.scene = raw;
+    } else if (raw.indexOf('scene=') >= 0) {
+      try {
+        const decoded = decodeURIComponent(raw);
+        const m = /(?:^|[?&])scene=([^&]+)/.exec(decoded);
+        if (m) merged.scene = decodeURIComponent(m[1]);
+      } catch (e3) {
+        /* ignore */
+      }
+    }
+  }
+  const boot = parseBootQuery(merged);
+  const attribution = {
+    sceneId: boot.scene,
+    start: boot.start,
+    launchSceneCode: launch && launch.scene != null ? String(launch.scene) : '',
+    path: String((enter && enter.path) || (launch && launch.path) || ''),
+    at: Date.now(),
+  };
+  try {
+    wx.setStorageSync(ATTR_KEY, attribution);
+  } catch (e4) {
+    /* ignore */
+  }
+  try {
+    const app = typeof getApp === 'function' ? getApp() : null;
+    if (app && app.globalData) app.globalData.launchAttribution = attribution;
+  } catch (e5) {
+    /* ignore */
+  }
+  return boot;
+}
+
+function readLaunchAttribution() {
+  try {
+    const app = typeof getApp === 'function' ? getApp() : null;
+    if (app && app.globalData && app.globalData.launchAttribution) {
+      return app.globalData.launchAttribution;
+    }
+  } catch (e) {
+    /* ignore */
+  }
+  try {
+    const raw = wx.getStorageSync(ATTR_KEY);
+    if (raw && typeof raw === 'object') return raw;
+  } catch (e2) {
+    /* ignore */
+  }
+  return null;
+}
+
 function deepLinkPath(scene, start) {
   const sid = encodeURIComponent(scene || 'toilet');
   return `/pages/index/index?scene=${sid}&start=${start ? '1' : '0'}`;
@@ -259,5 +349,7 @@ module.exports = {
   readSubscribeMainStatus,
   openSubscriptionSettings,
   parseBootQuery,
+  parseLaunchOptions,
+  readLaunchAttribution,
   deepLinkPath,
 };

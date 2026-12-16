@@ -82,7 +82,6 @@ Page({
     insightTapShare: '',
     shareLabel: '',
     shareCopyLabel: '',
-    weeklyShareCard: '',
     exportLabel: '',
     rows: [],
   },
@@ -211,7 +210,6 @@ Page({
       weekInsightLine: weekLine,
       insightTapShare: t('insightTapShare'),
       shareLabel: t('shareLabel'),
-      weeklyShareCard: t('weeklyShareCard'),
       shareCopyLabel: t('shareCopyAction'),
       exportLabel: t('exportLabel'),
       rows,
@@ -327,7 +325,10 @@ Page({
   },
 
   onOpenShareCard() {
-    wx.navigateTo({ url: '/pages/growth/card' });
+    const sid = this.data.filterSceneId || 'toilet';
+    wx.navigateTo({
+      url: `/pages/growth/card?scene=${encodeURIComponent(sid)}`,
+    });
   },
 
   onCopyShare() {

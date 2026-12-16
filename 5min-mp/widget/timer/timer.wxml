@@ -1,0 +1,7 @@
+<!-- Desktop / widget glance — tap opens mini program timer -->
+<view class="wg">
+  <text class="wg-brand">{{brand}}</text>
+  <text class="wg-scene">{{sceneTitle}}</text>
+  <text class="wg-count">{{countText}}</text>
+  <text class="wg-state">{{stateText}}</text>
+</view>
