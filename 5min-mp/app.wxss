@@ -32,6 +32,11 @@ page {
   --row-h: 104rpx;
   --pad-x: 32rpx;
   --body-size: 28rpx;
+  --title-size: 34rpx;
+  --desc-size: 26rpx;
+  --tips-size: 24rpx;
+  --ft-size: 30rpx;
+  --section-gap: 24rpx;
 
   height: 100%;
   color: var(--ink);
@@ -92,9 +97,9 @@ input {
 
 .sheet-title {
   flex: 1;
-  font-size: 32rpx;
+  font-size: var(--title-size);
   font-weight: 600;
-  color: #191919;
+  color: var(--ink);
   line-height: 1.35;
 }
 
@@ -104,8 +109,8 @@ input {
   height: 64rpx;
   text-align: center;
   line-height: 64rpx;
-  color: #888;
-  font-size: 32rpx;
+  color: var(--muted);
+  font-size: var(--title-size);
 }
 
 .sheet-add {

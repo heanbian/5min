@@ -6,6 +6,7 @@
 const { t } = require('../../utils/i18n');
 const growth = require('../../utils/mpGrowth');
 const shareCard = require('../../utils/shareCard');
+const { getPixelRatio, getWindowWidth } = require('../../utils/systemInfo');
 
 Page({
   data: {
@@ -88,20 +89,14 @@ Page({
         const canvas = node;
         const ctx = canvas.getContext('2d');
         // Cap dpr: Android often fails canvasToTempFilePath above ~2×750×1000.
-        let dpr = 2;
-        try {
-          dpr = Math.min(2, Number(wx.getSystemInfoSync().pixelRatio) || 2);
-        } catch (e) {
-          /* ignore */
-        }
+        let dpr = Math.min(2, getPixelRatio() || 2);
         if (!(dpr > 0)) dpr = 2;
         canvas.width = shareCard.W * dpr;
         canvas.height = shareCard.H * dpr;
         ctx.scale(dpr, dpr);
         let cssW = 280;
         try {
-          const sys = wx.getSystemInfoSync();
-          cssW = Math.min(300, Math.floor((sys.windowWidth || 375) * 0.78));
+          cssW = Math.min(300, Math.floor((getWindowWidth() || 375) * 0.78));
         } catch (e) {
           /* ignore */
         }

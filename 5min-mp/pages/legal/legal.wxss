@@ -24,14 +24,14 @@
 .legal-num {
   width: 36rpx;
   flex-shrink: 0;
-  font-size: 28rpx;
-  color: #888;
+  font-size: var(--body-size, 28rpx);
+  color: var(--muted, #888888);
   line-height: 1.65;
 }
 
 .legal-li-body {
   flex: 1;
-  font-size: 28rpx;
-  color: #191919;
+  font-size: var(--body-size, 28rpx);
+  color: var(--ink, #191919);
   line-height: 1.65;
 }

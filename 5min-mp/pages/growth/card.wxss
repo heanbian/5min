@@ -49,7 +49,10 @@
 }
 
 .tip {
-  padding-left: 32rpx;
-  padding-right: 32rpx;
+  padding-left: var(--pad-x, 32rpx);
+  padding-right: var(--pad-x, 32rpx);
   padding-top: 16rpx;
+  font-size: var(--tips-size, 24rpx);
+  color: var(--muted, #888888);
+  line-height: 1.45;
 }

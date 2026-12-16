@@ -12,6 +12,7 @@ const p0 = require('../../utils/p0Features');
 const retention = require('../../utils/retention');
 const growth = require('../../utils/mpGrowth');
 const pageLifecycle = require('../../behaviors/pageLifecycle');
+const { rpxToPx } = require('../../utils/systemInfo');
 
 function formatWeekInsightLine(week) {
   if (!week || (week.thisCount <= 0 && week.lastCount <= 0)) return '';
@@ -40,13 +41,7 @@ function formatDateTime(at) {
 
 /** Swipe-open width in px (WeChat delete slab ≈ 150rpx). */
 function deleteWidthPx() {
-  try {
-    const sys = wx.getSystemInfoSync();
-    const w = Number(sys.windowWidth) || 375;
-    return Math.round((150 * w) / 750);
-  } catch (e) {
-    return 75;
-  }
+  return rpxToPx(150) || 75;
 }
 
 Page({
@@ -81,7 +76,6 @@ Page({
     weekInsightLine: '',
     insightTapShare: '',
     shareLabel: '',
-    shareCopyLabel: '',
     exportLabel: '',
     rows: [],
   },
@@ -210,7 +204,6 @@ Page({
       weekInsightLine: weekLine,
       insightTapShare: t('insightTapShare'),
       shareLabel: t('shareLabel'),
-      shareCopyLabel: t('shareCopyAction'),
       exportLabel: t('exportLabel'),
       rows,
     });
@@ -296,22 +289,6 @@ Page({
     this.copyCsvFallback(csv);
   },
 
-  buildShareText() {
-    const summary = history.shareSummaryValues();
-    let text = t('shareText', {
-      count: summary.count,
-      mins: summary.minutes,
-      streak: summary.streak,
-    });
-    const milestone = retention.milestoneForStreak(summary.streak);
-    if (milestone > 0 && summary.streak === milestone) {
-      text = `${text}\n${t('milestoneToast', { n: String(milestone) })}`;
-    } else if (milestone > 0) {
-      text = `${text}\n${t('streakMilestoneHit', { n: String(milestone) })}`;
-    }
-    return text;
-  },
-
   onShareAppMessage() {
     return growth.buildShareAppMessage({ scene: 'toilet', start: true });
   },
@@ -328,25 +305,6 @@ Page({
     const sid = this.data.filterSceneId || 'toilet';
     wx.navigateTo({
       url: `/pages/growth/card?scene=${encodeURIComponent(sid)}`,
-    });
-  },
-
-  onCopyShare() {
-    const text = this.buildShareText();
-    wx.setClipboardData({
-      data: text,
-      success: () => {
-        wx.showToast({
-          title: t('shareCopied'),
-          icon: 'none',
-        });
-      },
-      fail: () => {
-        wx.showToast({
-          title: t('shareFailed'),
-          icon: 'none',
-        });
-      },
     });
   },
 

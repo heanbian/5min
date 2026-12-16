@@ -23,7 +23,6 @@
 | 场景搜索 | 主页点场景打开搜索/分组筛选表 |
 | 订阅提醒 | 每日回访；可选计时结束 / 里程碑模板（填 `subscribeNudge.js`） |
 | 分享增长 | 周报卡（可按场景）、朋友圈提示、群 shareTicket 采集 |
-| 桌面小组件 | `widget/timer` glance（可选） |
 
 版本号：`1.0.19`（见 `app.js` → `globalData.appVersion`）。
 

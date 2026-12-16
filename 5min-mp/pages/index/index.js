@@ -40,9 +40,9 @@ const retention = require('../../utils/retention');
 const pageLifecycle = require('../../behaviors/pageLifecycle');
 const sceneListFilter = require('../../utils/sceneListFilter');
 const groupShare = require('../../utils/groupShare');
-const widgetGlance = require('../../utils/widgetGlance');
 const { getTimerEndTmplId } = require('../../utils/subscribeNudge');
 const growth = require('../../utils/mpGrowth');
+const { getPixelRatio } = require('../../utils/systemInfo');
 const {
   formatTime,
   formatOvertime,
@@ -405,9 +405,7 @@ Page({
         if (!info || !info.node) return;
         const canvas = info.node;
         const ctx = canvas.getContext('2d');
-        const win =
-          typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : null;
-        const dpr = (win && win.pixelRatio) || 1;
+        const dpr = getPixelRatio() || 1;
         const css = Math.round(info.width || 260);
         canvas.width = css * dpr;
         canvas.height = css * dpr;
@@ -522,7 +520,6 @@ Page({
       milestoneSubscribeAction: t('milestoneSubscribeAction'),
     });
     this.maybeScenePackOnboard();
-    this.syncWidgetGlance();
   },
 
   /** 新用户一次：日常场景模板 */
@@ -558,26 +555,6 @@ Page({
     }
   },
 
-
-  syncWidgetGlance() {
-    try {
-      const today = getTodayStats() || {};
-      widgetGlance.writeGlance({
-        todayCount: Number(today.count) || 0,
-        remainMs: this.remainMs,
-        running: !!this.running && !this.finished,
-        paused:
-          !this.running &&
-          this.remainMs > 0 &&
-          this.remainMs < this.totalMs &&
-          !this.finished,
-        sceneId: this.activeSceneId || 'toilet',
-        sceneTitle: this.notifySceneName(),
-      });
-    } catch (e) {
-      /* ignore */
-    }
-  },
 
   requestSubscribeOnTimerStart() {
     // Authorize daily + milestone + timer_end (up to 3) on user start gesture.
@@ -1304,7 +1281,6 @@ Page({
     }
     this.startTicker();
     this.refreshUi();
-    this.syncWidgetGlance();
     this.requestSubscribeOnTimerStart();
   },
 
@@ -1316,7 +1292,6 @@ Page({
     this.endAt = 0;
     this.setKeepScreenOn(false);
     this.refreshUi();
-    this.syncWidgetGlance();
   },
 
   onReset() {
@@ -1334,7 +1309,6 @@ Page({
     this.remainMs = this.totalMs;
     this.setKeepScreenOn(false);
     this.refreshUi();
-    this.syncWidgetGlance();
   },
 
 });

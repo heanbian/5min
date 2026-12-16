@@ -609,9 +609,11 @@ check('retention prefs + milestones (no knowledge)', () => {
   assert.ok(recordsJs.includes("require('../../utils/mpGrowth')"));
   assert.ok(recordsJs.includes('buildShareAppMessage'));
   assert.ok(recordsJs.includes('onShareTimeline'));
-  assert.ok(recordsJs.includes('milestoneToast'));
+  assert.ok(recordsJs.includes('onOpenShareCard'));
   assert.ok(recordsJs.includes('weekInsightEmpty'));
   assert.ok(recordsJs.includes('weekInsightVisible: true'));
+  assert.ok(recordsJs.includes("require('../../utils/systemInfo')"));
+  assert.ok(!recordsJs.includes('getSystemInfoSync'));
 
   const recordsWxml = fs.readFileSync(
     path.join(root, 'pages/records/records.wxml'),
@@ -649,9 +651,11 @@ check('mp growth helpers + pages', () => {
   assert.ok(typeof sceneFilter.filterSceneRows === 'function');
   const groupShare = require('../utils/groupShare.js');
   assert.ok(typeof groupShare.captureFromShareResult === 'function');
-  const widgetGlance = require('../utils/widgetGlance.js');
-  assert.ok(typeof widgetGlance.writeGlance === 'function');
-  assert.ok(fs.existsSync(path.join(root, 'widget/timer/timer.js')));
+  const systemInfo = require('../utils/systemInfo.js');
+  assert.ok(typeof systemInfo.getWindowWidth === 'function');
+  assert.ok(typeof systemInfo.getPixelRatio === 'function');
+  assert.ok(typeof systemInfo.rpxToPx === 'function');
+  assert.ok(!fs.existsSync(path.join(root, 'widget')));
   assert.ok(typeof growth.checkAddedToMyMiniProgram === 'function');
   assert.ok(typeof growth.readSubscribeMainStatus === 'function');
   const shareCard = require('../utils/shareCard.js');
@@ -715,8 +719,11 @@ check('mp growth helpers + pages', () => {
     assert.ok(subscribeNudge.buildTimerEndSubscribeData() === null);
   }
 
-  const appJson = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
-  assert.ok(appJson.pages.includes('pages/growth/card'));
+  const appJsonGrowth = JSON.parse(
+    fs.readFileSync(path.join(root, 'app.json'), 'utf8'),
+  );
+  assert.ok(appJsonGrowth.pages.includes('pages/growth/card'));
+  assert.ok(!Object.prototype.hasOwnProperty.call(appJsonGrowth, 'widgets'));
 
   for (const rel of [
     'utils/mpGrowth.js',

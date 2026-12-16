@@ -42,7 +42,7 @@
 /* Even rhythm between titled regions (tips → next title) */
 .body > .weui-cells__tips + .weui-cells__title,
 .body > .weui-cells + .weui-cells__title {
-  padding-top: 24rpx;
+  padding-top: var(--section-gap, 24rpx);
 }
 
 .body > .weui-cells__tips {

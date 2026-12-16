@@ -159,7 +159,7 @@
 .status {
   width: 92%;
   text-align: center;
-  font-size: 30rpx;
+  font-size: var(--ft-size, 30rpx);
   line-height: 1.45;
   color: var(--muted);
   letter-spacing: 0.01em;
@@ -167,7 +167,7 @@
 
 .stats {
   margin-top: var(--space-xs);
-  font-size: 24rpx;
+  font-size: var(--tips-size, 24rpx);
   color: var(--muted);
   text-align: center;
   line-height: 1.45;
@@ -246,7 +246,7 @@
 }
 
 .scene-cells .weui-cell__bd {
-  font-size: 34rpx;
+  font-size: var(--title-size, 34rpx);
   font-weight: 500;
   line-height: 88rpx;
 }
@@ -325,7 +325,7 @@
 
 .streak-recover {
   margin-top: var(--space-xs);
-  font-size: 24rpx;
+  font-size: var(--tips-size, 24rpx);
   color: var(--brand-strong, #06ad56);
   text-align: center;
   line-height: 1.45;
@@ -362,7 +362,7 @@
 }
 
 .inline-banner-title {
-  font-size: 28rpx;
+  font-size: var(--body-size, 28rpx);
   font-weight: 500;
   color: var(--ink);
   line-height: 1.4;
@@ -370,7 +370,7 @@
 
 .inline-banner-body {
   margin-top: 8rpx;
-  font-size: 24rpx;
+  font-size: var(--tips-size, 24rpx);
   color: var(--muted);
   line-height: 1.45;
 }
@@ -386,14 +386,14 @@
 }
 
 .inline-banner-action {
-  font-size: 26rpx;
-  font-weight: 700;
+  font-size: var(--desc-size, 26rpx);
+  font-weight: 600;
   color: var(--brand-strong);
 }
 
 .inline-banner-dismiss {
-  font-size: 26rpx;
-  font-weight: 600;
+  font-size: var(--desc-size, 26rpx);
+  font-weight: 500;
   color: var(--muted);
 }
 

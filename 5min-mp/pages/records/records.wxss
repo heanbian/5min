@@ -23,14 +23,9 @@
   padding-bottom: 12rpx;
 }
 
-.records-actions-secondary {
-  padding-top: 8rpx;
-  padding-bottom: 16rpx;
-}
-
 .stat-ft {
   color: var(--brand, #07c160) !important;
-  font-size: 34rpx !important;
+  font-size: var(--title-size, 34rpx) !important;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -55,30 +50,30 @@
 
 .insight-kicker {
   display: block;
-  font-size: 24rpx;
+  font-size: var(--tips-size, 24rpx);
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--muted, #888);
+  color: var(--muted, #888888);
   line-height: 1.35;
 }
 
 .insight-line {
   display: block;
-  font-size: 28rpx;
+  font-size: var(--body-size, 28rpx);
   color: var(--ink, #191919);
   font-weight: 500;
   line-height: 1.45;
 }
 
 .insight-cell.is-empty .insight-line {
-  color: var(--muted, #888);
+  color: var(--muted, #888888);
   font-weight: 500;
 }
 
 .insight-hint {
   display: block;
-  font-size: 24rpx;
-  color: var(--muted, #888);
+  font-size: var(--tips-size, 24rpx);
+  color: var(--link, #576b95);
   line-height: 1.45;
   margin-top: 2rpx;
 }
@@ -91,7 +86,7 @@
 }
 
 .clear-link {
-  font-size: 28rpx;
+  font-size: var(--body-size, 28rpx);
   color: var(--danger, #fa5151);
   padding: 8rpx 0 8rpx 24rpx;
   line-height: 1.4;
@@ -104,8 +99,8 @@
 
 .empty {
   text-align: center;
-  color: #888;
-  font-size: 28rpx;
+  color: var(--muted, #888888);
+  font-size: var(--body-size, 28rpx);
   padding: 64rpx 16rpx;
   line-height: 1.55;
 }
@@ -121,21 +116,21 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  font-size: 34rpx;
+  font-size: var(--title-size, 34rpx);
   line-height: 1.4;
   padding-top: 0;
   padding-bottom: 0;
 }
 
 .filter-ft {
-  color: #999;
+  color: var(--ft, #999999);
 }
 
 .hist-scene {
   display: block;
-  font-size: 32rpx;
+  font-size: var(--title-size, 34rpx);
   font-weight: 500;
-  color: #191919;
+  color: var(--ink, #191919);
   margin-bottom: 4rpx;
 }
 
@@ -173,7 +168,7 @@
   width: 150rpx;
   background: var(--danger, #fa5151);
   color: #fff;
-  font-size: 30rpx;
+  font-size: var(--ft-size, 30rpx);
   display: flex;
   align-items: center;
   justify-content: center;
