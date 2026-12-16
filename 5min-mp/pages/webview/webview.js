@@ -2,7 +2,7 @@
  * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  * Host-allowlisted https web-view (e.g. faq / download);
- * privacy / terms / about use pages/legal.
+ * About uses pages/legal; other links may use this web-view.
  */
 
 const { t } = require('../../utils/i18n');

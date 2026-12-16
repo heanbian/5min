@@ -60,7 +60,7 @@ global.wx = {
   },
   request() {},
 };
-global.getApp = () => ({ globalData: { privacyAccepted: false } });
+global.getApp = () => ({ globalData: {} });
 
 const { isAllowedHttps } = require('../utils/openUrl.js');
 const { sceneById, PRESET_MINS, DEFAULT_MIN } = require('../utils/catalog.js');
@@ -87,6 +87,22 @@ check('locale key parity', () => {
   assert.deepStrictEqual(Object.keys(en).sort(), keys);
 });
 
+check('supported locales are zh-CN / zh-TW / en only', () => {
+  const { SUPPORTED, appLocaleCodes } = require('../utils/i18n.js');
+  const { normalize } = require('../utils/appLocales.js');
+  assert.deepStrictEqual([...SUPPORTED], ['zh-CN', 'zh-TW', 'en']);
+  assert.deepStrictEqual(appLocaleCodes(), ['zh-CN', 'zh-TW', 'en']);
+  assert.equal(normalize('fr'), 'zh-CN');
+  assert.equal(normalize('ja'), 'zh-CN');
+  assert.equal(normalize('zh-HK'), 'zh-TW');
+  assert.equal(normalize('en-US'), 'en');
+  const localeFiles = fs
+    .readdirSync(path.join(root, 'shared/locales'))
+    .filter((n) => n.endsWith('.js'))
+    .sort();
+  assert.deepStrictEqual(localeFiles, ['en.js', 'zh_CN.js', 'zh_TW.js']);
+});
+
 check('json/js locale sync', () => {
   for (const [jsName, jsonName] of [
     ['zh_CN.js', 'zh-CN.json'],
@@ -104,15 +120,10 @@ check('json/js locale sync', () => {
 check('required copy keys', () => {
   const need = [
     'brandTitle',
-    'beianIcp',
     'sceneToilet',
     'invalidLink',
     'linkCopied',
-    'feedbackBody',
-    'feedbackEmail',
-    'copyEmailLabel',
-    'emailCopied',
-    'privacyMessage',
+    'aboutLabel',
     'tabHome',
     'tabMine',
     'docNotFound',
@@ -125,8 +136,10 @@ check('required copy keys', () => {
     assert.equal(typeof zhCN[k], 'string', k);
     assert.ok(zhCN[k].length > 0, k);
   }
-  assert.equal(zhCN.beianIcp, '蜀ICP备14028739号-5X');
   assert.equal(zhCN.sceneToilet, '如厕 · 5 分钟');
+  assert.ok(!zhCN.privacyLink);
+  assert.ok(!zhCN.feedbackEmail);
+  assert.ok(!zhCN.beianIcp);
 });
 
 check('default toilet scene', () => {
@@ -138,44 +151,48 @@ check('default toilet scene', () => {
 });
 
 check('https allowlist', () => {
-  assert.equal(isAllowedHttps('https://5min.chat/privacy.html'), true);
   assert.equal(isAllowedHttps('https://www.5min.chat/about.html'), true);
   assert.equal(isAllowedHttps('https://5min.chat/download.html'), true);
   assert.equal(isAllowedHttps('https://5min.chat/faq.html'), true);
   assert.equal(isAllowedHttps('https://5min.chat/donate.html'), true);
-  assert.equal(isAllowedHttps('https://5min.chat/knowledge.html'), true);
-  // Article HTML is native in-app; individual knowledge paths are not web-viewed.
-  assert.equal(
-    isAllowedHttps('https://5min.chat/knowledge/why-5-minutes.html'),
-    false,
-  );
+  assert.equal(isAllowedHttps('https://5min.chat/privacy.html'), false);
+  assert.equal(isAllowedHttps('https://5min.chat/terms.html'), false);
+  assert.equal(isAllowedHttps('https://5min.chat/knowledge.html'), false);
   assert.equal(isAllowedHttps('https://5min.chat/unknown.html'), false);
-  assert.equal(isAllowedHttps('https://5min.chat/privacy.html?x=1'), true);
-  assert.equal(isAllowedHttps('http://5min.chat/privacy.html'), false);
+  assert.equal(isAllowedHttps('http://5min.chat/about.html'), false);
   assert.equal(isAllowedHttps('https://evil.com/?u=https://5min.chat'), false);
   assert.equal(isAllowedHttps('https://5min.chat.evil.com/'), false);
   assert.equal(isAllowedHttps('javascript:alert(1)'), false);
   assert.equal(isAllowedHttps(''), false);
 });
 
-check('in-app legal docs', () => {
+check('in-app about doc only', () => {
   const { getLegalDoc } = require('../utils/legalDocs.js');
-  for (const id of ['privacy', 'terms', 'about']) {
-    const doc = getLegalDoc(id);
-    assert.ok(doc, id);
-    assert.ok(doc.title.length > 0, `${id}.title`);
-    assert.ok(Array.isArray(doc.blocks) && doc.blocks.length > 3, `${id}.blocks`);
-  }
+  const about = getLegalDoc('about');
+  assert.ok(about);
+  assert.ok(about.title.length > 0);
+  assert.ok(Array.isArray(about.blocks) && about.blocks.length >= 3);
+  assert.ok(
+    about.blocks.some((b) => b.type === 'lede'),
+    'about needs a short lede',
+  );
+  assert.ok(
+    !JSON.stringify(about).includes('联合国'),
+    'about should stay MP-scoped',
+  );
+  assert.equal(getLegalDoc('privacy'), null);
+  assert.equal(getLegalDoc('terms'), null);
   assert.equal(getLegalDoc('nope'), null);
   const app = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
   assert.ok(app.pages.includes('pages/legal/legal'));
+  assert.ok(!app.pages.some((p) => String(p).includes('boot')));
 });
 
 check('i18n interpolation', () => {
   initLocale();
   setLocale('zh-CN');
   assert.equal(t('minutes', { n: 5 }), '5 分钟');
-  assert.ok(t('feedbackEmail').includes('@'));
+  assert.ok(t('aboutLabel').length > 0);
   setLocale('en');
   assert.equal(t('tabHome'), 'Home');
 });
@@ -262,14 +279,12 @@ check('no unsupported glassEaselWebview keys (DevTools rejects them)', () => {
   assert.ok(!('glassEaselWebview' in app));
   assert.ok(!('componentFramework' in app));
   for (const rel of [
-    'pages/boot/boot.json',
     'pages/index/index.json',
     'pages/records/records.json',
     'pages/mine/mine.json',
     'pages/legal/legal.json',
     'pages/webview/webview.json',
-    'pages/knowledge/list.json',
-    'pages/knowledge/detail.json',
+    'pages/growth/card.json',
   ]) {
     const page = JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
     assert.ok(!('glassEaselWebview' in page), rel);
@@ -310,26 +325,14 @@ check('no deprecated text selectable attribute', () => {
   }
 });
 
-check('privacy service accept + boot routing', () => {
-  store.clear();
-  navigations.length = 0;
-  global.getApp = () => ({ globalData: { privacyAccepted: false } });
-  const privacy = require('../services/privacy.js');
-  assert.equal(privacy.isAccepted(), false);
-  assert.equal(privacy.bootOrEnter(), false);
-  assert.ok(!navigations.some((u) => String(u).includes('switchTab')));
-
-  privacy.accept();
-  assert.equal(privacy.isAccepted(), true);
-  navigations.length = 0;
-  assert.equal(privacy.bootOrEnter(), true);
-  assert.ok(navigations.some((u) => String(u).includes('switchTab:/pages/index/index')));
-
-  store.clear();
-  navigations.length = 0;
-  global.getApp = () => ({ globalData: { privacyAccepted: false } });
-  assert.equal(privacy.ensureAcceptedOrBoot(), false);
-  assert.ok(navigations.some((u) => String(u).includes('reLaunch:/pages/boot/boot')));
+check('no privacy consent gate', () => {
+  assert.ok(!fs.existsSync(path.join(root, 'pages/boot')));
+  assert.ok(!fs.existsSync(path.join(root, 'services/privacy.js')));
+  assert.ok(!fs.existsSync(path.join(root, 'behaviors/privacyGuard.js')));
+  assert.ok(fs.existsSync(path.join(root, 'behaviors/pageLifecycle.js')));
+  const prefs = require('../utils/prefs.js');
+  assert.equal(typeof prefs.isPrivacyAccepted, 'undefined');
+  assert.equal(typeof prefs.setPrivacyAccepted, 'undefined');
 });
 
 check('mine sheets use root-portal and global sheet styles', () => {
@@ -351,41 +354,28 @@ check('mine sheets use root-portal and global sheet styles', () => {
   assert.ok(!mineCss.includes('.sheet-mask'), 'do not keep sheet-mask only in page wxss');
 });
 
-check('privacy consent is non-tabBar boot page (industry pattern)', () => {
+check('app entry is home tab; pages use pageLifecycle', () => {
   const appJson = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
-  assert.equal(appJson.pages[0], 'pages/boot/boot', 'boot must be entry');
-  assert.ok(
-    !appJson.tabBar.list.some((i) => i.pagePath === 'pages/boot/boot'),
-    'boot must not be a tabBar page',
-  );
-  assert.ok(fs.existsSync(path.join(root, 'pages/boot/boot.js')));
-  assert.ok(fs.existsSync(path.join(root, 'services/privacy.js')));
-  assert.ok(fs.existsSync(path.join(root, 'behaviors/privacyGuard.js')));
-
-  const bootWxml = fs.readFileSync(path.join(root, 'pages/boot/boot.wxml'), 'utf8');
-  assert.ok(bootWxml.includes('bindtap="onToggleAgree"'), 'view checkbox toggle');
-  assert.ok(bootWxml.includes('bindtap="onAccept"'));
-  assert.ok(!bootWxml.includes('<button'), 'no native button on consent');
-  assert.ok(!bootWxml.includes('<checkbox'), 'no native checkbox on consent');
-  assert.ok(!bootWxml.includes('cover-view'));
-  assert.ok(!bootWxml.includes('<consent-card'), 'consent is inline on Page');
-  const bootJs = fs.readFileSync(path.join(root, 'pages/boot/boot.js'), 'utf8');
-  assert.ok(bootJs.includes('onToggleAgree'));
+  assert.equal(appJson.pages[0], 'pages/index/index', 'home must be entry');
+  assert.ok(!appJson.pages.some((p) => String(p).includes('boot')));
 
   for (const rel of [
-    'pages/index/index.wxml',
-    'pages/records/records.wxml',
-    'pages/mine/mine.wxml',
+    'pages/index/index.js',
+    'pages/records/records.js',
+    'pages/mine/mine.js',
   ]) {
-    const wxml = fs.readFileSync(path.join(root, rel), 'utf8');
+    const pageJs = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert.ok(pageJs.includes('behaviors/pageLifecycle'), `${rel} missing pageLifecycle`);
+    assert.ok(!pageJs.includes('privacyGuard'), `${rel} must not use privacyGuard`);
+    const wxml = fs.readFileSync(path.join(root, rel.replace('.js', '.wxml')), 'utf8');
     assert.ok(!wxml.includes('privacy-gate'), `${rel} must not overlay privacy`);
-    assert.ok(!wxml.includes('privacy-mask'), `${rel} must not overlay privacy`);
-    const pageJs = fs.readFileSync(path.join(root, rel.replace('.wxml', '.js')), 'utf8');
-    assert.ok(
-      pageJs.includes('behaviors/privacyGuard') || pageJs.includes("behaviors/privacyGuard"),
-      `${rel} missing privacyGuard behavior`,
-    );
   }
+  const mineWxml = fs.readFileSync(path.join(root, 'pages/mine/mine.wxml'), 'utf8');
+  assert.ok(mineWxml.includes('onOpenAbout'));
+  assert.ok(!mineWxml.includes('onOpenPrivacy'));
+  assert.ok(!mineWxml.includes('onOpenTerms'));
+  assert.ok(!mineWxml.includes('onFeedback'));
+  assert.ok(!mineWxml.includes('onOpenBeian'));
   const indexWxml = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
   assert.ok(indexWxml.includes('<canvas'));
   assert.ok(indexWxml.includes('<picker'));
@@ -425,7 +415,7 @@ check('parseRecoveryCode rejects malformed secrets', () => {
 
 check('ensureDeviceCredentials regenerates all-zero data codes', async () => {
   store.clear();
-  global.getApp = () => ({ globalData: { privacyAccepted: true } });
+  global.getApp = () => ({ globalData: {} });
   const prefs = require('../utils/prefs.js');
   const cloudSync = require('../utils/cloudSync.js');
   prefs.setDeviceCredentials(
@@ -548,7 +538,7 @@ check('upload private key ignored by packOptions', () => {
   );
 });
 
-check('retention prefs + milestones + knowledge pages', () => {
+check('retention prefs + milestones (no knowledge)', () => {
   store.clear();
   const retention = require('../utils/retention.js');
   assert.equal(retention.getNudgeEnabled(), false);
@@ -564,8 +554,10 @@ check('retention prefs + milestones + knowledge pages', () => {
   assert.equal(retention.nextMilestone(7), 14);
   assert.equal(retention.consumeNewMilestone(7), 7);
   assert.equal(retention.consumeNewMilestone(7), null);
-  const tip = retention.dailyTipForToday();
-  assert.ok(tip && tip.slug && tip.titleKey);
+  assert.equal(typeof retention.dailyTipForToday, 'undefined');
+  assert.equal(typeof retention.tipBySlug, 'undefined');
+  const snap = retention.retentionSnapshot();
+  assert.ok(!('tip' in snap));
   const payload = retention.retentionPrefsPayload();
   assert.equal(payload.nudgeEnabled, true);
   assert.equal(payload.nudgeHour, 9);
@@ -577,22 +569,11 @@ check('retention prefs + milestones + knowledge pages', () => {
   assert.equal(retention.getNudgeEnabled(), false);
   assert.equal(retention.getNudgeHour(), 11);
 
-  const knowledge = require('../utils/knowledge.js');
-  assert.equal(knowledge.listGroups().length, 4);
-  assert.ok(knowledge.listArticles().length >= 12);
-  assert.ok(knowledge.getArticle('why-5-minutes'));
-  assert.ok(knowledge.getArticle('myths'));
-  assert.ok(knowledge.getArticle('when-to-see-doctor'));
-  assert.ok(knowledge.getArticle('why-5-minutes').sections.length > 0);
-  assert.ok(knowledge.relatedSlugs('why-5-minutes').length > 0);
-
   const app = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
-  assert.ok(app.pages.includes('pages/knowledge/list'));
-  assert.ok(app.pages.includes('pages/knowledge/detail'));
+  assert.ok(!app.pages.some((p) => String(p).includes('knowledge')));
   assert.ok(fs.existsSync(path.join(root, 'utils/retention.js')));
-  assert.ok(fs.existsSync(path.join(root, 'utils/knowledge.js')));
-  assert.ok(fs.existsSync(path.join(root, 'pages/knowledge/list.js')));
-  assert.ok(fs.existsSync(path.join(root, 'pages/knowledge/detail.js')));
+  assert.ok(!fs.existsSync(path.join(root, 'utils/knowledge.js')));
+  assert.ok(!fs.existsSync(path.join(root, 'pages/knowledge')));
 
   const cloudSrc = fs.readFileSync(path.join(root, 'utils/cloudSync.js'), 'utf8');
   assert.ok(cloudSrc.includes('retentionPrefsPayload'));
@@ -606,38 +587,20 @@ check('retention prefs + milestones + knowledge pages', () => {
     'utf8',
   );
   assert.ok(mineWxml.includes('onToggleNudge'));
-  assert.ok(mineWxml.includes('onOpenKnowledge'));
-  assert.ok(mineWxml.includes('knowledgeSection'));
+  assert.ok(!mineWxml.includes('onOpenKnowledge'));
+  assert.ok(!mineWxml.includes('knowledgeSection'));
+  assert.ok(!mineWxml.includes('knowledge-entry'));
   assert.ok(mineWxml.includes('onRequestSubscribe'));
 
   const indexWxml = fs.readFileSync(
     path.join(root, 'pages/index/index.wxml'),
     'utf8',
   );
-  assert.ok(indexWxml.includes('daily-tip'));
+  assert.ok(!indexWxml.includes('daily-tip'));
   assert.ok(indexWxml.includes('scene-block'));
   assert.ok(!indexWxml.includes('week-insight'));
   assert.ok(indexWxml.includes('nudge-banner'));
   assert.ok(indexWxml.includes('milestone-banner'));
-
-  const knowledgeListJs = fs.readFileSync(
-    path.join(root, 'pages/knowledge/list.js'),
-    'utf8',
-  );
-  assert.ok(knowledgeListJs.includes("require('../../utils/knowledge')"));
-  const knowledgeDetailJs = fs.readFileSync(
-    path.join(root, 'pages/knowledge/detail.js'),
-    'utf8',
-  );
-  assert.ok(knowledgeDetailJs.includes("require('../../utils/knowledge')"));
-  assert.ok(!knowledgeDetailJs.includes('openHttps'));
-  assert.ok(!knowledgeDetailJs.includes('5min.chat/knowledge'));
-  const knowledgeDetailWxml = fs.readFileSync(
-    path.join(root, 'pages/knowledge/detail.wxml'),
-    'utf8',
-  );
-  assert.ok(!knowledgeDetailWxml.includes('onOpenFull'));
-  assert.ok(knowledgeDetailWxml.includes('article-section'));
 
   const recordsJs = fs.readFileSync(
     path.join(root, 'pages/records/records.js'),
@@ -658,32 +621,17 @@ check('retention prefs + milestones + knowledge pages', () => {
   assert.ok(recordsWxml.includes('weekInsightTitle'));
   assert.ok(recordsWxml.includes('weekInsightLine'));
 
-  const mineWxmlPolish = fs.readFileSync(
-    path.join(root, 'pages/mine/mine.wxml'),
-    'utf8',
-  );
-  assert.ok(mineWxmlPolish.includes('knowledge-entry'));
-
-  const knowledgeDetailWxss = fs.readFileSync(
-    path.join(root, 'pages/knowledge/detail.wxss'),
-    'utf8',
-  );
-  assert.ok(knowledgeDetailWxss.includes('article-heading'));
-  assert.ok(knowledgeDetailWxss.includes('border-left'));
-
   for (const key of [
     'knowledgeSection',
     'knowledgeHint',
     'knowledgeIntro',
     'knowledgeRelated',
-    'knowledgeGroupUnderstand',
-    'knowledgeGroupSkills',
-    'knowledgeGroupBoundary',
+    'dailyTipLabel',
     'tipMyths',
     'tipDoctor',
   ]) {
-    assert.ok(zhCN[key], `zh_CN missing ${key}`);
-    assert.ok(en[key], `en missing ${key}`);
+    assert.ok(!zhCN[key], `zh_CN should not keep ${key}`);
+    assert.ok(!en[key], `en should not keep ${key}`);
   }
 });
 

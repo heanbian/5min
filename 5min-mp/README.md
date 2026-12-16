@@ -4,7 +4,7 @@
 
 默认场景为「如厕 · 5 分钟」，亦可选 3 / 10 分钟与多场景；结束后振动提醒起身。
 
-仅供习惯提醒，不构成医疗或健康建议。界面覆盖联合国六种工作语文（简体/繁体中文、English、Français、Русский、Español、العربية），另支持 Deutsch、བོད་ཡིག、日本語、한국어、Português、Bahasa Indonesia。
+仅供习惯提醒，不构成医疗或健康建议。界面语言：简体中文、繁體中文、English。
 
 ## 功能
 
@@ -16,11 +16,10 @@
 | 近 14 日记录 | 默认本机 `wx.storage`（`5min.chat.history.v1`）；可选云端同步存放于中国境内 |
 | 今日累计 | 主页展示当日完成次数与累计时长 |
 | 环境音 | 雨声 / 海浪 / 钟声 / 关闭；在「我的」中设置 |
-| 隐私同意 | 首次启动门禁；隐私政策 / 用户协议为小程序内原生页（不依赖业务域名） |
 | 计时控制 | 开始、暂停、重置；绝对时间戳结算 |
 | 到期提醒 | 振动 + Toast；计时中尝试保持屏幕常亮 |
 | 每日回访 | 「我的」可开每日提醒；订阅消息需配置模板（见下） |
-| 备案 | 「我的 › 备案」弹窗展示备案号 |
+| 关于 | 「我的 › 关于」为小程序内原生页（不依赖业务域名） |
 
 版本号：`1.0.19`（见 `app.js` → `globalData.appVersion`）。
 
@@ -54,7 +53,7 @@
 
 **勿**在 `app.json` 开启 `lazyCodeLoading`：在开发者工具 2.02 + 基础库 3.18 下会报 `Component is not found in path "wx://not-found"`，页面无法注册。本项目无自定义组件，代码质量里「启用组件按需注入」未通过可忽略（一般不阻断上传审核）。
 
-隐私政策、用户协议与关于在 `pages/legal/` 内嵌展示；如厕小知识在 `pages/knowledge/` 原生页。均无需业务域名即可阅读与审核。可选 FAQ / 下载等外链走 `pages/webview/`（`<web-view>`），正式环境需配置业务域名 `5min.chat`。「我的」页含官方 `<reward />` 赞赏组件（需在开发者助手开通）。
+关于在 `pages/legal/` 内嵌展示，无需业务域名即可阅读。可选 FAQ / 下载等外链走 `pages/webview/`（`<web-view>`），正式环境需配置业务域名 `5min.chat`。「我的」页含官方 `<reward />` 赞赏组件（需在开发者助手开通）。
 
 上传代码密钥（`private.*.key`）仅用于 CI / `miniprogram-ci`，已在 `.gitignore` 与 `packOptions.ignore` 中排除，勿提交仓库。
 
@@ -74,11 +73,11 @@ node scripts/functional-verify.mjs
 │   ├── index/      # 计时主页
 │   ├── records/    # 近 14 日记录
 │   ├── mine/       # 设置 / 支持（含 <reward />）/ 备案
-│   ├── legal/      # 隐私 / 协议 / 关于（原生页）
-│   ├── knowledge/  # 如厕小知识（原生）
+│   ├── legal/      # 关于（原生页）
+│   ├── growth/     # 周报分享卡
 │   └── webview/    # 可选 https 外链（FAQ / 下载；域名白名单）
 ├── utils/          # i18n、prefs、history、提醒、环境音…
-├── shared/         # scenes.js + locales/*.js（JSON 为导出产物，上传忽略）
+├── shared/         # scenes.js + locales（zh-CN / zh-TW / en）
 ├── scripts/        # 本地校验
 └── assets/         # logo / tab 图标 / 分享图
 ```
@@ -90,7 +89,7 @@ node scripts/functional-verify.mjs
 cd ../5min-web && npm run export-shared
 ```
 
-同步后请复查小程序侧专有键（如 `invalidLink`、`feedbackEmail`）。`beianIcp` 由导出脚本按渠道写入：网页版 `号-4`，Android / 鸿蒙 / iOS `号-6A`，微信小程序 `号-5X`。
+同步后请复查小程序侧专有键（如 `invalidLink`）。导出若带回多余语言包或已移除的隐私/反馈/备案文案，小程序侧仅保留 `zh-CN` / `zh-TW` / `en` 及当前在用键。
 
 ## 许可
 

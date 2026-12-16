@@ -54,21 +54,6 @@
       </view>
     </view>
 
-    <view wx:if="{{dailyTipVisible}}" class="daily-tip-wrap">
-      <view
-        class="daily-tip"
-        bindtap="onDailyTipTap"
-        hover-class="daily-tip-hover"
-      >
-        <view class="daily-tip-kicker">
-          <text class="daily-tip-label">{{dailyTipLabel}}</text>
-          <text class="daily-tip-more">{{dailyTipMore}}</text>
-        </view>
-        <text class="daily-tip-title">{{dailyTipTitle}}</text>
-        <text class="daily-tip-chevron" aria-hidden="true">›</text>
-      </view>
-    </view>
-
     <view class="actions" aria-label="{{actionsLabel}}">
       <view class="weui-flex controls">
         <button

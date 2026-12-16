@@ -1,6 +1,6 @@
 /**
  * Functional verification for 5min-mp (Node, no WeChat runtime).
- * Covers privacy gate, mine sheets, prefs/cloud/history/p0, and WXML contracts.
+ * Covers mine sheets, prefs/cloud/history/p0, and WXML contracts.
  * Run: node scripts/functional-verify.mjs
  */
 
@@ -75,7 +75,7 @@ global.wx = {
 
 global.getApp = () => ({
   globalData: {
-    privacyAccepted: false,
+    
     pendingSceneId: null,
   },
 });
@@ -107,7 +107,7 @@ function makePageHarness() {
       dialog: '',
       dialogTitle: '',
       maskClosable: true,
-      privacyAccepted: true,
+      
       locale: 'zh-CN',
       ambient: 'off',
       localeOptions: [],
@@ -155,12 +155,6 @@ function makePageHarness() {
         sceneRows: [],
       });
     },
-    onFeedback() {
-      this.openSheet('feedback', {
-        dialogTitle: '反馈',
-        feedbackEmail: 'hi@example.com',
-      });
-    },
     onShowRecoveryCode() {
       this.openSheet('backup', {
         dialogTitle: '备份码',
@@ -206,59 +200,35 @@ await check('mine sheet open / tap-through guard / pick close', async () => {
   page.onCloseDialog();
   assert.equal(page.data.dialog, '');
 
-  page.onFeedback();
-  assert.equal(page.data.dialog, 'feedback');
-  await new Promise((r) => setTimeout(r, 30));
-  page.onMaskClose();
-  assert.equal(page.data.dialog, '');
-
   page.onShowRecoveryCode();
   assert.equal(page.data.dialog, 'backup');
   assert.equal(page.data.backupCode, 'AAAA-BBBB');
 });
 
-await check('privacy boot routing + consent accept', () => {
-  store.clear();
+await check('about legal navigation only', () => {
   navigations.length = 0;
-  global.getApp = () => ({ globalData: { privacyAccepted: false } });
-  const privacy = require('../services/privacy.js');
-  const { openLegal } = require('../utils/legalDocs.js');
-
-  assert.equal(privacy.isAccepted(), false);
-  assert.equal(privacy.ensureAcceptedOrBoot(), false);
-  assert.ok(navigations.some((u) => String(u).includes('reLaunch:/pages/boot/boot')));
-
-  navigations.length = 0;
-  privacy.accept();
-  privacy.enterApp();
-  assert.equal(privacy.isAccepted(), true);
-  assert.ok(navigations.some((u) => String(u).includes('switchTab:/pages/index/index')));
-
-  openLegal('privacy');
-  assert.ok(navigations.some((u) => String(u).includes('legal?doc=privacy')));
-  navigations.length = 0;
+  const { openLegal, getLegalDoc } = require('../utils/legalDocs.js');
+  assert.ok(getLegalDoc('about'));
+  assert.equal(getLegalDoc('privacy'), null);
+  assert.equal(getLegalDoc('terms'), null);
   openLegal('about');
   assert.ok(navigations.some((u) => String(u).includes('legal?doc=about')));
+  navigations.length = 0;
+  assert.equal(openLegal('privacy'), false);
 });
 
-await check('tab pages use privacyGuard; consent is boot-only', () => {
+await check('tab pages use pageLifecycle; no consent boot', () => {
   const appJson = JSON.parse(fs.readFileSync(path.join(root, 'app.json'), 'utf8'));
-  assert.equal(appJson.pages[0], 'pages/boot/boot');
-  const bootWxml = fs.readFileSync(path.join(root, 'pages/boot/boot.wxml'), 'utf8');
-  assert.ok(bootWxml.includes('bindtap="onToggleAgree"'));
-  assert.ok(!bootWxml.includes('<button'));
-  assert.ok(!bootWxml.includes('<checkbox'));
-  assert.ok(!bootWxml.includes('cover-view'));
-  const bootJs = fs.readFileSync(path.join(root, 'pages/boot/boot.js'), 'utf8');
-  assert.ok(bootJs.includes('onToggleAgree'));
-  assert.ok(bootJs.includes('onAccept'));
+  assert.equal(appJson.pages[0], 'pages/index/index');
+  assert.ok(!fs.existsSync(path.join(root, 'pages/boot')));
   for (const rel of [
     'pages/index/index.js',
     'pages/records/records.js',
     'pages/mine/mine.js',
   ]) {
     const js = fs.readFileSync(path.join(root, rel), 'utf8');
-    assert.ok(js.includes('privacyGuard'), `${rel} needs privacyGuard`);
+    assert.ok(js.includes('pageLifecycle'), `${rel} needs pageLifecycle`);
+    assert.ok(!js.includes('privacyGuard'), `${rel} must not use privacyGuard`);
     const wxml = fs.readFileSync(path.join(root, rel.replace('.js', '.wxml')), 'utf8');
     assert.ok(!wxml.includes('privacy-gate'), `${rel} must not mount privacy overlay`);
   }
@@ -471,7 +441,8 @@ await check('app.wxss has no local @font-face urls', () => {
 
 await check('https allowlist still rejects open redirects', () => {
   const { isAllowedHttps } = require('../utils/openUrl.js');
-  assert.equal(isAllowedHttps('https://5min.chat/privacy.html'), true);
+  assert.equal(isAllowedHttps('https://5min.chat/about.html'), true);
+  assert.equal(isAllowedHttps('https://5min.chat/privacy.html'), false);
   assert.equal(isAllowedHttps('https://evil.com/?u=https://5min.chat'), false);
 });
 
@@ -480,23 +451,26 @@ await check('mine.js uses native pickers + sheets for complex flows', () => {
   const wxml = fs.readFileSync(path.join(root, 'pages/mine/mine.wxml'), 'utf8');
   assert.ok(js.includes('openSheet(dialog, extra)'));
   assert.ok(js.includes("openSheet('backup'"));
-  assert.ok(js.includes("openSheet('feedback'"));
+  assert.ok(!js.includes("openSheet('feedback'"));
   assert.ok(js.includes("openSheet('scenes'"));
   assert.ok(js.includes('onLocaleChange'));
   assert.ok(js.includes('onAmbientChange'));
   assert.ok(js.includes('onStorageChange'));
   assert.ok(js.includes('onRitualChange'));
   assert.ok(js.includes('onAlertProfileChange'));
-  assert.ok(js.includes('privacyGuard'));
+  assert.ok(js.includes('pageLifecycle'));
+  assert.ok(!js.includes('privacyGuard'));
   assert.ok(!js.includes('navChrome'));
   assert.ok(wxml.includes('mode="selector"'));
   assert.ok(wxml.includes('bindchange="onLocaleChange"'));
-  assert.ok(js.includes('onOpenPrivacy'));
-  assert.ok(js.includes('onOpenTerms'));
+  assert.ok(!js.includes('onOpenPrivacy'));
+  assert.ok(!js.includes('onOpenTerms'));
   assert.ok(js.includes('onOpenAbout'));
-  assert.ok(js.includes("openLegal('privacy')"));
-  assert.ok(js.includes("openLegal('terms')"));
+  assert.ok(!js.includes("openLegal('privacy')"));
+  assert.ok(!js.includes("openLegal('terms')"));
   assert.ok(js.includes("openLegal('about')"));
+  assert.ok(!wxml.includes('onFeedback'));
+  assert.ok(!wxml.includes('onOpenBeian'));
 });
 
 if (failed) {

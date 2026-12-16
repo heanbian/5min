@@ -7,7 +7,6 @@
 
 const LOCALE_KEY = '5min.locale';
 const AMBIENT_KEY = '5min.ambient';
-const PRIVACY_KEY = '5min.privacyAccepted';
 const CUSTOM_MIN_KEY = '5min.customMin';
 const CUSTOM_SCENES_KEY = '5min.custom_scenes';
 const CUSTOM_SCENES_MIGRATED_KEY = '5min.custom_scenes_migrated';
@@ -52,22 +51,6 @@ function getAmbient() {
 function setAmbient(mode) {
   try {
     wx.setStorageSync(AMBIENT_KEY, mode || 'off');
-  } catch (e) {
-    /* ignore */
-  }
-}
-
-function isPrivacyAccepted() {
-  try {
-    return !!wx.getStorageSync(PRIVACY_KEY);
-  } catch (e) {
-    return false;
-  }
-}
-
-function setPrivacyAccepted(ok) {
-  try {
-    wx.setStorageSync(PRIVACY_KEY, !!ok);
   } catch (e) {
     /* ignore */
   }
@@ -486,8 +469,6 @@ module.exports = {
   setLocale,
   getAmbient,
   setAmbient,
-  isPrivacyAccepted,
-  setPrivacyAccepted,
   getCustomMin,
   setCustomMin,
   clampMinutes,

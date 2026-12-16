@@ -529,17 +529,7 @@ module.exports = {
   "localeCodes": [
     "zh-CN",
     "zh-TW",
-    "en",
-    "fr",
-    "ru",
-    "es",
-    "ar",
-    "de",
-    "bo",
-    "ja",
-    "ko",
-    "pt",
-    "id"
+    "en"
   ],
   "defaultLocale": "zh-CN"
 };

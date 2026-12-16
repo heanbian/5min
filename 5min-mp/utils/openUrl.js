@@ -12,17 +12,13 @@ const ALLOWED_HTTPS =
 
 /**
  * In-app web-view allowlist (FAQ / download / donate / optional site pages).
- * Privacy / terms / about / knowledge articles use native pages; listing them
- * here only supports deep links into webview.
+ * About uses the native legal page; listing about.html only supports deep links.
  */
 const ALLOWED_PATHS = new Set([
-  '/privacy.html',
-  '/terms.html',
   '/about.html',
   '/donate.html',
   '/download.html',
   '/faq.html',
-  '/knowledge.html',
   '/',
 ]);
 

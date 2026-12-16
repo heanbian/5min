@@ -225,17 +225,6 @@
     <view class="weui-cells__tips" wx:if="{{localBackupHint}}">{{localBackupHint}}</view>
     <view class="weui-cells__tips sync-ok" wx:if="{{localBackupStatus}}">{{localBackupStatus}}</view>
 
-    <view class="weui-cells__title">{{knowledgeSection}}</view>
-    <view class="weui-cells knowledge-cells">
-      <view class="weui-cell weui-cell_access knowledge-entry" catchtap="onOpenKnowledge">
-        <view class="weui-cell__bd">
-          <view class="knowledge-entry-title">{{knowledgeTitle}}</view>
-          <view class="weui-cell__desc" wx:if="{{knowledgeHint}}">{{knowledgeHint}}</view>
-        </view>
-        <view class="weui-cell__ft"></view>
-      </view>
-    </view>
-
     <view class="weui-cells__title">{{mpGrowthSection}}</view>
     <view class="weui-cells">
       <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onAddToMineGuide">
@@ -275,24 +264,8 @@
       <reward theme="white" width="92" />
     </view>
     <view class="weui-cells">
-      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenPrivacy">
-        <view class="weui-cell__bd">{{privacyLink}}</view>
-        <view class="weui-cell__ft"></view>
-      </view>
-      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenTerms">
-        <view class="weui-cell__bd">{{termsLink}}</view>
-        <view class="weui-cell__ft"></view>
-      </view>
-      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onOpenAbout">
+      <view class="weui-cell weui-cell_access" catchtap="onOpenAbout">
         <view class="weui-cell__bd">{{aboutLabel}}</view>
-        <view class="weui-cell__ft"></view>
-      </view>
-      <view class="weui-cell weui-cell_access weui-cell_line" catchtap="onFeedback">
-        <view class="weui-cell__bd">{{feedbackLabel}}</view>
-        <view class="weui-cell__ft"></view>
-      </view>
-      <view class="weui-cell weui-cell_access" catchtap="onOpenBeian">
-        <view class="weui-cell__bd">{{beianEntry}}</view>
         <view class="weui-cell__ft"></view>
       </view>
     </view>
@@ -402,18 +375,6 @@
                 catchtap="onConfirmSceneEditor"
               >{{confirmLabel}}</button>
             </view>
-          </view>
-        </block>
-
-        <block wx:if="{{dialog === 'feedback'}}">
-          <view class="feedback-box">
-            <text class="weui-text_tips feedback-hint">{{feedbackHint}}</text>
-            <text class="weui-text_title feedback-email" user-select="{{true}}">{{feedbackEmail}}</text>
-            <button
-              class="weui-btn weui-btn_primary weui-btn_block"
-              hover-class="weui-btn_active"
-              catchtap="onCopyFeedbackEmail"
-            >{{copyEmailLabel}}</button>
           </view>
         </block>
 

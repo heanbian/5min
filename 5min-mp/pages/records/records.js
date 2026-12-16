@@ -11,7 +11,7 @@ const prefs = require('../../utils/prefs');
 const p0 = require('../../utils/p0Features');
 const retention = require('../../utils/retention');
 const growth = require('../../utils/mpGrowth');
-const privacyGuard = require('../../behaviors/privacyGuard');
+const pageLifecycle = require('../../behaviors/pageLifecycle');
 
 function formatWeekInsightLine(week) {
   if (!week || (week.thisCount <= 0 && week.lastCount <= 0)) return '';
@@ -50,7 +50,7 @@ function deleteWidthPx() {
 }
 
 Page({
-  behaviors: [privacyGuard],
+  behaviors: [pageLifecycle],
   data: {
     tabTitle: '',
     weekStatsLabel: '',
@@ -98,7 +98,7 @@ Page({
   },
 
   onShow() {
-    if (!this.guardPrivacy()) return;
+    this.preparePage();
     growth.enableShareMenus();
     this._openIndex = -1;
     this.reload();

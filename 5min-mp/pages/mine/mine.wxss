@@ -54,32 +54,6 @@
   padding-bottom: 10rpx;
 }
 
-.knowledge-cells {
-  overflow: hidden;
-}
-
-.knowledge-entry {
-  min-height: 104rpx;
-  background: #fff;
-}
-
-.knowledge-entry-title {
-  font-size: 34rpx;
-  font-weight: 400;
-  color: var(--ink, #191919);
-  line-height: 1.4;
-}
-
-.knowledge-entry .weui-cell__desc {
-  margin-top: 6rpx;
-  font-size: 24rpx;
-  color: var(--muted, #888);
-}
-
-.knowledge-entry:active {
-  background: #ececec;
-}
-
 /* Official <reward /> — full-bleed under support title; zero height if unavailable */
 .reward-wrap {
   width: 100%;

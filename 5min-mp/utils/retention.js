@@ -276,38 +276,6 @@ function weekInsight(list) {
   };
 }
 
-/** Knowledge tips for homepage rotation (zh paths; titles via locale). */
-const DAILY_TIPS = [
-  { slug: 'why-5-minutes', titleKey: 'tipWhy5' },
-  { slug: 'phone-and-time', titleKey: 'tipPhoneTime' },
-  { slug: 'stand-up-habit', titleKey: 'tipStandUp' },
-  { slug: 'start-timer-first', titleKey: 'tipStartFirst' },
-  { slug: 'phone-aside', titleKey: 'tipPhoneAside' },
-  { slug: 'short-scene-practice', titleKey: 'tipShortScene' },
-  { slug: 'handwash-as-end', titleKey: 'tipHandwash' },
-  { slug: 'choose-reminder', titleKey: 'tipReminder' },
-  { slug: 'watch-the-trend', titleKey: 'tipTrend' },
-  { slug: 'scene-beyond-toilet', titleKey: 'tipBeyond' },
-  { slug: 'story-ouyang-san-shang', titleKey: 'tipStoryOuyang' },
-  { slug: 'story-rome-cloaca', titleKey: 'tipStoryRome' },
-  { slug: 'story-harrington-flush', titleKey: 'tipStoryHarrington' },
-  { slug: 'story-zen-toilet', titleKey: 'tipStoryZen' },
-  { slug: 'story-harappa', titleKey: 'tipStoryHarappa' },
-  { slug: 'story-japan-toire', titleKey: 'tipStoryJapan' },
-];
-
-function dailyTipForToday(now = Date.now()) {
-  const d = new Date(now);
-  const start = new Date(d.getFullYear(), 0, 0);
-  const day = Math.floor((d.getTime() - start.getTime()) / 86400000);
-  return DAILY_TIPS[day % DAILY_TIPS.length];
-}
-
-function tipBySlug(slug) {
-  const id = String(slug || '');
-  return DAILY_TIPS.find((t) => t.slug === id) || null;
-}
-
 /** Whether today is a nudge day given mode (JS getDay: 0=Sun). */
 function isNudgeDay(mode, now) {
   const m = mode == null ? getNudgeDays() : mode;
@@ -398,7 +366,6 @@ function retentionSnapshot() {
     next: nextMilestone(streak),
     recover: canRecoverStreakToday(list),
     week: weekInsight(list),
-    tip: dailyTipForToday(),
     showNudge: shouldShowInAppNudge() && !isNudgeBannerDismissedToday(),
   };
 }
@@ -479,7 +446,6 @@ module.exports = {
   NUDGE_DAYS_EVERYDAY,
   NUDGE_DAYS_WEEKDAYS,
   NUDGE_DAYS_WEEKENDS,
-  DAILY_TIPS,
   getNudgeEnabled,
   setNudgeEnabled,
   getNudgeHour,
@@ -500,8 +466,6 @@ module.exports = {
   consumeNewMilestone,
   canRecoverStreakToday,
   weekInsight,
-  dailyTipForToday,
-  tipBySlug,
   isNudgeDay,
   shouldShowInAppNudge,
   isNudgeBannerDismissedToday,

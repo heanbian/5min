@@ -37,8 +37,7 @@ const {
 const prefs = require('../../utils/prefs');
 const p0 = require('../../utils/p0Features');
 const retention = require('../../utils/retention');
-const privacyGuard = require('../../behaviors/privacyGuard');
-const privacy = require('../../services/privacy');
+const pageLifecycle = require('../../behaviors/pageLifecycle');
 const growth = require('../../utils/mpGrowth');
 const {
   formatTime,
@@ -54,7 +53,7 @@ function visualPhase(remainMs, running, finished) {
 }
 
 Page({
-  behaviors: [privacyGuard],
+  behaviors: [pageLifecycle],
   data: {
     brandTitle: '',
     stageLabel: '',
@@ -108,11 +107,6 @@ Page({
     subscribeNudgeBody: '',
     subscribeLater: '',
     subscribeAllow: '',
-    dailyTipVisible: false,
-    dailyTipLabel: '',
-    dailyTipMore: '',
-    dailyTipTitle: '',
-    dailyTipSlug: '',
   },
 
   totalMs: DEFAULT_MIN * 60 * 1000,
@@ -162,7 +156,7 @@ Page({
   },
 
   onReady() {
-    if (privacy.isAccepted()) this.initCanvas();
+    this.initCanvas();
   },
 
   reopenCanvasSoon() {
@@ -172,7 +166,7 @@ Page({
   },
 
   onShow() {
-    if (!this.guardPrivacy()) return;
+    this.preparePage();
     growth.enableShareMenus();
     const locale = getLocale();
     if (locale !== this.lastLocale) {
@@ -186,7 +180,7 @@ Page({
     this.syncActiveCustomScene();
     this.refreshStats();
     this.refreshRetentionUi();
-    // Always attempt finish re-alert (privacyGuard also calls; cooldown dedupes).
+    // Always attempt finish re-alert (pageLifecycle also calls; cooldown dedupes).
     realertFinishIfPending();
     if (this.running && this.endAt) {
       this.tick();
@@ -206,7 +200,7 @@ Page({
       const custom = prefs.getCustomScenes().find((s) => s.id === sid);
       if (custom) this.selectScene(custom.id);
     }
-    if (boot.start && !this.running && privacy.isAccepted()) {
+    if (boot.start && !this.running) {
       setTimeout(() => {
         try {
           this.onToggle();
@@ -487,11 +481,8 @@ Page({
       this._milestoneHit = hit;
     }
     const milestone = this._milestoneHit || 0;
-    const tip = snap.tip || retention.dailyTipForToday();
     const showNudge = !!snap.showNudge;
     const showMilestone = !!milestone;
-    // 首屏减负：横幅出现时暂藏「今日一条」
-    const dailyTipVisible = !!(tip && tip.slug) && !showNudge && !showMilestone && !this.running;
     this.setData({
       streakRecoverVisible: !!snap.recover && snap.streak <= 0,
       streakRecoverHint: t('streakRecoverHint'),
@@ -508,11 +499,6 @@ Page({
       subscribeNudgeBody: t('subscribeNudgeBody'),
       subscribeLater: t('subscribeLater'),
       subscribeAllow: t('subscribeAllow'),
-      dailyTipVisible,
-      dailyTipLabel: t('dailyTipLabel'),
-      dailyTipMore: t('dailyTipMore'),
-      dailyTipTitle: tip && tip.titleKey ? t(tip.titleKey) : '',
-      dailyTipSlug: tip && tip.slug ? tip.slug : '',
     });
     this.maybeScenePackOnboard();
   },
@@ -520,7 +506,6 @@ Page({
   /** 新用户一次：日常场景模板 */
   maybeScenePackOnboard() {
     if (prefs.isScenePackOnboarded()) return;
-    if (!privacy.isAccepted()) return;
     if (this.data.showRitual || this.data.showSubscribePrompt) return;
     if (this.running || this.finished) return;
     if (prefs.getCustomScenes().length > 0) {
@@ -549,14 +534,6 @@ Page({
     } catch (e) {
       /* ignore */
     }
-  },
-
-  onDailyTipTap() {
-    const slug = this.data.dailyTipSlug;
-    if (!slug) return;
-    wx.navigateTo({
-      url: `/pages/knowledge/detail?slug=${encodeURIComponent(slug)}`,
-    });
   },
 
   onNudgeBannerDismiss() {

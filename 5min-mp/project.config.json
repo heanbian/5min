@@ -23,14 +23,6 @@
         "type": "file"
       },
       {
-        "value": "shared/knowledge-catalog.json",
-        "type": "file"
-      },
-      {
-        "value": "shared/knowledge-catalog.en.json",
-        "type": "file"
-      },
-      {
         "value": "shared/locale-scene-profiles.json",
         "type": "file"
       },

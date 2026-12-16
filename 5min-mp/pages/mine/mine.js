@@ -17,7 +17,7 @@ const cloudSync = require('../../utils/cloudSync');
 const localBackup = require('../../utils/localBackup');
 const { DEFAULT_MIN } = require('../../utils/catalog');
 const { setAmbientMode, getAmbientMode, initAmbient } = require('../../utils/ambient');
-const privacyGuard = require('../../behaviors/privacyGuard');
+const pageLifecycle = require('../../behaviors/pageLifecycle');
 const { updateTabBarLabels } = require('../../utils/tabBar');
 const { openLegal } = require('../../utils/legalDocs');
 const growth = require('../../utils/mpGrowth');
@@ -83,7 +83,7 @@ function sceneRowsFromPrefs() {
 }
 
 Page({
-  behaviors: [privacyGuard],
+  behaviors: [pageLifecycle],
   data: {
     tabTitle: '',
     mineSectionPrefs: '',
@@ -92,11 +92,7 @@ Page({
     ambientLabel: '',
     customScenesLabel: '',
     customScenesValue: '',
-    feedbackLabel: '',
-    privacyLink: '',
-    termsLink: '',
     aboutLabel: '',
-    beianEntry: '',
     locale: 'zh-CN',
     localeName: '',
     localeIndex: 0,
@@ -125,9 +121,6 @@ Page({
     quickMins: QUICK_MINS,
     cancelLabel: '',
     confirmLabel: '',
-    feedbackHint: '',
-    feedbackEmail: '',
-    copyEmailLabel: '',
     prefAlertsSection: '',
     prefFinishTone: '',
     prefFinishVibrate: '',
@@ -219,9 +212,6 @@ Page({
     weeklyShareCard: '',
     channelsFinderUserName: '',
     mpChannelsEntry: '',
-    knowledgeSection: '',
-    knowledgeTitle: '',
-    knowledgeHint: '',
   },
 
   onLoad() {
@@ -229,7 +219,7 @@ Page({
   },
 
   onShow() {
-    if (!this.guardPrivacy()) return;
+    this.preparePage();
     growth.enableShareMenus();
     this.refresh();
     this.refreshGrowthStatus();
@@ -382,11 +372,7 @@ Page({
       ambientLabel: t('ambientLabel'),
       customScenesLabel: t('customScenesLabel'),
       customScenesValue,
-      feedbackLabel: t('feedbackLabel'),
-      privacyLink: t('privacyLink'),
-      termsLink: t('termsLink'),
       aboutLabel: t('aboutLabel'),
-      beianEntry: t('beianEntry'),
       locale,
       localeName: nativeName(locale),
       localeIndex,
@@ -507,9 +493,6 @@ Page({
         this.data.subscribeSettingLabel || t('mpSubscribeUnknown'),
       weeklyShareCard: t('weeklyShareCard'),
       mpChannelsEntry: t('mpChannelsEntry'),
-      knowledgeSection: t('knowledgeSection'),
-      knowledgeTitle: t('knowledgeTitle'),
-      knowledgeHint: t('knowledgeHint'),
     });
     if (prefs.getStorageMode() !== 'cloud') {
       this.setData({ backupCode: '' });
@@ -924,14 +907,6 @@ Page({
     });
   },
 
-  onOpenPrivacy() {
-    openLegal('privacy');
-  },
-
-  onOpenTerms() {
-    openLegal('terms');
-  },
-
   onOpenAbout() {
     openLegal('about');
   },
@@ -1159,10 +1134,6 @@ Page({
     });
   },
 
-  onOpenKnowledge() {
-    wx.navigateTo({ url: '/pages/knowledge/list' });
-  },
-
   onOpenShareCard() {
     wx.navigateTo({ url: '/pages/growth/card' });
   },
@@ -1201,32 +1172,4 @@ Page({
     wx.showToast({ title: t('mpChannelsEntry'), icon: 'none' });
   },
 
-  onFeedback() {
-    this.openSheet('feedback', {
-      dialogTitle: t('feedbackLabel'),
-      feedbackHint: t('feedbackBody'),
-      feedbackEmail: t('feedbackEmail'),
-      copyEmailLabel: t('copyEmailLabel'),
-    });
-  },
-
-  onCopyFeedbackEmail() {
-    const email = this.data.feedbackEmail || t('feedbackEmail');
-    wx.setClipboardData({
-      data: email,
-      success: () => {
-        this.setData({ dialog: '' });
-        wx.showToast({ title: t('emailCopied'), icon: 'none' });
-      },
-    });
-  },
-
-  onOpenBeian() {
-    wx.showModal({
-      title: t('beianTitle'),
-      content: t('beianIcp'),
-      showCancel: false,
-      confirmText: t('confirmLabel'),
-    });
-  },
 });

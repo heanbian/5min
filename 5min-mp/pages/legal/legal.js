@@ -1,7 +1,7 @@
 /**
  * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
- * Native privacy / terms / about reader (no business-domain web-view).
+ * Native about reader (no business-domain web-view).
  */
 
 const { getLegalDoc } = require('../../utils/legalDocs');
@@ -27,10 +27,23 @@ Page({
       setTimeout(() => wx.navigateBack({ fail() {} }), 400);
       return;
     }
+    let meta = doc.meta || '';
+    try {
+      const app = typeof getApp === 'function' ? getApp() : null;
+      const ver =
+        app && app.globalData && app.globalData.appVersion
+          ? String(app.globalData.appVersion)
+          : '';
+      if (ver) {
+        meta = meta ? `${meta} · v${ver}` : `v${ver}`;
+      }
+    } catch (e) {
+      /* ignore */
+    }
     wx.setNavigationBarTitle({ title: doc.title });
     this.setData({
       title: doc.title,
-      meta: doc.meta,
+      meta,
       blocks: doc.blocks,
     });
   },

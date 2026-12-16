@@ -1,10 +1,10 @@
 /**
  * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
- * App UI locales — aligned with 5min-harmony-app AppLocales.
+ * App UI locales — zh-CN / zh-TW / en only.
  */
 
-const SUPPORTED = Object.freeze(['zh-CN', 'zh-TW', 'en', 'fr', 'ru', 'es', 'ar', 'de', 'bo', 'ja', 'ko', 'pt', 'id']);
+const SUPPORTED = Object.freeze(['zh-CN', 'zh-TW', 'en']);
 
 function isSupported(code) {
   return SUPPORTED.indexOf(code) >= 0;
@@ -31,21 +31,8 @@ function normalize(code, fallback) {
     }
     return 'zh-CN';
   }
-  if (
-    (base === 'en' ||
-      base === 'fr' ||
-      base === 'ru' ||
-      base === 'es' ||
-      base === 'ar' ||
-      base === 'de' ||
-      base === 'bo' ||
-      base === 'ja' ||
-      base === 'ko' ||
-      base === 'pt' ||
-      base === 'id') &&
-    isSupported(base)
-  ) {
-    return base;
+  if (base === 'en' && isSupported('en')) {
+    return 'en';
   }
   return fb;
 }
