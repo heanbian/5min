@@ -1139,7 +1139,21 @@ Page({
   },
 
   onOpenOfficialAccountHint() {
-    if (this.data.showOfficialAccount) return;
+    const username = String(growth.CONFIG.officialAccountUsername || '').trim();
+    if (username && typeof wx.openOfficialAccountProfile === 'function') {
+      wx.openOfficialAccountProfile({
+        username,
+        fail: () => {
+          wx.showModal({
+            title: t('mpOfficialAccount'),
+            content: t('mpOfficialAccountHint'),
+            showCancel: false,
+            confirmText: t('confirmLabel'),
+          });
+        },
+      });
+      return;
+    }
     wx.showModal({
       title: t('mpOfficialAccount'),
       content: t('mpOfficialAccountHint'),

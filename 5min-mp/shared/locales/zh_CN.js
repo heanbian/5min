@@ -447,7 +447,7 @@ module.exports = {
   "mpDeepLinkCopied": "路径已复制",
   "mpChannelsEntry": "视频号",
   "mpOfficialAccount": "关注公众号",
-  "mpOfficialAccountHint": "符合条件时可在下方关注。",
+  "mpOfficialAccountHint": "打开公众号主页；扫码进入时下方也可快捷关注。",
   "mpMilestoneSubscribe": "连续里程碑提醒",
   "mpMilestoneSubscribeHint": "可选第二类订阅模板；需在公众平台配置模板 ID 后生效。",
   "storageCloudUnavailable": "云存储暂时不可用，已改回本机。请稍后再试。",

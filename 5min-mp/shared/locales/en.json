@@ -447,7 +447,7 @@
   "mpDeepLinkCopied": "Path copied",
   "mpChannelsEntry": "Channels",
   "mpOfficialAccount": "Follow Official Account",
-  "mpOfficialAccountHint": "When eligible, follow below.",
+  "mpOfficialAccountHint": "Opens the Official Account profile. A follow card may also appear after scanning a code.",
   "mpMilestoneSubscribe": "Streak milestone alerts",
   "mpMilestoneSubscribeHint": "Optional second subscribe template; configure the template ID in the admin console.",
   "storageCloudUnavailable": "Cloud storage is temporarily unavailable. Switched back to local.",
