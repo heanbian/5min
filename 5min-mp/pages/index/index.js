@@ -377,18 +377,20 @@ Page({
     const hasScene = !!this.activeSceneId;
     const selected = hasScene ? range1[si] : null;
     const suggested = this.scenePicker.suggested || [];
-    const suggestedChips = suggested
-      .slice(0, CHIP_N)
-      .map((id) => {
-        const title = resolveSceneTitle(id);
-        if (!title) return null;
-        return {
-          id,
-          title,
-          active: id === this.activeSceneId,
-        };
-      })
-      .filter(Boolean);
+    const chipSeen = Object.create(null);
+    const suggestedChips = [];
+    for (let i = 0; i < suggested.length && suggestedChips.length < CHIP_N; i += 1) {
+      const id = suggested[i];
+      if (!id || chipSeen[id]) continue;
+      chipSeen[id] = true;
+      const title = resolveSceneTitle(id);
+      if (!title) continue;
+      suggestedChips.push({
+        id,
+        title,
+        active: id === this.activeSceneId,
+      });
+    }
     this.setData({
       sceneRange: [range0, range1],
       sceneIndex: [gi, si],

@@ -668,6 +668,20 @@ check('mp growth helpers + pages', () => {
   const sceneFilter = require('../utils/sceneListFilter.js');
   assert.ok(typeof sceneFilter.flattenSceneRows === 'function');
   assert.ok(typeof sceneFilter.filterSceneRows === 'function');
+  assert.ok(typeof sceneFilter.dedupeRowsById === 'function');
+  {
+    const dupRows = [
+      { id: 'toilet', groupId: 'suggested', title: '如厕' },
+      { id: 'toilet', groupId: 'daily', title: '如厕' },
+      { id: 'brush', groupId: 'daily', title: '刷牙' },
+    ];
+    const all = sceneFilter.filterSceneRows(dupRows, {});
+    assert.equal(all.length, 2, '全部视图须按 id 去重');
+    assert.equal(all[0].id, 'toilet');
+    assert.equal(all[1].id, 'brush');
+    const dailyOnly = sceneFilter.filterSceneRows(dupRows, { groupId: 'daily' });
+    assert.equal(dailyOnly.length, 2, '单分组不过度去重');
+  }
   const groupShare = require('../utils/groupShare.js');
   assert.ok(typeof groupShare.captureFromShareResult === 'function');
   const systemInfo = require('../utils/systemInfo.js');

@@ -37,6 +37,19 @@ function flattenSceneRows(picker) {
  * @param {ReturnType<flattenSceneRows>} rows
  * @param {{ query?: string, groupId?: string }} [opts]
  */
+function dedupeRowsById(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  const seen = Object.create(null);
+  const out = [];
+  for (let i = 0; i < list.length; i += 1) {
+    const r = list[i];
+    if (!r || !r.id || seen[r.id]) continue;
+    seen[r.id] = true;
+    out.push(r);
+  }
+  return out;
+}
+
 function filterSceneRows(rows, opts) {
   const list = Array.isArray(rows) ? rows : [];
   const o = opts && typeof opts === 'object' ? opts : {};
@@ -54,10 +67,15 @@ function filterSceneRows(rows, opts) {
       return hay.indexOf(q) >= 0;
     });
   }
+  // 「全部」含「常用」与分类重叠，须按 id 去重，否则 wx:key 告警且列表重复。
+  if (!groupId) {
+    out = dedupeRowsById(out);
+  }
   return out;
 }
 
 module.exports = {
   flattenSceneRows,
   filterSceneRows,
+  dedupeRowsById,
 };
