@@ -435,6 +435,11 @@ module.exports = {
   "mpSubscribeUnknown": "未確認",
   "mpSubscribeOpenSetting": "前往設定",
   "mpSubscribeHint": "收不到提醒時，點此打開設定重新允許。",
+  "mpTimerEndTitle": "計時結束提醒",
+  "mpTimerEndHint": "小程式被收起時也能提醒到時。未允許或收不到時，點此重新授權或前往設定。",
+  "mpShareStartTitle": "如廁計時器 · {scene} · 點開即開始",
+  "timerEndSubscribeReady": "到時將以微信提醒你",
+  "timerEndSubscribeTip": "時間到了，起身活動一下吧。",
   "mpCustomerService": "聯絡客服",
   "mpFavoriteHint": "點擊右上角 ··· 可收藏本小程式。",
   "mpShareCardHint": "可分享好友或朋友圈，也可存到相簿。",
@@ -471,6 +476,6 @@ module.exports = {
   "mpTimelineShareHint": "產生卡片後，點右上角 ··· 發到朋友圈。",
   "profileActiveLabel": "目前檔案：{n}",
   "mpChannelsHint": "打開影片號查看更新。",
-  "timerEndSubscribeHint": "開始計時時可授權結束提醒（需設定模板）",
+  "timerEndSubscribeHint": "開始計時時授權，到時微信提醒你",
   "widgetIdle": "待開始"
 };

@@ -435,6 +435,11 @@
   "mpSubscribeUnknown": "未确认",
   "mpSubscribeOpenSetting": "去设置",
   "mpSubscribeHint": "收不到提醒时，点此打开设置重新允许。",
+  "mpTimerEndTitle": "计时结束提醒",
+  "mpTimerEndHint": "小程序被收起时也能提醒到时。未允许或收不到时，点此重新授权或去设置。",
+  "mpShareStartTitle": "如厕计时器 · {scene} · 点开即开始",
+  "timerEndSubscribeReady": "到时将微信提醒你",
+  "timerEndSubscribeTip": "时间到了，起身活动一下吧。",
   "mpCustomerService": "联系客服",
   "mpFavoriteHint": "点击右上角 ··· 可收藏本小程序。",
   "mpShareCardHint": "可分享好友或朋友圈，也可存到相册。",
@@ -471,6 +476,6 @@
   "mpTimelineShareHint": "生成卡片后，点右上角 ··· 发到朋友圈。",
   "profileActiveLabel": "当前档案：{n}",
   "mpChannelsHint": "打开视频号查看更新。",
-  "timerEndSubscribeHint": "开始计时时可授权结束提醒（需配置模板）",
+  "timerEndSubscribeHint": "开始计时时授权，到时微信提醒你",
   "widgetIdle": "待开始"
 }

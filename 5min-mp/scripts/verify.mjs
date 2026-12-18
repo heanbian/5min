@@ -703,14 +703,30 @@ check('mp growth helpers + pages', () => {
   assert.ok(msg.path.includes('scene=toilet'));
   assert.ok(msg.path.includes('start=1'));
   assert.ok(msg.title);
+  assert.ok(msg.title.includes('点开即开始') || msg.title.includes('tap to start'));
   assert.ok(msg.imageUrl);
+  const msgDefault = growth.buildShareAppMessage({ scene: 'toilet' });
+  assert.ok(msgDefault.path.includes('start=1'), 'share defaults to one-tap start');
   const tl = growth.buildShareTimeline({ scene: 'toilet', start: false });
   assert.ok(tl.query.includes('scene=toilet'));
+  assert.ok(tl.query.includes('start=0'));
+  const indexShareJs = fs.readFileSync(path.join(root, 'pages/index/index.js'), 'utf8');
+  assert.ok(indexShareJs.includes('start: true'));
+  assert.ok(!/buildShareAppMessage\(\{\s*scene,\s*start:\s*false\s*\}\)/.test(indexShareJs));
+  const mineShareJs = fs.readFileSync(path.join(root, 'pages/mine/mine.js'), 'utf8');
+  assert.ok(mineShareJs.includes("buildShareAppMessage({ scene: 'toilet', start: true })"));
   assert.ok(Array.isArray(subscribeNudge.getTmplIds()));
   assert.ok(subscribeNudge.getMainTmplId());
   assert.ok(typeof subscribeNudge.getMilestoneTmplId === 'function');
   assert.ok(typeof subscribeNudge.getTimerEndTmplId === 'function');
   assert.ok(typeof subscribeNudge.buildTimerEndSubscribeData === 'function');
+  if (subscribeNudge.getTimerEndTmplId()) {
+    assert.strictEqual(
+      subscribeNudge.getTmplIds()[0],
+      subscribeNudge.getTimerEndTmplId(),
+      'timer_end template should lead authorize sheet',
+    );
+  }
   // Template IDs may be empty until ops fills 公众平台 IDs.
   if (!subscribeNudge.getMilestoneTmplId()) {
     assert.ok(subscribeNudge.buildMilestoneSubscribeData() === null);
@@ -801,6 +817,11 @@ check('mp growth helpers + pages', () => {
     'mpAddToMine',
     'mpAddToMineGuide',
     'mpSubscribeStatus',
+    'mpTimerEndTitle',
+    'mpTimerEndHint',
+    'mpShareStartTitle',
+    'timerEndSubscribeReady',
+    'timerEndSubscribeTip',
     'weeklyShareCard',
     'mpCustomerService',
     'mpFavoriteHint',
@@ -810,6 +831,9 @@ check('mp growth helpers + pages', () => {
     assert.ok(en[key], `en missing ${key}`);
     assert.ok(zhTW[key], `zh_TW missing ${key}`);
   }
+  assert.ok(mineJs.includes('mpTimerEndTitle'));
+  assert.ok(mineJs.includes('getTimerEndTmplId'));
+  assert.ok(indexJs.includes('timerEndSubscribeReady'));
 });
 
 if (failed) {

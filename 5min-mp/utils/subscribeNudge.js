@@ -107,10 +107,11 @@ function uniqueIds(list) {
  * @returns {string[]} 已配置的模板 ID（主模板在前，最多 3 个供一次授权）
  */
 function getTmplIds() {
+  // timer_end first: finish reminder is the primary reliability story on MP.
   return uniqueIds([
+    getTimerEndTmplId(),
     getMainTmplId(),
     getMilestoneTmplId(),
-    getTimerEndTmplId(),
   ]).slice(0, 3);
 }
 

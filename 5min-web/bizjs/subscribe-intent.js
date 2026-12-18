@@ -38,7 +38,11 @@ function sanitizeSubscribeIntent(raw) {
   const kind = clampStr(raw.kind, 16);
   const tmplId = clampStr(raw.tmplId, MAX_TMPL);
   const data = sanitizeFieldData(raw.data);
-  const at = Math.max(0, Math.floor(Number(raw.at) || Date.now()));
+  // Prefer explicit at; fall back to clientAtMs (MP queue field for timer_end).
+  const at = Math.max(
+    0,
+    Math.floor(Number(raw.at || raw.clientAtMs) || Date.now()),
+  );
   if (!id || !KIND_RE.test(kind) || !tmplId || !data) return null;
   return { id, kind, tmplId, data, at };
 }

@@ -21,7 +21,10 @@ const pageLifecycle = require('../../behaviors/pageLifecycle');
 const { updateTabBarLabels } = require('../../utils/tabBar');
 const { openLegal } = require('../../utils/legalDocs');
 const growth = require('../../utils/mpGrowth');
-const { getMainTmplId } = require('../../utils/subscribeNudge');
+const {
+  getMainTmplId,
+  getTimerEndTmplId,
+} = require('../../utils/subscribeNudge');
 
 function buildHourOptions() {
   const opts = [];
@@ -199,6 +202,7 @@ Page({
     mpSubscribeStatus: '',
     mpSubscribeHint: '',
     subscribeSettingLabel: '',
+    subscribeStatusCode: '',
     channelsFinderUserName: '',
     mpChannelsEntry: '',
     mpChannelsHint: '',
@@ -219,11 +223,11 @@ Page({
   },
 
   onShareAppMessage() {
-    return growth.buildShareAppMessage({ scene: 'toilet', start: false });
+    return growth.buildShareAppMessage({ scene: 'toilet', start: true });
   },
 
   onShareTimeline() {
-    return growth.buildShareTimeline({ scene: 'toilet', start: false });
+    return growth.buildShareTimeline({ scene: 'toilet', start: true });
   },
 
   onAddToFavorites() {
@@ -232,12 +236,16 @@ Page({
 
   refreshGrowthStatus() {
     const cfg = growth.CONFIG;
-    growth.readSubscribeMainStatus(getMainTmplId()).then((status) => {
+    const timerEndId = getTimerEndTmplId() || getMainTmplId();
+    growth.readSubscribeMainStatus(timerEndId).then((status) => {
       let label = t('mpSubscribeUnknown');
       if (status === 'accept') label = t('mpSubscribeAccept');
       else if (status === 'reject') label = t('mpSubscribeReject');
       else if (status === 'ban') label = t('mpSubscribeBan');
-      this.setData({ subscribeSettingLabel: label });
+      this.setData({
+        subscribeSettingLabel: label,
+        subscribeStatusCode: status,
+      });
     });
     this.setData({
       channelsFinderUserName: String(cfg.channelsFinderUserName || ''),
@@ -481,8 +489,8 @@ Page({
         label: t(p.labelKey),
       })),
       mpGrowthSection: t('mpGrowthSection'),
-      mpSubscribeStatus: t('mpSubscribeStatus'),
-      mpSubscribeHint: t('mpSubscribeHint'),
+      mpSubscribeStatus: t('mpTimerEndTitle'),
+      mpSubscribeHint: t('mpTimerEndHint'),
       subscribeSettingLabel:
         this.data.subscribeSettingLabel || t('mpSubscribeUnknown'),
       mpChannelsEntry: t('mpChannelsEntry'),
@@ -1163,6 +1171,12 @@ Page({
   },
 
   onOpenSubscribeSetting() {
+    const status = this.data.subscribeStatusCode || '';
+    // Not yet decided → request authorize on gesture; reject/ban → settings.
+    if (!status || status === 'unknown') {
+      this.onRequestSubscribe();
+      return;
+    }
     growth.openSubscriptionSettings().then((ok) => {
       if (!ok) {
         wx.showToast({ title: t('mpSubscribeOpenSetting'), icon: 'none' });

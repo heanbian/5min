@@ -233,12 +233,12 @@ Page({
     } catch (e) {
       /* ignore */
     }
-    return growth.buildShareAppMessage({ scene, start: false });
+    return growth.buildShareAppMessage({ scene, start: true });
   },
 
   onShareTimeline() {
     const scene = this.activeSceneId || 'toilet';
-    return growth.buildShareTimeline({ scene, start: false });
+    return growth.buildShareTimeline({ scene, start: true });
   },
 
   onAddToFavorites() {
@@ -558,27 +558,34 @@ Page({
 
   requestSubscribeOnTimerStart() {
     // Authorize daily + milestone + timer_end (up to 3) on user start gesture.
-    if (retention.getSubscribeNudgeAuth() === 'accept' && !getTimerEndTmplId()) {
+    // Prefer timer_end quota so background finish can still notify.
+    const timerEndId = getTimerEndTmplId();
+    if (retention.getSubscribeNudgeAuth() === 'accept' && !timerEndId) {
       return;
     }
     retention.requestSubscribeNudge().then((res) => {
-      if (res && res.ok) {
-        try {
-          const dispatch = require('../../utils/subscribeDispatch');
-          if (this.endAt && getTimerEndTmplId()) {
-            dispatch.enqueue('timer_end', {
-              scene: this.notifySceneName(),
-              remindAt: new Date(this.endAt),
-              endAt: this.endAt,
-              tip: t('timerEndSubscribeHint'),
-              page: growth.deepLinkPath(this.activeSceneId || 'toilet', false),
-            });
-            dispatch.flushOnce().catch(() => {});
-          }
-        } catch (e) {
-          /* ignore */
-        }
+      const endAccept =
+        !!(
+          timerEndId &&
+          res &&
+          res.result &&
+          res.result[timerEndId] === 'accept'
+        );
+      if (!endAccept || !this.endAt) return;
+      try {
+        const dispatch = require('../../utils/subscribeDispatch');
+        dispatch.enqueue('timer_end', {
+          scene: this.notifySceneName(),
+          remindAt: new Date(this.endAt),
+          endAt: this.endAt,
+          tip: t('timerEndSubscribeTip'),
+          page: growth.deepLinkPath(this.activeSceneId || 'toilet', false),
+        });
+        dispatch.flushOnce().catch(() => {});
+      } catch (e) {
+        /* ignore */
       }
+      wx.showToast({ title: t('timerEndSubscribeReady'), icon: 'none' });
     });
   },
 

@@ -435,6 +435,11 @@
   "mpSubscribeUnknown": "Unknown",
   "mpSubscribeOpenSetting": "Open Settings",
   "mpSubscribeHint": "If reminders stop, tap to re-allow in Settings.",
+  "mpTimerEndTitle": "Timer-end alerts",
+  "mpTimerEndHint": "Get a WeChat notice when time is up, even if the mini program is closed. Tap to authorize or open Settings.",
+  "mpShareStartTitle": "Toilet Timer · {scene} · tap to start",
+  "timerEndSubscribeReady": "We'll notify you when time is up",
+  "timerEndSubscribeTip": "Time's up — stand and stretch.",
   "mpCustomerService": "Contact support",
   "mpFavoriteHint": "Tap ··· in the corner to favorite this Mini Program.",
   "mpShareCardHint": "Share with friends or Moments, or save to Photos.",
@@ -471,6 +476,6 @@
   "mpTimelineShareHint": "After the card is ready, tap ··· to share to Moments.",
   "profileActiveLabel": "Profile: {n}",
   "mpChannelsHint": "Open Channels for updates.",
-  "timerEndSubscribeHint": "Authorize end alerts when starting (template required)",
+  "timerEndSubscribeHint": "Authorize on start for WeChat end alerts",
   "widgetIdle": "Ready"
 }

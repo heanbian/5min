@@ -77,6 +77,28 @@ function enqueue(kind, extra) {
   return true;
 }
 
+/** Wire shape expected by storage API (omit local-only fields). */
+function toWireIntent(item) {
+  const o = item && typeof item === 'object' ? item : {};
+  const at = Math.max(
+    0,
+    Math.floor(Number(o.clientAtMs || o.at) || Date.now()),
+  );
+  return {
+    id: o.id,
+    kind: o.kind,
+    tmplId: o.tmplId,
+    data: o.data,
+    at,
+  };
+}
+
+function postIntents(cloudSync, items) {
+  return cloudSync.authenticatedPost('/subscribe-intent', {
+    intents: items.map(toWireIntent),
+  });
+}
+
 function flushOnce() {
   const q = readQueue();
   if (!q.length) return Promise.resolve({ skipped: true });
@@ -93,14 +115,38 @@ function flushOnce() {
   if (cloudSync.isCloudDown()) return Promise.resolve({ skipped: true });
 
   const batch = q.slice(0, 5);
-  return cloudSync
-    .authenticatedPost('/subscribe-intent', { intents: batch })
+  const rest = () => q.slice(batch.length);
+  return postIntents(cloudSync, batch)
     .then(() => {
-      writeQueue(q.slice(batch.length));
+      writeQueue(rest());
       return { ok: true, sent: batch.length };
     })
     .catch((err) => {
       const status = Number(err && err.status) || 0;
+      // Older server builds reject timer_end → 400「无有效意图」.
+      // Retry without timer_end so daily/milestone still flush; drop timer_end.
+      if (status === 400) {
+        const kept = batch.filter((it) => it && it.kind !== 'timer_end');
+        const dropped = batch.length - kept.length;
+        if (dropped > 0 && kept.length > 0) {
+          return postIntents(cloudSync, kept)
+            .then(() => {
+              writeQueue(rest());
+              return { ok: true, sent: kept.length, droppedTimerEnd: dropped };
+            })
+            .catch((err2) => {
+              const st2 = Number(err2 && err2.status) || 0;
+              if (st2 === 400) writeQueue(rest());
+              return { ok: false, status: st2 };
+            });
+        }
+        if (dropped > 0 && kept.length === 0) {
+          writeQueue(rest());
+          return { ok: false, status, droppedTimerEnd: dropped };
+        }
+        // Whole batch invalid — drop to avoid retry storms.
+        writeQueue(rest());
+      }
       return { ok: false, status };
     });
 }

@@ -59,6 +59,11 @@ function shareTitle(opts) {
     ? resolveSceneTitle(String(o.scene)) || String(o.sceneTitle || '')
     : String(o.sceneTitle || '');
   if (sceneTitle) {
+    if (o.start) {
+      const startTitle = t('mpShareStartTitle', { scene: sceneTitle });
+      if (startTitle && startTitle !== 'mpShareStartTitle') return startTitle;
+      return `${brand} · ${sceneTitle} · 点开即开始`;
+    }
     return `${brand} · ${sceneTitle}`;
   }
   if (summary.streak > 0) {
@@ -87,27 +92,29 @@ function shareDesc() {
   return `${desc}\n${weekLine}`;
 }
 
-/** 好友分享：可带 scene / start，便于一键进入如厕场景 */
+/** 好友分享：默认带 start=1，好友打开即进入场景并开始 */
 function buildShareAppMessage(opts) {
   const o = opts && typeof opts === 'object' ? opts : {};
   const scene = String(o.scene || 'toilet');
-  const start = o.start ? '1' : '0';
+  const startOn = o.start !== false && o.start !== 0 && o.start !== '0';
+  const start = startOn ? '1' : '0';
   const path = `/pages/index/index?scene=${encodeURIComponent(scene)}&start=${start}`;
   return {
-    title: shareTitle({ scene }),
+    title: shareTitle({ scene, start: startOn }),
     path,
     imageUrl: o.imageUrl || SHARE_IMAGE,
     desc: shareDesc(),
   };
 }
 
-/** 朋友圈：不可自定义 path，用 query */
+/** 朋友圈：不可自定义 path，用 query；默认 start=1 */
 function buildShareTimeline(opts) {
   const o = opts && typeof opts === 'object' ? opts : {};
   const scene = String(o.scene || 'toilet');
-  const start = o.start ? '1' : '0';
+  const startOn = o.start !== false && o.start !== 0 && o.start !== '0';
+  const start = startOn ? '1' : '0';
   return {
-    title: shareTitle({ scene }),
+    title: shareTitle({ scene, start: startOn }),
     query: `scene=${encodeURIComponent(scene)}&start=${start}`,
     imageUrl: o.imageUrl || SHARE_IMAGE,
   };

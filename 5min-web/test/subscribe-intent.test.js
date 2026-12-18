@@ -9,7 +9,7 @@ const {
 } = require('../bizjs/subscribe-intent');
 
 describe('subscribe-intent sanitize', () => {
-  it('accepts daily and milestone intents', () => {
+  it('accepts daily, milestone, and timer_end intents', () => {
     const daily = sanitizeSubscribeIntent({
       id: 'a1',
       kind: 'daily',
@@ -29,6 +29,21 @@ describe('subscribe-intent sanitize', () => {
     });
     assert.ok(milestone);
     assert.equal(milestone.kind, 'milestone');
+
+    const timerEnd = sanitizeSubscribeIntent({
+      id: 'c3',
+      kind: 'timer_end',
+      tmplId: 'TMPL_END',
+      data: {
+        thing1: { value: '如厕' },
+        time2: { value: '2026年12月18日 09:50' },
+        thing3: { value: '时间到了' },
+      },
+      clientAtMs: 2000,
+    });
+    assert.ok(timerEnd);
+    assert.equal(timerEnd.kind, 'timer_end');
+    assert.equal(timerEnd.at, 2000);
   });
 
   it('rejects invalid kind / empty data / oversize batch', () => {
