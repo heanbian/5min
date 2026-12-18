@@ -38,7 +38,7 @@ const PHASE = Object.freeze({
   warnTrack: '#f0dfc0',
   danger: '#fa5151',
   dangerTrack: '#f5d0cd',
-  ink: '#000000',
+  ink: '#191919',
 });
 
 function phaseColor(phase, kind) {

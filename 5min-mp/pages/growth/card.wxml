@@ -13,7 +13,7 @@
     ></canvas>
   </view>
 
-  <view class="weui-cells__tips tip">{{cardHint}}</view>
+  <view class="tip">{{cardHint}}</view>
 
   <view class="weui-btn-area">
     <button

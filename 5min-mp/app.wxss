@@ -10,14 +10,18 @@ page {
   --brand: #07c160;
   --brand-strong: #06ad56;
   --brand-soft: #eafff0;
+  --brand-tint: rgba(7, 193, 96, 0.06);
   --brand-track: #c8ebd8;
   --surface: #ffffff;
+  --fill: #f7f7f7;
   --ink: #191919;
-  --muted: #888888;
-  --ft: #999999;
+  --muted: #767676;
+  --ft: #888888;
   --placeholder: #a3a3a3;
   --link: #576b95;
   --line: rgba(0, 0, 0, 0.1);
+  --line-soft: rgba(0, 0, 0, 0.08);
+  --chevron: #c8c8cd;
   --warn: #c9862d;
   --warn-soft: #fff6e8;
   --warn-track: #f0dfc0;
@@ -31,6 +35,7 @@ page {
   --btn-h: 88rpx;
   --row-h: 104rpx;
   --pad-x: 32rpx;
+  --home-pad-x: 24rpx;
   --body-size: 28rpx;
   --title-size: 34rpx;
   --desc-size: 26rpx;
@@ -62,6 +67,28 @@ input {
  * Visual language follows WeUI actionsheet (flat top, no grabber).
  */
 .sheet-mask {
+  /* Re-declare tokens: root-portal may not inherit page custom properties */
+  --brand: #07c160;
+  --brand-strong: #06ad56;
+  --brand-soft: #eafff0;
+  --surface: #ffffff;
+  --fill: #f7f7f7;
+  --ink: #191919;
+  --muted: #767676;
+  --ft: #888888;
+  --placeholder: #a3a3a3;
+  --line: rgba(0, 0, 0, 0.1);
+  --line-soft: rgba(0, 0, 0, 0.08);
+  --danger: #fa5151;
+  --radius-sm: 8rpx;
+  --radius: 12rpx;
+  --pad-x: 32rpx;
+  --body-size: 28rpx;
+  --title-size: 34rpx;
+  --desc-size: 26rpx;
+  --tips-size: 24rpx;
+  --section-gap: 24rpx;
+
   position: fixed;
   left: 0;
   right: 0;
@@ -77,7 +104,7 @@ input {
 }
 
 .sheet {
-  background: #fff;
+  background: var(--surface, #ffffff);
   border-radius: 24rpx 24rpx 0 0;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   max-height: 75vh;
@@ -90,16 +117,16 @@ input {
   flex-direction: row;
   align-items: center;
   min-height: 96rpx;
-  padding: 8rpx 24rpx 8rpx 32rpx;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 8rpx var(--pad-x, 32rpx);
+  border-bottom: 1px solid var(--line-soft, rgba(0, 0, 0, 0.08));
   box-sizing: border-box;
 }
 
 .sheet-title {
   flex: 1;
-  font-size: var(--title-size);
+  font-size: var(--title-size, 34rpx);
   font-weight: 600;
-  color: var(--ink);
+  color: var(--ink, #191919);
   line-height: 1.35;
 }
 
@@ -109,12 +136,12 @@ input {
   height: 64rpx;
   text-align: center;
   line-height: 64rpx;
-  color: var(--muted);
-  font-size: var(--title-size);
+  color: var(--muted, #767676);
+  font-size: var(--title-size, 34rpx);
 }
 
 .sheet-add {
-  color: var(--brand);
+  color: var(--brand, #07c160);
 }
 
 .sheet-close:active,
@@ -123,29 +150,29 @@ input {
 }
 
 .scenes-box {
-  padding: 40rpx 32rpx 48rpx;
+  padding: 32rpx var(--pad-x, 32rpx) 40rpx;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 24rpx;
+  gap: var(--section-gap, 24rpx);
 }
 
 .scenes-empty-hint {
-  font-size: 24rpx;
-  color: #888;
+  font-size: var(--tips-size, 24rpx);
+  color: var(--muted, #767676);
   text-align: center;
   line-height: 1.5;
 }
 
 .scenes-list {
-  background: #fff;
+  background: var(--surface, #ffffff);
 }
 
 .scene-name {
   display: block;
-  font-size: 32rpx;
+  font-size: var(--title-size, 34rpx);
   font-weight: 500;
-  color: #191919;
+  color: var(--ink, #191919);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -157,18 +184,18 @@ input {
   padding: 8rpx 20rpx;
   margin-right: 8rpx;
   background: transparent;
-  color: var(--brand);
-  font-size: 26rpx;
+  color: var(--brand, #07c160);
+  font-size: var(--desc-size, 26rpx);
   font-weight: 500;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--brand);
+  border-radius: var(--radius-sm, 8rpx);
+  border: 1px solid var(--brand, #07c160);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .scene-use:active {
-  background: var(--brand-soft);
+  background: var(--brand-soft, #eafff0);
   opacity: 1;
 }
 
@@ -178,17 +205,17 @@ input {
   height: 56rpx;
   line-height: 56rpx;
   text-align: center;
-  color: #888;
-  font-size: 28rpx;
+  color: var(--muted, #767676);
+  font-size: var(--body-size, 28rpx);
 }
 
 .scene-del:active {
-  color: var(--danger);
+  color: var(--danger, #fa5151);
 }
 
 .editor-box {
-  padding: 0 0 24rpx;
-  background: #fff;
+  padding: 0 0 var(--section-gap, 24rpx);
+  background: var(--surface, #ffffff);
 }
 
 .editor-stepper {
@@ -203,30 +230,30 @@ input {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  padding: 24rpx 32rpx 8rpx;
+  padding: var(--section-gap, 24rpx) var(--pad-x, 32rpx) 8rpx;
 }
 
 .feedback-box,
 .backup-sheet {
-  padding: 24rpx 32rpx 36rpx;
+  padding: var(--section-gap, 24rpx) var(--pad-x, 32rpx) 36rpx;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  background: #fff;
+  background: var(--surface, #ffffff);
   box-sizing: border-box;
 }
 
 .feedback-hint,
 .restore-hint {
-  font-size: 24rpx;
-  color: var(--muted, #888);
+  font-size: var(--tips-size, 24rpx);
+  color: var(--muted, #767676);
   text-align: center;
   line-height: 1.45;
   margin-bottom: 16rpx;
 }
 
 .feedback-email {
-  font-size: 30rpx;
+  font-size: var(--ft-size, 30rpx);
   font-weight: 500;
   color: var(--ink, #191919);
   text-align: center;
@@ -242,4 +269,59 @@ input {
 .backup-sheet .restore-hint {
   text-align: left;
   margin: 16rpx 0 20rpx;
+}
+
+/* Index scene picker — must live here (root-portal ignores page wxss) */
+.scene-sheet {
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scene-search-wrap {
+  flex-shrink: 0;
+  padding: 8rpx var(--pad-x, 32rpx) 12rpx;
+  box-sizing: border-box;
+}
+
+.scene-sheet .scene-search.weui-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 72rpx;
+  min-height: 72rpx;
+  max-height: 72rpx;
+  line-height: 72rpx;
+  padding: 0 24rpx;
+  margin: 0;
+  background: var(--fill, #f7f7f7);
+  border-radius: var(--radius, 12rpx);
+  font-size: var(--body-size, 28rpx);
+}
+
+.scene-search-ph {
+  line-height: 72rpx;
+  font-size: var(--body-size, 28rpx);
+  color: var(--placeholder, #a3a3a3);
+}
+
+.scene-filter-chips {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0 var(--pad-x, 32rpx) 12rpx;
+  box-sizing: border-box;
+}
+
+.scene-filter-chips .weui-tag {
+  display: inline-flex;
+  margin-right: 12rpx;
+}
+
+.scene-sheet-list {
+  flex: 1;
+  height: 0;
+  min-height: 200rpx;
+  max-height: none;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
 }

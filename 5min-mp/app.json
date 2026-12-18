@@ -16,8 +16,8 @@
     "handleWebviewPreload": "auto"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#07C160",
+    "color": "#888888",
+    "selectedColor": "#07c160",
     "backgroundColor": "#FFFFFF",
     "borderStyle": "black",
     "list": [

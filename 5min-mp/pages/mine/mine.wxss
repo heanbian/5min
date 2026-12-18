@@ -18,7 +18,7 @@
 }
 
 .storage-extra {
-  margin-top: 16rpx;
+  margin-top: var(--section-gap, 24rpx);
 }
 
 .sync-ok {
@@ -55,7 +55,7 @@
 }
 
 .profile-cells .profile-cell-active {
-  background: rgba(7, 193, 96, 0.06);
+  background: var(--brand-tint, rgba(7, 193, 96, 0.06));
 }
 
 .profile-cell-active .weui-cell__bd {
@@ -63,7 +63,7 @@
 }
 
 .oa-wrap {
-  padding: 8rpx 16rpx 0;
+  padding: 8rpx var(--pad-x, 32rpx) 0;
 }
 
 /* Official <reward /> — match section rhythm after 关于 cells */
@@ -71,11 +71,7 @@
   width: 100%;
   box-sizing: border-box;
   margin-top: var(--section-gap, 24rpx);
-  padding: 0 16rpx calc(8rpx + env(safe-area-inset-bottom));
+  padding: 0 var(--pad-x, 32rpx) calc(8rpx + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
-}
-
-.weui-cell_active {
-  background-color: #ececec !important;
 }

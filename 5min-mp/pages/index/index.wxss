@@ -17,7 +17,8 @@
   --dial-size: 61.8vw;
   /* Full width minus a single side inset (was max-width + extra pad, ~64rpx each side) */
   --action-max: 100%;
-  --pad-x: 24rpx;
+  /* Home φ inset — do not shadow global --pad-x (sheets/WeUI stay 32rpx) */
+  --home-pad-x: 24rpx;
 
   box-sizing: border-box;
   min-height: 100vh;
@@ -79,7 +80,7 @@
   align-items: center;
   width: 100%;
   max-width: var(--action-max);
-  padding: 0 var(--pad-x);
+  padding: 0 var(--home-pad-x, 24rpx);
   box-sizing: border-box;
   flex-shrink: 0;
 }
@@ -161,7 +162,7 @@
   text-align: center;
   font-size: var(--ft-size, 30rpx);
   line-height: 1.45;
-  color: var(--muted);
+  color: var(--ft, #888888);
   letter-spacing: 0.01em;
 }
 
@@ -199,7 +200,7 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  padding: 0 var(--pad-x);
+  padding: 0 var(--home-pad-x, 24rpx);
   box-sizing: border-box;
 }
 
@@ -214,7 +215,7 @@
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  padding: 0 var(--pad-x);
+  padding: 0 var(--home-pad-x, 24rpx);
   box-sizing: border-box;
 }
 
@@ -238,10 +239,10 @@
 
 /* Same control height as the start/reset buttons so the picker stays secondary. */
 .scene-cells .weui-cell {
-  height: 88rpx;
-  min-height: 88rpx;
-  max-height: 88rpx;
-  padding: 0 28rpx;
+  height: var(--btn-h, 88rpx);
+  min-height: var(--btn-h, 88rpx);
+  max-height: var(--btn-h, 88rpx);
+  padding: 0 var(--home-pad-x, 24rpx);
   box-sizing: border-box;
 }
 
@@ -298,10 +299,10 @@
   width: 40rpx; /* 20px — WeUI checkbox size */
   height: 40rpx;
   border-radius: 6rpx;
-  border: 2rpx solid #c8c8cd;
+  border: 2rpx solid var(--chevron, #c8c8cd);
   box-sizing: border-box;
   position: relative;
-  background: #fff;
+  background: var(--surface, #ffffff);
 }
 
 .weui-check-mark.is-on {
@@ -335,7 +336,7 @@
 .stage-banners {
   width: 100%;
   max-width: var(--action-max);
-  padding: 0 var(--pad-x);
+  padding: 0 var(--home-pad-x, 24rpx);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -348,9 +349,9 @@
 }
 
 .inline-banner {
-  padding: 22rpx 26rpx;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  padding: 20rpx var(--home-pad-x, 24rpx);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line-soft, rgba(0, 0, 0, 0.08));
   border-left: 6rpx solid var(--brand, #07c160);
   border-radius: var(--radius-sm, 8rpx);
   display: flex;
@@ -397,57 +398,3 @@
   color: var(--muted);
 }
 
-.scene-sheet {
-  max-height: 78vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.scene-search-wrap {
-  flex-shrink: 0;
-  padding: 4rpx 24rpx 12rpx;
-  box-sizing: border-box;
-}
-
-/* Fixed compact height — WeChat <input> needs explicit height for vertical center */
-.scene-sheet .scene-search.weui-input {
-  box-sizing: border-box;
-  width: 100%;
-  height: 72rpx;
-  min-height: 72rpx;
-  max-height: 72rpx;
-  line-height: 72rpx;
-  padding: 0 24rpx;
-  margin: 0;
-  background: #f7f7f7;
-  border-radius: 12rpx;
-  font-size: 28rpx;
-}
-
-.scene-search-ph {
-  line-height: 72rpx;
-  font-size: 28rpx;
-  color: var(--placeholder, #a3a3a3);
-}
-
-.scene-filter-chips {
-  flex-shrink: 0;
-  white-space: nowrap;
-  padding: 0 20rpx 12rpx;
-  box-sizing: border-box;
-}
-
-.scene-filter-chips .weui-tag {
-  display: inline-flex;
-  margin-right: 12rpx;
-}
-
-.scene-sheet-list {
-  flex: 1;
-  height: 0;
-  min-height: 200rpx;
-  max-height: none;
-  padding-bottom: env(safe-area-inset-bottom);
-  box-sizing: border-box;
-}

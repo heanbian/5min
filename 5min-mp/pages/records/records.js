@@ -84,8 +84,6 @@ Page({
   _openIndex: -1,
   _deleteW: 75,
 
-  noop() {},
-
   onLoad() {
     this._deleteW = deleteWidthPx();
   },

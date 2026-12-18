@@ -10,7 +10,7 @@
 }
 
 .legal-list {
-  margin: 0 0 16rpx;
+  margin: 0 0 var(--section-gap, 24rpx);
 }
 
 .legal-li {
@@ -25,7 +25,7 @@
   width: 36rpx;
   flex-shrink: 0;
   font-size: var(--body-size, 28rpx);
-  color: var(--muted, #888888);
+  color: var(--muted, #767676);
   line-height: 1.65;
 }
 

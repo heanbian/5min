@@ -62,7 +62,6 @@ Page({
     brandTitle: '',
     stageLabel: '',
     actionsLabel: '',
-    ambientLabel: '',
     timeText: formatTime(DEFAULT_MIN * 60 * 1000),
     statusText: '',
     statsText: '',
@@ -82,7 +81,6 @@ Page({
     sceneRange: [[], []],
     sceneIndex: [0, 1],
     suggestedChips: [],
-    tabMine: '',
     canvasCss: 260,
     ambient: 'off',
     showIgnore: false,
@@ -177,12 +175,22 @@ Page({
   reopenCanvasSoon() {
     this.canvas = null;
     this.ctx = null;
+    if (this._canvasReopenTimer) {
+      clearTimeout(this._canvasReopenTimer);
+      this._canvasReopenTimer = 0;
+    }
     // Wait for wx:if canvas to mount after overlays / scene sheet close.
-    const run = () => this.initCanvas();
+    const run = () => {
+      this._canvasReopenTimer = 0;
+      this.initCanvas();
+    };
+    const delay = () => {
+      this._canvasReopenTimer = setTimeout(run, 16);
+    };
     if (typeof wx !== 'undefined' && typeof wx.nextTick === 'function') {
-      wx.nextTick(() => setTimeout(run, 16));
+      wx.nextTick(delay);
     } else {
-      setTimeout(run, 48);
+      this._canvasReopenTimer = setTimeout(run, 48);
     }
   },
 
@@ -403,8 +411,6 @@ Page({
     this.setData({
       stageLabel: t('stageLabel'),
       actionsLabel: t('actionsLabel'),
-      ambientLabel: t('ambientLabel'),
-      tabMine: t('tabMine'),
     });
     if (rebuildScenes) this.rebuildScenePicker(true);
   },
@@ -426,7 +432,9 @@ Page({
         ctx.scale(dpr, dpr);
         this.canvas = canvas;
         this.ctx = ctx;
-        this.setData({ canvasCss: css });
+        if (css !== this.data.canvasCss) {
+          this.setData({ canvasCss: css });
+        }
         this.drawDial(
           this.totalMs > 0 ? this.remainMs / this.totalMs : 0,
           formatTime(this.remainMs),

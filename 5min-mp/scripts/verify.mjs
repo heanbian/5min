@@ -349,11 +349,26 @@ check('mine sheets use root-portal and global sheet styles', () => {
   const appCss = fs.readFileSync(path.join(root, 'app.wxss'), 'utf8');
   assert.ok(appCss.includes('.sheet-mask'), 'sheet-mask styles in app.wxss');
   assert.ok(appCss.includes('.sheet-head'), 'sheet-head styles in app.wxss');
-  assert.ok(/background:\s*#fff(?:fff)?\b/.test(appCss), 'sheet solid background');
+  assert.ok(
+    /background:\s*(?:#fff(?:fff)?\b|var\(--surface)/.test(appCss),
+    'sheet solid background',
+  );
   const mineCss = fs.readFileSync(path.join(root, 'pages/mine/mine.wxss'), 'utf8');
   assert.ok(
     /reward-wrap[\s\S]*margin-top:\s*var\(--section-gap/.test(mineCss),
     'reward wrap must use section-gap under 关于',
+  );
+  const appCssScene = fs.readFileSync(path.join(root, 'app.wxss'), 'utf8');
+  assert.ok(
+    appCssScene.includes('.scene-sheet'),
+    'scene-sheet styles must live in app.wxss for root-portal',
+  );
+  assert.ok(
+    !mineCss.includes('scene-sheet') &&
+      !fs
+        .readFileSync(path.join(root, 'pages/index/index.wxss'), 'utf8')
+        .includes('.scene-sheet {'),
+    'scene-sheet must not remain only in page wxss',
   );
   assert.ok(!mineCss.includes('.sheet-mask'), 'do not keep sheet-mask only in page wxss');
 });

@@ -197,7 +197,7 @@
             <view
               wx:for="{{sceneSheetRows}}"
               wx:key="id"
-              class="weui-cell weui-cell_access"
+              class="weui-cell weui-cell_access {{index < sceneSheetRows.length - 1 ? 'weui-cell_line' : ''}}"
               data-id="{{item.id}}"
               catchtap="onPickSceneRow"
             >

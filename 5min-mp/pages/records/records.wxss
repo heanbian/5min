@@ -17,9 +17,23 @@
   box-sizing: border-box;
 }
 
+/* Match mine section rhythm */
+.body > .weui-cells__title:first-child {
+  padding-top: 20rpx;
+}
+
+.body > .weui-cells__tips + .weui-cells__title,
+.body > .weui-cells + .weui-cells__title {
+  padding-top: var(--section-gap, 24rpx);
+}
+
+.body > .weui-cells__title {
+  padding-bottom: 10rpx;
+}
+
 .records-actions {
-  margin-top: 8rpx;
-  padding-top: 24rpx;
+  margin-top: var(--section-gap, 24rpx);
+  padding-top: 0;
   padding-bottom: 12rpx;
 }
 
@@ -31,7 +45,7 @@
 }
 
 .insight-cells {
-  margin-top: 20rpx;
+  margin-top: var(--section-gap, 24rpx);
 }
 
 .insight-cell {
@@ -39,7 +53,7 @@
   min-height: 0;
   padding-top: 24rpx;
   padding-bottom: 24rpx;
-  background: #fff;
+  background: var(--surface, #ffffff);
 }
 
 .insight-cell .weui-cell__bd {
@@ -53,7 +67,7 @@
   font-size: var(--tips-size, 24rpx);
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--muted, #888888);
+  color: var(--muted, #767676);
   line-height: 1.35;
 }
 
@@ -66,7 +80,7 @@
 }
 
 .insight-cell.is-empty .insight-line {
-  color: var(--muted, #888888);
+  color: var(--muted, #767676);
   font-weight: 500;
 }
 
@@ -86,7 +100,7 @@
 }
 
 .clear-link {
-  font-size: var(--body-size, 28rpx);
+  font-size: var(--desc-size, 26rpx);
   color: var(--danger, #fa5151);
   padding: 8rpx 0 8rpx 24rpx;
   line-height: 1.4;
@@ -99,16 +113,16 @@
 
 .empty {
   text-align: center;
-  color: var(--muted, #888888);
+  color: var(--muted, #767676);
   font-size: var(--body-size, 28rpx);
-  padding: 64rpx 16rpx;
+  padding: 64rpx var(--pad-x, 32rpx);
   line-height: 1.55;
 }
 
 /* Filter row: keep label + value on one baseline */
 .filter-cell {
   align-items: center !important;
-  min-height: 104rpx;
+  min-height: var(--row-h, 104rpx);
 }
 
 .filter-bd,
@@ -123,7 +137,7 @@
 }
 
 .filter-ft {
-  color: var(--ft, #999999);
+  color: var(--ft, #888888);
 }
 
 .hist-scene {
@@ -137,18 +151,18 @@
 /* WeChat-style swipe left to delete */
 .swipe-item {
   position: relative;
-  background: #fff;
+  background: var(--surface, #ffffff);
   overflow: hidden;
 }
 
 .swipe-item.weui-cell_line::after {
   content: " ";
   position: absolute;
-  left: 32rpx;
+  left: var(--pad-x, 32rpx);
   right: 0;
   bottom: 0;
   height: 1px;
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--line, rgba(0, 0, 0, 0.1));
   transform: scaleY(0.5);
   z-index: 2;
   pointer-events: none;
@@ -181,7 +195,7 @@
 .swipe-content {
   position: relative;
   z-index: 1;
-  background: #fff;
+  background: var(--surface, #ffffff);
   will-change: transform;
 }
 
@@ -190,9 +204,9 @@
 }
 
 .swipe-body {
-  padding: 28rpx 32rpx;
+  padding: 20rpx var(--pad-x, 32rpx);
   box-sizing: border-box;
-  min-height: 104rpx;
+  min-height: var(--row-h, 104rpx);
   display: flex;
   flex-direction: column;
   justify-content: center;
