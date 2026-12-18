@@ -37,6 +37,7 @@ import { HarmonyChrome, HarmonySheetHandle } from '../common/HarmonyChrome';
 import { AmbientPlayer } from '../alert/AmbientPlayer';
 import {
   ensureNotificationPermission,
+  openNotificationSettings,
   scheduleHabitNudge,
   cancelHabitNudge
 } from '../notify/FinishNotifier';
@@ -106,6 +107,8 @@ export struct MineTab {
   @State checkingUpdate: boolean = false;
   @State pendingUpdateName: string = '';
   @State pendingUpdateUrl: string = '';
+  /** Show freeze / reminderAgent reliability coaching (Android batteryOpt parity). */
+  @State showFreezeCoach: boolean = true;
 
   private catalog: SharedCatalog = new SharedCatalog();
   private prefs: PrefsStore = new PrefsStore();
@@ -160,6 +163,7 @@ export struct MineTab {
     this.habitNudgeHour = await this.prefs.getNudgeHour();
     this.habitNudgeDays = await this.prefs.getNudgeDays();
     this.focusQuietEnabled = await this.prefs.getFocusQuietEnabled();
+    this.showFreezeCoach = !(await this.prefs.getBatteryOptDismissed());
     this.storageMode = await this.prefs.getStorageMode();
     this.customMin = await this.prefs.getCustomMin(this.catalog.defaultMin);
     await this.migrateLegacyCustomMinIfNeeded();
@@ -413,6 +417,15 @@ export struct MineTab {
     }
     await this.prefs.setAlertProfile(this.alertProfile);
     this.alertProfileName = this.alertProfileLabelOf(this.alertProfile);
+  }
+
+  /** Open notification settings for freeze-background / reminderAgent reliability. */
+  private async openFreezeCoachSettings(): Promise<void> {
+    if (this.context) {
+      await openNotificationSettings(this.context);
+    }
+    await this.prefs.setBatteryOptDismissed(true);
+    this.showFreezeCoach = false;
   }
 
   async setHabitNudgeEnabled(on: boolean): Promise<void> {
@@ -1363,6 +1376,47 @@ export struct MineTab {
                   .lineHeight(18)
               }
               .width('100%')
+
+              if (this.showFreezeCoach) {
+                Column({ space: 8 }) {
+                  Text(this.t('batteryOptTitle'))
+                    .fontSize(13)
+                    .fontWeight(FontWeight.Medium)
+                    .fontColor($r('app.color.muted'))
+                    .width('100%')
+                    .padding({ left: 4 })
+
+                  Column({ space: 0 }) {
+                    Row() {
+                      Text(this.t('batteryOptAction'))
+                        .fontSize(15)
+                        .fontColor($r('app.color.ink'))
+                        .layoutWeight(1)
+                      SymbolGlyph($r('sys.symbol.chevron_right'))
+                        .fontSize(16)
+                        .fontColor([$r('app.color.muted')])
+                        .flexShrink(0)
+                    }
+                    .width('100%')
+                    .height(FiveMinDimens.controlH)
+                    .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+                    .onClick(() => this.openFreezeCoachSettings())
+                  }
+                  .width('100%')
+                  .backgroundColor(HarmonyChrome.cardSurface)
+                  .border({ width: 1, color: FiveMinDimens.cardBorder })
+                  .borderRadius(FiveMinDimens.radiusCard)
+                  .clip(true)
+
+                  Text(this.t('batteryOptBody'))
+                    .fontSize(12)
+                    .fontColor($r('app.color.muted'))
+                    .width('100%')
+                    .padding({ left: 4, right: 4 })
+                    .lineHeight(18)
+                }
+                .width('100%')
+              }
 
               Column({ space: 8 }) {
                 Text(this.t('focusQuietSection'))

@@ -12,6 +12,16 @@ struct DigitalWatchTime: View {
     /// 熄灭段底盘：浅鼠尾草灰绿，不随亮段染色（随外观自适应）
     private static let chassis = FiveMinColor.ring.opacity(0.55)
 
+    /// Fixed digit slot x positions (oy = 5) — precomputed once.
+    private static let digitSlotXs: [CGFloat] = [2, 34, 78, 110]
+    private static let digitSlotOY: CGFloat = 5
+    private static let colonOX: CGFloat = 64
+
+    /// Cached segment paths per digit slot (template translated to slot origin).
+    private static let slotSegMaps: [[Character: CGPath]] = digitSlotXs.map {
+        DigitGeometry.segMap(ox: $0, oy: digitSlotOY)
+    }
+
     var body: some View {
         TimelineView(.animation(minimumInterval: blinking ? 0.5 : 60, paused: !blinking)) { context in
             let colonLit = !blinking || Int(context.date.timeIntervalSinceReferenceDate * 2) % 2 == 0
@@ -43,43 +53,35 @@ struct DigitalWatchTime: View {
     ) {
         let digits = text.filter(\.isNumber).map { Int(String($0)) ?? 0 }
         let padded = Array(repeating: 0, count: max(0, 4 - digits.count)) + digits.suffix(4)
-        let oy: CGFloat = 5
-        let slots: [(kind: String, x: CGFloat)] = [
-            ("digit", 2), ("digit", 34), ("colon", 64), ("digit", 78), ("digit", 110),
-        ]
-        var di = 0
-        for slot in slots {
-            if slot.kind == "colon" {
-                drawColon(context: context, ox: slot.x, oy: oy, color: color.opacity(colonOpacity))
-            } else {
-                drawDigit(context: context, d: padded[di], ox: slot.x, oy: oy, color: color)
-                di += 1
+        // Slots: d0 d1 · colon · d2 d3 — segment paths cached per digit slot.
+        for (di, segs) in Self.slotSegMaps.enumerated() {
+            DigitGeometry.drawDigit(
+                context: context,
+                d: padded[di],
+                segs: segs,
+                color: color,
+                chassis: Self.chassis
+            )
+            if di == 1 {
+                DigitGeometry.drawColon(
+                    context: context,
+                    ox: Self.colonOX,
+                    oy: Self.digitSlotOY,
+                    color: color.opacity(colonOpacity)
+                )
             }
         }
     }
+}
 
+/// Static seven-segment geometry — paths built once, reused every Canvas paint.
+private enum DigitGeometry {
     private static let digitSegs = [
         "abcdef", "bc", "abged", "abgcd", "fgbc",
         "afgcd", "afgcde", "abc", "abcdefg", "abfgcd",
     ]
 
-    private func drawDigit(context: GraphicsContext, d: Int, ox: CGFloat, oy: CGFloat, color: Color) {
-        let on = Self.digitSegs[min(max(d, 0), 9)]
-        let segs = digitSegMap(ox: ox, oy: oy)
-        for (key, path) in segs {
-            let fill = on.contains(key) ? color : Self.chassis
-            context.fill(Path(path), with: .color(fill))
-        }
-    }
-
-    private func drawColon(context: GraphicsContext, ox: CGFloat, oy: CGFloat, color: Color) {
-        let cx = ox + 6
-        let r: CGFloat = 2.15
-        context.fill(Path(ellipseIn: CGRect(x: cx - r, y: oy + 11 - r, width: r * 2, height: r * 2)), with: .color(color))
-        context.fill(Path(ellipseIn: CGRect(x: cx - r, y: oy + 27 - r, width: r * 2, height: r * 2)), with: .color(color))
-    }
-
-    private func digitSegMap(ox: CGFloat, oy: CGFloat) -> [Character: CGPath] {
+    static func segMap(ox: CGFloat, oy: CGFloat) -> [Character: CGPath] {
         let dw: CGFloat = 24
         let dh: CGFloat = 38
         let t: CGFloat = 3
@@ -97,7 +99,34 @@ struct DigitalWatchTime: View {
         ]
     }
 
-    private func hBar(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ t: CGFloat) -> CGPath {
+    static func drawDigit(
+        context: GraphicsContext,
+        d: Int,
+        segs: [Character: CGPath],
+        color: Color,
+        chassis: Color
+    ) {
+        let on = digitSegs[min(max(d, 0), 9)]
+        for (key, path) in segs {
+            let fill = on.contains(key) ? color : chassis
+            context.fill(Path(path), with: .color(fill))
+        }
+    }
+
+    static func drawColon(context: GraphicsContext, ox: CGFloat, oy: CGFloat, color: Color) {
+        let cx = ox + 6
+        let r: CGFloat = 2.15
+        context.fill(
+            Path(ellipseIn: CGRect(x: cx - r, y: oy + 11 - r, width: r * 2, height: r * 2)),
+            with: .color(color)
+        )
+        context.fill(
+            Path(ellipseIn: CGRect(x: cx - r, y: oy + 27 - r, width: r * 2, height: r * 2)),
+            with: .color(color)
+        )
+    }
+
+    private static func hBar(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ t: CGFloat) -> CGPath {
         let tip = t * 0.55
         let p = CGMutablePath()
         p.move(to: CGPoint(x: x, y: y + t / 2))
@@ -110,7 +139,7 @@ struct DigitalWatchTime: View {
         return p
     }
 
-    private func vBar(_ x: CGFloat, _ y: CGFloat, _ h: CGFloat, _ t: CGFloat) -> CGPath {
+    private static func vBar(_ x: CGFloat, _ y: CGFloat, _ h: CGFloat, _ t: CGFloat) -> CGPath {
         let tip = t * 0.55
         let p = CGMutablePath()
         p.move(to: CGPoint(x: x + t / 2, y: y))

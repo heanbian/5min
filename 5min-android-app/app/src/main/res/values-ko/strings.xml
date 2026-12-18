@@ -5,4 +5,5 @@
     <string name="widget_start_toilet">화장실 시작</string>
     <string name="widget_streak">연속 %1$d일</string>
     <string name="widget_start_brush">양치 시작</string>
+    <string name="widget_start_wash_hands">손 씻기 시작</string>
 </resources>

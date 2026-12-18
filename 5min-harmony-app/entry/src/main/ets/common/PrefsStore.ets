@@ -532,4 +532,14 @@ export class PrefsStore {
     await this.pref?.put('5min.habit_nudge_reminder_id', Math.floor(id));
     await this.pref?.flush();
   }
+
+  /** Mine coaching for freeze / reminderAgent reliability (parity with Android batteryOpt). */
+  async getBatteryOptDismissed(): Promise<boolean> {
+    return Boolean(await this.pref?.get('5min.battery_opt_dismissed', false) ?? false);
+  }
+
+  async setBatteryOptDismissed(on: boolean): Promise<void> {
+    await this.pref?.put('5min.battery_opt_dismissed', !!on);
+    await this.pref?.flush();
+  }
 }

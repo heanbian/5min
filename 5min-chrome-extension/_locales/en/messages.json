@@ -29,5 +29,45 @@
   },
   "notifyAgain": {
     "message": "Again"
+  },
+  "cmdStartToilet": {
+    "message": "Start toilet · 5 min",
+    "description": "Keyboard command and action context menu"
+  },
+  "cmdStartCurrent": {
+    "message": "Start current scene",
+    "description": "Keyboard command and action context menu"
+  },
+  "footerWeekly": {
+    "message": "Weekly"
+  },
+  "ntpEnabledLabel": {
+    "message": "New tab widget"
+  },
+  "ntpEnabledHint": {
+    "message": "Off by default. When on, new tabs show today’s count and a quick start. When off, the override page briefly loads then returns to Chrome’s new tab."
+  },
+  "ntpTitle": {
+    "message": "Toilet Timer"
+  },
+  "ntpToday": {
+    "message": "Today: $N$",
+    "placeholders": {
+      "N": {
+        "content": "$1"
+      }
+    }
+  },
+  "ntpStartToilet": {
+    "message": "Start toilet"
+  },
+  "ntpOpenPanel": {
+    "message": "Open side panel"
+  },
+  "ntpDisabledHint": {
+    "message": "New tab widget is off. Enable it in the side panel settings."
+  },
+  "ntpWeekly": {
+    "message": "Weekly report"
   }
 }

@@ -160,7 +160,9 @@
 
  <footer class="site-foot">
  <p class="footnote" id="footnote"></p>
- <p class="ext-site-link">
+ <p class="ext-foot-links">
+ <button type="button" class="ext-foot-link" id="weeklyReportBtn">周报</button>
+ <span class="ext-foot-sep" aria-hidden="true">·</span>
  <a href="https://5min.chat/" target="_blank" rel="noopener noreferrer">5min.chat</a>
  </p>
  </footer>
@@ -374,6 +376,17 @@
  <p class="sheet-hint settings-row-hint" id="localBackupImportHint"></p>
  <input type="file" id="localBackupFile" accept="application/json,.json" hidden>
  <p class="sheet-hint" id="localBackupStatus" hidden role="status" aria-live="polite"></p>
+ </div>
+ </section>
+
+ <section class="settings-section" aria-labelledby="extNtpSectionTitle">
+ <h3 class="settings-section-title" id="extNtpSectionTitle"></h3>
+ <div class="settings-group">
+ <label class="settings-row settings-toggle">
+ <span class="settings-label" id="extNtpEnabledLabel"></span>
+ <input type="checkbox" id="extNtpEnabledToggle">
+ </label>
+ <p class="settings-section-footer" id="extNtpHint"></p>
  </div>
  </section>
  </div>

@@ -19,9 +19,9 @@ struct KnowledgeListView: View {
                     .font(FiveMinFont.ui(14))
                     .foregroundStyle(FiveMinColor.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, FiveMinDimens.spaceTiny)
             }
-            .listRowBackground(FiveMinColor.brandSoft.opacity(0.72))
+            .listRowBackground(FiveMinColor.brandSoft.opacity(0.85))
             .listRowSeparator(.hidden)
 
             ForEach(groupedArticles, id: \.group.id) { entry in
@@ -37,13 +37,13 @@ struct KnowledgeListView: View {
                             }
                         }
                     } header: {
-                        HStack(spacing: 6) {
+                        HStack(spacing: FiveMinDimens.spaceTiny) {
                             Text(model.t(entry.group.titleKey))
                                 .font(FiveMinFont.ui(13, weight: .medium))
                                 .foregroundStyle(FiveMinColor.muted)
                             Text("\(entry.articles.count)")
                                 .font(FiveMinFont.ui(12, weight: .regular))
-                                .foregroundStyle(FiveMinColor.muted.opacity(0.7))
+                                .foregroundStyle(FiveMinColor.muted)
                         }
                         .textCase(nil)
                     }

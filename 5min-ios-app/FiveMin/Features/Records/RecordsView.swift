@@ -7,6 +7,7 @@ struct RecordsView: View {
     @Environment(TimerViewModel.self) private var model
     @Environment(\.displayScale) private var displayScale
     @State private var rows: [HistoryItem] = []
+    @State private var allRows: [HistoryItem] = []
     @State private var periodCount = 0
     @State private var periodMins = 0
     @State private var streakDays = 0
@@ -20,41 +21,10 @@ struct RecordsView: View {
     @State private var sceneFilterOptions: [(id: String, label: String)] = []
     @State private var pendingDeleteId: Int64?
     @State private var showClearConfirm = false
-
-    private var shareText: String {
-        let values = HistoryStore.shared.shareSummaryValues()
-        return model.t("shareText", [
-            "count": "\(values.count)",
-            "mins": "\(values.minutes)",
-            "streak": "\(values.streak)",
-        ])
-    }
-
-    private var weeklyShareImageURL: URL? {
-        let values = HistoryStore.shared.shareSummaryValues()
-        let week = RetentionFeatures.weekInsight()
-        return WeeklyShareCard.writeTempPNG(
-            brand: "5min.chat",
-            title: model.t("weeklyShareCard"),
-            lines: [
-                shareText,
-                model.t("weekInsightLine", [
-                    "this": "\(week.thisCount)",
-                    "last": "\(week.lastCount)",
-                ]),
-                model.t("streakDays", ["n": "\(values.streak)"]),
-            ]
-        )
-    }
-
-    private var exportCsvURL: URL {
-        let csv = HistoryStore.shared.exportHistoryCsv(headerLine: model.t("exportCsvHeader")) { row in
-            model.sceneTitle(for: row.sceneId.isEmpty ? nil : row.sceneId) ?? model.t("historySceneDefault")
-        }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("5min-history.csv")
-        try? csv.write(to: url, atomically: true, encoding: .utf8)
-        return url
-    }
+    @State private var showOvertimeInsight = P0Features.getShowOvertimeInsight()
+    @State private var shareText = ""
+    @State private var shareSheetItems: [Any] = []
+    @State private var showShareSheet = false
 
     var body: some View {
         NavigationStack {
@@ -67,6 +37,15 @@ struct RecordsView: View {
                             .frame(width: PlatformDisplay.hairline(scale: displayScale))
                             .padding(.vertical, FiveMinDimens.spaceSm)
                         statMetric(title: model.t("weekStatsMinsLabel"), value: "\(periodMins)", unit: model.t("customUnit"))
+                        Rectangle()
+                            .fill(FiveMinColor.recordsAccent.opacity(0.18))
+                            .frame(width: PlatformDisplay.hairline(scale: displayScale))
+                            .padding(.vertical, FiveMinDimens.spaceSm)
+                        statMetric(
+                            title: model.t("streakLabel"),
+                            value: streakDays > 0 ? "\(streakDays)" : "—",
+                            unit: nil
+                        )
                     }
                     .listRowInsets(EdgeInsets(
                         top: FiveMinDimens.spaceSm,
@@ -82,7 +61,6 @@ struct RecordsView: View {
                     streakFooter
                 }
 
-                // Separate sections so insetGrouped applies the same continuous corners as stats/history.
                 Section {
                     insightBody {
                         insightKicker(model.t("weekInsightTitle"), tone: .brand)
@@ -99,10 +77,8 @@ struct RecordsView: View {
                     ))
                     .listRowBackground(insightFill(tone: .brand, isEmpty: !weekInsightHasData))
                     .listRowSeparator(.hidden)
-                }
 
-                if P0Features.getShowOvertimeInsight() {
-                    Section {
+                    if showOvertimeInsight {
                         insightBody {
                             insightKicker(model.t("overtimeInsightTitle"), tone: .warn)
                             Text(overtimeLineText)
@@ -123,6 +99,8 @@ struct RecordsView: View {
                         .listRowBackground(insightFill(tone: .warn, isEmpty: overtimeStats.count <= 0))
                         .listRowSeparator(.hidden)
                     }
+                } header: {
+                    sectionHeader(model.t("recordsInsightsSection"))
                 }
 
                 Section {
@@ -189,32 +167,41 @@ struct RecordsView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    if let url = weeklyShareImageURL {
-                        ShareLink(
-                            item: url,
-                            preview: SharePreview(model.t("weeklyShareCard"), image: Image(systemName: "chart.bar.doc.horizontal"))
-                        ) {
-                            Label(model.t("weeklyShareCard"), systemImage: "square.and.arrow.up")
-                        }
-                        .tint(FiveMinColor.recordsAccent)
-                    } else {
-                        ShareLink(item: shareText) {
-                            Label(model.t("shareLabel"), systemImage: "square.and.arrow.up")
-                        }
-                        .tint(FiveMinColor.recordsAccent)
+                    Button {
+                        presentWeeklyShare()
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
                     }
+                    .accessibilityLabel(model.t("weeklyShareCard"))
+                    .tint(FiveMinColor.recordsAccent)
+                    .disabled(shareText.isEmpty && periodCount <= 0)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: exportCsvURL) {
-                        Label(model.t("exportLabel"), systemImage: "square.and.arrow.down")
+                    Menu {
+                        Button {
+                            presentCsvExport()
+                        } label: {
+                            Label(model.t("exportLabel"), systemImage: "square.and.arrow.down")
+                        }
+                        Toggle(model.t("prefOvertimeInsight"), isOn: $showOvertimeInsight)
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
                     }
+                    .accessibilityLabel(model.t("settingsLabel"))
                     .tint(FiveMinColor.recordsAccent)
                 }
             }
         }
+        .sheet(isPresented: $showShareSheet) {
+            RecordsShareSheet(items: shareSheetItems)
+        }
         .task(id: model.recordsEpoch) { reload() }
         .onChange(of: model.locale) { _, _ in reload() }
         .onChange(of: filterSceneId) { _, _ in reloadRows() }
+        .onChange(of: showOvertimeInsight) { _, on in
+            guard P0Features.getShowOvertimeInsight() != on else { return }
+            model.setShowOvertimeInsight(on)
+        }
         .alert(model.t("historyDeleteConfirm"), isPresented: deleteConfirmBinding) {
             Button(model.t("cancelLabel"), role: .cancel) {
                 pendingDeleteId = nil
@@ -252,11 +239,11 @@ struct RecordsView: View {
     }
 
     private func statMetric(title: String, value: String, unit: String?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
             Text(title)
                 .font(FiveMinFont.ui(12, weight: .medium))
                 .foregroundStyle(FiveMinColor.muted)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: FiveMinDimens.spaceTiny) {
                 Text(value)
                     .font(FiveMinFont.ui(28, weight: .semibold))
                     .foregroundStyle(FiveMinColor.recordsFigure)
@@ -264,16 +251,16 @@ struct RecordsView: View {
                 if let unit {
                     Text(unit)
                         .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.recordsAccent.opacity(0.85))
+                        .foregroundStyle(FiveMinColor.recordsAccent)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
+        .padding(.horizontal, FiveMinDimens.spaceTiny)
     }
 
     private var streakFooter: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
             if streakDays > 0 {
                 Text(
                     milestoneHit > 0 && streakDays == milestoneHit
@@ -379,9 +366,9 @@ struct RecordsView: View {
     private func historyRow(_ item: HistoryItem) -> some View {
         let scene = sceneName(item.sceneId)
         return HStack(alignment: .center, spacing: FiveMinDimens.spaceSm) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
                 Text(scene)
-                    .font(FiveMinFont.ui(16, weight: .medium))
+                    .font(FiveMinFont.ui(15, weight: .medium))
                     .foregroundStyle(FiveMinColor.ink)
                 Text(formatDateTime(item.at))
                     .font(FiveMinFont.ui(13))
@@ -394,7 +381,7 @@ struct RecordsView: View {
                 .monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 4)
+        .padding(.vertical, FiveMinDimens.spaceTiny)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             "\(model.t("historySceneLine", ["scene": scene])), \(model.t("historyDurationLine", ["n": "\(item.minutes)"])), \(model.t("historyTimeLine", ["time": formatDateTime(item.at)]))"
@@ -445,18 +432,82 @@ struct RecordsView: View {
         milestoneHit = RetentionFeatures.milestoneForStreak(streakDays)
         nextMilestone = RetentionFeatures.nextMilestone(streakDays)
         weekInsight = RetentionFeatures.weekInsight(all)
-        if filterSceneId == historyFilterAll {
-            rows = all
-        } else {
-            rows = all.filter { $0.sceneId == filterSceneId }
+        let prefInsight = P0Features.getShowOvertimeInsight()
+        if showOvertimeInsight != prefInsight {
+            showOvertimeInsight = prefInsight
         }
+        allRows = all
+        applySceneFilter()
+        // Lightweight copy only — PNG/CSV built on share/export tap.
+        shareText = model.t("shareText", [
+            "count": "\(periodCount)",
+            "mins": "\(periodMins)",
+            "streak": "\(streakDays)",
+        ])
     }
 
     private func reloadRows() {
+        applySceneFilter()
+    }
+
+    private func applySceneFilter() {
         if filterSceneId == historyFilterAll {
-            rows = HistoryStore.shared.getHistory()
+            rows = allRows
         } else {
-            rows = HistoryStore.shared.getHistory(sceneId: filterSceneId)
+            rows = allRows.filter { $0.sceneId == filterSceneId }
         }
     }
+
+    private func presentWeeklyShare() {
+        let text = shareText.isEmpty
+            ? model.t("shareText", [
+                "count": "\(periodCount)",
+                "mins": "\(periodMins)",
+                "streak": "\(streakDays)",
+            ])
+            : shareText
+        if let url = WeeklyShareCard.writeTempPNG(
+            brand: "5min.chat",
+            title: model.t("weeklyShareCard"),
+            lines: [
+                text,
+                model.t("weekInsightLine", [
+                    "this": "\(weekInsight.thisCount)",
+                    "last": "\(weekInsight.lastCount)",
+                ]),
+                model.t("streakDays", ["n": "\(streakDays)"]),
+            ]
+        ) {
+            shareSheetItems = [url, text]
+        } else {
+            shareSheetItems = [text]
+        }
+        showShareSheet = true
+    }
+
+    private func presentCsvExport() {
+        let csv = HistoryStore.shared.exportHistoryCsv(headerLine: model.t("exportCsvHeader")) { row in
+            model.sceneTitle(for: row.sceneId.isEmpty ? nil : row.sceneId) ?? model.t("historySceneDefault")
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("5min-history.csv")
+        do {
+            try csv.write(to: url, atomically: true, encoding: .utf8)
+            shareSheetItems = [url]
+            showShareSheet = true
+        } catch {
+            // Fall back to plain summary if temp write fails.
+            shareSheetItems = [shareText]
+            showShareSheet = !shareText.isEmpty
+        }
+    }
+}
+
+private struct RecordsShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }

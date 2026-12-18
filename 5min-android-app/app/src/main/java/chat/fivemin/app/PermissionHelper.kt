@@ -77,4 +77,23 @@ object PermissionHelper {
         }
         runCatching { context.startActivity(fallback) }
     }
+
+    /** True when exact alarm and/or battery opt still block reliable finish alerts. */
+    fun needsFinishReliabilitySetup(context: Context): Boolean {
+        return !hasExactAlarm(context) || !isIgnoringBatteryOptimizations(context)
+    }
+
+    /**
+     * Open the highest-priority missing setting for 「结束更可靠」.
+     * Exact alarm first (timer wake), then battery optimization whitelist.
+     */
+    fun openFinishReliabilitySettings(context: Context) {
+        if (!hasExactAlarm(context)) {
+            openExactAlarmSettings(context)
+            return
+        }
+        if (!isIgnoringBatteryOptimizations(context)) {
+            openBatteryOptimizationSettings(context)
+        }
+    }
 }

@@ -32,9 +32,9 @@
   "titleDoneBlink": "انتهى الوقت",
   "titleDoneBlinkTip": "انتهى الوقت · {tip}",
   "titleDoneZero": "0:00 · {n} د",
-  "notifyTitle": "{scene} · {n} د · اكتمل",
-  "notifyBody": "انتهى مؤقّت {n} دقيقة لـ {scene}.",
-  "notifyBodyTip": "انتهى مؤقّت {n} دقيقة لـ {scene}. {tip}",
+  "notifyTitle": "انتهى الوقت",
+  "notifyBody": "{scene} · {n} د",
+  "notifyBodyTip": "{scene} · {n} د. {tip}",
   "doneTipToilet": "يُرجى النهوض والتحرّك",
   "doneTipBrush": "حان وقت المضمضة",
   "doneTipBreak": "انتهت الاستراحة",
@@ -468,5 +468,8 @@
   "profileAdd": "New profile",
   "profileSwitch": "Switch profile",
   "profileHint": "On-device light profiles for prefs and scenes; no cloud secrets.",
-  "weeklyShareCard": "Weekly share card"
+  "weeklyShareCard": "Weekly share card",
+  "widgetOvertime": "وقت إضافي",
+  "widgetOvertimeElapsed": "وقت إضافي · +{time}",
+  "widgetStartWashHands": "بدء الغسل"
 }

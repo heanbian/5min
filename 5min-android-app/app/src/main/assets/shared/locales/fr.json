@@ -31,9 +31,9 @@
   "titleDoneBlink": "Temps écoulé",
   "titleDoneBlinkTip": "Temps écoulé · {tip}",
   "titleDoneZero": "0:00 · {n} min",
-  "notifyTitle": "{scene} · {n} min · Terminé",
-  "notifyBody": "Le minuteur de {n} minutes pour {scene} est terminé.",
-  "notifyBodyTip": "Le minuteur de {n} minutes pour {scene} est terminé. {tip}.",
+  "notifyTitle": "Terminé",
+  "notifyBody": "{scene} · {n} min",
+  "notifyBodyTip": "{scene} · {n} min. {tip}",
   "doneTipToilet": "Veuillez vous lever et vous déplacer",
   "doneTipBrush": "Vous pouvez vous rincer la bouche",
   "doneTipBreak": "La pause est terminée",
@@ -467,5 +467,8 @@
   "profileAdd": "New profile",
   "profileSwitch": "Switch profile",
   "profileHint": "On-device light profiles for prefs and scenes; no cloud secrets.",
-  "weeklyShareCard": "Weekly share card"
+  "weeklyShareCard": "Weekly share card",
+  "widgetOvertime": "Dépassement",
+  "widgetOvertimeElapsed": "Dépassement · +{time}",
+  "widgetStartWashHands": "Lavage des mains"
 }

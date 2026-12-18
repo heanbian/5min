@@ -524,7 +524,8 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         prefs.retention.batteryOptDismissed = true
         _state.update { it.copy(showBatteryOptDialog = false) }
         if (openSettings) {
-            PermissionHelper.openBatteryOptimizationSettings(getApplication())
+            // Covers exact alarm (S+) and/or battery whitelist — same batteryOpt* copy.
+            PermissionHelper.openFinishReliabilitySettings(getApplication())
         }
     }
 
@@ -853,15 +854,15 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         if (s.remainMs <= 0L) return
         finishedHandled = false
         endAt = System.currentTimeMillis() + s.remainMs
-        val promptBattery =
+        val promptReliability =
             !prefs.retention.batteryOptDismissed &&
-                !PermissionHelper.isIgnoringBatteryOptimizations(getApplication())
+                PermissionHelper.needsFinishReliabilitySetup(getApplication())
         _state.update {
             it.copy(
                 running = true,
                 finished = false,
                 phase = phaseFor(it.remainMs, true, false),
-                showBatteryOptDialog = promptBattery || it.showBatteryOptDialog,
+                showBatteryOptDialog = promptReliability || it.showBatteryOptDialog,
             )
         }
         runCatching {

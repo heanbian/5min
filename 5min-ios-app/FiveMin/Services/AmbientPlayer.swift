@@ -66,7 +66,10 @@ final class AmbientPlayer {
         activeRenderMode = mode
 
         let engine = AVAudioEngine()
-        let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1) else {
+            self.mode = "off"
+            return
+        }
         let node = AVAudioSourceNode(format: format) { [weak self] _, _, frameCount, audioBufferList -> OSStatus in
             guard let self else { return noErr }
             // Avoid UnsafeMutableAudioBufferListPointer — unavailable under Mac Catalyst.

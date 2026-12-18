@@ -3,6 +3,7 @@ import Foundation
 /// Retention helpers: streak milestones · daily nudge prefs · week insight.
 /// Mirrors `5min-web/public/js/retention.js`.
 enum RetentionFeatures {
+    /// Includes 30 — backed by persisted streak (not limited to 14-day history window).
     static let milestones = [3, 7, 14, 30]
 
     static let nudgeDaysEveryday = "everyday"
@@ -300,12 +301,13 @@ enum RetentionFeatures {
     }
 
     /// Soft in-app nudge: enabled, correct day, at/after hour, and no session today.
-    static func shouldShowInAppNudge(now: Date = Date()) -> Bool {
+    static func shouldShowInAppNudge(now: Date = Date(), todayCount: Int? = nil) -> Bool {
         if !getNudgeEnabled() { return false }
         if isInFocusQuietHours(now: now) { return false }
         if !isNudgeDay(mode: getNudgeDays(), now: now) { return false }
         if Calendar.current.component(.hour, from: now) < effectiveNudgeHour() { return false }
-        return HistoryStore.shared.todayStats().count <= 0
+        let count = todayCount ?? HistoryStore.shared.todayStats().count
+        return count <= 0
     }
 
     static func dayKeyNow(now: Date = Date()) -> String {
@@ -320,8 +322,9 @@ enum RetentionFeatures {
         defaults.set(dayKey(date: now), forKey: nudgeBannerDismissKey)
     }
 
-    static func shouldShowInAppNudgeBanner(now: Date = Date()) -> Bool {
-        shouldShowInAppNudge(now: now) && getNudgeBannerDismissedDay() != dayKey(date: now)
+    static func shouldShowInAppNudgeBanner(now: Date = Date(), todayCount: Int? = nil) -> Bool {
+        shouldShowInAppNudge(now: now, todayCount: todayCount)
+            && getNudgeBannerDismissedDay() != dayKey(date: now)
     }
 
     // MARK: - Cloud prefs

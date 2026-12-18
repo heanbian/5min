@@ -15,7 +15,6 @@ struct MineView: View {
     @State private var restoreRevealed = false
     @State private var restoreCode = ""
     @State private var promptRecoveryOnce = false
-    @State private var overtimeInsight = P0Features.getShowOvertimeInsight()
     @State private var localBackupShareURL: URL?
     @State private var showLocalBackupShare = false
     @State private var showLocalBackupImporter = false
@@ -25,7 +24,7 @@ struct MineView: View {
 
     private enum MineSheet: String, Identifiable {
         case lang, sound, storage, customScenes, feedback, standRitual, alertProfile, nudgeHour, nudgeDays
-        case quietStart, quietEnd, profiles
+        case quietStart, quietEnd
         var id: String { rawValue }
     }
 
@@ -51,338 +50,14 @@ struct MineView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    prefRow(model.t("langLabel"), value: model.catalog.t(model.locale, "nativeName")) {
-                        sheet = .lang
-                    }
-                    prefRow(model.t("ambientLabel"), value: ambientLabel(model.ambient)) {
-                        sheet = .sound
-                    }
-                    prefRow(model.t("customScenesLabel"), value: customScenesValue) {
-                        sheet = .customScenes
-                    }
-                } header: {
-                    Text(model.t("mineSectionPrefs"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
-                }
-
-                Section {
-                    // Order aligned with Harmony / Android / MP:
-                    // tone → vibrate → notify → overtime insight → alert profile
-                    alertToggleRow(model.t("prefFinishTone"), isOn: alertBinding(
-                        get: { model.finishTone },
-                        set: { model.setFinishTone($0) }
-                    ))
-                    alertToggleRow(model.t("prefFinishVibrate"), isOn: alertBinding(
-                        get: { model.finishVibrate },
-                        set: { model.setFinishVibrate($0) }
-                    ))
-                    alertToggleRow(model.t("prefFinishNotify"), isOn: alertBinding(
-                        get: { model.finishNotify },
-                        set: { model.setFinishNotify($0) }
-                    ))
-                    alertToggleRow(model.t("prefOvertimeInsight"), isOn: $overtimeInsight)
-                    prefRow(model.t("alertProfileLabel"), value: alertProfileValue) {
-                        sheet = .alertProfile
-                    }
-                } header: {
-                    Text(model.t("prefAlertsSection"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
-                } footer: {
-                    Text(model.t("alertProfileHint"))
-                        .font(FiveMinFont.ui(12))
-                        .foregroundStyle(FiveMinColor.muted)
-                }
-
-                Section {
-                    prefRow(model.t("standRitualLabel"), value: standRitualValue) {
-                        sheet = .standRitual
-                    }
-                } header: {
-                    Text(model.t("standRitualSection"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
-                }
-
-                Section {
-                    alertToggleRow(model.t("nudgeEnabled"), isOn: Binding(
-                        get: { model.nudgeEnabled },
-                        set: { model.setNudgeEnabled($0) }
-                    ))
-                    if model.nudgeEnabled {
-                        prefRow(model.t("nudgeHourLabel"), value: nudgeHourValue) {
-                            sheet = .nudgeHour
-                        }
-                        prefRow(model.t("nudgeDaysLabel"), value: nudgeDaysValue) {
-                            sheet = .nudgeDays
-                        }
-                    }
-                } header: {
-                    Text(model.t("nudgeSection"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
-                } footer: {
-                    Text(model.t("nudgeHint"))
-                        .font(FiveMinFont.ui(12))
-                        .foregroundStyle(FiveMinColor.muted)
-                }
-
-                Section {
-                    alertToggleRow(model.t("focusQuietEnabled"), isOn: Binding(
-                        get: { model.focusQuietEnabled },
-                        set: { model.setFocusQuietEnabled($0) }
-                    ))
-                    if model.focusQuietEnabled {
-                        prefRow(model.t("focusQuietStart"), value: String(format: "%02d:00", model.focusQuietStart)) {
-                            sheet = .quietStart
-                        }
-                        prefRow(model.t("focusQuietEnd"), value: String(format: "%02d:00", model.focusQuietEnd)) {
-                            sheet = .quietEnd
-                        }
-                    }
-                } header: {
-                    Text(model.t("focusQuietSection"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
-                } footer: {
-                    Text(model.t("focusQuietHint"))
-                        .font(FiveMinFont.ui(12))
-                        .foregroundStyle(FiveMinColor.muted)
-                }
-
-                Section {
-                    ForEach(model.profiles) { profile in
-                        Button {
-                            model.switchLightProfile(id: profile.id)
-                        } label: {
-                            HStack {
-                                Text(profile.name)
-                                    .foregroundStyle(FiveMinColor.ink)
-                                Spacer()
-                                if profile.id == model.activeProfileId {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(FiveMinColor.brand)
-                                } else {
-                                    Text(model.t("profileSwitch"))
-                                        .font(FiveMinFont.ui(13))
-                                        .foregroundStyle(FiveMinColor.muted)
-                                }
-                            }
-                        }
-                    }
-                    if model.profiles.isEmpty {
-                        Text(model.t("profileDefault"))
-                            .foregroundStyle(FiveMinColor.muted)
-                    }
-                    Button {
-                        profileNameDraft = ""
-                        showProfileAdd = true
-                    } label: {
-                        Text(model.t("profileAdd"))
-                    }
-                    .disabled(model.profiles.count >= PrefsStore.maxProfiles)
-                } header: {
-                    Text(model.t("profileSection"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
-                } footer: {
-                    Text(model.t("profileHint"))
-                        .font(FiveMinFont.ui(12))
-                        .foregroundStyle(FiveMinColor.muted)
-                }
-
-                Section {
-                    prefRow(
-                        model.t("storageModeLabel"),
-                        value: model.storageMode == PrefsStore.modeCloud
-                            ? model.t("storageModeCloud")
-                            : model.t("storageModeLocal")
-                    ) {
-                        sheet = .storage
-                    }
-
-                    if model.storageMode == PrefsStore.modeCloud, !model.recoveryCode().isEmpty {
-                        DisclosureGroup(isExpanded: $backupRevealed) {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Text(model.recoveryCode())
-                                    .font(FiveMinFont.ui(12))
-                                    .monospaced()
-                                    .foregroundStyle(FiveMinColor.ink)
-                                    .textSelection(.enabled)
-                                    .lineSpacing(4)
-                                Text(model.t("storageBackupHint"))
-                                    .font(FiveMinFont.ui(12))
-                                    .foregroundStyle(FiveMinColor.muted)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Button {
-                                    UIPasteboard.general.string = model.recoveryCode()
-                                } label: {
-                                    Text(model.t("storageBackupCopy"))
-                                }
-                                .buttonStyle(PrimaryButtonStyle())
-                            }
-                            .padding(.vertical, 4)
-                        } label: {
-                            Text(model.t("storageBackupShow"))
-                                .font(FiveMinFont.ui(15))
-                                .foregroundStyle(FiveMinColor.ink)
-                        }
-                    }
-
-                    DisclosureGroup(isExpanded: $restoreRevealed) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            TextField(model.t("storageRestorePlaceholder"), text: $restoreCode)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .font(FiveMinFont.ui(13))
-                            Text(model.t("storageRestoreHint"))
-                                .font(FiveMinFont.ui(12))
-                                .foregroundStyle(FiveMinColor.muted)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Button {
-                                Task {
-                                    let (ok, _) = await model.restoreWithCode(restoreCode)
-                                    if ok {
-                                        restoreCode = ""
-                                        backupRevealed = false
-                                        restoreRevealed = false
-                                    }
-                                }
-                            } label: {
-                                Text(model.t("storageRestoreAction"))
-                            }
-                            .buttonStyle(PrimaryButtonStyle())
-                        }
-                        .padding(.vertical, 4)
-                    } label: {
-                        Text(model.t("storageRestoreLabel"))
-                            .font(FiveMinFont.ui(15))
-                            .foregroundStyle(FiveMinColor.ink)
-                    }
-                } header: {
-                    Text(model.t("storageSection"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
-                } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(model.t("storageModeHint"))
-                        if !model.storageSyncStatus.isEmpty {
-                            Text(model.storageSyncStatus)
-                        }
-                    }
-                    .font(FiveMinFont.ui(12))
-                    .foregroundStyle(FiveMinColor.muted)
-                }
-
-                Section {
-                    Button {
-                        exportLocalBackup()
-                    } label: {
-                        HStack {
-                            Text(model.t("localBackupExport"))
-                                .font(FiveMinFont.ui(15))
-                                .foregroundStyle(FiveMinColor.ink)
-                            Spacer()
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    Button {
-                        showLocalBackupImporter = true
-                    } label: {
-                        HStack {
-                            Text(model.t("localBackupImport"))
-                                .font(FiveMinFont.ui(15))
-                                .foregroundStyle(FiveMinColor.ink)
-                            Spacer()
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                } header: {
-                    Text(model.t("localBackupSection"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
-                } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(model.t("localBackupHint"))
-                        if !localBackupStatus.isEmpty {
-                            Text(localBackupStatus)
-                        }
-                    }
-                    .font(FiveMinFont.ui(12))
-                    .foregroundStyle(FiveMinColor.muted)
-                }
-
-                Section {
-                    NavigationLink {
-                        KnowledgeListView()
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(model.t("knowledgeTitle"))
-                                .font(FiveMinFont.ui(16, weight: .semibold))
-                                .foregroundStyle(FiveMinColor.ink)
-                            Text(model.t("knowledgeHint"))
-                                .font(FiveMinFont.ui(12))
-                                .foregroundStyle(FiveMinColor.muted)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 4)
-                    }
-                    .listRowBackground(
-                        LinearGradient(
-                            colors: [
-                                FiveMinColor.brandSoft.opacity(0.55),
-                                FiveMinColor.surface,
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                } header: {
-                    Text(model.t("knowledgeSection"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
-                }
-
-                Section {
-                    linkRow(model.t("privacyLink")) {
-                        openTrusted("https://5min.chat/privacy.html")
-                    }
-                    linkRow(model.t("termsLink")) {
-                        openTrusted("https://5min.chat/terms.html")
-                    }
-                    linkRow(model.t("aboutLabel")) {
-                        openTrusted("https://5min.chat/about.html")
-                    }
-                    linkRow(model.t("footerDonate")) {
-                        openTrusted("https://5min.chat/donate.html")
-                    }
-                    linkRow(model.t("feedbackLabel")) {
-                        sheet = .feedback
-                    }
-                    linkRow(model.t("beianEntry")) {
-                        showBeianAlert = true
-                    }
-                    versionRow
-                } header: {
-                    Text(model.t("mineSectionSupport"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
-                }
+                // Settings IA: General → Alerts → Wrap-Up → Reminders → Data → Profiles → Support
+                sectionPrefs
+                sectionAlerts
+                sectionWrapUp
+                sectionReminders
+                sectionData
+                sectionProfiles
+                sectionSupport
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
@@ -396,9 +71,6 @@ struct MineView: View {
             )
             .navigationTitle(model.t("tabMine"))
             .navigationBarTitleDisplayMode(.large)
-        }
-        .onChange(of: overtimeInsight) { _, on in
-            model.setShowOvertimeInsight(on)
         }
         .sheet(item: $sheet, onDismiss: { sceneEditor = nil }) { kind in
             sheetContent(kind)
@@ -438,6 +110,11 @@ struct MineView: View {
             }
         } message: {
             Text(model.t("localBackupConfirm"))
+        }
+        .alert(model.t("scenePackApplied"), isPresented: $packAppliedToast) {
+            Button(model.t("confirmLabel"), role: .cancel) {
+                model.scenePackToast = ""
+            }
         }
         .sheet(isPresented: $showLocalBackupShare, onDismiss: {
             if let url = localBackupShareURL {
@@ -518,11 +195,305 @@ struct MineView: View {
         guard let pending = pendingLocalBackup else { return }
         pendingLocalBackup = nil
         if model.applyLocalBackup(pending) {
-            overtimeInsight = P0Features.getShowOvertimeInsight()
             localBackupStatus = model.t("localBackupImportOk")
         } else {
             localBackupStatus = model.t("localBackupInvalid")
         }
+    }
+
+    // MARK: - Sections (product order)
+
+    private var sectionPrefs: some View {
+        Section {
+            NavigationLink {
+                KnowledgeListView()
+            } label: {
+                VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
+                    Text(model.t("knowledgeTitle"))
+                        .font(FiveMinFont.ui(15, weight: .semibold))
+                        .foregroundStyle(FiveMinColor.ink)
+                    Text(model.t("knowledgeHint"))
+                        .font(FiveMinFont.ui(12))
+                        .foregroundStyle(FiveMinColor.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, FiveMinDimens.spaceTiny)
+            }
+            prefRow(model.t("langLabel"), value: model.catalog.t(model.locale, "nativeName")) {
+                sheet = .lang
+            }
+            prefRow(model.t("ambientLabel"), value: ambientLabel(model.ambient)) {
+                sheet = .sound
+            }
+            prefRow(model.t("customScenesLabel"), value: customScenesValue) {
+                sheet = .customScenes
+            }
+        } header: {
+            sectionHeader(model.t("mineSectionPrefs"))
+        }
+    }
+
+    private var sectionAlerts: some View {
+        Section {
+            alertToggleRow(model.t("prefFinishTone"), isOn: alertBinding(
+                get: { model.finishTone },
+                set: { model.setFinishTone($0) }
+            ))
+            alertToggleRow(model.t("prefFinishVibrate"), isOn: alertBinding(
+                get: { model.finishVibrate },
+                set: { model.setFinishVibrate($0) }
+            ))
+            alertToggleRow(model.t("prefFinishNotify"), isOn: alertBinding(
+                get: { model.finishNotify },
+                set: { model.setFinishNotify($0) }
+            ))
+            prefRow(model.t("alertProfileLabel"), value: alertProfileValue) {
+                sheet = .alertProfile
+            }
+        } header: {
+            sectionHeader(model.t("prefAlertsSection"))
+        } footer: {
+            Text(model.t("alertProfileHint"))
+                .font(FiveMinFont.ui(12))
+                .foregroundStyle(FiveMinColor.muted)
+        }
+    }
+
+    private var sectionWrapUp: some View {
+        Section {
+            prefRow(model.t("standRitualLabel"), value: standRitualValue) {
+                sheet = .standRitual
+            }
+        } header: {
+            sectionHeader(model.t("mineSectionWrapUp"))
+        }
+    }
+
+    private var sectionReminders: some View {
+        Section {
+            alertToggleRow(model.t("nudgeEnabled"), isOn: Binding(
+                get: { model.nudgeEnabled },
+                set: { model.setNudgeEnabled($0) }
+            ))
+            if model.nudgeEnabled {
+                prefRow(model.t("nudgeHourLabel"), value: nudgeHourValue) {
+                    sheet = .nudgeHour
+                }
+                prefRow(model.t("nudgeDaysLabel"), value: nudgeDaysValue) {
+                    sheet = .nudgeDays
+                }
+            }
+            alertToggleRow(model.t("focusQuietEnabled"), isOn: Binding(
+                get: { model.focusQuietEnabled },
+                set: { model.setFocusQuietEnabled($0) }
+            ))
+            if model.focusQuietEnabled {
+                prefRow(model.t("focusQuietStart"), value: String(format: "%02d:00", model.focusQuietStart)) {
+                    sheet = .quietStart
+                }
+                prefRow(model.t("focusQuietEnd"), value: String(format: "%02d:00", model.focusQuietEnd)) {
+                    sheet = .quietEnd
+                }
+            }
+        } header: {
+            sectionHeader(model.t("mineSectionReminders"))
+        } footer: {
+            VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
+                Text(model.t("nudgeHint"))
+                Text(model.t("focusQuietHint"))
+            }
+            .font(FiveMinFont.ui(12))
+            .foregroundStyle(FiveMinColor.muted)
+        }
+    }
+
+    private var sectionProfiles: some View {
+        Section {
+            ForEach(model.profiles) { profile in
+                Button {
+                    model.switchLightProfile(id: profile.id)
+                } label: {
+                    HStack {
+                        Text(profile.name)
+                            .foregroundStyle(FiveMinColor.ink)
+                        Spacer()
+                        if profile.id == model.activeProfileId {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(FiveMinColor.brand)
+                        } else {
+                            Text(model.t("profileSwitch"))
+                                .font(FiveMinFont.ui(13))
+                                .foregroundStyle(FiveMinColor.muted)
+                        }
+                    }
+                }
+            }
+            if model.profiles.isEmpty {
+                Text(model.t("profileDefault"))
+                    .foregroundStyle(FiveMinColor.muted)
+            }
+            Button {
+                profileNameDraft = ""
+                showProfileAdd = true
+            } label: {
+                Text(model.t("profileAdd"))
+            }
+            .disabled(model.profiles.count >= PrefsStore.maxProfiles)
+        } header: {
+            sectionHeader(model.t("profileSection"))
+        } footer: {
+            Text(model.t("profileHint"))
+                .font(FiveMinFont.ui(12))
+                .foregroundStyle(FiveMinColor.muted)
+        }
+    }
+
+    private var sectionData: some View {
+        Section {
+            prefRow(
+                model.t("storageModeLabel"),
+                value: model.storageMode == PrefsStore.modeCloud
+                    ? model.t("storageModeCloud")
+                    : model.t("storageModeLocal")
+            ) {
+                sheet = .storage
+            }
+
+            if model.storageMode == PrefsStore.modeCloud, !model.recoveryCode().isEmpty {
+                DisclosureGroup(isExpanded: $backupRevealed) {
+                    VStack(alignment: .leading, spacing: FiveMinDimens.spaceXs) {
+                        Text(model.recoveryCode())
+                            .font(FiveMinFont.ui(12))
+                            .monospaced()
+                            .foregroundStyle(FiveMinColor.ink)
+                            .textSelection(.enabled)
+                            .lineSpacing(4)
+                        Text(model.t("storageBackupHint"))
+                            .font(FiveMinFont.ui(12))
+                            .foregroundStyle(FiveMinColor.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button {
+                            UIPasteboard.general.string = model.recoveryCode()
+                        } label: {
+                            Text(model.t("storageBackupCopy"))
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                    }
+                    .padding(.vertical, FiveMinDimens.spaceTiny)
+                } label: {
+                    Text(model.t("storageBackupShow"))
+                        .font(FiveMinFont.ui(15))
+                        .foregroundStyle(FiveMinColor.ink)
+                }
+            }
+
+            if model.storageMode == PrefsStore.modeCloud {
+                DisclosureGroup(isExpanded: $restoreRevealed) {
+                    VStack(alignment: .leading, spacing: FiveMinDimens.spaceXs) {
+                        TextField(model.t("storageRestorePlaceholder"), text: $restoreCode)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .font(FiveMinFont.ui(13))
+                        Text(model.t("storageRestoreHint"))
+                            .font(FiveMinFont.ui(12))
+                            .foregroundStyle(FiveMinColor.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button {
+                            Task {
+                                let (ok, _) = await model.restoreWithCode(restoreCode)
+                                if ok {
+                                    restoreCode = ""
+                                    backupRevealed = false
+                                    restoreRevealed = false
+                                }
+                            }
+                        } label: {
+                            Text(model.t("storageRestoreAction"))
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                    }
+                    .padding(.vertical, FiveMinDimens.spaceTiny)
+                } label: {
+                    Text(model.t("storageRestoreLabel"))
+                        .font(FiveMinFont.ui(15))
+                        .foregroundStyle(FiveMinColor.ink)
+                }
+            }
+
+            Button {
+                exportLocalBackup()
+            } label: {
+                HStack {
+                    Text(model.t("localBackupExport"))
+                        .font(FiveMinFont.ui(15))
+                        .foregroundStyle(FiveMinColor.ink)
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Button {
+                showLocalBackupImporter = true
+            } label: {
+                HStack {
+                    Text(model.t("localBackupImport"))
+                        .font(FiveMinFont.ui(15))
+                        .foregroundStyle(FiveMinColor.ink)
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } header: {
+            sectionHeader(model.t("mineSectionData"))
+        } footer: {
+            VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
+                Text(model.t("storageModeHint"))
+                if !model.storageSyncStatus.isEmpty {
+                    Text(model.storageSyncStatus)
+                }
+                Text(model.t("localBackupHint"))
+                if !localBackupStatus.isEmpty {
+                    Text(localBackupStatus)
+                }
+            }
+            .font(FiveMinFont.ui(12))
+            .foregroundStyle(FiveMinColor.muted)
+        }
+    }
+
+    private var sectionSupport: some View {
+        Section {
+            linkRow(model.t("footerDonate")) {
+                openTrusted("https://5min.chat/donate.html")
+            }
+            linkRow(model.t("feedbackLabel")) {
+                sheet = .feedback
+            }
+            linkRow(model.t("aboutLabel")) {
+                openTrusted("https://5min.chat/about.html")
+            }
+            linkRow(model.t("privacyLink")) {
+                openTrusted("https://5min.chat/privacy.html")
+            }
+            linkRow(model.t("termsLink")) {
+                openTrusted("https://5min.chat/terms.html")
+            }
+            linkRow(model.t("beianEntry")) {
+                showBeianAlert = true
+            }
+            versionRow
+        } header: {
+            sectionHeader(model.t("mineSectionSupport"))
+        }
+    }
+
+    private func sectionHeader(_ text: String) -> some View {
+        Text(text)
+            .font(FiveMinFont.ui(13, weight: .medium))
+            .foregroundStyle(FiveMinColor.muted)
+            .textCase(nil)
     }
 
     private var customScenesValue: String {
@@ -600,7 +571,7 @@ struct MineView: View {
 
     private func prefRow(_ title: String, value: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: FiveMinDimens.spaceXs) {
                 Text(title)
                     .font(FiveMinFont.ui(15))
                     .foregroundStyle(FiveMinColor.ink)
@@ -611,9 +582,9 @@ struct MineView: View {
                     .foregroundStyle(FiveMinColor.muted)
                     .lineLimit(1)
                     .multilineTextAlignment(.trailing)
-                Image(systemName: "chevron.right")
-                    .font(FiveMinFont.ui(13, weight: .semibold))
-                    .foregroundStyle(FiveMinColor.muted.opacity(0.55))
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(FiveMinColor.muted)
             }
             .contentShape(Rectangle())
         }
@@ -627,9 +598,9 @@ struct MineView: View {
                     .font(FiveMinFont.ui(15))
                     .foregroundStyle(FiveMinColor.ink)
                 Spacer()
-                Image(systemName: "chevron.right")
-                    .font(FiveMinFont.ui(13, weight: .semibold))
-                    .foregroundStyle(FiveMinColor.muted.opacity(0.55))
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(FiveMinColor.muted)
             }
             .contentShape(Rectangle())
         }
@@ -833,8 +804,6 @@ struct MineView: View {
                         .buttonStyle(.plain)
                     }
                 }
-            case .profiles:
-                EmptyView()
             case .customScenes:
                 customScenesList
             case .feedback:
@@ -871,20 +840,24 @@ struct MineView: View {
         Group {
             List {
                 Section {
-                    Text(model.t("scenePackHint"))
-                        .font(FiveMinFont.ui(13))
-                        .foregroundStyle(FiveMinColor.muted)
                     ForEach(ScenePacks.packs) { pack in
                         Button {
                             model.applyScenePack(pack.id)
                             packAppliedToast = !model.scenePackToast.isEmpty
                         } label: {
                             Text("\(model.t("scenePackApply")) · \(model.t(pack.labelKey))")
+                                .font(FiveMinFont.ui(15))
+                                .foregroundStyle(FiveMinColor.ink)
                         }
+                        .buttonStyle(.plain)
                     }
                 } header: {
                     Text(model.t("scenePackSection"))
                         .textCase(nil)
+                } footer: {
+                    Text(model.t("scenePackHint"))
+                        .font(FiveMinFont.ui(12))
+                        .foregroundStyle(FiveMinColor.muted)
                 }
 
                 if model.customScenes.isEmpty {
@@ -895,11 +868,11 @@ struct MineView: View {
                     }
                 } else {
                     ForEach(model.customScenes) { scene in
-                        HStack(spacing: 12) {
+                        HStack(spacing: FiveMinDimens.spaceXs) {
                             Button {
                                 openSceneEditor(.edit(scene))
                             } label: {
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
                                     Text(scene.name)
                                         .font(FiveMinFont.ui(15, weight: .medium))
                                         .foregroundStyle(FiveMinColor.ink)
@@ -921,7 +894,7 @@ struct MineView: View {
                             }
                             .buttonStyle(CompactBrandButtonStyle())
                         }
-                        .padding(.vertical, 2)
+                        .padding(.vertical, FiveMinDimens.spaceTiny / 2)
                     }
                     .onDelete { indexSet in
                         let ids = indexSet.map { model.customScenes[$0].id }
@@ -954,11 +927,6 @@ struct MineView: View {
         }
         .navigationDestination(item: $sceneEditor) { editor in
             sceneEditorForm(editor)
-        }
-        .alert(model.t("scenePackApplied"), isPresented: $packAppliedToast) {
-            Button(model.t("cancelLabel"), role: .cancel) {
-                model.scenePackToast = ""
-            }
         }
     }
 

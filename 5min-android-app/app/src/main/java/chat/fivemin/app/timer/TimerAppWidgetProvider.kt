@@ -18,7 +18,7 @@ import kotlin.math.max
 
 /**
  * Home-screen widget: today count + streak + optional remain while running,
- * with quick-start toilet / brush via non-exported [ShortcutActivity].
+ * with quick-start toilet / brush / washHands via non-exported [ShortcutActivity].
  */
 class TimerAppWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
@@ -86,6 +86,10 @@ class TimerAppWidgetProvider : AppWidgetProvider() {
                 setOnClickPendingIntent(
                     R.id.widget_start_brush,
                     startScenePending(context, "brush", REQUEST_BRUSH),
+                )
+                setOnClickPendingIntent(
+                    R.id.widget_start_wash_hands,
+                    startScenePending(context, "washHands", REQUEST_WASH_HANDS),
                 )
             }
             appWidgetManager.updateAppWidget(appWidgetId, views)
@@ -157,5 +161,6 @@ class TimerAppWidgetProvider : AppWidgetProvider() {
         private const val REQUEST_OPEN = 4101
         private const val REQUEST_TOILET = 4102
         private const val REQUEST_BRUSH = 4103
+        private const val REQUEST_WASH_HANDS = 4104
     }
 }

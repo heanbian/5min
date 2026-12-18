@@ -15,4 +15,5 @@
     <string name="widget_streak">连续 %1$d 天</string>
     <string name="widget_start_toilet">开始如厕</string>
     <string name="widget_start_brush">开始刷牙</string>
+    <string name="widget_start_wash_hands">开始洗手</string>
 </resources>

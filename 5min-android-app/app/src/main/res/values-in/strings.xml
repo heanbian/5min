@@ -5,4 +5,5 @@
     <string name="widget_start_toilet">Mulai toilet</string>
     <string name="widget_streak">%1$d-day streak</string>
     <string name="widget_start_brush">Start brushing</string>
+    <string name="widget_start_wash_hands">Start wash hands</string>
 </resources>

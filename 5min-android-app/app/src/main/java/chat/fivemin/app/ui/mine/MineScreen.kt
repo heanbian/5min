@@ -476,11 +476,11 @@ fun MineScreen(vm: TimerViewModel) {
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
 
-            if (!PermissionHelper.isIgnoringBatteryOptimizations(context)) {
+            if (PermissionHelper.needsFinishReliabilitySetup(context)) {
                 SectionTitle(vm.t("batteryOptTitle"))
                 CardBlock {
                     LinkRow(vm.t("batteryOptAction")) {
-                        PermissionHelper.openBatteryOptimizationSettings(context)
+                        PermissionHelper.openFinishReliabilitySettings(context)
                         FiveMinApp.instance.prefs.retention.batteryOptDismissed = true
                     }
                 }

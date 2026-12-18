@@ -116,8 +116,9 @@ enum FiveMinDimens {
     static let suggestedChipH: CGFloat = 32
     static let chipRadius: CGFloat = 16
     static let padX: CGFloat = 20
-    /// Fibonacci / φ stack (数学之美): 8 · 13 · 21 · 34
+    /// Fibonacci / φ stack (数学之美): 4 · 8 · 13 · 21 · 34
     /// Home: major siblings = spaceMd; dial↔cue = spaceSm; control clusters = spaceXs/controlGap.
+    static let spaceTiny: CGFloat = 4
     static let spaceXs: CGFloat = 8
     static let spaceSm: CGFloat = 13
     static let spaceMd: CGFloat = 21
@@ -161,6 +162,12 @@ enum PlatformDisplay {
         return 1 / s
     }
 
+    /// App layout RTL — aligned with widget (`ar` / `he` / `fa`).
+    static func isRTL(locale: String) -> Bool {
+        let tag = locale.lowercased()
+        return tag.hasPrefix("ar") || tag.contains("-ar")
+            || tag.hasPrefix("he") || tag.hasPrefix("fa")
+    }
 }
 
 extension View {

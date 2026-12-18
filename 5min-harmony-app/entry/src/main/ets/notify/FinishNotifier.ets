@@ -52,10 +52,23 @@ async function ensureBannerEnabled(context: common.UIAbilityContext): Promise<vo
     }
     bannerGuidedThisProcess = true;
     hilog.info(0x0000, TAG, 'banner disabled — opening notification settings');
-    await notificationManager.openNotificationSettingsWithResult(context);
+    await openNotificationSettings(context);
   } catch (e) {
     const err = e as BusinessError;
     hilog.warn(0x0000, TAG, `ensureBannerEnabled: ${err.code} ${err.message}`);
+  }
+}
+
+/**
+ * Open system notification settings so reminderAgent / finish wake stays reliable
+ * when the app is frozen or backgrounded (Harmony counterpart of Android batteryOpt).
+ */
+export async function openNotificationSettings(context: common.UIAbilityContext): Promise<void> {
+  try {
+    await notificationManager.openNotificationSettingsWithResult(context);
+  } catch (e) {
+    const err = e as BusinessError;
+    hilog.warn(0x0000, TAG, `openNotificationSettings: ${err.code} ${err.message}`);
   }
 }
 

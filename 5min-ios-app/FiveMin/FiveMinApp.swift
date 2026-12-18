@@ -21,10 +21,16 @@ struct FiveMinApp: App {
         // Resizable windows for Mac Catalyst / Designed for iPad on Mac / Duo poses.
         .defaultSize(width: 420, height: 780)
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
+            switch phase {
+            case .active:
                 model.reconcileTimerAfterForeground()
                 model.consumeShortcutPending()
                 model.scheduleCloudSyncIfNeeded()
+            case .background:
+                // Only `.background` — `.inactive` (Control Center) would double-flush.
+                model.persistForBackground()
+            default:
+                break
             }
         }
     }

@@ -14,33 +14,23 @@ struct TimerLiveActivity: Widget {
                         .lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    if context.state.running {
-                        Text(timerInterval: Date.now...context.state.endAt, countsDown: true)
-                            .monospacedDigit()
-                            .frame(width: 64)
-                    } else {
-                        Text(formatMs(context.state.remainMs))
-                            .monospacedDigit()
-                    }
+                    trailingClock(context.state)
+                        .monospacedDigit()
+                        .frame(width: 64)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text(context.state.running ? WidgetCopy.running : WidgetCopy.paused)
+                    Text(statusCaption(context.state))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(context.state.inOvertime ? WidgetPalette.brandStrong : .secondary)
                 }
             } compactLeading: {
-                Image(systemName: "timer")
+                Image(systemName: context.state.inOvertime ? "exclamationmark.circle" : "timer")
             } compactTrailing: {
-                if context.state.running {
-                    Text(timerInterval: Date.now...max(Date.now, context.state.endAt), countsDown: true)
-                        .monospacedDigit()
-                        .frame(maxWidth: 52)
-                } else {
-                    Text(formatMs(context.state.remainMs))
-                        .monospacedDigit()
-                }
+                trailingClock(context.state)
+                    .monospacedDigit()
+                    .frame(maxWidth: 52)
             } minimal: {
-                Image(systemName: "timer")
+                Image(systemName: context.state.inOvertime ? "exclamationmark.circle" : "timer")
             }
         }
     }
@@ -48,29 +38,43 @@ struct TimerLiveActivity: Widget {
     @ViewBuilder
     private func lockScreenView(context: ActivityViewContext<TimerActivityAttributes>) -> some View {
         let brand = WidgetPalette.brand
+        let state = context.state
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(context.attributes.sceneTitle)
                     .font(.headline)
                     .foregroundStyle(WidgetPalette.ink)
-                if let count = context.state.todayCount {
-                    let streak = context.state.streakDays ?? 0
+                if let count = state.todayCount, !state.inOvertime {
+                    let streak = state.streakDays ?? 0
                     Text(summaryLine(todayCount: count, streakDays: streak))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(brand)
+                } else if state.inOvertime {
+                    Text(overtimeCaption(state))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(WidgetPalette.brandStrong)
+                    if let hint = state.ritualHint, !hint.isEmpty {
+                        Text(hint)
+                            .font(.caption2)
+                            .foregroundStyle(WidgetPalette.muted)
+                            .lineLimit(2)
+                    } else if let count = state.todayCount {
+                        Text(summaryLine(todayCount: count, streakDays: state.streakDays ?? 0))
+                            .font(.caption2)
+                            .foregroundStyle(WidgetPalette.muted)
+                    }
                 } else {
-                    Text(context.state.running ? WidgetCopy.running : WidgetCopy.paused)
+                    Text(statusCaption(state))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
             Spacer()
-            if context.state.todayCount != nil {
+            if state.todayCount != nil, !state.inOvertime {
                 VStack(alignment: .trailing, spacing: 6) {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.title2)
                         .foregroundStyle(brand)
-                    // Batch 1: one-tap again from the ended Live Activity summary.
                     Link(destination: WidgetShared.startURL(scene: context.attributes.sceneId)) {
                         Text(WidgetCopy.again)
                             .font(.caption.weight(.semibold))
@@ -81,20 +85,47 @@ struct TimerLiveActivity: Widget {
                             .clipShape(Capsule())
                     }
                 }
-            } else if context.state.running {
-                Text(timerInterval: Date.now...max(Date.now, context.state.endAt), countsDown: true)
+            } else if state.inOvertime {
+                Text("+" + formatMs(state.overtimeMs))
+                    .font(.title2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(WidgetPalette.brandStrong)
+                    .multilineTextAlignment(.trailing)
+            } else if state.running {
+                Text(timerInterval: Date.now...max(Date.now, state.endAt), countsDown: true)
                     .font(.title2.monospacedDigit().weight(.semibold))
                     .multilineTextAlignment(.trailing)
             } else {
-                Text(formatMs(context.state.remainMs))
+                Text(formatMs(state.remainMs))
                     .font(.title2.monospacedDigit().weight(.semibold))
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .environment(\.layoutDirection, WidgetShared.isRTL ? .rightToLeft : .leftToRight)
-        .activityBackgroundTint(WidgetPalette.soft)
+        .activityBackgroundTint(state.inOvertime ? WidgetPalette.soft.opacity(0.95) : WidgetPalette.soft)
         .activitySystemActionForegroundColor(WidgetPalette.brandStrong)
+    }
+
+    @ViewBuilder
+    private func trailingClock(_ state: TimerActivityAttributes.ContentState) -> some View {
+        if state.inOvertime {
+            Text("+" + formatMs(state.overtimeMs))
+        } else if state.running {
+            Text(timerInterval: Date.now...max(Date.now, state.endAt), countsDown: true)
+        } else {
+            Text(formatMs(state.remainMs))
+        }
+    }
+
+    private func statusCaption(_ state: TimerActivityAttributes.ContentState) -> String {
+        if state.inOvertime {
+            return WidgetCopy.overtime
+        }
+        return state.running ? WidgetCopy.running : WidgetCopy.paused
+    }
+
+    private func overtimeCaption(_ state: TimerActivityAttributes.ContentState) -> String {
+        WidgetCopy.overtimeElapsed(formatMs(state.overtimeMs))
     }
 
     private func summaryLine(todayCount: Int, streakDays: Int) -> String {

@@ -41,7 +41,10 @@ final class AlertService {
         let engine = AVAudioEngine()
         let node = AVAudioPlayerNode()
         engine.attach(node)
-        let format = AVAudioFormat(standardFormatWithSampleRate: 22_050, channels: 1)!
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: 22_050, channels: 1) else {
+            stopEngine()
+            return
+        }
         engine.connect(node, to: engine.mainMixerNode, format: format)
         try? engine.start()
         audioEngine = engine

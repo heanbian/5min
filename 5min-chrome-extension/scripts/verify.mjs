@@ -16,6 +16,7 @@ const warn = [];
 const mustExist = [
   'manifest.json',
   'index.html',
+  'ntp.html',
   'background/service-worker.js',
   'offscreen/offscreen.html',
   'offscreen/offscreen.js',
@@ -23,11 +24,13 @@ const mustExist = [
   'js/extConfig.js',
   'js/extCopy.js',
   'js/extShot.js',
+  'js/ntp.js',
   'js/boot.js',
   'js/timerSession.js',
   'js/cloudSync.js',
   'css/app.css',
   'css/extension.css',
+  'css/ntp.css',
   'icons/icon-16.png',
   'icons/icon-32.png',
   'icons/icon-48.png',
@@ -56,9 +59,15 @@ if (!manifest.side_panel?.default_path) errors.push('side_panel.default_path req
 if (!manifest.background?.service_worker) errors.push('background.service_worker required');
 if (manifest.background?.type !== 'module') warn.push('prefer background.type = module');
 
-const requiredPerms = ['alarms', 'notifications', 'offscreen', 'sidePanel', 'storage'];
+const requiredPerms = ['alarms', 'contextMenus', 'notifications', 'offscreen', 'sidePanel', 'storage'];
 for (const p of requiredPerms) {
   if (!manifest.permissions?.includes(p)) errors.push(`permissions must include ${p}`);
+}
+if (!manifest.commands?.['start-toilet'] || !manifest.commands?.['start-current']) {
+  errors.push('manifest must declare start-toilet and start-current commands');
+}
+if (manifest.chrome_url_overrides?.newtab !== 'ntp.html') {
+  errors.push('manifest must declare ntp.html chrome_url_overrides.newtab');
 }
 const banned = ['tabs', '<all_urls>', 'webRequest', 'webRequestBlocking', 'debugger', 'proxy'];
 for (const p of banned) {
@@ -167,11 +176,34 @@ if (!sw.includes('openPanelOnActionClick')) errors.push('service worker must arm
 if (!sw.includes('badgeMinutesText') && !sw.includes('ALARM_BADGE')) {
   errors.push('service worker should show remaining minutes on the toolbar badge');
 }
+if (!sw.includes('BADGE_COLOR_IDLE') || !sw.includes('BADGE_COLOR_RUN') || !sw.includes('BADGE_COLOR_DONE')) {
+  errors.push('service worker should expose three badge colors (run / done / idle)');
+}
 if (!sw.includes('PENDING_AGAIN_KEY') || !sw.includes('onButtonClicked')) {
   errors.push('service worker should offer finish-notification Again action');
 }
+if (!sw.includes('PENDING_START_KEY') || !sw.includes('contextMenus')) {
+  errors.push('service worker should support start-toilet / start-current via commands or contextMenus');
+}
+if (!sw.includes('onCommand') || !sw.includes('start-toilet') || !sw.includes('start-current')) {
+  errors.push('service worker should listen for start-toilet / start-current commands');
+}
 if (!appJs.includes('consumePendingAgain')) {
   errors.push('app.js must consume PENDING_AGAIN from finish notification');
+}
+if (!appJs.includes('consumePendingStart') || !appJs.includes('handleExtStartScene')) {
+  errors.push('app.js must consume PENDING_START and start scene from command/menu');
+}
+if (!appJs.includes('weeklyReportBtn') || !appJs.includes('openWeeklyReport')) {
+  errors.push('app.js must wire side-panel weekly report entry');
+}
+if (!appJs.includes('NTP_ENABLED_KEY') || !appJs.includes('extNtpEnabledToggle')) {
+  errors.push('app.js must wire optional NTP settings toggle');
+}
+
+const ntpJs = readFileSync(join(root, 'js', 'ntp.js'), 'utf8');
+if (!ntpJs.includes('NTP_ENABLED_KEY') || !ntpJs.includes('new-tab-page')) {
+  errors.push('ntp.js must gate on NTP_ENABLED_KEY and hand back to Chrome NTP when off');
 }
 
 const index = readFileSync(join(root, 'index.html'), 'utf8');

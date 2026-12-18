@@ -5,3 +5,6 @@
 "intent.startBrush.description" = "Открывает таймер и ставит сцену чистки зубов в очередь.";
 "shortcut.startToilet" = "Начать туалет";
 "shortcut.startBrush" = "Начать чистку";
+"intent.startWashHands.title" = "Запустить таймер мытья рук";
+"intent.startWashHands.description" = "Открывает Toilet Timer и запускает сцену мытья рук.";
+"shortcut.startWashHands" = "Мытьё рук";

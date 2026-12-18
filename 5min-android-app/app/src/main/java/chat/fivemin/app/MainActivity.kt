@@ -39,25 +39,16 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Ensure notification (Android 13+) and exact-alarm (Android 12+) before starting.
-     * Invokes [onReady] when the timer can start (even if exact alarm falls back).
+     * Ensure notification permission (Android 13+) before starting.
+     * Exact-alarm / battery whitelist are coached via the in-app batteryOpt dialog
+     * (see [chat.fivemin.app.timer.TimerViewModel.start]) — never open settings silently.
      */
     private fun ensureStartPermissions(onReady: () -> Unit) {
         if (!PermissionHelper.hasNotifications(this) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            pendingAfterNotif = {
-                maybePromptExactAlarm()
-                onReady()
-            }
+            pendingAfterNotif = onReady
             requestNotif.launch(Manifest.permission.POST_NOTIFICATIONS)
             return
         }
-        maybePromptExactAlarm()
         onReady()
-    }
-
-    private fun maybePromptExactAlarm() {
-        if (!PermissionHelper.hasExactAlarm(this)) {
-            PermissionHelper.openExactAlarmSettings(this)
-        }
     }
 }

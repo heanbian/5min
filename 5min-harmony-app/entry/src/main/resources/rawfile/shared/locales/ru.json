@@ -31,9 +31,9 @@
   "titleDoneBlink": "Время истекло",
   "titleDoneBlinkTip": "Время истекло · {tip}",
   "titleDoneZero": "0:00 · {n} мин",
-  "notifyTitle": "{scene} · {n} мин · Завершено",
-  "notifyBody": "Таймер на {n} мин для сцены «{scene}» завершён.",
-  "notifyBodyTip": "Таймер на {n} мин для сцены «{scene}» завершён. {tip}.",
+  "notifyTitle": "Готово",
+  "notifyBody": "{scene} · {n} мин",
+  "notifyBodyTip": "{scene} · {n} мин. {tip}",
   "doneTipToilet": "Встаньте и подвигайтесь",
   "doneTipBrush": "Можно прополоскать рот",
   "doneTipBreak": "Перерыв окончен",
@@ -467,5 +467,8 @@
   "profileAdd": "New profile",
   "profileSwitch": "Switch profile",
   "profileHint": "On-device light profiles for prefs and scenes; no cloud secrets.",
-  "weeklyShareCard": "Weekly share card"
+  "weeklyShareCard": "Weekly share card",
+  "widgetOvertime": "Сверхурочно",
+  "widgetOvertimeElapsed": "Сверхурочно · +{time}",
+  "widgetStartWashHands": "Мытьё рук"
 }

@@ -13,6 +13,7 @@ import {
   milestoneForStreak,
   nextMilestone
 } from '../common/RetentionFeatures';
+import { WeeklyShareCard } from '../common/WeeklyShareCard';
 import { resolveLocale } from '../common/I18n';
 import { FiveMinDimens, FiveMinFont } from '../common/FiveMinDimens';
 import { HarmonyChrome, HarmonySheetHandle } from '../common/HarmonyChrome';
@@ -210,21 +211,29 @@ export struct RecordsTab {
 
   async shareSummary(): Promise<void> {
     const prompt = this.getUIContext().getPromptAction();
+    if (!this.context) {
+      try {
+        prompt.showToast({ message: this.t('shareFailed'), duration: 2000 });
+      } catch (_) {
+      }
+      return;
+    }
     try {
       const values = await this.history.shareSummaryValues();
       const vars: Record<string, string> = {};
       vars['count'] = `${values[0]}`;
       vars['mins'] = `${values[1]}`;
       vars['streak'] = `${values[2]}`;
-      const weekVars: Record<string, string> = {};
-      weekVars['this'] = `${this.periodCount}`;
-      weekVars['last'] = `${this.periodMins}`;
+      const title = this.t('weeklyShareCard');
       const text =
-        `${this.t('weeklyShareCard')}\n${this.t('shareText', vars)}\n${this.weekInsightLine}`;
-      const systemPasteboard = pasteboard.getSystemPasteboard();
-      const pasteData = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text);
-      await systemPasteboard.setData(pasteData);
-      prompt.showToast({ message: this.t('shareCopied'), duration: 2000 });
+        `${title}\n${this.t('shareText', vars)}\n${this.weekInsightLine}`;
+      const mode = await WeeklyShareCard.share(this.context, title, text, '5min.chat');
+      if (mode === 'clipboard') {
+        prompt.showToast({ message: this.t('shareCopied'), duration: 2000 });
+      } else if (mode === 'failed') {
+        prompt.showToast({ message: this.t('shareFailed'), duration: 2000 });
+      }
+      // image / text: system share sheet already shown — no toast needed
     } catch (_) {
       try {
         prompt.showToast({ message: this.t('shareFailed'), duration: 2000 });
@@ -430,7 +439,7 @@ export struct RecordsTab {
             .layoutWeight(1)
             .key(`records-title-${this.uiTick}`)
           if (this.ready) {
-            Button(this.t('shareLabel'))
+            Button(this.t('weeklyShareCard'))
               .type(ButtonType.Normal)
               .fontSize(14)
               .fontFamily(FiveMinFont.semiBold)

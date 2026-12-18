@@ -12,6 +12,10 @@ final class CloudSync: @unchecked Sendable {
     private let prefs: PrefsStore
     private let history: HistoryStore
     private let queue = DispatchQueue(label: "chat.5min.app.cloud", qos: .utility)
+    private var prefsPushWorkItem: DispatchWorkItem?
+    private var sessionsPushWorkItem: DispatchWorkItem?
+    private let prefsPushDebounceNs: UInt64 = 400_000_000
+    private let sessionsPushDebounceNs: UInt64 = 800_000_000
     /// Fired on background push/delete failures (main queue).
     var onBackgroundFailure: (() -> Void)?
 
@@ -66,6 +70,29 @@ final class CloudSync: @unchecked Sendable {
 
     func schedulePushPrefs() {
         guard isCloud() else { return }
+        prefsPushWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            do {
+                try self.register()
+                _ = try self.request(
+                    method: "PUT",
+                    path: "/prefs",
+                    body: ["prefs": self.prefsPayload()]
+                )
+            } catch {
+                self.reportBackgroundFailure()
+            }
+        }
+        prefsPushWorkItem = work
+        queue.asyncAfter(deadline: .now() + .nanoseconds(Int(prefsPushDebounceNs)), execute: work)
+    }
+
+    /// Flush any pending debounced prefs push (e.g. entering background).
+    func flushPushPrefs() {
+        guard isCloud(), prefsPushWorkItem != nil else { return }
+        prefsPushWorkItem?.cancel()
+        prefsPushWorkItem = nil
         queue.async { [weak self] in
             guard let self else { return }
             do {
@@ -83,6 +110,28 @@ final class CloudSync: @unchecked Sendable {
 
     func schedulePushSessions() {
         guard isCloud() else { return }
+        sessionsPushWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            do {
+                try self.register()
+                _ = try self.request(
+                    method: "PUT",
+                    path: "/sessions",
+                    body: ["sessions": self.sessionsPayload()]
+                )
+            } catch {
+                self.reportBackgroundFailure()
+            }
+        }
+        sessionsPushWorkItem = work
+        queue.asyncAfter(deadline: .now() + .nanoseconds(Int(sessionsPushDebounceNs)), execute: work)
+    }
+
+    func flushPushSessions() {
+        guard isCloud(), sessionsPushWorkItem != nil else { return }
+        sessionsPushWorkItem?.cancel()
+        sessionsPushWorkItem = nil
         queue.async { [weak self] in
             guard let self else { return }
             do {
@@ -208,7 +257,7 @@ final class CloudSync: @unchecked Sendable {
         let scenes: [[String: Any]] = prefs.customScenes().map { scene in
             ["id": scene.id, "name": scene.name, "min": scene.min]
         }
-        return [
+        var prefsBody: [String: Any] = [
             "locale": prefs.locale,
             "ambient": prefs.ambient,
             "storageMode": prefs.storageMode,
@@ -218,12 +267,13 @@ final class CloudSync: @unchecked Sendable {
             "standRitual": P0Features.getStandRitual(),
             "alertProfile": P0Features.getAlertProfile(),
             "overtimeInsight": P0Features.getShowOvertimeInsight(),
-            "nudgeEnabled": RetentionFeatures.getNudgeEnabled(),
-            "nudgeHour": RetentionFeatures.getNudgeHour(),
-            "nudgeDays": RetentionFeatures.getNudgeDays(),
             "customMin": prefs.customMin(),
             "customScenes": scenes,
         ]
+        for (key, value) in RetentionFeatures.retentionPrefsPayload() {
+            prefsBody[key] = value
+        }
+        return prefsBody
     }
 
     private func sessionsPayload() -> [[String: Any]] {

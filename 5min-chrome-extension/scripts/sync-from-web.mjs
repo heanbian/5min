@@ -265,20 +265,34 @@ patch('js/app.js', (src) => {
   interpretRestore,
   setAlertPrefsProvider,
 } from './timerSession.js';
-import { PENDING_AGAIN_KEY, SITE_ORIGIN } from './extConfig.js';
+import {
+  LAST_SCENE_KEY,
+  NTP_ENABLED_KEY,
+  OPEN_WEEKLY_KEY,
+  PENDING_AGAIN_KEY,
+  PENDING_START_KEY,
+  SITE_ORIGIN,
+} from './extConfig.js';
 import { alertWizardCopy } from './extCopy.js';
 import { applyStoreShot, readShotId } from './extShot.js';`,
     );
-  } else if (!out.includes('PENDING_AGAIN_KEY')) {
+  } else if (!out.includes('PENDING_START_KEY')) {
     out = out.replace(
-      "import { SITE_ORIGIN } from './extConfig.js';",
-      "import { PENDING_AGAIN_KEY, SITE_ORIGIN } from './extConfig.js';",
+      /import \{[^}]*SITE_ORIGIN[^}]*\} from '\.\/extConfig\.js';/,
+      `import {
+  LAST_SCENE_KEY,
+  NTP_ENABLED_KEY,
+  OPEN_WEEKLY_KEY,
+  PENDING_AGAIN_KEY,
+  PENDING_START_KEY,
+  SITE_ORIGIN,
+} from './extConfig.js';`,
     );
   }
   if (!out.includes("from './extCopy.js'")) {
     out = out.replace(
-      "import { PENDING_AGAIN_KEY, SITE_ORIGIN } from './extConfig.js';",
-      `import { PENDING_AGAIN_KEY, SITE_ORIGIN } from './extConfig.js';
+      /import \{[\s\S]*?\} from '\.\/extConfig\.js';/,
+      (block) => `${block}
 import { alertWizardCopy } from './extCopy.js';
 import { applyStoreShot, readShotId } from './extShot.js';`,
     );
@@ -287,6 +301,17 @@ import { applyStoreShot, readShotId } from './extShot.js';`,
     out = out.replace(
       "import { applyStoreShot, readShotId } from './extShot.js';\n",
       `import { applyStoreShot, readShotId } from './extShot.js';
+
+const extMsg = (key) => {
+  try {
+    if (typeof chrome !== 'undefined' && chrome.i18n?.getMessage) {
+      return chrome.i18n.getMessage(key) || '';
+    }
+  } catch {
+    /* ignore */
+  }
+  return '';
+};
 
 /** Notification「再来」sets this flag in the service worker before opening the panel. */
 const consumePendingAgain = async () => {
@@ -301,10 +326,231 @@ const consumePendingAgain = async () => {
   }
 };
 
+/** Command / context menu: \`'toilet' | 'current' | null\`. */
+const consumePendingStart = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return null;
+    const bag = await chrome.storage.local.get(PENDING_START_KEY);
+    const mode = bag[PENDING_START_KEY];
+    if (mode !== 'toilet' && mode !== 'current') return null;
+    await chrome.storage.local.remove(PENDING_START_KEY);
+    return mode;
+  } catch {
+    return null;
+  }
+};
+
+const consumeOpenWeekly = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return false;
+    const bag = await chrome.storage.local.get(OPEN_WEEKLY_KEY);
+    if (!bag[OPEN_WEEKLY_KEY]) return false;
+    await chrome.storage.local.remove(OPEN_WEEKLY_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const readLastSceneId = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return '';
+    const bag = await chrome.storage.local.get(LAST_SCENE_KEY);
+    return String(bag[LAST_SCENE_KEY] || '');
+  } catch {
+    return '';
+  }
+};
+
+const readNtpEnabled = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return false;
+    const bag = await chrome.storage.local.get(NTP_ENABLED_KEY);
+    return bag[NTP_ENABLED_KEY] === true;
+  } catch {
+    return false;
+  }
+};
+
+const writeNtpEnabled = async (on) => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return;
+    await chrome.storage.local.set({ [NTP_ENABLED_KEY]: !!on });
+  } catch {
+    /* ignore */
+  }
+};
+
+`,
+    );
+  } else if (!out.includes('consumePendingStart')) {
+    out = out.replace(
+      `const consumePendingAgain = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return false;
+    const bag = await chrome.storage.local.get(PENDING_AGAIN_KEY);
+    if (!bag[PENDING_AGAIN_KEY]) return false;
+    await chrome.storage.local.remove(PENDING_AGAIN_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+};
+`,
+      `const consumePendingAgain = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return false;
+    const bag = await chrome.storage.local.get(PENDING_AGAIN_KEY);
+    if (!bag[PENDING_AGAIN_KEY]) return false;
+    await chrome.storage.local.remove(PENDING_AGAIN_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Command / context menu: \`'toilet' | 'current' | null\`. */
+const consumePendingStart = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return null;
+    const bag = await chrome.storage.local.get(PENDING_START_KEY);
+    const mode = bag[PENDING_START_KEY];
+    if (mode !== 'toilet' && mode !== 'current') return null;
+    await chrome.storage.local.remove(PENDING_START_KEY);
+    return mode;
+  } catch {
+    return null;
+  }
+};
+
+const consumeOpenWeekly = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return false;
+    const bag = await chrome.storage.local.get(OPEN_WEEKLY_KEY);
+    if (!bag[OPEN_WEEKLY_KEY]) return false;
+    await chrome.storage.local.remove(OPEN_WEEKLY_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const readLastSceneId = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return '';
+    const bag = await chrome.storage.local.get(LAST_SCENE_KEY);
+    return String(bag[LAST_SCENE_KEY] || '');
+  } catch {
+    return '';
+  }
+};
+
+const readNtpEnabled = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return false;
+    const bag = await chrome.storage.local.get(NTP_ENABLED_KEY);
+    return bag[NTP_ENABLED_KEY] === true;
+  } catch {
+    return false;
+  }
+};
+
+const writeNtpEnabled = async (on) => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return;
+    await chrome.storage.local.set({ [NTP_ENABLED_KEY]: !!on });
+  } catch {
+    /* ignore */
+  }
+};
 `,
     );
   }
-  if (!out.includes('wantAgain && !running')) {
+  if (!out.includes('weeklyReportBtn')) {
+    out = out.replace(
+      "const footnote = document.querySelector('#footnote');\n",
+      `const footnote = document.querySelector('#footnote');
+const weeklyReportBtn = document.querySelector('#weeklyReportBtn');
+const extNtpSectionTitle = document.querySelector('#extNtpSectionTitle');
+const extNtpEnabledLabel = document.querySelector('#extNtpEnabledLabel');
+const extNtpEnabledToggle = document.querySelector('#extNtpEnabledToggle');
+const extNtpHint = document.querySelector('#extNtpHint');
+`,
+    );
+  }
+  if (!out.includes('handleExtStartScene')) {
+    out = out.replace(
+      `const setPreset = (min, sceneId = null) => {
+  if (!Number.isFinite(min) || min <= 0 || running) return;
+  totalMs = min * 60 * 1000;
+  activeScene = sceneId;
+  syncSceneUi();
+  reset();
+  // Idle preset after reset: keep a lightweight session so scene survives same-tab return.
+  persistTimerSession();
+};
+`,
+      `const setPreset = (min, sceneId = null) => {
+  if (!Number.isFinite(min) || min <= 0 || running) return;
+  totalMs = min * 60 * 1000;
+  activeScene = sceneId;
+  syncSceneUi();
+  reset();
+  // Idle preset after reset: keep a lightweight session so scene survives same-tab return.
+  persistTimerSession();
+};
+
+/**
+ * Start from toolbar command / context menu / NTP (mirrors side-panel「开始」).
+ * @param {'toilet' | 'current'} mode
+ */
+const handleExtStartScene = async (mode) => {
+  if (running) return;
+  if (mode === 'toilet') {
+    setPreset(5, 'toilet');
+    start();
+    return;
+  }
+  if (!activeScene) {
+    const lastId = await readLastSceneId();
+    const builtIn = lastId ? findBuiltInScene(lastId) : null;
+    const custom = !builtIn && lastId ? getCustomScene(lastId) : null;
+    if (builtIn) setPreset(builtIn.min, builtIn.id);
+    else if (custom) setPreset(custom.min, custom.id);
+    else setPreset(5, 'toilet');
+  }
+  start();
+};
+
+const openWeeklyReport = () => {
+  setAnalysisOpen(true);
+};
+`,
+    );
+  }
+  if (!out.includes('extNtpSectionTitle')) {
+    out = out.replace(
+      `  if (localBackupImportLabel) localBackupImportLabel.textContent = tr('localBackupImport');
+  else if (localBackupImportBtn) localBackupImportBtn.textContent = tr('localBackupImport');
+  syncPersistHintI18n();`,
+      `  if (localBackupImportLabel) localBackupImportLabel.textContent = tr('localBackupImport');
+  else if (localBackupImportBtn) localBackupImportBtn.textContent = tr('localBackupImport');
+  if (extNtpSectionTitle) {
+    extNtpSectionTitle.textContent = extMsg('ntpEnabledLabel') || 'New tab widget';
+  }
+  if (extNtpEnabledLabel) {
+    extNtpEnabledLabel.textContent = extMsg('ntpEnabledLabel') || 'New tab widget';
+  }
+  if (extNtpHint) {
+    extNtpHint.textContent = extMsg('ntpEnabledHint') || '';
+  }
+  if (weeklyReportBtn) {
+    weeklyReportBtn.textContent = extMsg('footerWeekly') || tr('weekInsightTitle') || 'Weekly';
+  }
+  syncPersistHintI18n();`,
+    );
+  }
+  if (!out.includes('pendingStart && !running')) {
     out = out.replace(
       `  const privacyOk = await ensurePrivacyAccepted();
   if (!privacyOk) return;
@@ -314,6 +560,8 @@ const consumePendingAgain = async () => {
   if (!privacyOk) return;
 
   const wantAgain = await consumePendingAgain();
+  const pendingStart = await consumePendingStart();
+  const wantWeekly = await consumeOpenWeekly();
 
   // URL ?scene= / ?sec= / ?start= win over a previous same-tab session.`,
     );
@@ -327,10 +575,77 @@ const consumePendingAgain = async () => {
   }
   if (wantAgain && !running) {
     start();
+  } else if (pendingStart && !running) {
+    await handleExtStartScene(pendingStart);
   }
+  if (extNtpEnabledToggle instanceof HTMLInputElement) {
+    extNtpEnabledToggle.checked = await readNtpEnabled();
+  }
+  if (wantWeekly) openWeeklyReport();
+  syncAmbientUi();`,
+    );
+    // Upgrade older wantAgain-only patch.
+    out = out.replace(
+      `  if (wantAgain && !running) {
+    start();
+  }
+  syncAmbientUi();`,
+      `  if (wantAgain && !running) {
+    start();
+  } else if (pendingStart && !running) {
+    await handleExtStartScene(pendingStart);
+  }
+  if (extNtpEnabledToggle instanceof HTMLInputElement) {
+    extNtpEnabledToggle.checked = await readNtpEnabled();
+  }
+  if (wantWeekly) openWeeklyReport();
   syncAmbientUi();`,
     );
   }
+  if (!out.includes('weeklyReportBtn?.addEventListener')) {
+    out = out.replace(
+      `settingsClose?.addEventListener('click', () => setSettingsOpen(false));
+`,
+      `settingsClose?.addEventListener('click', () => setSettingsOpen(false));
+
+weeklyReportBtn?.addEventListener('click', () => {
+  openWeeklyReport();
+});
+
+extNtpEnabledToggle?.addEventListener('change', () => {
+  if (!(extNtpEnabledToggle instanceof HTMLInputElement)) return;
+  void writeNtpEnabled(extNtpEnabledToggle.checked);
+});
+
+try {
+  if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
+    chrome.runtime.onMessage.addListener((message) => {
+      if (!message || typeof message !== 'object') return;
+      if (message.type === 'EXT_START_SCENE') {
+        const mode = message.mode === 'current' ? 'current' : 'toilet';
+        void (async () => {
+          await chrome.storage.local.remove(PENDING_START_KEY).catch(() => {});
+          if (!running) await handleExtStartScene(mode);
+        })();
+      }
+    });
+  }
+  if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local') return;
+      if (changes[OPEN_WEEKLY_KEY]?.newValue) {
+        void chrome.storage.local.remove(OPEN_WEEKLY_KEY).catch(() => {});
+        openWeeklyReport();
+      }
+    });
+  }
+} catch {
+  /* ignore */
+}
+`,
+    );
+  }
+
   if (!out.includes('setAlertPrefsProvider(() =>')) {
     out = out.replace(
       `let notifyAsked = false;
@@ -597,10 +912,54 @@ patch('index.html', (src) => {
       / <footer class="site-foot">[\s\S]*?<\/footer>/,
       ` <footer class="site-foot">
  <p class="footnote" id="footnote"></p>
- <p class="ext-site-link">
+ <p class="ext-foot-links">
+ <button type="button" class="ext-foot-link" id="weeklyReportBtn"></button>
+ <span class="ext-foot-sep" aria-hidden="true">·</span>
  <a href="https://5min.chat/" target="_blank" rel="noopener noreferrer">5min.chat</a>
  </p>
  </footer>`,
+    );
+  }
+  if (!out.includes('id="weeklyReportBtn"')) {
+    out = out.replace(
+      / <footer class="site-foot">[\s\S]*?<\/footer>/,
+      ` <footer class="site-foot">
+ <p class="footnote" id="footnote"></p>
+ <p class="ext-foot-links">
+ <button type="button" class="ext-foot-link" id="weeklyReportBtn"></button>
+ <span class="ext-foot-sep" aria-hidden="true">·</span>
+ <a href="https://5min.chat/" target="_blank" rel="noopener noreferrer">5min.chat</a>
+ </p>
+ </footer>`,
+    );
+  }
+  if (!out.includes('id="extNtpEnabledToggle"')) {
+    out = out.replace(
+      ` <p class="sheet-hint" id="localBackupStatus" hidden role="status" aria-live="polite"></p>
+ </div>
+ </section>
+ </div>
+ </div>
+</div>
+`,
+      ` <p class="sheet-hint" id="localBackupStatus" hidden role="status" aria-live="polite"></p>
+ </div>
+ </section>
+
+ <section class="settings-section" aria-labelledby="extNtpSectionTitle">
+ <h3 class="settings-section-title" id="extNtpSectionTitle"></h3>
+ <div class="settings-group">
+ <label class="settings-row settings-toggle">
+ <span class="settings-label" id="extNtpEnabledLabel"></span>
+ <input type="checkbox" id="extNtpEnabledToggle">
+ </label>
+ <p class="settings-section-footer" id="extNtpHint"></p>
+ </div>
+ </section>
+ </div>
+ </div>
+</div>
+`,
     );
   }
   return out;

@@ -133,6 +133,8 @@ struct Index {
   @StorageLink('appFinishVibrate') finishVibrate: boolean = true;
   @StorageLink('appFinishNotify') finishNotify: boolean = true;
   @StorageLink('appLocale') @Watch('onLocaleLink') linkedLocale: string = 'zh-CN';
+  /** Bumped by EntryAbility onNewWant / form router so warm deep links apply. */
+  @StorageLink('FIVEMIN_BOOT_EPOCH') @Watch('onBootEpoch') bootEpoch: number = 0;
   @State groups: SceneGroup[] = [];
   @State scenes: SceneItem[] = [];
   @State customScenes: CustomScene[] = [];
@@ -290,17 +292,22 @@ struct Index {
   }
 
   /**
-   * Apply ?scene= / Want scene + optional start=1 (web query param parity).
-   * Scene is selected when idle; start is deferred until privacy + ready.
+   * Apply ?scene= / Want scene + optional start=1 / pause=1 (web query param parity).
+   * Scene is selected when idle; start/pause deferred until privacy + ready.
+   * Also handles warm App Linking / form-card router via FIVEMIN_BOOT_EPOCH.
    */
   private async consumeBootScene(): Promise<void> {
     const sceneId = AppStorage.get('FIVEMIN_BOOT_SCENE') as string;
     const startFlag = AppStorage.get('FIVEMIN_BOOT_START') as string;
+    const pauseFlag = AppStorage.get('FIVEMIN_BOOT_PAUSE') as string;
     if (sceneId) {
       AppStorage.delete('FIVEMIN_BOOT_SCENE');
     }
     if (startFlag) {
       AppStorage.delete('FIVEMIN_BOOT_START');
+    }
+    if (pauseFlag) {
+      AppStorage.delete('FIVEMIN_BOOT_PAUSE');
     }
     if (!this.ready || !this.privacyAccepted) {
       if (sceneId) {
@@ -309,16 +316,33 @@ struct Index {
       if (startFlag === '1') {
         AppStorage.setOrCreate('FIVEMIN_BOOT_START', '1');
       }
+      if (pauseFlag === '1') {
+        AppStorage.setOrCreate('FIVEMIN_BOOT_PAUSE', '1');
+      }
+      return;
+    }
+    if (!sceneId && startFlag !== '1' && pauseFlag !== '1') {
       return;
     }
     this.currentTab = 1;
     AppStorage.setOrCreate('appTabIndex', 1);
+    if (pauseFlag === '1') {
+      if (this.state.running) {
+        await this.pause();
+      }
+      return;
+    }
     if (sceneId && sceneId.length > 0 && !this.state.running) {
       await this.selectScene(sceneId);
     }
     if (startFlag === '1' && !this.state.running && !this.state.finished) {
       await this.start();
     }
+  }
+
+  /** Warm App Linking / form router: EntryAbility bumps epoch; consume pending Want. */
+  onBootEpoch(): void {
+    void this.consumeBootScene();
   }
 
   /** Rebuild habit nudge reminder from prefs (after launch / locale change). */
@@ -802,7 +826,11 @@ struct Index {
       this.t('widgetTapOpen'),
       this.streakDays,
       streakLine,
-      tapScene
+      tapScene,
+      this.t('sceneToiletTitle'),
+      this.t('sceneBrushTitle'),
+      this.t('sceneWashHandsTitle'),
+      this.t('pause')
     ).catch(() => {
     });
   }

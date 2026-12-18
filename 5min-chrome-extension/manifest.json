@@ -3,7 +3,7 @@
   "name": "__MSG_extName__",
   "short_name": "__MSG_extShortName__",
   "description": "__MSG_extDescription__",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "default_locale": "zh_CN",
   "minimum_chrome_version": "116",
   "author": "MA HONG",
@@ -30,8 +30,28 @@
     "service_worker": "background/service-worker.js",
     "type": "module"
   },
+  "chrome_url_overrides": {
+    "newtab": "ntp.html"
+  },
+  "commands": {
+    "start-toilet": {
+      "suggested_key": {
+        "default": "Alt+Shift+5",
+        "mac": "Alt+Shift+5"
+      },
+      "description": "__MSG_cmdStartToilet__"
+    },
+    "start-current": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
+      },
+      "description": "__MSG_cmdStartCurrent__"
+    }
+  },
   "permissions": [
     "alarms",
+    "contextMenus",
     "notifications",
     "offscreen",
     "sidePanel",

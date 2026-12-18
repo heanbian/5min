@@ -89,7 +89,13 @@ enum WidgetCopy {
     }
     static var running: String { t("widgetRunning", fallback: "Countdown") }
     static var paused: String { t("widgetPaused", fallback: "Paused") }
+    static var overtime: String { t("widgetOvertime", fallback: "Overtime") }
+    static func overtimeElapsed(_ time: String) -> String {
+        t("widgetOvertimeElapsed", fallback: "Overtime · +{time}")
+            .replacingOccurrences(of: "{time}", with: time)
+    }
     static var again: String { t("again", fallback: "Again") }
+    static var startWashHands: String { t("widgetStartWashHands", fallback: "Start washing") }
 
     private static func t(_ key: String, fallback: String) -> String {
         currentPack()[key] ?? fallback
@@ -250,7 +256,7 @@ struct TimerHomeWidgetView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 8)
                         .background(WidgetBrand.green)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
@@ -259,7 +265,16 @@ struct TimerHomeWidgetView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(WidgetBrand.greenStrong)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 8)
+                        .background(WidgetBrand.soft)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                Link(destination: WidgetShared.startURL(scene: "washHands")) {
+                    Text(WidgetCopy.startWashHands)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(WidgetBrand.greenStrong)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
                         .background(WidgetBrand.soft)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }

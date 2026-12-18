@@ -5,4 +5,5 @@
     <string name="widget_start_toilet">トイレ開始</string>
     <string name="widget_streak">連続 %1$d 日</string>
     <string name="widget_start_brush">歯磨き開始</string>
+    <string name="widget_start_wash_hands">手洗い開始</string>
 </resources>

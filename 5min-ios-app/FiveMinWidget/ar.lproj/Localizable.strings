@@ -5,3 +5,6 @@
 "intent.startBrush.description" = "يفتح مؤقّت الحمّام ويضع مشهد تنظيف الأسنان في قائمة الانتظار.";
 "shortcut.startToilet" = "بدء الحمّام";
 "shortcut.startBrush" = "بدء التنظيف";
+"intent.startWashHands.title" = "بدء مؤقّت غسل اليدين";
+"intent.startWashHands.description" = "يفتح مؤقّت الحمّام ويبدأ مشهد غسل اليدين.";
+"shortcut.startWashHands" = "بدء الغسل";

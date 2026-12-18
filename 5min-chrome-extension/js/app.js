@@ -94,9 +94,27 @@ import {
   interpretRestore,
   setAlertPrefsProvider,
 } from './timerSession.js';
-import { PENDING_AGAIN_KEY, SITE_ORIGIN } from './extConfig.js';
+import {
+  LAST_SCENE_KEY,
+  NTP_ENABLED_KEY,
+  OPEN_WEEKLY_KEY,
+  PENDING_AGAIN_KEY,
+  PENDING_START_KEY,
+  SITE_ORIGIN,
+} from './extConfig.js';
 import { alertWizardCopy } from './extCopy.js';
 import { applyStoreShot, readShotId } from './extShot.js';
+
+const extMsg = (key) => {
+  try {
+    if (typeof chrome !== 'undefined' && chrome.i18n?.getMessage) {
+      return chrome.i18n.getMessage(key) || '';
+    }
+  } catch {
+    /* ignore */
+  }
+  return '';
+};
 
 /** Notification「再来」sets this flag in the service worker before opening the panel. */
 const consumePendingAgain = async () => {
@@ -108,6 +126,61 @@ const consumePendingAgain = async () => {
     return true;
   } catch {
     return false;
+  }
+};
+
+/** Command / context menu: `'toilet' | 'current' | null`. */
+const consumePendingStart = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return null;
+    const bag = await chrome.storage.local.get(PENDING_START_KEY);
+    const mode = bag[PENDING_START_KEY];
+    if (mode !== 'toilet' && mode !== 'current') return null;
+    await chrome.storage.local.remove(PENDING_START_KEY);
+    return mode;
+  } catch {
+    return null;
+  }
+};
+
+const consumeOpenWeekly = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return false;
+    const bag = await chrome.storage.local.get(OPEN_WEEKLY_KEY);
+    if (!bag[OPEN_WEEKLY_KEY]) return false;
+    await chrome.storage.local.remove(OPEN_WEEKLY_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const readLastSceneId = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return '';
+    const bag = await chrome.storage.local.get(LAST_SCENE_KEY);
+    return String(bag[LAST_SCENE_KEY] || '');
+  } catch {
+    return '';
+  }
+};
+
+const readNtpEnabled = async () => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return false;
+    const bag = await chrome.storage.local.get(NTP_ENABLED_KEY);
+    return bag[NTP_ENABLED_KEY] === true;
+  } catch {
+    return false;
+  }
+};
+
+const writeNtpEnabled = async (on) => {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage?.local) return;
+    await chrome.storage.local.set({ [NTP_ENABLED_KEY]: !!on });
+  } catch {
+    /* ignore */
   }
 };
 
@@ -165,6 +238,11 @@ try {
   /* ignore */
 }
 const footnote = document.querySelector('#footnote');
+const weeklyReportBtn = document.querySelector('#weeklyReportBtn');
+const extNtpSectionTitle = document.querySelector('#extNtpSectionTitle');
+const extNtpEnabledLabel = document.querySelector('#extNtpEnabledLabel');
+const extNtpEnabledToggle = document.querySelector('#extNtpEnabledToggle');
+const extNtpHint = document.querySelector('#extNtpHint');
 const stageSection = document.querySelector('#stageSection');
 const actionsSection = document.querySelector('#actionsSection');
 const ambientBtn = document.querySelector('#ambientBtn');
@@ -1335,6 +1413,18 @@ const syncSettingsI18n = () => {
   else if (localBackupExportBtn) localBackupExportBtn.textContent = tr('localBackupExport');
   if (localBackupImportLabel) localBackupImportLabel.textContent = tr('localBackupImport');
   else if (localBackupImportBtn) localBackupImportBtn.textContent = tr('localBackupImport');
+  if (extNtpSectionTitle) {
+    extNtpSectionTitle.textContent = extMsg('ntpEnabledLabel') || 'New tab widget';
+  }
+  if (extNtpEnabledLabel) {
+    extNtpEnabledLabel.textContent = extMsg('ntpEnabledLabel') || 'New tab widget';
+  }
+  if (extNtpHint) {
+    extNtpHint.textContent = extMsg('ntpEnabledHint') || '';
+  }
+  if (weeklyReportBtn) {
+    weeklyReportBtn.textContent = extMsg('footerWeekly') || tr('weekInsightTitle') || 'Weekly';
+  }
   syncPersistHintI18n();
   syncAlertWizardI18n();
 
@@ -2273,6 +2363,32 @@ const setPreset = (min, sceneId = null) => {
   persistTimerSession();
 };
 
+/**
+ * Start from toolbar command / context menu / NTP (mirrors side-panel「开始」).
+ * @param {'toilet' | 'current'} mode
+ */
+const handleExtStartScene = async (mode) => {
+  if (running) return;
+  if (mode === 'toilet') {
+    setPreset(5, 'toilet');
+    start();
+    return;
+  }
+  if (!activeScene) {
+    const lastId = await readLastSceneId();
+    const builtIn = lastId ? findBuiltInScene(lastId) : null;
+    const custom = !builtIn && lastId ? getCustomScene(lastId) : null;
+    if (builtIn) setPreset(builtIn.min, builtIn.id);
+    else if (custom) setPreset(custom.min, custom.id);
+    else setPreset(5, 'toilet');
+  }
+  start();
+};
+
+const openWeeklyReport = () => {
+  setAnalysisOpen(true);
+};
+
 const setAmbientPanelOpen = (open) => {
   if (!ambientBtn || !ambientPanel) return;
   ambientPanel.hidden = !open;
@@ -2307,6 +2423,8 @@ void (async () => {
   if (!privacyOk) return;
 
   const wantAgain = await consumePendingAgain();
+  const pendingStart = await consumePendingStart();
+  const wantWeekly = await consumeOpenWeekly();
 
   // URL ?scene= / ?sec= / ?start= win over a previous same-tab session.
   refreshPersistHint();
@@ -2332,9 +2450,15 @@ void (async () => {
   } else {
     applyBootPreset();
   }
-  if (wantAgain && !running) {
+  if (pendingStart && !running) {
+    await handleExtStartScene(pendingStart);
+  } else if (wantAgain && !running) {
     start();
   }
+  if (extNtpEnabledToggle instanceof HTMLInputElement) {
+    extNtpEnabledToggle.checked = await readNtpEnabled();
+  }
+  if (wantWeekly) openWeeklyReport();
   syncAmbientUi();
   renderDailyStats();
   render();
@@ -2516,6 +2640,41 @@ settingsBtn?.addEventListener('click', (event) => {
   setSettingsOpen(!!settingsSheet?.hidden);
 });
 settingsClose?.addEventListener('click', () => setSettingsOpen(false));
+
+weeklyReportBtn?.addEventListener('click', () => {
+  openWeeklyReport();
+});
+
+extNtpEnabledToggle?.addEventListener('change', () => {
+  if (!(extNtpEnabledToggle instanceof HTMLInputElement)) return;
+  void writeNtpEnabled(extNtpEnabledToggle.checked);
+});
+
+try {
+  if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
+    chrome.runtime.onMessage.addListener((message) => {
+      if (!message || typeof message !== 'object') return;
+      if (message.type === 'EXT_START_SCENE') {
+        const mode = message.mode === 'current' ? 'current' : 'toilet';
+        void (async () => {
+          await chrome.storage.local.remove(PENDING_START_KEY).catch(() => {});
+          if (!running) await handleExtStartScene(mode);
+        })();
+      }
+    });
+  }
+  if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local') return;
+      if (changes[OPEN_WEEKLY_KEY]?.newValue) {
+        void chrome.storage.local.remove(OPEN_WEEKLY_KEY).catch(() => {});
+        openWeeklyReport();
+      }
+    });
+  }
+} catch {
+  /* ignore */
+}
 
 alertProfileSelect?.addEventListener('change', () => {
   p0.setAlertProfile(alertProfileSelect.value);

@@ -1,7 +1,10 @@
 /* Generated for App Store global localization */
 "intent.startToilet.title" = "开始如厕计时";
-"intent.startToilet.description" = "打开如厕计时器并排队如厕场景。";
+"intent.startToilet.description" = "打开如厕计时器并开始如厕场景。";
 "intent.startBrush.title" = "开始刷牙计时";
-"intent.startBrush.description" = "打开如厕计时器并排队刷牙场景。";
+"intent.startBrush.description" = "打开如厕计时器并开始刷牙场景。";
 "shortcut.startToilet" = "开始如厕";
 "shortcut.startBrush" = "开始刷牙";
+"intent.startWashHands.title" = "开始洗手计时";
+"intent.startWashHands.description" = "打开如厕计时器并开始洗手场景。";
+"shortcut.startWashHands" = "开始洗手";

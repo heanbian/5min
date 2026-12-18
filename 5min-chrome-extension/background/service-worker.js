@@ -3,7 +3,8 @@
  * Licensed under the Apache License, Version 2.0
  *
  * MV3 service worker: side panel entry, chrome.alarms + notifications when UI closed.
- * Toolbar badge shows remaining minutes while running; finish notification offers「再来」.
+ * Toolbar badge: running (minutes / green) · overtime/done (!) / red · idle (· / muted).
+ * Commands + action context menu can start a scene without opening the panel first.
  */
 
 import {
@@ -11,7 +12,9 @@ import {
   ALARM_FINISH,
   ALARM_WARN,
   EXT_ALERT_PREFS_KEY,
+  LAST_SCENE_KEY,
   PENDING_AGAIN_KEY,
+  PENDING_START_KEY,
   TIMER_SESSION_STORAGE_KEY,
   UNINSTALL_URL,
 } from '../js/extConfig.js';
@@ -20,8 +23,16 @@ const OFFSCREEN_URL = 'offscreen/offscreen.html';
 const NOTIFY_FINISH_ID = '5min-finish';
 const NOTIFY_WARN_ID = '5min-warn';
 const BADGE_DONE = '!';
+/** Soft idle mark — empty badge text hides the color chip entirely. */
+const BADGE_IDLE = '·';
 const BADGE_COLOR_RUN = '#2f9a68';
 const BADGE_COLOR_DONE = '#d2554a';
+const BADGE_COLOR_IDLE = '#7a8f9c';
+
+const MENU_START_TOILET = 'start-toilet';
+const MENU_START_CURRENT = 'start-current';
+const CMD_START_TOILET = 'start-toilet';
+const CMD_START_CURRENT = 'start-current';
 
 const armSidePanelBehavior = () => {
   void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
@@ -35,9 +46,33 @@ const armUninstallUrl = () => {
   }
 };
 
+const armContextMenus = () => {
+  if (!chrome.contextMenus?.create) return;
+  const recreate = () => {
+    chrome.contextMenus.removeAll(() => {
+      try {
+        chrome.contextMenus.create({
+          id: MENU_START_TOILET,
+          title: chrome.i18n.getMessage('cmdStartToilet') || 'Start toilet · 5 min',
+          contexts: ['action'],
+        });
+        chrome.contextMenus.create({
+          id: MENU_START_CURRENT,
+          title: chrome.i18n.getMessage('cmdStartCurrent') || 'Start current scene',
+          contexts: ['action'],
+        });
+      } catch {
+        /* ignore */
+      }
+    });
+  };
+  recreate();
+};
+
 chrome.runtime.onInstalled.addListener((details) => {
   armSidePanelBehavior();
   armUninstallUrl();
+  armContextMenus();
   if (details.reason === 'install') {
     void rescheduleFromStorage();
   }
@@ -46,6 +81,7 @@ chrome.runtime.onInstalled.addListener((details) => {
 chrome.runtime.onStartup.addListener(() => {
   armSidePanelBehavior();
   armUninstallUrl();
+  armContextMenus();
   void rescheduleFromStorage();
 });
 
@@ -80,6 +116,10 @@ async function setBadge(text, color) {
   }
 }
 
+async function setIdleBadge() {
+  await setBadge(BADGE_IDLE, BADGE_COLOR_IDLE);
+}
+
 /** Chrome badge text is short — show whole minutes left (1–999), else 999+. */
 function badgeMinutesText(endAt, now = Date.now()) {
   const remain = Math.max(0, Number(endAt) - now);
@@ -92,7 +132,7 @@ async function refreshRunningBadge(session) {
   if (!session || !session.running) return;
   const endAt = Number(session.endAt);
   if (!Number.isFinite(endAt) || endAt <= 0) {
-    await setBadge('');
+    await setIdleBadge();
     return;
   }
   const now = Date.now();
@@ -113,13 +153,13 @@ async function scheduleFromSession(session, prefs = {}) {
     if (session && (session.finished || session.inOvertime)) {
       await setBadge(BADGE_DONE, BADGE_COLOR_DONE);
     } else {
-      await setBadge('');
+      await setIdleBadge();
     }
     return;
   }
   const endAt = Number(session.endAt);
   if (!Number.isFinite(endAt) || endAt <= 0) {
-    await setBadge('');
+    await setIdleBadge();
     return;
   }
 
@@ -260,6 +300,24 @@ async function queuePendingAgainAndOpen() {
   await openSidePanel();
 }
 
+/**
+ * @param {'toilet' | 'current'} mode
+ */
+async function queuePendingStartAndOpen(mode) {
+  const next = mode === 'current' ? 'current' : 'toilet';
+  try {
+    await chrome.storage.local.set({ [PENDING_START_KEY]: next });
+  } catch {
+    /* ignore */
+  }
+  try {
+    await chrome.runtime.sendMessage({ type: 'EXT_START_SCENE', mode: next });
+  } catch {
+    /* no panel listener yet */
+  }
+  await openSidePanel();
+}
+
 async function handleFinishAlarm() {
   const open = await hasOpenTimerUi();
   const bag = await chrome.storage.local.get([EXT_ALERT_PREFS_KEY]);
@@ -301,6 +359,11 @@ async function handleBadgeAlarm() {
   const session = bag[TIMER_SESSION_STORAGE_KEY];
   if (!session || !session.running) {
     await chrome.alarms.clear(ALARM_BADGE);
+    if (session && (session.finished || session.inOvertime)) {
+      await setBadge(BADGE_DONE, BADGE_COLOR_DONE);
+    } else {
+      await setIdleBadge();
+    }
     return;
   }
   await refreshRunningBadge(session);
@@ -336,6 +399,30 @@ chrome.notifications.onButtonClicked.addListener((id, buttonIndex) => {
   }
 });
 
+if (chrome.commands?.onCommand) {
+  chrome.commands.onCommand.addListener((command) => {
+    if (command === CMD_START_TOILET) {
+      void queuePendingStartAndOpen('toilet');
+      return;
+    }
+    if (command === CMD_START_CURRENT) {
+      void queuePendingStartAndOpen('current');
+    }
+  });
+}
+
+if (chrome.contextMenus?.onClicked) {
+  chrome.contextMenus.onClicked.addListener((info) => {
+    if (info.menuItemId === MENU_START_TOILET) {
+      void queuePendingStartAndOpen('toilet');
+      return;
+    }
+    if (info.menuItemId === MENU_START_CURRENT) {
+      void queuePendingStartAndOpen('current');
+    }
+  });
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (!message || typeof message !== 'object') return undefined;
 
@@ -344,13 +431,20 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     const prefs = message.alerts || {};
     void (async () => {
       const payload = { [EXT_ALERT_PREFS_KEY]: prefs };
-      if (session) payload[TIMER_SESSION_STORAGE_KEY] = session;
-      else await chrome.storage.local.remove(TIMER_SESSION_STORAGE_KEY);
+      if (session) {
+        payload[TIMER_SESSION_STORAGE_KEY] = session;
+        const scene = session.activeScene == null || session.activeScene === ''
+          ? ''
+          : String(session.activeScene);
+        if (scene) payload[LAST_SCENE_KEY] = scene;
+      } else {
+        await chrome.storage.local.remove(TIMER_SESSION_STORAGE_KEY);
+      }
       await chrome.storage.local.set(payload);
       if (session) await scheduleFromSession(session, prefs);
       else {
         await clearTimerAlarms();
-        await setBadge('');
+        await setIdleBadge();
       }
       sendResponse({ ok: true });
     })();
@@ -361,11 +455,26 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     void (async () => {
       await chrome.storage.local.remove(TIMER_SESSION_STORAGE_KEY);
       await clearTimerAlarms();
-      await setBadge('');
+      await setIdleBadge();
       sendResponse({ ok: true });
     })();
     return true;
   }
 
+  if (message.type === 'EXT_START_SCENE') {
+    const mode = message.mode === 'current' ? 'current' : 'toilet';
+    void queuePendingStartAndOpen(mode).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+
+  if (message.type === 'EXT_OPEN_PANEL') {
+    void openSidePanel().then(() => sendResponse({ ok: true }));
+    return true;
+  }
+
   return undefined;
 });
+
+// Ensure idle color is visible even before the first storage read settles.
+void setIdleBadge();
+void rescheduleFromStorage();

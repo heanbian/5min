@@ -43,12 +43,17 @@ enum LocalBackup {
                 "elapsedMs": row.elapsedMs,
             ]
         }
+        let streak = history.streakExport()
         return [
             "kind": kind,
             "v": version,
             "exportedAt": ISO8601DateFormatter().string(from: Date()),
             "prefs": prefPayload,
             "overtimeStats": P0Features.exportOvertimeStats(),
+            "streak": [
+                "count": streak.count,
+                "lastDay": streak.lastDay,
+            ],
             "history": historyRows,
         ]
     }
@@ -240,6 +245,27 @@ enum LocalBackup {
                 ))
             }
             history.replaceAll(rows)
+        }
+        if let streak = parsed["streak"] as? [String: Any] {
+            let count: Int
+            if let v = streak["count"] as? Int {
+                count = v
+            } else if let v = streak["count"] as? NSNumber {
+                count = v.intValue
+            } else {
+                count = 0
+            }
+            let lastDay: Int64
+            if let v = streak["lastDay"] as? Int64 {
+                lastDay = v
+            } else if let v = streak["lastDay"] as? Int {
+                lastDay = Int64(v)
+            } else if let v = streak["lastDay"] as? NSNumber {
+                lastDay = v.int64Value
+            } else {
+                lastDay = 0
+            }
+            history.applyStreakExport(count: count, lastDay: lastDay)
         }
         return true
     }

@@ -109,7 +109,10 @@ class RetentionFeatures(private val sp: SharedPreferences) {
         return if (inQuiet) end else h
     }
 
-    /** One-time soft battery-opt dialog dismissed (or already opened settings). */
+    /**
+     * One-time soft 「结束更可靠」 dialog dismissed (or settings opened).
+     * Covers exact-alarm (S+) and/or battery optimization whitelist.
+     */
     var batteryOptDismissed: Boolean
         get() = sp.getBoolean(KEY_BATTERY_OPT_DISMISSED, false)
         set(value) {

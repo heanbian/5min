@@ -39,6 +39,7 @@ enum WidgetShared {
     static let todayCountKey = "widget.todayCount"
     static let streakDaysKey = "widget.streakDays"
     static let pendingSceneKey = "widget.pendingSceneId"
+    static let pendingStartKey = "widget.pendingStart"
     static let localeKey = "widget.locale"
     static let timerRunningKey = "widget.timerRunning"
     static let timerEndAtKey = "widget.timerEndAt"
@@ -133,27 +134,35 @@ enum WidgetShared {
         return tag.hasPrefix("ar") || tag.contains("-ar") || tag.hasPrefix("he") || tag.hasPrefix("fa")
     }
 
-    static func setPendingScene(_ id: String?) {
+    static func setPendingScene(_ id: String?, autoStart: Bool = true) {
         if let id, !id.isEmpty {
             defaults.set(id, forKey: pendingSceneKey)
+            defaults.set(autoStart, forKey: pendingStartKey)
         } else {
             defaults.removeObject(forKey: pendingSceneKey)
+            defaults.removeObject(forKey: pendingStartKey)
         }
     }
 
-    static func takePendingScene() -> String? {
+    static func takePendingScene() -> (scene: String, autoStart: Bool)? {
         let id = defaults.string(forKey: pendingSceneKey)
+        let autoStart = defaults.object(forKey: pendingStartKey) as? Bool ?? true
         defaults.removeObject(forKey: pendingSceneKey)
+        defaults.removeObject(forKey: pendingStartKey)
         guard let id, !id.isEmpty else { return nil }
-        return id
+        return (id, autoStart)
     }
 
-    static func startURL(scene: String = "toilet") -> URL {
+    static func startURL(scene: String = "toilet", autoStart: Bool = true) -> URL {
         var comps = URLComponents()
         comps.scheme = urlScheme
         comps.host = "start"
-        comps.queryItems = [URLQueryItem(name: "scene", value: scene)]
-        return comps.url ?? URL(string: "\(urlScheme)://start?scene=\(scene)")!
+        var items = [URLQueryItem(name: "scene", value: scene)]
+        if autoStart {
+            items.append(URLQueryItem(name: "start", value: "1"))
+        }
+        comps.queryItems = items
+        return comps.url ?? URL(string: "\(urlScheme)://start?scene=\(scene)&start=1")!
     }
 
     static func sceneId(from url: URL) -> String? {
@@ -170,6 +179,20 @@ enum WidgetShared {
             return "toilet"
         }
         return nil
+    }
+
+    /// `start=1` / `start=true` / host `start` without explicit start=0 → auto-start.
+    static func shouldAutoStart(from url: URL) -> Bool {
+        guard let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            return true
+        }
+        guard let raw = comps.queryItems?.first(where: { $0.name == "start" })?.value?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+        else {
+            return true
+        }
+        return raw == "1" || raw == "true" || raw == "yes"
     }
 
     /// Catalog ids (`toilet`) or custom ids (`custom_<uuid>`); reject arbitrary query junk.

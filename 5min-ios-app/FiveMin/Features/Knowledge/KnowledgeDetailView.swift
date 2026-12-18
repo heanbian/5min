@@ -42,7 +42,7 @@ struct KnowledgeDetailView: View {
 
     private func articleScroll(_ article: KnowledgeArticleDTO) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: FiveMinDimens.spaceMd) {
                 articleCard(article)
 
                 if !relatedArticles.isEmpty {
@@ -50,14 +50,14 @@ struct KnowledgeDetailView: View {
                 }
             }
             .padding(.horizontal, FiveMinDimens.padX)
-            .padding(.vertical, 16)
+            .padding(.vertical, FiveMinDimens.spaceSm)
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity)
         }
     }
 
     private func articleCard(_ article: KnowledgeArticleDTO) -> some View {
-            VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: FiveMinDimens.spaceMd) {
             Text(model.t(article.titleKey))
                 .font(FiveMinFont.ui(22, weight: .semibold))
                 .foregroundStyle(FiveMinColor.ink)
@@ -69,21 +69,21 @@ struct KnowledgeDetailView: View {
                     .foregroundStyle(FiveMinColor.muted)
                     .lineSpacing(5)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, FiveMinDimens.spaceXs)
                     .overlay(alignment: .bottom) {
                         Rectangle()
-                            .fill(FiveMinColor.line.opacity(0.7))
-                            .frame(height: 1)
+                            .fill(FiveMinColor.line)
+                            .frame(height: PlatformDisplay.hairline(scale: 2))
                     }
             }
 
             ForEach(Array(article.sections.enumerated()), id: \.offset) { _, section in
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: FiveMinDimens.spaceXs) {
                     if !section.heading.isEmpty {
                         Text(section.heading)
                             .font(FiveMinFont.ui(16, weight: .semibold))
                             .foregroundStyle(FiveMinColor.ink)
-                            .padding(.leading, 10)
+                            .padding(.leading, FiveMinDimens.spaceXs)
                             .overlay(alignment: .leading) {
                                 RoundedRectangle(cornerRadius: 2, style: .continuous)
                                     .fill(FiveMinColor.brand)
@@ -93,23 +93,23 @@ struct KnowledgeDetailView: View {
                     ForEach(Array(section.paragraphs.enumerated()), id: \.offset) { _, para in
                         Text(para)
                             .font(FiveMinFont.ui(15))
-                            .foregroundStyle(FiveMinColor.ink.opacity(0.92))
+                            .foregroundStyle(FiveMinColor.ink)
                             .lineSpacing(6)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: FiveMinDimens.spaceXs) {
                 Rectangle()
-                    .fill(FiveMinColor.line.opacity(0.7))
-                    .frame(height: 1)
+                    .fill(FiveMinColor.line)
+                    .frame(height: PlatformDisplay.hairline(scale: 2))
                 Text(model.t("footnote"))
                     .font(FiveMinFont.ui(12))
                     .foregroundStyle(FiveMinColor.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, 4)
+            .padding(.top, FiveMinDimens.spaceTiny)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, FiveMinDimens.padX)
@@ -120,16 +120,16 @@ struct KnowledgeDetailView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
-                .stroke(FiveMinColor.line.opacity(0.72), lineWidth: 1)
+                .stroke(FiveMinColor.line, lineWidth: PlatformDisplay.hairline(scale: 2))
         )
     }
 
     private var relatedBlock: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: FiveMinDimens.spaceXs) {
             Text(model.t("knowledgeRelated"))
                 .font(FiveMinFont.ui(13, weight: .medium))
                 .foregroundStyle(FiveMinColor.muted)
-                .padding(.horizontal, 4)
+                .padding(.horizontal, FiveMinDimens.spaceTiny)
 
             VStack(spacing: 0) {
                 ForEach(Array(relatedArticles.enumerated()), id: \.element.id) { index, related in
@@ -141,20 +141,20 @@ struct KnowledgeDetailView: View {
                                 .font(FiveMinFont.ui(15))
                                 .foregroundStyle(FiveMinColor.ink)
                                 .multilineTextAlignment(.leading)
-                            Spacer(minLength: 8)
-                            Image(systemName: "chevron.right")
-                                .font(FiveMinFont.ui(13, weight: .semibold))
-                                .foregroundStyle(FiveMinColor.muted.opacity(0.55))
+                            Spacer(minLength: FiveMinDimens.spaceXs)
+                            Image(systemName: "chevron.forward")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(FiveMinColor.muted)
                         }
                         .padding(.horizontal, FiveMinDimens.padBody)
-                        .padding(.vertical, 12)
+                        .padding(.vertical, FiveMinDimens.spaceXs)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
 
                     if index < relatedArticles.count - 1 {
                         Divider()
-                            .padding(.leading, 16)
+                            .padding(.leading, FiveMinDimens.padBody)
                     }
                 }
             }

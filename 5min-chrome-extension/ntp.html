@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+ Copyright 2026 MA HONG
+ Licensed under the Apache License, Version 2.0
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eef6f1">
+<title>如厕计时器</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/ntp.css">
+<link rel="icon" href="favicon.ico" sizes="any">
+</head>
+<body>
+<main class="ntp" id="ntpRoot" hidden>
+  <header class="ntp-brand">
+    <img src="img/logo.svg" width="40" height="40" alt="">
+    <h1 id="ntpTitle">如厕计时器</h1>
+  </header>
+  <p class="ntp-today" id="ntpToday"></p>
+  <div class="ntp-actions">
+    <button type="button" class="ntp-primary" id="ntpStartBtn"></button>
+    <button type="button" class="ntp-ghost" id="ntpOpenBtn"></button>
+  </div>
+  <p class="ntp-foot">
+    <button type="button" class="ntp-link" id="ntpWeeklyBtn"></button>
+    <span aria-hidden="true">·</span>
+    <a href="https://5min.chat/" target="_blank" rel="noopener noreferrer">5min.chat</a>
+  </p>
+</main>
+<p class="ntp-disabled" id="ntpDisabled" hidden></p>
+<script type="module" src="js/ntp.js"></script>
+</body>
+</html>

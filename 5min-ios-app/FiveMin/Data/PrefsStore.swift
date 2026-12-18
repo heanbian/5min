@@ -46,6 +46,12 @@ final class PrefsStore {
     private let sessionTotalMsKey = "5min.session.totalMs"
     private let sessionRemainMsKey = "5min.session.remainMs"
     private let sessionSceneKey = "5min.session.sceneId"
+    private let overtimeActiveKey = "5min.overtime.active"
+    private let overtimeStartKey = "5min.overtime.startAt"
+    private let overtimeTotalKey = "5min.overtime.totalMs"
+    private let overtimeMsKey = "5min.overtime.ms"
+    private let overtimeSceneKey = "5min.overtime.sceneId"
+    private let overtimeSessionKey = "5min.overtime.sessionId"
 
     static let modeLocal = "local"
     static let modeCloud = "cloud"
@@ -257,6 +263,7 @@ final class PrefsStore {
         remainMs: Int64,
         sceneId: String?
     ) {
+        clearOvertimeSession()
         defaults.set(running, forKey: sessionRunningKey)
         defaults.set(NSNumber(value: totalMs), forKey: sessionTotalMsKey)
         defaults.set(NSNumber(value: remainMs), forKey: sessionRemainMsKey)
@@ -298,6 +305,62 @@ final class PrefsStore {
         defaults.removeObject(forKey: sessionTotalMsKey)
         defaults.removeObject(forKey: sessionRemainMsKey)
         defaults.removeObject(forKey: sessionSceneKey)
+    }
+
+    /// Snapshot of post-finish overtime so kill / relaunch can resume the overtime clock.
+    struct OvertimeSnapshot {
+        var startAt: Date
+        var totalMs: Int64
+        var overtimeMs: Int64
+        var sceneId: String?
+        var sessionId: Int64
+    }
+
+    func saveOvertimeSession(
+        startAt: Date,
+        totalMs: Int64,
+        overtimeMs: Int64,
+        sceneId: String?,
+        sessionId: Int64
+    ) {
+        clearRunningSession()
+        defaults.set(true, forKey: overtimeActiveKey)
+        defaults.set(startAt.timeIntervalSince1970, forKey: overtimeStartKey)
+        defaults.set(NSNumber(value: totalMs), forKey: overtimeTotalKey)
+        defaults.set(NSNumber(value: max(0, overtimeMs)), forKey: overtimeMsKey)
+        defaults.set(NSNumber(value: sessionId), forKey: overtimeSessionKey)
+        if let sceneId, !sceneId.isEmpty {
+            defaults.set(sceneId, forKey: overtimeSceneKey)
+        } else {
+            defaults.removeObject(forKey: overtimeSceneKey)
+        }
+    }
+
+    func loadOvertimeSession() -> OvertimeSnapshot? {
+        guard defaults.bool(forKey: overtimeActiveKey) else { return nil }
+        guard defaults.object(forKey: overtimeStartKey) != nil else { return nil }
+        let startAt = Date(timeIntervalSince1970: defaults.double(forKey: overtimeStartKey))
+        let totalMs = (defaults.object(forKey: overtimeTotalKey) as? NSNumber)?.int64Value ?? 0
+        guard totalMs > 0 else { return nil }
+        let overtimeMs = (defaults.object(forKey: overtimeMsKey) as? NSNumber)?.int64Value ?? 0
+        let sessionId = (defaults.object(forKey: overtimeSessionKey) as? NSNumber)?.int64Value ?? 0
+        let scene = defaults.string(forKey: overtimeSceneKey)
+        return OvertimeSnapshot(
+            startAt: startAt,
+            totalMs: totalMs,
+            overtimeMs: max(0, overtimeMs),
+            sceneId: (scene?.isEmpty == false) ? scene : nil,
+            sessionId: sessionId
+        )
+    }
+
+    func clearOvertimeSession() {
+        defaults.removeObject(forKey: overtimeActiveKey)
+        defaults.removeObject(forKey: overtimeStartKey)
+        defaults.removeObject(forKey: overtimeTotalKey)
+        defaults.removeObject(forKey: overtimeMsKey)
+        defaults.removeObject(forKey: overtimeSceneKey)
+        defaults.removeObject(forKey: overtimeSessionKey)
     }
 
     // MARK: - Light profiles (prefs + custom scenes; never cloud secrets)

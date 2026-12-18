@@ -29,5 +29,45 @@
   },
   "notifyAgain": {
     "message": "再来"
+  },
+  "cmdStartToilet": {
+    "message": "开始如厕 · 5 分钟",
+    "description": "Keyboard command and action context menu"
+  },
+  "cmdStartCurrent": {
+    "message": "开始当前场景",
+    "description": "Keyboard command and action context menu"
+  },
+  "footerWeekly": {
+    "message": "周报"
+  },
+  "ntpEnabledLabel": {
+    "message": "新标签页小组件"
+  },
+  "ntpEnabledHint": {
+    "message": "默认关闭。开启后，新建标签页可显示今日次数与快速开始；关闭后仍会短暂打开扩展页并立刻回到 Chrome 新标签页。"
+  },
+  "ntpTitle": {
+    "message": "如厕计时器"
+  },
+  "ntpToday": {
+    "message": "今日 $N$ 次",
+    "placeholders": {
+      "N": {
+        "content": "$1"
+      }
+    }
+  },
+  "ntpStartToilet": {
+    "message": "开始如厕"
+  },
+  "ntpOpenPanel": {
+    "message": "打开侧栏"
+  },
+  "ntpDisabledHint": {
+    "message": "新标签页小组件已关闭。可在侧栏设置中开启。"
+  },
+  "ntpWeekly": {
+    "message": "查看周报"
   }
 }

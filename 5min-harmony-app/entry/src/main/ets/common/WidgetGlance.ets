@@ -21,6 +21,10 @@ const STREAK_LINE_KEY = 'streak_line';
 const REMAIN_LINE_KEY = 'remain_line';
 const TAP_OPEN_KEY = 'tap_open';
 const TAP_SCENE_KEY = 'tap_scene';
+const START_TOILET_KEY = 'start_toilet';
+const START_BRUSH_KEY = 'start_brush';
+const START_WASH_KEY = 'start_wash';
+const PAUSE_LABEL_KEY = 'pause_label';
 const LOG_DOMAIN = 0x5f1d;
 const LOG_TAG = 'WidgetGlance';
 
@@ -35,6 +39,10 @@ export class WidgetGlanceData {
   remainLine: string = '';
   tapOpen: string = '轻触打开';
   tapScene: string = 'toilet';
+  startToilet: string = '如厕';
+  startBrush: string = '刷牙';
+  startWash: string = '洗手';
+  pauseLabel: string = '暂停';
 }
 
 export class WidgetGlance {
@@ -49,7 +57,11 @@ export class WidgetGlance {
     tapOpen: string = '',
     streakDays: number = 0,
     streakLine: string = '',
-    tapScene: string = 'toilet'
+    tapScene: string = 'toilet',
+    startToilet: string = '',
+    startBrush: string = '',
+    startWash: string = '',
+    pauseLabel: string = ''
   ): Promise<void> {
     try {
       const pref = await preferences.getPreferences(context, STORE);
@@ -67,6 +79,10 @@ export class WidgetGlance {
         : (isRunning && remain.length > 0 ? `剩余 ${remain}` : '');
       const tap = tapOpen.length > 0 ? tapOpen : '轻触打开';
       const scene = tapScene.length > 0 ? tapScene : 'toilet';
+      const toiletL = startToilet.length > 0 ? startToilet : '如厕';
+      const brushL = startBrush.length > 0 ? startBrush : '刷牙';
+      const washL = startWash.length > 0 ? startWash : '洗手';
+      const pauseL = pauseLabel.length > 0 ? pauseLabel : '暂停';
       await pref.put(TODAY_COUNT_KEY, count);
       await pref.put(STREAK_KEY, streak);
       await pref.put(REMAIN_TEXT_KEY, remain);
@@ -77,6 +93,10 @@ export class WidgetGlance {
       await pref.put(REMAIN_LINE_KEY, remainL);
       await pref.put(TAP_OPEN_KEY, tap);
       await pref.put(TAP_SCENE_KEY, scene);
+      await pref.put(START_TOILET_KEY, toiletL);
+      await pref.put(START_BRUSH_KEY, brushL);
+      await pref.put(START_WASH_KEY, washL);
+      await pref.put(PAUSE_LABEL_KEY, pauseL);
       await pref.flush();
       const ids = await WidgetGlance.readFormIds(pref);
       const data = new WidgetGlanceData();
@@ -90,6 +110,10 @@ export class WidgetGlance {
       data.remainLine = remainL;
       data.tapOpen = tap;
       data.tapScene = scene;
+      data.startToilet = toiletL;
+      data.startBrush = brushL;
+      data.startWash = washL;
+      data.pauseLabel = pauseL;
       for (let i = 0; i < ids.length; i++) {
         await WidgetGlance.pushFormData(ids[i], data);
       }
@@ -155,6 +179,10 @@ export class WidgetGlance {
       data.remainLine = String(pref.getSync(REMAIN_LINE_KEY, '') ?? '');
       data.tapOpen = String(pref.getSync(TAP_OPEN_KEY, '轻触打开') ?? '轻触打开');
       data.tapScene = String(pref.getSync(TAP_SCENE_KEY, 'toilet') ?? 'toilet');
+      data.startToilet = String(pref.getSync(START_TOILET_KEY, '如厕') ?? '如厕');
+      data.startBrush = String(pref.getSync(START_BRUSH_KEY, '刷牙') ?? '刷牙');
+      data.startWash = String(pref.getSync(START_WASH_KEY, '洗手') ?? '洗手');
+      data.pauseLabel = String(pref.getSync(PAUSE_LABEL_KEY, '暂停') ?? '暂停');
     } catch (_) {
     }
     return data;
@@ -178,6 +206,10 @@ export class WidgetGlance {
       : (data.running && data.remainText.length > 0 ? `剩余 ${data.remainText}` : '');
     payload['tapOpen'] = data.tapOpen.length > 0 ? data.tapOpen : '轻触打开';
     payload['tapScene'] = data.tapScene.length > 0 ? data.tapScene : 'toilet';
+    payload['startToilet'] = data.startToilet.length > 0 ? data.startToilet : '如厕';
+    payload['startBrush'] = data.startBrush.length > 0 ? data.startBrush : '刷牙';
+    payload['startWash'] = data.startWash.length > 0 ? data.startWash : '洗手';
+    payload['pauseLabel'] = data.pauseLabel.length > 0 ? data.pauseLabel : '暂停';
     return payload;
   }
 
@@ -224,6 +256,10 @@ export class WidgetGlance {
     data.remainLine = String(await pref.get(REMAIN_LINE_KEY, '') ?? '');
     data.tapOpen = String(await pref.get(TAP_OPEN_KEY, '轻触打开') ?? '轻触打开');
     data.tapScene = String(await pref.get(TAP_SCENE_KEY, 'toilet') ?? 'toilet');
+    data.startToilet = String(await pref.get(START_TOILET_KEY, '如厕') ?? '如厕');
+    data.startBrush = String(await pref.get(START_BRUSH_KEY, '刷牙') ?? '刷牙');
+    data.startWash = String(await pref.get(START_WASH_KEY, '洗手') ?? '洗手');
+    data.pauseLabel = String(await pref.get(PAUSE_LABEL_KEY, '暂停') ?? '暂停');
   }
 
   private static async readFormIds(pref: preferences.Preferences): Promise<string[]> {

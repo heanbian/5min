@@ -5,3 +5,6 @@
 "intent.startBrush.description" = "Abre el temporizador y pone en cola la escena de cepillado.";
 "shortcut.startToilet" = "Iniciar baño";
 "shortcut.startBrush" = "Iniciar cepillado";
+"intent.startWashHands.title" = "Iniciar temporizador de lavado";
+"intent.startWashHands.description" = "Abre Toilet Timer e inicia la escena de lavarse las manos.";
+"shortcut.startWashHands" = "Iniciar lavado";

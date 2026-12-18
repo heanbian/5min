@@ -24,6 +24,10 @@ final class HistoryStore {
 
     private var db: OpaquePointer?
     private let queue = DispatchQueue(label: "chat.5min.app.history", qos: .utility)
+    /// Persisted streak survives 14-day history prune (milestones up to 30).
+    private let streakCountKey = "5min.streak.count"
+    private let streakLastDayKey = "5min.streak.lastDay"
+    private var streakDefaults: UserDefaults { .standard }
 
     private init() {
         open()
@@ -58,6 +62,7 @@ final class HistoryStore {
         exec("CREATE INDEX IF NOT EXISTS idx_sessions_at ON sessions(at);")
         ensureClientIdColumn()
         pruneOld()
+        seedPersistedStreakIfNeeded()
     }
 
     private func ensureClientIdColumn() {
@@ -147,7 +152,9 @@ final class HistoryStore {
             sqlite3_bind_text(stmt, 5, (clientId as NSString).utf8String, -1, nil)
             guard sqlite3_step(stmt) == SQLITE_DONE else { return 0 }
             pruneOld()
-            return sqlite3_last_insert_rowid(db)
+            let rowId = sqlite3_last_insert_rowid(db)
+            noteStreakDay(atMs: at)
+            return rowId
         }
     }
 
@@ -195,6 +202,7 @@ final class HistoryStore {
             sqlite3_bind_int64(stmt, 1, id)
             _ = sqlite3_step(stmt)
         }
+        reconcileStreakAfterMutation()
         return clientId
     }
 
@@ -202,6 +210,7 @@ final class HistoryStore {
         queue.sync {
             _ = exec("DELETE FROM sessions")
         }
+        resetPersistedStreak()
     }
 
     /// Replace all local sessions (local JSON backup import). Caps at 500 newest-by-`at`.
@@ -223,6 +232,8 @@ final class HistoryStore {
             }
             pruneOld()
         }
+        resetPersistedStreak()
+        seedPersistedStreakIfNeeded()
     }
 
     func getHistory(sceneId: String? = nil) -> [HistoryItem] {
@@ -318,6 +329,7 @@ final class HistoryStore {
             }
             pruneOld()
         }
+        reconcilePersistedStreakWithHistory()
     }
 
     /// Caller must already be on `queue`.
@@ -354,11 +366,37 @@ final class HistoryStore {
     }
 
     /// Consecutive calendar days (ending today or yesterday) with ≥1 completed session.
+    /// Prefers the persisted counter so streaks can exceed the 14-day history window.
     func streakDays() -> Int {
-        streakDays(from: getHistory())
+        let persisted = persistedStreakDays()
+        if persisted > 0 { return persisted }
+        return streakDaysFromHistory(getHistory())
     }
 
     func streakDays(from list: [HistoryItem]) -> Int {
+        let persisted = persistedStreakDays()
+        if persisted > 0 { return persisted }
+        return streakDaysFromHistory(list)
+    }
+
+    /// Rebuild persisted streak after cloud merge / destructive history edits.
+    func reconcilePersistedStreakWithHistory() {
+        let list = getHistory()
+        let hist = streakDaysFromHistory(list)
+        let dayMs: Int64 = 24 * 60 * 60 * 1000
+        let today = Self.startOfDayMs(Int64(Date().timeIntervalSince1970 * 1000))
+        let daySet = Set(list.map { Self.startOfDayMs($0.at) })
+        guard hist > 0, daySet.contains(today) || daySet.contains(today - dayMs) else {
+            resetPersistedStreak()
+            return
+        }
+        let lastDay = daySet.contains(today) ? today : today - dayMs
+        let persisted = persistedStreakDays()
+        // Keep a longer persisted streak only when it still anchors to today/yesterday.
+        writePersistedStreak(count: max(hist, persisted), lastDay: lastDay)
+    }
+
+    private func streakDaysFromHistory(_ list: [HistoryItem]) -> Int {
         let daySet = Set(list.map { Self.startOfDayMs($0.at) })
         if daySet.isEmpty { return 0 }
         let dayMs: Int64 = 24 * 60 * 60 * 1000
@@ -373,6 +411,82 @@ final class HistoryStore {
             cursor -= dayMs
         }
         return streak
+    }
+
+    func streakExport() -> (count: Int, lastDay: Int64) {
+        (
+            streakDefaults.integer(forKey: streakCountKey),
+            (streakDefaults.object(forKey: streakLastDayKey) as? NSNumber)?.int64Value ?? 0
+        )
+    }
+
+    func applyStreakExport(count: Int, lastDay: Int64) {
+        let n = max(0, count)
+        let dayMs: Int64 = 24 * 60 * 60 * 1000
+        let today = Self.startOfDayMs(Int64(Date().timeIntervalSince1970 * 1000))
+        // Reject stale anchors — fall back to history-derived streak.
+        guard n > 0, lastDay == today || lastDay == today - dayMs else {
+            reconcilePersistedStreakWithHistory()
+            return
+        }
+        writePersistedStreak(count: n, lastDay: lastDay)
+    }
+
+    private func writePersistedStreak(count: Int, lastDay: Int64) {
+        streakDefaults.set(max(1, count), forKey: streakCountKey)
+        streakDefaults.set(NSNumber(value: lastDay), forKey: streakLastDayKey)
+    }
+
+    private func persistedStreakDays() -> Int {
+        let count = streakDefaults.integer(forKey: streakCountKey)
+        guard count > 0 else { return 0 }
+        guard let lastRaw = streakDefaults.object(forKey: streakLastDayKey) as? NSNumber else { return 0 }
+        let lastDay = lastRaw.int64Value
+        let dayMs: Int64 = 24 * 60 * 60 * 1000
+        let today = Self.startOfDayMs(Int64(Date().timeIntervalSince1970 * 1000))
+        if lastDay == today || lastDay == today - dayMs {
+            return count
+        }
+        return 0
+    }
+
+    private func noteStreakDay(atMs: Int64) {
+        let day = Self.startOfDayMs(atMs)
+        let dayMs: Int64 = 24 * 60 * 60 * 1000
+        let last = (streakDefaults.object(forKey: streakLastDayKey) as? NSNumber)?.int64Value ?? 0
+        if last == day { return }
+        let next: Int
+        if last == day - dayMs {
+            next = streakDefaults.integer(forKey: streakCountKey) + 1
+        } else {
+            // First day or broken gap. Seed-on-open / merge reconcile cover upgrades.
+            next = 1
+        }
+        streakDefaults.set(max(1, next), forKey: streakCountKey)
+        streakDefaults.set(NSNumber(value: day), forKey: streakLastDayKey)
+    }
+
+    /// After deleting a session, rebuild streak from history (safe with 14-day window).
+    func reconcileStreakAfterMutation() {
+        reconcilePersistedStreakWithHistory()
+    }
+
+    private func resetPersistedStreak() {
+        streakDefaults.removeObject(forKey: streakCountKey)
+        streakDefaults.removeObject(forKey: streakLastDayKey)
+    }
+
+    /// One-time seed so upgrades keep history-derived streak before the counter exists.
+    private func seedPersistedStreakIfNeeded() {
+        if streakDefaults.object(forKey: streakCountKey) != nil { return }
+        let list = getHistory()
+        let rebuilt = streakDaysFromHistory(list)
+        guard rebuilt > 0 else { return }
+        let dayMs: Int64 = 24 * 60 * 60 * 1000
+        let today = Self.startOfDayMs(Int64(Date().timeIntervalSince1970 * 1000))
+        let daySet = Set(list.map { Self.startOfDayMs($0.at) })
+        let lastDay = daySet.contains(today) ? today : today - dayMs
+        writePersistedStreak(count: rebuilt, lastDay: lastDay)
     }
 
     /// Single history read for share copy (avoids double scan for streak).

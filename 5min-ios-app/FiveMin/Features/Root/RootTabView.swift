@@ -7,7 +7,7 @@ struct RootTabView: View {
 
     var body: some View {
         @Bindable var model = model
-        let isRTL = model.locale.hasPrefix("ar")
+        let isRTL = PlatformDisplay.isRTL(locale: model.locale)
         Group {
             if !model.privacyAccepted {
                 // Dedicated consent surface (no timer UI behind) — aligned with Harmony / MP.
@@ -17,10 +17,10 @@ struct RootTabView: View {
                     Tab(model.t("tabRecords"), systemImage: "list.bullet", value: 0) {
                         RecordsView()
                     }
-                    Tab(model.t("tabHome"), systemImage: "house.fill", value: 1) {
+                    Tab(model.t("tabHome"), systemImage: "timer", value: 1) {
                         TimerView()
                     }
-                    Tab(model.t("tabMine"), systemImage: "person.fill", value: 2) {
+                    Tab(model.t("tabMine"), systemImage: "gearshape", value: 2) {
                         MineView()
                     }
                 }
@@ -53,21 +53,23 @@ struct RootTabView: View {
             .ignoresSafeArea()
 
             ScrollView {
-                VStack(spacing: 20) {
-                    HStack(spacing: 10) {
+                VStack(spacing: FiveMinDimens.spaceMd) {
+                    HStack(spacing: FiveMinDimens.spaceXs) {
                         Image("Logo")
                             .resizable()
                             .renderingMode(.original)
                             .scaledToFit()
                             .frame(width: 32, height: 32)
+                            .accessibilityHidden(true)
                         Text(model.t("brandTitle"))
                             .font(FiveMinFont.ui(20, weight: .semibold))
                             .foregroundStyle(FiveMinColor.ink)
                             .lineLimit(1)
                     }
                     .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .combine)
 
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: FiveMinDimens.spaceSm) {
                         Text(model.t("privacyTitle"))
                             .font(FiveMinFont.ui(18, weight: .semibold))
                             .foregroundStyle(FiveMinColor.ink)
@@ -88,16 +90,16 @@ struct RootTabView: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             } icon: {
                                 Image(systemName: privacyChecked ? "checkmark.circle.fill" : "circle")
-                                    .font(FiveMinFont.ui(22, weight: .regular))
+                                    .font(.title2)
                                     .foregroundStyle(privacyChecked ? FiveMinColor.brand : FiveMinColor.muted)
                                     .symbolRenderingMode(.hierarchical)
                             }
                         }
                         .buttonStyle(.plain)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, FiveMinDimens.spaceTiny)
                         .accessibilityAddTraits(privacyChecked ? [.isButton, .isSelected] : .isButton)
 
-                        HStack(spacing: 8) {
+                        HStack(spacing: FiveMinDimens.spaceXs) {
                             Button(model.t("privacyLink")) {
                                 openTrusted("https://5min.chat/privacy.html")
                             }
@@ -112,7 +114,7 @@ struct RootTabView: View {
                             .font(FiveMinFont.ui(14, weight: .medium))
                             .foregroundStyle(FiveMinColor.brandStrong)
                         }
-                        .padding(.top, 2)
+                        .padding(.top, FiveMinDimens.spaceTiny / 2)
 
                         Button {
                             guard privacyChecked else { return }
@@ -123,7 +125,7 @@ struct RootTabView: View {
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!privacyChecked)
                         .opacity(privacyChecked ? 1 : 0.55)
-                        .padding(.top, 4)
+                        .padding(.top, FiveMinDimens.spaceTiny)
                         .accessibilityHint(privacyChecked ? "" : model.t("privacyCheckLabel"))
 
                         Text(model.t("privacyFooter"))
@@ -131,7 +133,7 @@ struct RootTabView: View {
                             .foregroundStyle(FiveMinColor.muted)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
-                            .padding(.top, 2)
+                            .padding(.top, FiveMinDimens.spaceTiny / 2)
                     }
                     .padding(.horizontal, FiveMinDimens.padX)
                     .padding(.vertical, FiveMinDimens.padBody)
@@ -142,12 +144,12 @@ struct RootTabView: View {
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: FiveMinDimens.radiusDialog, style: .continuous)
-                            .stroke(FiveMinColor.line.opacity(0.9), lineWidth: 1)
+                            .stroke(FiveMinColor.line, lineWidth: PlatformDisplay.hairline(scale: 2))
                     )
-                    .shadow(color: FiveMinColor.ink.opacity(0.12), radius: 24, y: 10)
+                    .shadow(color: FiveMinColor.ink.opacity(0.10), radius: 20, y: 8)
                 }
                 .padding(.horizontal, FiveMinDimens.padX)
-                .padding(.vertical, 32)
+                .padding(.vertical, FiveMinDimens.spaceLg)
                 .frame(maxWidth: .infinity)
             }
         }

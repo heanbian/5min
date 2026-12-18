@@ -68,6 +68,8 @@ final class TimerViewModel {
     var scenePackToast = ""
     /// Soft home banner: enabled nudge + no session yet today.
     var showInAppNudge = false
+    /// Soft recover cue under today stats (cached — avoid SQLite in TimerView body).
+    var canRecoverStreak = false
     /// Milestone toast after recording a session (nil = hidden).
     var milestoneToastN: Int?
 
@@ -78,6 +80,15 @@ final class TimerViewModel {
     private var lastRecordedSessionId: Int64?
     /// Defer ritual sheet until milestone alert is dismissed (one primary modal).
     private var pendingRitual = false
+    /// When true, `consumePendingScene` also starts the timer (widget / App Intent / deep link).
+    private var pendingAutoStart = false
+    /// Frozen at finish for Live Activity overtime ticks (avoid SQLite every second).
+    private var overtimeLAStreak: Int?
+    private var overtimeLARitualHint: String?
+    /// Avoid double-counting weekly overtime insight across background commits.
+    private var overtimeInsightRecorded = false
+    /// Last elapsed written during overtime (skip no-op SQLite updates).
+    private var lastCommittedElapsedMs: Int64 = 0
 
     var suggestedGroup: SceneGroupDTO {
         SceneGroupDTO(id: SceneRanker.groupId, labelKey: SceneRanker.labelKey, doneKey: nil)
@@ -201,7 +212,9 @@ final class TimerViewModel {
         refreshSuggested()
         refreshPhase()
         refreshInAppNudge()
-        consumeShortcutPending()
+        if privacyAccepted {
+            consumeShortcutPending()
+        }
         // Store-screenshot launches must stay free of the system notification prompt.
         if privacyAccepted, !Self.isStoreScreenshotLaunch {
             Task {
@@ -215,14 +228,41 @@ final class TimerViewModel {
         scheduleCloudSyncIfNeeded()
         WidgetShared.setLocale(locale)
         restorePersistedSessionIfNeeded()
+        restorePersistedOvertimeIfNeeded()
+        LiveActivityController.shared.setAppActive(true)
         reconcileTimerAfterForeground()
         if ambient != "off" {
             AmbientPlayer.shared.setMode(ambient)
         }
     }
 
+    /// Persist countdown / overtime and flush pending cloud pushes when leaving the foreground.
+    func persistForBackground() {
+        LiveActivityController.shared.setAppActive(false)
+        if running {
+            persistRunningSession()
+        }
+        if inOvertime {
+            persistOvertimeSession()
+            // Snapshot + idempotent elapsed only — no insight / recordsEpoch side effects.
+            syncOvertimeElapsedToHistory(pushAndRefresh: false)
+            // One last LA push so lock screen isn't stuck on a stale second.
+            LiveActivityController.shared.updateOvertime(
+                overtimeMs: overtimeMs,
+                sceneTitle: notifySceneName(),
+                todayCount: statsCount,
+                streakDays: overtimeLAStreak,
+                ritualHint: overtimeLARitualHint,
+                force: true
+            )
+        }
+        cloud.flushPushPrefs()
+        cloud.flushPushSessions()
+    }
+
     /// Call when returning to foreground — catches finish while suspended / after relaunch.
     func reconcileTimerAfterForeground() {
+        LiveActivityController.shared.setAppActive(true)
         if running, let endAt {
             let remain = max(0, Int64(endAt.timeIntervalSinceNow * 1000))
             if remain <= 0 {
@@ -252,8 +292,10 @@ final class TimerViewModel {
 
     /// Deep link / App Intent / widget pending scene (Android ShortcutPending).
     func consumeShortcutPending() {
-        guard let scene = ShortcutPending.take() else { return }
-        pendingSceneId = scene
+        guard privacyAccepted else { return }
+        guard let pending = ShortcutPending.take() else { return }
+        pendingSceneId = pending.scene
+        pendingAutoStart = pending.autoStart
         selectedTab = 1
         consumePendingScene()
     }
@@ -395,6 +437,7 @@ final class TimerViewModel {
     func acceptPrivacy() {
         privacyAccepted = true
         prefs.privacyAccepted = true
+        consumeShortcutPending()
         Task {
             await NotificationService.requestPermission()
             refreshDailyNudgeSchedule()
@@ -543,7 +586,10 @@ final class TimerViewModel {
 
     private func reloadFromPrefsAfterProfileSwitch() {
         locale = I18n.resolve(catalog: catalog, saved: prefs.locale, preferredLanguages: Locale.preferredLanguages)
+        WidgetShared.setLocale(locale)
+        WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
         ambient = prefs.ambient
+        AmbientPlayer.shared.setMode(ambient)
         finishTone = prefs.finishTone
         finishVibrate = prefs.finishVibrate
         finishNotify = prefs.finishNotify
@@ -556,6 +602,10 @@ final class TimerViewModel {
         focusQuietEnabled = RetentionFeatures.getFocusQuietEnabled()
         focusQuietStart = RetentionFeatures.getFocusQuietStart()
         focusQuietEnd = RetentionFeatures.getFocusQuietEnd()
+        invalidatePickerCache()
+        refreshSuggested()
+        refreshTodayStats()
+        recordsEpoch += 1
         refreshInAppNudge()
         refreshDailyNudgeSchedule()
         cloud.schedulePushPrefs()
@@ -678,6 +728,9 @@ final class TimerViewModel {
         nudgeEnabled = RetentionFeatures.getNudgeEnabled()
         nudgeHour = RetentionFeatures.getNudgeHour()
         nudgeDays = RetentionFeatures.getNudgeDays()
+        focusQuietEnabled = RetentionFeatures.getFocusQuietEnabled()
+        focusQuietStart = RetentionFeatures.getFocusQuietStart()
+        focusQuietEnd = RetentionFeatures.getFocusQuietEnd()
         customMin = prefs.customMin(fallback: catalog.defaultMin)
         customScenes = prefs.customScenes()
         storageMode = prefs.storageMode
@@ -712,6 +765,8 @@ final class TimerViewModel {
         let clientId = history.deleteSession(id: id)
         cloud.scheduleDeleteSession(clientId: clientId)
         lastRecordedSessionId = nil
+        // Ignored sessions must not count toward overtime insight.
+        overtimeInsightRecorded = true
         recordsEpoch += 1
         refreshTodayStats()
         refreshSuggested()
@@ -724,9 +779,7 @@ final class TimerViewModel {
         AlertService.shared.stop()
         LiveActivityController.shared.end()
         finishedHandled = false
-        inOvertime = false
-        overtimeMs = 0
-        overtimeStart = nil
+        clearOvertimeState(recordInsight: false)
         remainMs = totalMs
         running = false
         finished = false
@@ -737,21 +790,48 @@ final class TimerViewModel {
         resumeAmbientAfterAlertIfNeeded()
     }
 
+    /// Finalize overtime: write elapsed, record weekly insight once, refresh Records.
     private func commitOvertimeToHistoryIfNeeded() {
-        guard inOvertime, overtimeMs > 0, let id = lastRecordedSessionId else { return }
-        let ot = overtimeMs
-        let elapsed = totalMs + overtimeMs
+        syncOvertimeElapsedToHistory(pushAndRefresh: true)
+        finalizeOvertimeInsightIfNeeded()
+    }
+
+    private func syncOvertimeElapsedToHistory(pushAndRefresh: Bool) {
+        guard inOvertime, let id = lastRecordedSessionId, id > 0 else { return }
+        let elapsed = totalMs + max(0, overtimeMs)
+        guard elapsed != lastCommittedElapsedMs else {
+            if pushAndRefresh { cloud.schedulePushSessions() }
+            return
+        }
+        lastCommittedElapsedMs = elapsed
         history.updateSessionElapsed(id: id, elapsedMs: elapsed)
-        P0Features.recordOvertime(ot)
-        cloud.schedulePushSessions()
-        recordsEpoch += 1
-        refreshTodayStats()
+        if pushAndRefresh {
+            cloud.schedulePushSessions()
+            recordsEpoch += 1
+            refreshTodayStats()
+        } else {
+            cloud.schedulePushSessions()
+        }
+    }
+
+    private func finalizeOvertimeInsightIfNeeded() {
+        guard !overtimeInsightRecorded, overtimeMs > 0 else { return }
+        overtimeInsightRecorded = true
+        P0Features.recordOvertime(overtimeMs)
     }
 
     func consumePendingScene() {
         guard let pending = pendingSceneId, !running else { return }
         pendingSceneId = nil
+        let shouldStart = pendingAutoStart
+        pendingAutoStart = false
         selectScene(pending)
+        if shouldStart {
+            Task {
+                await NotificationService.ensureAuthorized()
+                start()
+            }
+        }
     }
 
     @discardableResult
@@ -866,14 +946,17 @@ final class TimerViewModel {
     }
 
     func refreshTodayStats() {
+        let previousCount = statsCount
         let stats = history.todayStats()
         statsCount = stats.count
         statsMs = stats.ms
         let streak = history.streakDays()
+        canRecoverStreak = statsCount <= 0 && RetentionFeatures.canRecoverStreakToday()
         WidgetShared.setRetentionStats(todayCount: statsCount, streakDays: streak)
         publishHomeWidget(reload: true)
-        refreshInAppNudge()
-        if statsCount > 0 {
+        // Use freshly loaded today count — avoid a second todayStats() inside nudge helpers.
+        showInAppNudge = RetentionFeatures.shouldShowInAppNudgeBanner(todayCount: statsCount)
+        if previousCount <= 0, statsCount > 0 {
             refreshDailyNudgeSchedule()
         }
     }
@@ -910,8 +993,10 @@ final class TimerViewModel {
 
     func setPreset(minutes: Int, sceneId: String?) {
         guard !running else { return }
-        if inOvertime { commitOvertimeToHistoryIfNeeded() }
-        clearOvertimeState()
+        if inOvertime {
+            commitOvertimeToHistoryIfNeeded()
+            clearOvertimeState(recordInsight: false)
+        }
         finishedHandled = false
         lastRecordedSessionId = nil
         let total = Int64(max(1, minutes)) * 60_000
@@ -938,7 +1023,7 @@ final class TimerViewModel {
     func toggleStart() {
         if finished && !running {
             commitOvertimeToHistoryIfNeeded()
-            clearOvertimeState()
+            clearOvertimeState(recordInsight: false)
             lastRecordedSessionId = nil
             remainMs = totalMs
             finished = false
@@ -966,7 +1051,7 @@ final class TimerViewModel {
         AlertService.shared.stop()
         LiveActivityController.shared.end()
         finishedHandled = false
-        clearOvertimeState()
+        clearOvertimeState(recordInsight: false)
         lastRecordedSessionId = nil
         remainMs = totalMs
         running = false
@@ -1002,10 +1087,71 @@ final class TimerViewModel {
         AmbientPlayer.shared.resumeIfNeeded()
     }
 
-    private func clearOvertimeState() {
+    private func clearOvertimeState(recordInsight: Bool = true) {
+        if recordInsight {
+            finalizeOvertimeInsightIfNeeded()
+        }
         inOvertime = false
         overtimeMs = 0
         overtimeStart = nil
+        overtimeLAStreak = nil
+        overtimeLARitualHint = nil
+        overtimeInsightRecorded = false
+        lastCommittedElapsedMs = 0
+        prefs.clearOvertimeSession()
+    }
+
+    private func persistOvertimeSession() {
+        guard inOvertime, let start = overtimeStart else { return }
+        prefs.saveOvertimeSession(
+            startAt: start,
+            totalMs: totalMs,
+            overtimeMs: overtimeMs,
+            sceneId: activeSceneId,
+            sessionId: lastRecordedSessionId ?? 0
+        )
+    }
+
+    private func restorePersistedOvertimeIfNeeded() {
+        guard !running, !finished, !inOvertime else { return }
+        // Prefer an in-flight countdown/pause snapshot over stale overtime.
+        if prefs.loadRunningSession() != nil {
+            prefs.clearOvertimeSession()
+            return
+        }
+        guard let snap = prefs.loadOvertimeSession() else { return }
+        // Drop ghost overtime for deleted / invalid sessions.
+        if snap.sessionId > 0, history.clientIdOf(id: snap.sessionId).isEmpty {
+            prefs.clearOvertimeSession()
+            return
+        }
+        totalMs = snap.totalMs
+        activeSceneId = snap.sceneId
+        lastRecordedSessionId = snap.sessionId > 0 ? snap.sessionId : nil
+        overtimeStart = snap.startAt
+        overtimeMs = max(0, Int64(-snap.startAt.timeIntervalSinceNow * 1000))
+        inOvertime = true
+        finished = true
+        finishedHandled = true
+        overtimeInsightRecorded = false
+        lastCommittedElapsedMs = 0
+        remainMs = 0
+        endAt = nil
+        prefs.clearRunningSession()
+        overtimeLAStreak = history.streakDays()
+        overtimeLARitualHint = ritualLockScreenHint()
+        UIApplication.shared.isIdleTimerDisabled = true
+        LiveActivityController.shared.ensureOvertime(
+            sceneId: activeSceneId ?? "toilet",
+            sceneTitle: notifySceneName(),
+            overtimeMs: overtimeMs,
+            todayCount: statsCount,
+            streakDays: overtimeLAStreak,
+            ritualHint: overtimeLARitualHint
+        )
+        if tickTask == nil { startTicker() }
+        refreshPhase()
+        publishHomeWidget(reload: true)
     }
 
     private func start() {
@@ -1117,7 +1263,14 @@ final class TimerViewModel {
             guard dial != lastPublishedDial else { return }
             lastPublishedDial = dial
             overtimeMs = next
-            refreshPhase()
+            // Phase stays `.done` — skip refreshPhase to avoid 1Hz Observation churn.
+            LiveActivityController.shared.updateOvertime(
+                overtimeMs: next,
+                sceneTitle: notifySceneName(),
+                todayCount: statsCount,
+                streakDays: overtimeLAStreak,
+                ritualHint: overtimeLARitualHint
+            )
             return
         }
         guard running, let endAt else { return }
@@ -1168,11 +1321,24 @@ final class TimerViewModel {
                 withSound: alerts.withTone
             )
         }
-        LiveActivityController.shared.end(todayCount: statsCount, streakDays: streak)
+        let ritualHint = ritualLockScreenHint()
+        overtimeLAStreak = streak
+        overtimeLARitualHint = ritualHint
+        overtimeInsightRecorded = false
+        lastCommittedElapsedMs = 0
+        // Keep Live Activity through overtime (denser lock-screen: +elapsed + ritual).
+        LiveActivityController.shared.enterOvertime(
+            sceneTitle: notifySceneName(),
+            overtimeMs: 0,
+            todayCount: statsCount,
+            streakDays: streak,
+            ritualHint: ritualHint
+        )
         publishHomeWidget(reload: true)
         inOvertime = true
         overtimeStart = Date()
         overtimeMs = 0
+        persistOvertimeSession()
         UIApplication.shared.isIdleTimerDisabled = true
         startTicker()
         refreshPhase()
@@ -1206,7 +1372,18 @@ final class TimerViewModel {
     }
 
     private func notifyBodyText(_ vars: [String: String]) -> String {
-        catalog.notifyBodyText(locale: locale, sceneId: activeSceneId, vars: vars)
+        var body = catalog.notifyBodyText(locale: locale, sceneId: activeSceneId, vars: vars)
+        if let hint = ritualLockScreenHint(), !hint.isEmpty {
+            body = "\(body) · \(hint)"
+        }
+        return body
+    }
+
+    /// Short ritual nudge for lock-screen notification / Live Activity (P2).
+    private func ritualLockScreenHint() -> String? {
+        guard P0Features.getStandRitual() == P0Features.ritualBasic else { return nil }
+        let pack = ritualPackForActiveScene()
+        return t(pack.titleKey)
     }
 
     private func statusDoneText() -> String {
@@ -1251,21 +1428,32 @@ final class TimerViewModel {
     var startLabel: String {
         if finished && !running { return t("again") }
         if running { return t("pause") }
-        if remainMs < totalMs && remainMs > 0 { return t("resume") }
+        if phase == .paused { return t("resume") }
         return t("start")
     }
 
+    /// Reset affordance without reading `remainMs` (keeps action chrome off the dial tick path).
+    var canReset: Bool {
+        running || finished || inOvertime || phase == .paused
+    }
+
+    var canEditSetup: Bool { !running }
+
     private func refreshPhase() {
+        let next: TimerPhase
         if finished || inOvertime || (remainMs <= 0 && !running) {
-            phase = .done
+            next = .done
         } else if running && remainMs > 0 && remainMs <= 60_000 {
-            phase = .warn
+            next = .warn
         } else if running {
-            phase = .running
+            next = .running
         } else if remainMs < totalMs {
-            phase = .paused
+            next = .paused
         } else {
-            phase = .idle
+            next = .idle
+        }
+        if phase != next {
+            phase = next
         }
     }
 }
