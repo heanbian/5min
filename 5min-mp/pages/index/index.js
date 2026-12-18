@@ -177,7 +177,13 @@ Page({
   reopenCanvasSoon() {
     this.canvas = null;
     this.ctx = null;
-    setTimeout(() => this.initCanvas(), 32);
+    // Wait for wx:if canvas to mount after overlays / scene sheet close.
+    const run = () => this.initCanvas();
+    if (typeof wx !== 'undefined' && typeof wx.nextTick === 'function') {
+      wx.nextTick(() => setTimeout(run, 16));
+    } else {
+      setTimeout(run, 48);
+    }
   },
 
   onShow() {
@@ -197,6 +203,14 @@ Page({
     this.refreshRetentionUi();
     // Always attempt finish re-alert (pageLifecycle also calls; cooldown dedupes).
     realertFinishIfPending();
+    if (
+      !this.canvas &&
+      !this.data.sceneSheetVisible &&
+      !this.data.showRitual &&
+      !this.data.showSubscribePrompt
+    ) {
+      this.reopenCanvasSoon();
+    }
     if (this.running && this.endAt) {
       this.tick();
     }
@@ -598,6 +612,9 @@ Page({
       ? this.scenePicker.range
       : []
     ).map((g) => ({ id: g.id, label: g.label }));
+    // Drop canvas node while sheet is open (native canvas stacks above masks).
+    this.canvas = null;
+    this.ctx = null;
     this.setData({
       sceneSheetVisible: true,
       sceneSearchQuery: '',
@@ -612,7 +629,9 @@ Page({
   },
 
   onCloseSceneSheet() {
-    this.setData({ sceneSheetVisible: false, sceneSearchQuery: '' });
+    this.setData({ sceneSheetVisible: false, sceneSearchQuery: '' }, () => {
+      this.reopenCanvasSoon();
+    });
   },
 
   onSceneSearchInput(e) {

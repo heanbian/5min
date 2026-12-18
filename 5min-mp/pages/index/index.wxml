@@ -170,9 +170,10 @@
         <view class="scene-search-wrap">
           <input
             class="weui-input scene-search"
+            style="height: 72rpx; min-height: 72rpx; line-height: 72rpx;"
             value="{{sceneSearchQuery}}"
             placeholder="{{sceneSearchPlaceholder}}"
-            placeholder-class="weui-input-placeholder"
+            placeholder-class="scene-search-ph"
             bindinput="onSceneSearchInput"
             confirm-type="search"
           />

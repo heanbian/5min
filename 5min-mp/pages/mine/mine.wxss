@@ -66,11 +66,12 @@
   padding: 8rpx 16rpx 0;
 }
 
-/* Official <reward /> — full-bleed under support title; zero height if unavailable */
+/* Official <reward /> — match section rhythm after 关于 cells */
 .reward-wrap {
   width: 100%;
   box-sizing: border-box;
-  padding: 0 16rpx 8rpx;
+  margin-top: var(--section-gap, 24rpx);
+  padding: 0 16rpx calc(8rpx + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
 }

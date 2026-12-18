@@ -351,6 +351,10 @@ check('mine sheets use root-portal and global sheet styles', () => {
   assert.ok(appCss.includes('.sheet-head'), 'sheet-head styles in app.wxss');
   assert.ok(/background:\s*#fff(?:fff)?\b/.test(appCss), 'sheet solid background');
   const mineCss = fs.readFileSync(path.join(root, 'pages/mine/mine.wxss'), 'utf8');
+  assert.ok(
+    /reward-wrap[\s\S]*margin-top:\s*var\(--section-gap/.test(mineCss),
+    'reward wrap must use section-gap under 关于',
+  );
   assert.ok(!mineCss.includes('.sheet-mask'), 'do not keep sheet-mask only in page wxss');
 });
 
@@ -797,6 +801,11 @@ check('mp growth helpers + pages', () => {
   assert.ok(indexJs.includes('onOpenSceneSheet'));
   assert.ok(indexJs.includes('onHomeLongPress'));
   assert.ok(indexJs.includes('requestSubscribeOnTimerStart'));
+  assert.ok(indexJs.includes('reopenCanvasSoon'));
+  assert.ok(
+    /onCloseSceneSheet[\s\S]*reopenCanvasSoon/.test(indexJs),
+    'closing scene sheet must remount dial canvas',
+  );
   assert.ok(!indexJs.includes('onBannerSubscribe'));
   const indexWxml = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
   assert.ok(indexWxml.includes('scene-sheet'));
