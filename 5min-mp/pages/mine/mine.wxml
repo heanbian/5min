@@ -257,15 +257,15 @@
     </view>
 
     <view class="weui-cells__title">{{mineSectionSupport}}</view>
-    <!-- Official WeChat reward (base lib ≥ 3.17.5). One per mini program; zero business props. -->
-    <view class="reward-wrap">
-      <reward theme="white" width="92" />
-    </view>
     <view class="weui-cells">
       <view class="weui-cell weui-cell_access" catchtap="onOpenAbout">
         <view class="weui-cell__bd">{{aboutLabel}}</view>
         <view class="weui-cell__ft"></view>
       </view>
+    </view>
+    <!-- Official WeChat reward (base lib ≥ 3.17.5). One per mini program; zero business props. -->
+    <view class="reward-wrap">
+      <reward theme="white" width="92" />
     </view>
     <view class="weui-safe-bottom"></view>
   </scroll-view>

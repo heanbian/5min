@@ -78,3 +78,6 @@ private.*.key
 **/test-results/
 **/coverage/
 .review-frames/
+
+# Soft-copyright generated PDFs
+scripts/soft-copyright/out/
