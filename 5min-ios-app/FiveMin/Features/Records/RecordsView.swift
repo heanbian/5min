@@ -30,16 +30,18 @@ struct RecordsView: View {
         NavigationStack {
             List {
                 Section {
-                    HStack(spacing: 0) {
+                    HStack(alignment: .bottom, spacing: 0) {
                         statMetric(title: model.t("weekStatsCountLabel"), value: "\(periodCount)", unit: nil)
                         Rectangle()
                             .fill(FiveMinColor.recordsAccent.opacity(0.18))
                             .frame(width: PlatformDisplay.hairline(scale: displayScale))
+                            .frame(maxHeight: .infinity)
                             .padding(.vertical, FiveMinDimens.spaceSm)
                         statMetric(title: model.t("weekStatsMinsLabel"), value: "\(periodMins)", unit: model.t("customUnit"))
                         Rectangle()
                             .fill(FiveMinColor.recordsAccent.opacity(0.18))
                             .frame(width: PlatformDisplay.hairline(scale: displayScale))
+                            .frame(maxHeight: .infinity)
                             .padding(.vertical, FiveMinDimens.spaceSm)
                         statMetric(
                             title: model.t("streakLabel"),
@@ -138,8 +140,10 @@ struct RecordsView: View {
                             showClearConfirm = true
                         } label: {
                             Text(model.t("historyClear"))
-                                .font(FiveMinFont.ui(16, weight: .medium))
+                                .font(FiveMinFont.ui(15, weight: .medium))
                                 .foregroundStyle(FiveMinColor.danger)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                                 .frame(maxWidth: .infinity)
                         }
                         .tint(FiveMinColor.danger)
@@ -243,17 +247,23 @@ struct RecordsView: View {
             Text(title)
                 .font(FiveMinFont.ui(12, weight: .medium))
                 .foregroundStyle(FiveMinColor.muted)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, minHeight: 16, alignment: .topLeading)
             HStack(alignment: .firstTextBaseline, spacing: FiveMinDimens.spaceTiny) {
                 Text(value)
                     .font(FiveMinFont.ui(28, weight: .semibold))
                     .foregroundStyle(FiveMinColor.recordsFigure)
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 if let unit {
                     Text(unit)
                         .font(FiveMinFont.ui(13, weight: .medium))
                         .foregroundStyle(FiveMinColor.recordsAccent)
+                        .lineLimit(1)
                 }
             }
+            .frame(maxWidth: .infinity, minHeight: 34, alignment: .bottomLeading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, FiveMinDimens.spaceTiny)

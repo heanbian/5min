@@ -477,5 +477,8 @@ module.exports = {
   "profileActiveLabel": "Profile: {n}",
   "mpChannelsHint": "Open Channels for updates.",
   "timerEndSubscribeHint": "Authorize on start for WeChat end alerts",
-  "widgetIdle": "Ready"
+  "widgetIdle": "Ready",
+  "mineSectionReminders": "Reminders",
+  "mineSectionData": "Data",
+  "recordsInsightsSection": "Insights"
 };

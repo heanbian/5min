@@ -50,10 +50,8 @@ struct MineView: View {
     var body: some View {
         NavigationStack {
             List {
-                // Settings IA: General → Alerts → Wrap-Up → Reminders → Data → Profiles → Support
+                // Product IA: Preferences → Reminders → Data → Profiles → Support
                 sectionPrefs
-                sectionAlerts
-                sectionWrapUp
                 sectionReminders
                 sectionData
                 sectionProfiles
@@ -208,17 +206,9 @@ struct MineView: View {
             NavigationLink {
                 KnowledgeListView()
             } label: {
-                VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
-                    Text(model.t("knowledgeTitle"))
-                        .font(FiveMinFont.ui(15, weight: .semibold))
-                        .foregroundStyle(FiveMinColor.ink)
-                    Text(model.t("knowledgeHint"))
-                        .font(FiveMinFont.ui(12))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, FiveMinDimens.spaceTiny)
+                Text(model.t("knowledgeTitle"))
+                    .font(FiveMinFont.ui(15))
+                    .foregroundStyle(FiveMinColor.ink)
             }
             prefRow(model.t("langLabel"), value: model.catalog.t(model.locale, "nativeName")) {
                 sheet = .lang
@@ -229,12 +219,15 @@ struct MineView: View {
             prefRow(model.t("customScenesLabel"), value: customScenesValue) {
                 sheet = .customScenes
             }
+            prefRow(model.t("standRitualLabel"), value: standRitualValue) {
+                sheet = .standRitual
+            }
         } header: {
             sectionHeader(model.t("mineSectionPrefs"))
         }
     }
 
-    private var sectionAlerts: some View {
+    private var sectionReminders: some View {
         Section {
             alertToggleRow(model.t("prefFinishTone"), isOn: alertBinding(
                 get: { model.finishTone },
@@ -251,27 +244,6 @@ struct MineView: View {
             prefRow(model.t("alertProfileLabel"), value: alertProfileValue) {
                 sheet = .alertProfile
             }
-        } header: {
-            sectionHeader(model.t("prefAlertsSection"))
-        } footer: {
-            Text(model.t("alertProfileHint"))
-                .font(FiveMinFont.ui(12))
-                .foregroundStyle(FiveMinColor.muted)
-        }
-    }
-
-    private var sectionWrapUp: some View {
-        Section {
-            prefRow(model.t("standRitualLabel"), value: standRitualValue) {
-                sheet = .standRitual
-            }
-        } header: {
-            sectionHeader(model.t("mineSectionWrapUp"))
-        }
-    }
-
-    private var sectionReminders: some View {
-        Section {
             alertToggleRow(model.t("nudgeEnabled"), isOn: Binding(
                 get: { model.nudgeEnabled },
                 set: { model.setNudgeEnabled($0) }
@@ -298,13 +270,6 @@ struct MineView: View {
             }
         } header: {
             sectionHeader(model.t("mineSectionReminders"))
-        } footer: {
-            VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
-                Text(model.t("nudgeHint"))
-                Text(model.t("focusQuietHint"))
-            }
-            .font(FiveMinFont.ui(12))
-            .foregroundStyle(FiveMinColor.muted)
         }
     }
 
@@ -316,7 +281,9 @@ struct MineView: View {
                 } label: {
                     HStack {
                         Text(profile.name)
+                            .font(FiveMinFont.ui(15))
                             .foregroundStyle(FiveMinColor.ink)
+                            .lineLimit(1)
                         Spacer()
                         if profile.id == model.activeProfileId {
                             Image(systemName: "checkmark")
@@ -331,6 +298,7 @@ struct MineView: View {
             }
             if model.profiles.isEmpty {
                 Text(model.t("profileDefault"))
+                    .font(FiveMinFont.ui(15))
                     .foregroundStyle(FiveMinColor.muted)
             }
             Button {
@@ -338,14 +306,11 @@ struct MineView: View {
                 showProfileAdd = true
             } label: {
                 Text(model.t("profileAdd"))
+                    .font(FiveMinFont.ui(15))
             }
             .disabled(model.profiles.count >= PrefsStore.maxProfiles)
         } header: {
             sectionHeader(model.t("profileSection"))
-        } footer: {
-            Text(model.t("profileHint"))
-                .font(FiveMinFont.ui(12))
-                .foregroundStyle(FiveMinColor.muted)
         }
     }
 
@@ -369,10 +334,6 @@ struct MineView: View {
                             .foregroundStyle(FiveMinColor.ink)
                             .textSelection(.enabled)
                             .lineSpacing(4)
-                        Text(model.t("storageBackupHint"))
-                            .font(FiveMinFont.ui(12))
-                            .foregroundStyle(FiveMinColor.muted)
-                            .fixedSize(horizontal: false, vertical: true)
                         Button {
                             UIPasteboard.general.string = model.recoveryCode()
                         } label: {
@@ -395,10 +356,6 @@ struct MineView: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .font(FiveMinFont.ui(13))
-                        Text(model.t("storageRestoreHint"))
-                            .font(FiveMinFont.ui(12))
-                            .foregroundStyle(FiveMinColor.muted)
-                            .fixedSize(horizontal: false, vertical: true)
                         Button {
                             Task {
                                 let (ok, _) = await model.restoreWithCode(restoreCode)
@@ -448,18 +405,18 @@ struct MineView: View {
         } header: {
             sectionHeader(model.t("mineSectionData"))
         } footer: {
-            VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
-                Text(model.t("storageModeHint"))
-                if !model.storageSyncStatus.isEmpty {
-                    Text(model.storageSyncStatus)
+            if !model.storageSyncStatus.isEmpty || !localBackupStatus.isEmpty {
+                VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
+                    if !model.storageSyncStatus.isEmpty {
+                        Text(model.storageSyncStatus)
+                    }
+                    if !localBackupStatus.isEmpty {
+                        Text(localBackupStatus)
+                    }
                 }
-                Text(model.t("localBackupHint"))
-                if !localBackupStatus.isEmpty {
-                    Text(localBackupStatus)
-                }
+                .font(FiveMinFont.ui(12))
+                .foregroundStyle(FiveMinColor.muted)
             }
-            .font(FiveMinFont.ui(12))
-            .foregroundStyle(FiveMinColor.muted)
         }
     }
 
@@ -540,7 +497,7 @@ struct MineView: View {
                 .foregroundStyle(FiveMinColor.ink)
             Spacer(minLength: 8)
             Text(appVersion)
-                .font(FiveMinFont.ui(14))
+                .font(FiveMinFont.ui(13))
                 .foregroundStyle(FiveMinColor.muted)
                 .lineLimit(1)
         }
@@ -576,11 +533,13 @@ struct MineView: View {
                     .font(FiveMinFont.ui(15))
                     .foregroundStyle(FiveMinColor.ink)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(value)
-                    .font(FiveMinFont.ui(14))
+                    .font(FiveMinFont.ui(13))
                     .foregroundStyle(FiveMinColor.muted)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .multilineTextAlignment(.trailing)
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
@@ -639,7 +598,7 @@ struct MineView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(model.t("cancelLabel")) { sheet = nil }
+                    Button(model.t("closeLabel")) { sheet = nil }
                 }
             }
     }

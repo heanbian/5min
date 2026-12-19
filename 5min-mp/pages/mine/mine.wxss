@@ -17,10 +17,6 @@
   box-sizing: border-box;
 }
 
-.storage-extra {
-  margin-top: var(--section-gap, 24rpx);
-}
-
 .sync-ok {
   color: var(--brand, #07c160) !important;
 }

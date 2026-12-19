@@ -796,7 +796,7 @@ check('mp growth helpers + pages', () => {
   assert.ok(!mineWxml.includes('mpDesktopEntry'));
   assert.ok(mineWxml.includes('mpOfficialAccount'));
   assert.ok(mineWxml.includes('onOpenChannels'));
-  assert.ok(mineWxml.includes('mpOfficialAccountHint'));
+  assert.ok(!mineWxml.includes('mpOfficialAccountHint'));
   assert.ok(!mineWxml.includes('mpCustomerService'));
   assert.ok(!mineWxml.includes('weeklyShareCard'));
   assert.ok(!mineWxml.includes('onOpenShareCard'));

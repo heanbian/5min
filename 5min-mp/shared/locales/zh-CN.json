@@ -477,5 +477,8 @@
   "profileActiveLabel": "当前档案：{n}",
   "mpChannelsHint": "打开视频号查看更新。",
   "timerEndSubscribeHint": "开始计时时授权，到时微信提醒你",
-  "widgetIdle": "待开始"
+  "widgetIdle": "待开始",
+  "mineSectionReminders": "提醒",
+  "mineSectionData": "数据",
+  "recordsInsightsSection": "洞察"
 }

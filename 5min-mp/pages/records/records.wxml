@@ -19,17 +19,22 @@
     </view>
     <view class="weui-cells__title">{{weekStatsLabel}}</view>
     <view class="weui-cells">
-      <view class="weui-cell weui-cell_line">
+      <view class="weui-cell weui-cell_line stat-cell">
         <view class="weui-cell__bd">{{weekStatsCountLabel}}</view>
         <view class="weui-cell__ft stat-ft">{{periodCount}}</view>
       </view>
-      <view class="weui-cell">
+      <view class="weui-cell weui-cell_line stat-cell">
         <view class="weui-cell__bd">{{weekStatsMinsLabel}}</view>
         <view class="weui-cell__ft stat-ft">{{periodMins}} {{customUnit}}</view>
+      </view>
+      <view class="weui-cell stat-cell">
+        <view class="weui-cell__bd">{{streakLabel}}</view>
+        <view class="weui-cell__ft stat-ft">{{streakDays > 0 ? streakDays : '—'}}</view>
       </view>
     </view>
     <view class="weui-cells__tips" wx:if="{{streakText}}">{{streakText}}</view>
 
+    <view class="weui-cells__title">{{recordsInsightsSection}}</view>
     <view class="weui-cells insight-cells">
       <view
         class="weui-cell weui-cell_access insight-cell {{weekInsightEmpty ? 'is-empty' : ''}} {{showOvertimeInsight ? 'weui-cell_line' : ''}}"

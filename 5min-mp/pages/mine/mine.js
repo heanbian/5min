@@ -83,6 +83,8 @@ Page({
   data: {
     tabTitle: '',
     mineSectionPrefs: '',
+    mineSectionReminders: '',
+    mineSectionData: '',
     mineSectionSupport: '',
     langLabel: '',
     ambientLabel: '',
@@ -364,6 +366,8 @@ Page({
     this.setData({
       tabTitle: t('tabMine'),
       mineSectionPrefs: t('mineSectionPrefs'),
+      mineSectionReminders: t('mineSectionReminders'),
+      mineSectionData: t('mineSectionData'),
       mineSectionSupport: t('mineSectionSupport'),
       langLabel: t('langLabel'),
       ambientLabel: t('ambientLabel'),

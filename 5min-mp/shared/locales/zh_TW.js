@@ -477,5 +477,8 @@ module.exports = {
   "profileActiveLabel": "目前檔案：{n}",
   "mpChannelsHint": "打開影片號查看更新。",
   "timerEndSubscribeHint": "開始計時時授權，到時微信提醒你",
-  "widgetIdle": "待開始"
+  "widgetIdle": "待開始",
+  "mineSectionReminders": "提醒",
+  "mineSectionData": "資料",
+  "recordsInsightsSection": "洞察"
 };

@@ -17,10 +17,10 @@ struct RootTabView: View {
                     Tab(model.t("tabRecords"), systemImage: "list.bullet", value: 0) {
                         RecordsView()
                     }
-                    Tab(model.t("tabHome"), systemImage: "timer", value: 1) {
+                    Tab(model.t("tabHome"), systemImage: "house.fill", value: 1) {
                         TimerView()
                     }
-                    Tab(model.t("tabMine"), systemImage: "gearshape", value: 2) {
+                    Tab(model.t("tabMine"), systemImage: "person.fill", value: 2) {
                         MineView()
                     }
                 }
