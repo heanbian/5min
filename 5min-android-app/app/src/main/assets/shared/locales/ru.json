@@ -470,5 +470,8 @@
   "weeklyShareCard": "Weekly share card",
   "widgetOvertime": "Сверхурочно",
   "widgetOvertimeElapsed": "Сверхурочно · +{time}",
-  "widgetStartWashHands": "Мытьё рук"
+  "widgetStartWashHands": "Мытьё рук",
+  "mineSectionReminders": "Напоминания",
+  "mineSectionData": "Данные",
+  "recordsInsightsSection": "Аналитика"
 }

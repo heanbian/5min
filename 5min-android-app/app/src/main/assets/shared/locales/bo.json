@@ -470,5 +470,8 @@
   "weeklyShareCard": "Weekly share card",
   "widgetOvertime": "དུས་ཚོད་བརྒལ།",
   "widgetOvertimeElapsed": "དུས་ཚོད་བརྒལ། · +{time}",
-  "widgetStartWashHands": "ལག་པ་འཁྲུད་འགོ་འཛུགས།"
+  "widgetStartWashHands": "ལག་པ་འཁྲུད་འགོ་འཛུགས།",
+  "mineSectionReminders": "Reminders",
+  "mineSectionData": "Data",
+  "recordsInsightsSection": "Insights"
 }

@@ -470,5 +470,8 @@
   "weeklyShareCard": "Weekly share card",
   "widgetOvertime": "Lembur",
   "widgetOvertimeElapsed": "Lembur · +{time}",
-  "widgetStartWashHands": "Mulai cuci tangan"
+  "widgetStartWashHands": "Mulai cuci tangan",
+  "mineSectionReminders": "Pengingat",
+  "mineSectionData": "Data",
+  "recordsInsightsSection": "Wawasan"
 }

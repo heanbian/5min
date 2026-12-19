@@ -112,7 +112,7 @@ fun TimerHome(
     val timeColor = when (state.phase) {
         TimerPhase.Warn -> FiveMinColors.warn
         TimerPhase.Done -> FiveMinColors.danger
-        else -> Color.Black
+        else -> FiveMinColors.ink
     }
     val statusColor = when (state.phase) {
         TimerPhase.Warn -> FiveMinColors.warn
@@ -200,34 +200,32 @@ fun TimerHome(
                 .statusBarsPadding()
                 .padding(horizontal = FiveMinDimens.padX, vertical = FiveMinDimens.padY),
         ) {
-            // —— topbar（与 web .topbar 等高 36dp、纵向居中）——
-            val topbarH = 36.dp
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(topbarH),
+                    .height(FiveMinDimens.topbarH),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceXs),
             ) {
                 Row(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceXs),
                 ) {
                     Image(
                         painter = painterResource(R.drawable.logo),
                         contentDescription = vm.t("brandTitle"),
                         modifier = Modifier
-                            .size(26.dp),
+                            .size(FiveMinDimens.logo),
                         contentScale = ContentScale.Fit,
                     )
                     Text(
                         text = title,
                         color = FiveMinColors.ink,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         letterSpacing = 0.1.sp,
@@ -241,7 +239,7 @@ fun TimerHome(
 
                 IconButton(
                     onClick = onOpenMine,
-                    modifier = Modifier.size(topbarH),
+                    modifier = Modifier.size(FiveMinDimens.iconTap),
                 ) {
                     Icon(
                         imageVector = if (state.ambient == "off") {
@@ -255,7 +253,7 @@ fun TimerHome(
                         } else {
                             FiveMinColors.muted.copy(alpha = 1f)
                         },
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(FiveMinDimens.iconSm),
                     )
                 }
             }
@@ -493,60 +491,6 @@ fun TimerHome(
                 }
             }
 
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { dailyTipSlug = dailyTip.slug },
-                shape = RoundedCornerShape(FiveMinDimens.radiusSm),
-                color = FiveMinColors.brandSoft.copy(alpha = 0.55f),
-                border = BorderStroke(1.dp, FiveMinColors.line.copy(alpha = 0.9f)),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = vm.t("dailyTipLabel"),
-                                color = FiveMinColors.brandStrong,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                text = vm.t("dailyTipMore"),
-                                color = FiveMinColors.muted,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
-                        Text(
-                            text = vm.t(dailyTip.titleKey),
-                            color = FiveMinColors.ink,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            lineHeight = 21.sp,
-                        )
-                    }
-                    Text(
-                        text = "›",
-                        color = FiveMinColors.muted,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-            }
-
             // —— actions: primary → (spaceSm) → scene → chips ——
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -600,6 +544,7 @@ fun TimerHome(
                         enabled = setupEnabled,
                         expanded = sceneOpen,
                         placeholder = scenePlaceholder,
+                        leadingLabel = vm.t("scenesLabel"),
                     )
 
                     val chipIds = vm.chipSceneIds()
@@ -668,91 +613,93 @@ fun TimerHome(
                     }
                 }
             }
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { dailyTipSlug = dailyTip.slug },
+                shape = RoundedCornerShape(FiveMinDimens.radiusSm),
+                color = FiveMinColors.brandSoft.copy(alpha = 0.55f),
+                border = BorderStroke(1.dp, FiveMinColors.line.copy(alpha = 0.9f)),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = FiveMinDimens.padBody, vertical = FiveMinDimens.padBody),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceXs),
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceTiny),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = vm.t("dailyTipLabel"),
+                                color = FiveMinColors.brandStrong,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = vm.t("dailyTipMore"),
+                                color = FiveMinColors.muted,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        Text(
+                            text = vm.t(dailyTip.titleKey),
+                            color = FiveMinColors.ink,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            lineHeight = 21.sp,
+                        )
+                    }
+                    Text(
+                        text = "›",
+                        color = FiveMinColors.muted,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
             }
         }
     }
 
     if (sceneOpen) {
-        MaterialFormSheet(
+        MaterialPickSheet(
             title = vm.t("scenesLabel"),
             onDismiss = { sceneOpen = false },
         ) {
-            LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
-                vm.pickerGroups().forEach { group ->
-                    val itemsInGroup = vm.scenesInGroup(group.id)
-                    if (itemsInGroup.isEmpty()) return@forEach
-                    item(key = "hdr:${group.id}") {
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 2.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            color = FiveMinColors.brandSoft.copy(alpha = 0.72f),
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                FiveMinColors.brand.copy(alpha = 0.14f),
-                            ),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .width(3.dp)
-                                        .height(12.dp)
-                                        .background(FiveMinColors.brand, RoundedCornerShape(2.dp)),
-                                )
-                                Text(
-                                    text = vm.t(group.labelKey),
-                                    color = FiveMinColors.brandStrong,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 11.sp,
-                                    letterSpacing = 0.8.sp,
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                    }
-                    // 推荐分组与目录/自定义会复用同一 scene id，key 必须带 group 前缀
-                    items(itemsInGroup, key = { "${group.id}:${it.id}" }) { scene ->
-                        val active = scene.id == state.activeSceneId
-                        ListItem(
-                            selected = active,
-                            onClick = {
-                                vm.selectScene(scene.id)
-                                sceneOpen = false
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(FiveMinDimens.radiusSm)),
-                            colors = ListItemDefaults.colors(
-                                containerColor = Color.Transparent,
-                                selectedContainerColor = FiveMinColors.brandSoft,
-                            ),
-                        ) {
-                            Text(
-                                text = vm.sceneLabel(scene.id) ?: scene.id,
-                                color = if (active) FiveMinColors.brandStrong else FiveMinColors.ink,
-                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                                fontSize = 16.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                MaterialTextAction(
-                    text = vm.t("confirmLabel"),
-                    onClick = { sceneOpen = false },
-                    emphatic = true,
+            vm.pickerGroups().forEach { group ->
+                val itemsInGroup = vm.scenesInGroup(group.id)
+                if (itemsInGroup.isEmpty()) return@forEach
+                Text(
+                    text = vm.t(group.labelKey),
+                    color = FiveMinColors.muted,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(
+                        start = FiveMinDimens.spaceTiny,
+                        top = FiveMinDimens.spaceXs,
+                        bottom = FiveMinDimens.spaceTiny,
+                    ),
                 )
+                itemsInGroup.forEach { scene ->
+                    MaterialPickRow(
+                        label = vm.sceneLabel(scene.id) ?: scene.id,
+                        selected = scene.id == state.activeSceneId,
+                        onClick = {
+                            vm.selectScene(scene.id)
+                            sceneOpen = false
+                        },
+                    )
+                }
             }
         }
     }

@@ -6,20 +6,28 @@
  */
 package chat.fivemin.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -29,15 +37,27 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chat.fivemin.app.ui.theme.FiveMinColors
 import chat.fivemin.app.ui.theme.FiveMinDimens
+import chat.fivemin.app.ui.theme.FiveMinType
 
-/** M3 dialog corner (Google default ≈ 28.dp). */
-private val MaterialDialogShape = RoundedCornerShape(28.dp)
+/** Material dialog corner. */
+private val MaterialDialogShape = RoundedCornerShape(FiveMinDimens.radiusDialog)
+
+/** Top corners rounded; bottom stays square so the sheet sits flush. */
+private val SheetShape = RoundedCornerShape(
+    topStart = FiveMinDimens.radiusSheet,
+    topEnd = FiveMinDimens.radiusSheet,
+    bottomStart = 0.dp,
+    bottomEnd = 0.dp,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,28 +73,21 @@ fun MaterialPickSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(
-            topStart = FiveMinDimens.radiusSheet,
-            topEnd = FiveMinDimens.radiusSheet,
-        ),
+        shape = SheetShape,
         containerColor = FiveMinColors.surface,
-        tonalElevation = 2.dp,
+        tonalElevation = 0.dp,
         dragHandle = { BottomSheetDefaults.DragHandle(color = FiveMinColors.line) },
     ) {
-        Text(
-            text = title,
-            color = FiveMinColors.ink,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
-        )
+        SheetHeader(title = title, onClose = onDismiss)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = FiveMinDimens.sheetMaxH + 80.dp)
+                .heightIn(max = 520.dp)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(bottom = 16.dp),
+                .padding(horizontal = FiveMinDimens.padX)
+                .padding(bottom = FiveMinDimens.spaceLg),
+            verticalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceTiny),
             content = content,
         )
     }
@@ -86,30 +99,33 @@ fun MaterialPickRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    ListItem(
-        selected = selected,
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        leadingContent = {
-            RadioButton(
-                selected = selected,
-                onClick = onClick,
-                colors = RadioButtonDefaults.colors(
-                    selectedColor = FiveMinColors.brand,
-                    unselectedColor = FiveMinColors.muted,
-                ),
-            )
-        },
-        colors = ListItemDefaults.colors(
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            selectedContainerColor = FiveMinColors.brandSoft.copy(alpha = 0.65f),
-        ),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(FiveMinDimens.listRowH)
+            .clip(RoundedCornerShape(FiveMinDimens.radiusSm))
+            .background(if (selected) FiveMinColors.brandSoft else androidx.compose.ui.graphics.Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = FiveMinDimens.padBody),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceSm),
     ) {
+        RadioButton(
+            selected = selected,
+            onClick = onClick,
+            colors = RadioButtonDefaults.colors(
+                selectedColor = FiveMinColors.brand,
+                unselectedColor = FiveMinColors.muted,
+            ),
+        )
         Text(
             text = label,
             color = if (selected) FiveMinColors.brandStrong else FiveMinColors.ink,
-            fontSize = 16.sp,
+            fontSize = FiveMinType.bodyLg,
             fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -128,29 +144,56 @@ fun MaterialFormSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(
-            topStart = FiveMinDimens.radiusSheet,
-            topEnd = FiveMinDimens.radiusSheet,
-        ),
+        shape = SheetShape,
         containerColor = FiveMinColors.surface,
-        tonalElevation = 2.dp,
+        tonalElevation = 0.dp,
         dragHandle = { BottomSheetDefaults.DragHandle(color = FiveMinColors.line) },
     ) {
-        Text(
-            text = title,
-            color = FiveMinColors.ink,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
-        )
+        SheetHeader(title = title, onClose = onDismiss)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 12.dp)
-                .padding(bottom = 20.dp),
+                .padding(horizontal = FiveMinDimens.padX)
+                .padding(bottom = FiveMinDimens.spaceLg),
             content = content,
         )
+    }
+}
+
+@Composable
+private fun SheetHeader(title: String, onClose: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = FiveMinDimens.padX)
+            .padding(bottom = FiveMinDimens.spaceXs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            color = FiveMinColors.ink,
+            fontSize = FiveMinType.sheetTitle,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        androidx.compose.foundation.layout.Box(
+            modifier = Modifier
+                .size(FiveMinDimens.secondaryControlH)
+                .clip(CircleShape)
+                .background(FiveMinColors.ghostBg)
+                .clickable(onClick = onClose),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Close,
+                contentDescription = null,
+                tint = FiveMinColors.muted,
+                modifier = Modifier.size(FiveMinDimens.iconSm),
+            )
+        }
     }
 }
 

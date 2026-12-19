@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import chat.fivemin.app.ui.theme.FiveMinColors
 
 /**
  * 七段电子表：现代细段 + 鼠尾草绿底盘，几何与各端对齐（viewBox 144×48）。
@@ -31,7 +32,7 @@ private val DigitSegs = arrayOf(
 )
 private const val AllSegs = "abcdefg"
 /** 熄灭段底盘：浅鼠尾草灰绿，不随亮段染色 */
-private val Chassis = Color(0xFFE4ECE8)
+private val Chassis get() = FiveMinColors.watchChassis
 private const val WatchW = 144f
 private const val WatchH = 48f
 /** Centered slots — prior [2,34,64,78,110] left-biased ~4 units */

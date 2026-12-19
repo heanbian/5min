@@ -297,11 +297,12 @@ fun MineScreen(vm: TimerViewModel) {
     ) {
         TopAppBar(
             title = {
-                Text(
-                    text = vm.t("tabMine"),
-                    color = FiveMinColors.ink,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                    Text(
+                        text = vm.t("tabMine"),
+                        color = FiveMinColors.ink,
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
             },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = FiveMinColors.surface.copy(alpha = 0.92f),
@@ -314,44 +315,59 @@ fun MineScreen(vm: TimerViewModel) {
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(FiveMinDimens.padBody),
+                .padding(
+                    start = FiveMinDimens.padX,
+                    end = FiveMinDimens.padX,
+                    top = FiveMinDimens.spaceXs,
+                    bottom = FiveMinDimens.spaceMd,
+                ),
             verticalArrangement = Arrangement.spacedBy(FiveMinDimens.listSectionGap),
         ) {
             SectionTitle(vm.t("mineSectionPrefs"))
             CardBlock {
+                LinkRow(vm.t("knowledgeTitle")) { dialog = MineDialog.KnowledgeList }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 PrefRow(vm.t("langLabel"), catalog.t(state.locale, "nativeName")) {
                     dialog = MineDialog.Lang
                 }
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 PrefRow(vm.t("ambientLabel"), ambientLabel(state.ambient)) {
                     dialog = MineDialog.Sound
                 }
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 PrefRow(vm.t("customScenesLabel"), customScenesValue()) {
                     dialog = MineDialog.CustomScenes
                 }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
+                PrefRow(vm.t("standRitualLabel"), ritualLabel(state.standRitual)) {
+                    dialog = MineDialog.StandRitual
+                }
             }
 
-            SectionTitle(vm.t("prefAlertsSection"))
+            SectionTitle(vm.t("mineSectionReminders"))
             CardBlock {
                 PrefSwitchRow(
                     title = vm.t("prefFinishTone"),
                     checked = state.finishTone,
                     onCheckedChange = { vm.setFinishTone(it) },
                 )
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 PrefSwitchRow(
                     title = vm.t("prefFinishVibrate"),
                     checked = state.finishVibrate,
                     onCheckedChange = { vm.setFinishVibrate(it) },
                 )
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 PrefSwitchRow(
                     title = vm.t("prefFinishNotify"),
                     checked = state.finishNotify,
                     onCheckedChange = { vm.setFinishNotify(it) },
                 )
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
+                PrefRow(vm.t("alertProfileLabel"), alertProfileLabel(state.alertProfile)) {
+                    dialog = MineDialog.AlertProfile
+                }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 PrefSwitchRow(
                     title = vm.t("prefOvertimeInsight"),
                     checked = overtimeInsight,
@@ -360,27 +376,7 @@ fun MineScreen(vm: TimerViewModel) {
                         vm.setShowOvertimeInsight(it)
                     },
                 )
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
-                PrefRow(vm.t("alertProfileLabel"), alertProfileLabel(state.alertProfile)) {
-                    dialog = MineDialog.AlertProfile
-                }
-            }
-            Text(
-                text = vm.t("alertProfileHint"),
-                color = FiveMinColors.muted,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-
-            SectionTitle(vm.t("standRitualSection"))
-            CardBlock {
-                PrefRow(vm.t("standRitualLabel"), ritualLabel(state.standRitual)) {
-                    dialog = MineDialog.StandRitual
-                }
-            }
-
-            SectionTitle(vm.t("nudgeSection"))
-            CardBlock {
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 PrefSwitchRow(
                     title = vm.t("nudgeEnabled"),
                     checked = nudgeEnabled,
@@ -390,25 +386,16 @@ fun MineScreen(vm: TimerViewModel) {
                     },
                 )
                 if (nudgeEnabled) {
-                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                     PrefRow(vm.t("nudgeHourLabel"), nudgeHourLabel(nudgeHour)) {
                         dialog = MineDialog.NudgeHour
                     }
-                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                     PrefRow(vm.t("nudgeDaysLabel"), nudgeDaysLabel(nudgeDays)) {
                         dialog = MineDialog.NudgeDays
                     }
                 }
-            }
-            Text(
-                text = vm.t("nudgeHint"),
-                color = FiveMinColors.muted,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-
-            SectionTitle(vm.t("focusQuietSection"))
-            CardBlock {
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 PrefSwitchRow(
                     title = vm.t("focusQuietEnabled"),
                     checked = quietEnabled,
@@ -418,81 +405,25 @@ fun MineScreen(vm: TimerViewModel) {
                     },
                 )
                 if (quietEnabled) {
-                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                     PrefRow(vm.t("focusQuietStart"), String.format("%02d:00", quietStart)) {
                         dialog = MineDialog.QuietStart
                     }
-                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                     PrefRow(vm.t("focusQuietEnd"), String.format("%02d:00", quietEnd)) {
                         dialog = MineDialog.QuietEnd
                     }
                 }
-            }
-            Text(
-                text = vm.t("focusQuietHint"),
-                color = FiveMinColors.muted,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-
-            SectionTitle(vm.t("profileSection"))
-            CardBlock {
-                if (profiles.isEmpty()) {
-                    PrefRow(vm.t("profileDefault"), "") {}
-                } else {
-                    profiles.forEachIndexed { idx, profile ->
-                        if (idx > 0) {
-                            HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
-                        }
-                        PrefRow(
-                            profile.name,
-                            if (profile.id == activeProfileId) "✓" else vm.t("profileSwitch"),
-                        ) {
-                            if (vm.switchLightProfile(profile.id)) {
-                                profiles = FiveMinApp.instance.prefs.listProfiles()
-                                activeProfileId = FiveMinApp.instance.prefs.activeProfileId
-                                quietEnabled = FiveMinApp.instance.prefs.retention.focusQuietEnabled
-                                quietStart = FiveMinApp.instance.prefs.retention.focusQuietStart
-                                quietEnd = FiveMinApp.instance.prefs.retention.focusQuietEnd
-                                nudgeEnabled = FiveMinApp.instance.prefs.retention.nudgeEnabled
-                                nudgeHour = FiveMinApp.instance.prefs.retention.nudgeHour
-                                nudgeDays = FiveMinApp.instance.prefs.retention.nudgeDays
-                            }
-                        }
-                    }
-                }
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
-                PrefRow(vm.t("profileAdd"), "") {
-                    if (profiles.size < PrefsStore.MAX_PROFILES) {
-                        profileNameDraft = ""
-                        showProfileAdd = true
-                    }
-                }
-            }
-            Text(
-                text = vm.t("profileHint"),
-                color = FiveMinColors.muted,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-
-            if (PermissionHelper.needsFinishReliabilitySetup(context)) {
-                SectionTitle(vm.t("batteryOptTitle"))
-                CardBlock {
+                if (PermissionHelper.needsFinishReliabilitySetup(context)) {
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                     LinkRow(vm.t("batteryOptAction")) {
                         PermissionHelper.openFinishReliabilitySettings(context)
                         FiveMinApp.instance.prefs.retention.batteryOptDismissed = true
                     }
                 }
-                Text(
-                    text = vm.t("batteryOptBody"),
-                    color = FiveMinColors.muted,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
             }
 
-            SectionTitle(vm.t("storageSection"))
+            SectionTitle(vm.t("mineSectionData"))
             CardBlock {
                 PrefRow(
                     vm.t("storageModeLabel"),
@@ -500,26 +431,13 @@ fun MineScreen(vm: TimerViewModel) {
                 ) {
                     dialog = MineDialog.Storage
                 }
-            }
-            Text(
-                text = vm.t("storageModeHint"),
-                color = FiveMinColors.muted,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-            if (state.storageSyncStatus.isNotBlank()) {
-                Text(
-                    text = state.storageSyncStatus,
-                    color = FiveMinColors.muted,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
-            }
-            if (state.storageMode == "cloud" && recoveryCode.isNotBlank()) {
-                CardBlock {
+                if (state.storageMode == "cloud" && recoveryCode.isNotBlank()) {
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                     ListItem(
                         onClick = { backupRevealed = !backupRevealed },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(FiveMinDimens.listRowH),
                         trailingContent = {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -539,24 +457,18 @@ fun MineScreen(vm: TimerViewModel) {
                         )
                     }
                     if (backupRevealed) {
-                        HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                        HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                                .padding(FiveMinDimens.padBody),
+                            verticalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceXs),
                         ) {
                             Text(
                                 text = recoveryCode,
                                 color = FiveMinColors.ink,
                                 fontSize = 12.sp,
                                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                                lineHeight = 18.sp,
-                            )
-                            Text(
-                                text = vm.t("storageBackupHint"),
-                                color = FiveMinColors.muted,
-                                fontSize = 12.sp,
                                 lineHeight = 18.sp,
                             )
                             MaterialFilledWideButton(
@@ -574,11 +486,12 @@ fun MineScreen(vm: TimerViewModel) {
                         }
                     }
                 }
-            }
-            CardBlock {
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 ListItem(
                     onClick = { restoreRevealed = !restoreRevealed },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(FiveMinDimens.listRowH),
                     trailingContent = {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
@@ -598,12 +511,12 @@ fun MineScreen(vm: TimerViewModel) {
                     )
                 }
                 if (restoreRevealed) {
-                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                    HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                            .padding(FiveMinDimens.padBody),
+                        verticalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceXs),
                     ) {
                         OutlinedTextField(
                             value = restoreCode,
@@ -611,7 +524,7 @@ fun MineScreen(vm: TimerViewModel) {
                             modifier = Modifier.fillMaxWidth(),
                             placeholder = { Text(vm.t("storageRestorePlaceholder")) },
                             singleLine = true,
-                            textStyle = TextStyle(fontSize = 13.sp),
+                            textStyle = TextStyle(fontSize = 15.sp),
                             shape = RoundedCornerShape(FiveMinDimens.radiusSm),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = FiveMinColors.brand,
@@ -619,12 +532,6 @@ fun MineScreen(vm: TimerViewModel) {
                                 cursorColor = FiveMinColors.brand,
                                 focusedLabelColor = FiveMinColors.brandStrong,
                             ),
-                        )
-                        Text(
-                            text = vm.t("storageRestoreHint"),
-                            color = FiveMinColors.muted,
-                            fontSize = 12.sp,
-                            lineHeight = 18.sp,
                         )
                         MaterialFilledWideButton(
                             text = vm.t("storageRestoreAction"),
@@ -640,98 +547,78 @@ fun MineScreen(vm: TimerViewModel) {
                         )
                     }
                 }
-            }
-
-            SectionTitle(vm.t("localBackupSection"))
-            CardBlock {
-                ListItem(
-                    onClick = {
-                        exportBackupLauncher.launch(LocalBackup.defaultFileName())
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                ) {
-                    Text(
-                        text = vm.t("localBackupExport"),
-                        color = FiveMinColors.ink,
-                        fontSize = 15.sp,
-                    )
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
+                LinkRow(vm.t("localBackupExport")) {
+                    exportBackupLauncher.launch(LocalBackup.defaultFileName())
                 }
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
-                ListItem(
-                    onClick = {
-                        importBackupLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                ) {
-                    Text(
-                        text = vm.t("localBackupImport"),
-                        color = FiveMinColors.ink,
-                        fontSize = 15.sp,
-                    )
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
+                LinkRow(vm.t("localBackupImport")) {
+                    importBackupLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
+                }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
+                if (profiles.isEmpty()) {
+                    PrefRow(vm.t("profileDefault"), "") {}
+                } else {
+                    profiles.forEachIndexed { idx, profile ->
+                        if (idx > 0) {
+                            HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
+                        }
+                        PrefRow(
+                            profile.name,
+                            if (profile.id == activeProfileId) "✓" else vm.t("profileSwitch"),
+                        ) {
+                            if (vm.switchLightProfile(profile.id)) {
+                                profiles = FiveMinApp.instance.prefs.listProfiles()
+                                activeProfileId = FiveMinApp.instance.prefs.activeProfileId
+                                quietEnabled = FiveMinApp.instance.prefs.retention.focusQuietEnabled
+                                quietStart = FiveMinApp.instance.prefs.retention.focusQuietStart
+                                quietEnd = FiveMinApp.instance.prefs.retention.focusQuietEnd
+                                nudgeEnabled = FiveMinApp.instance.prefs.retention.nudgeEnabled
+                                nudgeHour = FiveMinApp.instance.prefs.retention.nudgeHour
+                                nudgeDays = FiveMinApp.instance.prefs.retention.nudgeDays
+                            }
+                        }
+                    }
+                }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
+                PrefRow(vm.t("profileAdd"), "") {
+                    if (profiles.size < PrefsStore.MAX_PROFILES) {
+                        profileNameDraft = ""
+                        showProfileAdd = true
+                    }
                 }
             }
-            Text(
-                text = vm.t("localBackupHint"),
-                color = FiveMinColors.muted,
-                fontSize = 12.sp,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
+            if (state.storageSyncStatus.isNotBlank()) {
+                Text(
+                    text = state.storageSyncStatus,
+                    color = FiveMinColors.muted,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(horizontal = FiveMinDimens.spaceTiny),
+                )
+            }
             if (localBackupStatus.isNotBlank()) {
                 Text(
                     text = localBackupStatus,
                     color = FiveMinColors.muted,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(horizontal = 4.dp),
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(horizontal = FiveMinDimens.spaceTiny),
                 )
-            }
-
-            SectionTitle(vm.t("knowledgeSection"))
-            CardBlock {
-                ListItem(
-                    onClick = { dialog = MineDialog.KnowledgeList },
-                    modifier = Modifier.fillMaxWidth(),
-                    supportingContent = {
-                        Text(
-                            text = vm.t("knowledgeHint"),
-                            color = FiveMinColors.muted,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                        )
-                    },
-                    trailingContent = {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = FiveMinColors.muted,
-                        )
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                ) {
-                    Text(
-                        text = vm.t("knowledgeTitle"),
-                        color = FiveMinColors.ink,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
             }
 
             SectionTitle(vm.t("mineSectionSupport"))
             CardBlock {
-                LinkRow(vm.t("privacyLink")) { openUrl("https://5min.chat/privacy.html") }
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
-                LinkRow(vm.t("termsLink")) { openUrl("https://5min.chat/terms.html") }
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
-                LinkRow(vm.t("aboutLabel")) { openUrl("https://5min.chat/about.html") }
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
                 LinkRow(vm.t("footerDonate")) { openUrl("https://5min.chat/donate.html") }
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 LinkRow(vm.t("feedbackLabel")) { dialog = MineDialog.Feedback }
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
+                LinkRow(vm.t("aboutLabel")) { openUrl("https://5min.chat/about.html") }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
+                LinkRow(vm.t("privacyLink")) { openUrl("https://5min.chat/privacy.html") }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
+                LinkRow(vm.t("termsLink")) { openUrl("https://5min.chat/terms.html") }
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 LinkRow(vm.t("beianEntry")) { dialog = MineDialog.Beian }
-                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = 16.dp))
+                HorizontalDivider(color = FiveMinColors.line, modifier = Modifier.padding(start = FiveMinDimens.padBody))
                 PrefRow(
                     title = vm.t("softwareUpdateLabel"),
                     value = if (checkingUpdate) "…" else appVersion,
@@ -1328,7 +1215,7 @@ private fun SectionTitle(text: String) {
         color = FiveMinColors.muted,
         fontSize = 13.sp,
         fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(start = 4.dp),
+        modifier = Modifier.padding(horizontal = FiveMinDimens.spaceTiny),
     )
 }
 
@@ -1354,7 +1241,9 @@ private fun CardBlock(content: @Composable () -> Unit) {
 private fun PrefRow(title: String, value: String, onClick: () -> Unit) {
     ListItem(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(FiveMinDimens.listRowH),
         trailingContent = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1363,7 +1252,7 @@ private fun PrefRow(title: String, value: String, onClick: () -> Unit) {
                 Text(
                     text = value,
                     color = FiveMinColors.muted,
-                    fontSize = 14.sp,
+                    fontSize = 13.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.End,
@@ -1395,7 +1284,9 @@ private fun PrefSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     ListItem(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(FiveMinDimens.listRowH),
         trailingContent = {
             Switch(
                 checked = checked,
@@ -1425,7 +1316,9 @@ private fun PrefSwitchRow(
 private fun LinkRow(title: String, onClick: () -> Unit) {
     ListItem(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(FiveMinDimens.listRowH),
         trailingContent = {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,

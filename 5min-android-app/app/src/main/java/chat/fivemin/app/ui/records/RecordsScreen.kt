@@ -9,15 +9,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
@@ -51,6 +58,7 @@ import chat.fivemin.app.ui.MaterialPickRow
 import chat.fivemin.app.ui.MaterialPickSheet
 import chat.fivemin.app.ui.theme.FiveMinColors
 import chat.fivemin.app.ui.theme.FiveMinDimens
+import chat.fivemin.app.ui.theme.FiveMinType
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -154,21 +162,24 @@ fun RecordsScreen(vm: TimerViewModel) {
                     Text(
                         text = vm.t("tabRecords"),
                         color = FiveMinColors.ink,
-                        fontWeight = FontWeight.SemiBold,
+                        fontSize = FiveMinType.pageTitle,
+                        fontWeight = FontWeight.Medium,
                     )
                 },
                 actions = {
-                    TextButton(
-                        onClick = { shareSummary() },
-                        colors = ButtonDefaults.textButtonColors(contentColor = FiveMinColors.brandStrong),
-                    ) {
-                        Text(vm.t("weeklyShareCard"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    IconButton(onClick = { shareSummary() }) {
+                        Icon(
+                            imageVector = Icons.Filled.Share,
+                            contentDescription = vm.t("weeklyShareCard"),
+                            tint = FiveMinColors.brandStrong,
+                        )
                     }
-                    TextButton(
-                        onClick = { exportCsv() },
-                        colors = ButtonDefaults.textButtonColors(contentColor = FiveMinColors.brandStrong),
-                    ) {
-                        Text(vm.t("exportLabel"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    IconButton(onClick = { exportCsv() }) {
+                        Icon(
+                            imageVector = Icons.Filled.MoreVert,
+                            contentDescription = vm.t("exportLabel"),
+                            tint = FiveMinColors.brandStrong,
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -183,10 +194,10 @@ fun RecordsScreen(vm: TimerViewModel) {
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(
-                        start = FiveMinDimens.padBody,
-                        end = FiveMinDimens.padBody,
-                        top = FiveMinDimens.padBody,
-                        bottom = 24.dp,
+                        start = FiveMinDimens.padX,
+                        end = FiveMinDimens.padX,
+                        top = FiveMinDimens.spaceXs,
+                        bottom = FiveMinDimens.spaceLg,
                     ),
                 verticalArrangement = Arrangement.spacedBy(FiveMinDimens.listSectionGap),
             ) {
@@ -197,19 +208,58 @@ fun RecordsScreen(vm: TimerViewModel) {
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(start = 4.dp),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StatCard(
-                        title = vm.t("weekStatsCountLabel"),
-                        value = "$periodCount",
-                        unit = null,
-                        modifier = Modifier.weight(1f),
-                    )
-                    StatCard(
-                        title = vm.t("weekStatsMinsLabel"),
-                        value = "$periodMins",
-                        unit = vm.t("customUnit"),
-                        modifier = Modifier.weight(1f),
-                    )
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(FiveMinDimens.radiusCard),
+                    colors = CardDefaults.cardColors(
+                        containerColor = FiveMinColors.brandSoft.copy(alpha = 0.55f),
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        FiveMinColors.brand.copy(alpha = 0.12f),
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                horizontal = FiveMinDimens.spaceXs,
+                                vertical = FiveMinDimens.padBody,
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        StatColumn(
+                            title = vm.t("weekStatsCountLabel"),
+                            value = "$periodCount",
+                            unit = null,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(FiveMinDimens.spaceLg)
+                                .background(FiveMinColors.brand.copy(alpha = 0.16f)),
+                        )
+                        StatColumn(
+                            title = vm.t("weekStatsMinsLabel"),
+                            value = "$periodMins",
+                            unit = vm.t("customUnit"),
+                            modifier = Modifier.weight(1f),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(FiveMinDimens.spaceLg)
+                                .background(FiveMinColors.brand.copy(alpha = 0.16f)),
+                        )
+                        StatColumn(
+                            title = vm.t("streakLabel"),
+                            value = if (streakDays > 0) "$streakDays" else "—",
+                            unit = null,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
                 val retention = FiveMinApp.instance.prefs.retention
                 val historyAll = remember(state.recordsEpoch) {
@@ -271,6 +321,14 @@ fun RecordsScreen(vm: TimerViewModel) {
                         }
                     }
                 }
+
+                Text(
+                    text = vm.t("recordsInsightsSection"),
+                    color = FiveMinColors.muted,
+                    fontSize = FiveMinType.section,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.padding(horizontal = FiveMinDimens.spaceTiny),
+                )
 
                 val weekFilled = week.thisCount > 0 || week.lastCount > 0
                 val weekInsightLine = if (weekFilled) {
@@ -414,7 +472,7 @@ fun RecordsScreen(vm: TimerViewModel) {
                     onClick = { showFilter = true },
                     expanded = showFilter,
                     leadingLabel = vm.t("historyFilterLabel"),
-                    height = FiveMinDimens.rowH,
+                    height = FiveMinDimens.secondaryControlH,
                 )
 
                 Card(
@@ -529,44 +587,45 @@ fun RecordsScreen(vm: TimerViewModel) {
 }
 
 @Composable
-private fun StatCard(
+private fun StatColumn(
     title: String,
     value: String,
     unit: String?,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    Column(
         modifier = modifier,
-        shape = RoundedCornerShape(FiveMinDimens.radiusCard),
-        colors = CardDefaults.cardColors(
-            containerColor = FiveMinColors.brandSoft.copy(alpha = 0.55f),
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            FiveMinColors.brand.copy(alpha = 0.12f),
-        ),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(FiveMinDimens.spaceTiny),
     ) {
-        Column(
-            modifier = Modifier.padding(FiveMinDimens.padBody),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Text(
+            title,
+            color = FiveMinColors.muted,
+            fontSize = FiveMinType.caption,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(FiveMinDimens.logo),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.Bottom,
         ) {
-            Text(title, color = FiveMinColors.muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-            Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                value,
+                color = FiveMinColors.brandStrong,
+                fontSize = FiveMinType.stat,
+                fontWeight = FontWeight.Medium,
+            )
+            if (unit != null) {
                 Text(
-                    value,
-                    color = FiveMinColors.brandStrong,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    unit,
+                    color = FiveMinColors.muted,
+                    fontSize = FiveMinType.caption,
+                    modifier = Modifier.padding(start = FiveMinDimens.spaceTiny),
                 )
-                if (unit != null) {
-                    Text(
-                        unit,
-                        color = FiveMinColors.muted,
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
-                    )
-                }
             }
         }
     }

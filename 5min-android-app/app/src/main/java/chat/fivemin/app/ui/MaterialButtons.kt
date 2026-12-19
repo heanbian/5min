@@ -65,7 +65,7 @@ fun MaterialPrimaryButton(
         ),
         contentPadding = PaddingValues(horizontal = 16.dp),
     ) {
-        Text(text = text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -91,7 +91,7 @@ fun MaterialSecondaryButton(
         ),
         contentPadding = PaddingValues(horizontal = 16.dp),
     ) {
-        Text(text = text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -130,7 +130,7 @@ fun MaterialFilledWideButton(
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp),
+            .height(FiveMinDimens.controlH),
         shape = RoundedCornerShape(FiveMinDimens.radiusSm),
         colors = ButtonDefaults.buttonColors(
             containerColor = FiveMinColors.brand,
@@ -140,7 +140,7 @@ fun MaterialFilledWideButton(
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
     ) {
-        Text(text = text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 

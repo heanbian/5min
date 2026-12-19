@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#3AAD76</color>
+    <color name="brand_strong">#4BC285</color>
+    <color name="brand_soft">#1A3328</color>
+    <color name="bg">#121A16</color>
+    <color name="ink">#E8F0EB</color>
+    <color name="muted">#9AABA1</color>
+    <color name="line">#2A3A32</color>
+    <color name="ic_launcher_background">#121A16</color>
+</resources>

@@ -470,5 +470,8 @@
   "weeklyShareCard": "Weekly share card",
   "widgetOvertime": "초과",
   "widgetOvertimeElapsed": "초과 · +{time}",
-  "widgetStartWashHands": "손 씻기 시작"
+  "widgetStartWashHands": "손 씻기 시작",
+  "mineSectionReminders": "알림",
+  "mineSectionData": "데이터",
+  "recordsInsightsSection": "인사이트"
 }
