@@ -471,5 +471,9 @@
   "weeklyShareCard": "周报",
   "widgetOvertime": "已超时",
   "widgetOvertimeElapsed": "已超时 · +{time}",
-  "widgetStartWashHands": "开始洗手"
+  "widgetStartWashHands": "开始洗手",
+  "mineSectionReminders": "提醒",
+  "mineSectionData": "数据",
+  "mineSectionWrapUp": "结束后",
+  "recordsInsightsSection": "洞察"
 }

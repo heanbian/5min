@@ -470,5 +470,9 @@
   "weeklyShareCard": "Weekly share card",
   "widgetOvertime": "超過",
   "widgetOvertimeElapsed": "超過 · +{time}",
-  "widgetStartWashHands": "手洗い開始"
+  "widgetStartWashHands": "手洗い開始",
+  "mineSectionReminders": "リマインダー",
+  "mineSectionData": "データ",
+  "mineSectionWrapUp": "終了後",
+  "recordsInsightsSection": "インサイト"
 }

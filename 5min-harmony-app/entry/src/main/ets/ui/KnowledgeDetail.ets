@@ -2,8 +2,8 @@ import { common } from '@kit.AbilityKit';
 import { router } from '@kit.ArkUI';
 import { SharedCatalog } from '../common/SharedCatalog';
 import { KnowledgeCatalog, KnowledgeArticle, KnowledgeSection } from '../common/KnowledgeCatalog';
-import { FiveMinDimens, FiveMinFont } from '../common/FiveMinDimens';
-import { HarmonyChrome } from '../common/HarmonyChrome';
+import { FiveMinDimens, FiveMinFont, FiveMinType } from '../common/FiveMinDimens';
+import { FiveMinSectionTitle } from './FiveMinUi';
 import { resolveLocale } from '../common/I18n';
 import { i18n } from '@kit.LocalizationKit';
 
@@ -134,16 +134,16 @@ struct KnowledgeDetail {
       Row() {
         Button() {
           SymbolGlyph($r('sys.symbol.chevron_left'))
-            .fontSize(20)
+            .fontSize(FiveMinType.pageTitle)
             .fontColor([$r('app.color.ink')])
         }
         .type(ButtonType.Circle)
-        .width(40)
-        .height(40)
+        .width(FiveMinDimens.iconTap)
+        .height(FiveMinDimens.iconTap)
         .backgroundColor(Color.Transparent)
         .onClick(() => this.goBack())
         Text(this.ready ? this.title : '…')
-          .fontSize(17)
+          .fontSize(FiveMinType.sheetTitle)
           .fontFamily(FiveMinFont.semiBold)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.ink'))
@@ -151,27 +151,27 @@ struct KnowledgeDetail {
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .textAlign(TextAlign.Center)
-        Row().width(40)
+        Row().width(FiveMinDimens.iconTap)
       }
       .width('100%')
       .height(FiveMinDimens.headerH)
-      .padding({ left: 8, right: 8 })
+      .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX })
       .alignItems(VerticalAlign.Center)
-      .backgroundColor(FiveMinDimens.headerBg)
-      .border({ width: { bottom: 1 }, color: FiveMinDimens.headerLine })
+      .backgroundColor($r('app.color.header_bg'))
+      .border({ width: { bottom: 1 }, color: $r('app.color.header_line') })
 
       if (!this.ready) {
         Text('…')
           .fontColor($r('app.color.muted'))
-          .margin({ top: 24 })
+          .margin({ top: FiveMinDimens.spaceMd })
           .width('100%')
           .textAlign(TextAlign.Center)
       } else {
         Scroll() {
           Column({ space: FiveMinDimens.listSectionGap }) {
-            Column({ space: 14 }) {
+            Column({ space: FiveMinDimens.spaceSm }) {
               Text(this.title)
-                .fontSize(22)
+                .fontSize(FiveMinType.articleTitle)
                 .fontFamily(FiveMinFont.semiBold)
                 .fontWeight(FontWeight.Medium)
                 .fontColor($r('app.color.ink'))
@@ -179,16 +179,16 @@ struct KnowledgeDetail {
                 .lineHeight(30)
               if (this.lede.length > 0) {
                 Text(this.lede)
-                  .fontSize(15)
+                  .fontSize(FiveMinType.bodyLg)
                   .fontColor($r('app.color.muted'))
                   .width('100%')
                   .lineHeight(24)
               }
               ForEach(this.sections, (sec: SectionView) => {
-                Column({ space: 10 }) {
+                Column({ space: FiveMinDimens.spaceXs }) {
                   if (sec.heading.length > 0) {
                     Text(sec.heading)
-                      .fontSize(16)
+                      .fontSize(FiveMinType.bodyLg)
                       .fontFamily(FiveMinFont.semiBold)
                       .fontWeight(FontWeight.Medium)
                       .fontColor($r('app.color.ink'))
@@ -197,7 +197,7 @@ struct KnowledgeDetail {
                   }
                   ForEach(sec.paragraphs, (para: string) => {
                     Text(para)
-                      .fontSize(15)
+                      .fontSize(FiveMinType.bodyLg)
                       .fontColor($r('app.color.ink'))
                       .width('100%')
                       .lineHeight(24)
@@ -208,7 +208,7 @@ struct KnowledgeDetail {
               }, (sec: SectionView) => sec.heading)
 
               Text(this.footnote)
-                .fontSize(12)
+                .fontSize(FiveMinType.caption)
                 .fontColor($r('app.color.muted'))
                 .width('100%')
                 .lineHeight(18)
@@ -216,31 +216,27 @@ struct KnowledgeDetail {
             .width('100%')
             .padding(FiveMinDimens.padBody)
             .alignItems(HorizontalAlign.Start)
-            .backgroundColor(HarmonyChrome.cardSurface)
-            .border({ width: 1, color: FiveMinDimens.cardBorder })
+            .backgroundColor($r('app.color.card_surface'))
+            .border({ width: 1, color: $r('app.color.card_border') })
             .borderRadius(FiveMinDimens.radiusCard)
 
             if (this.related.length > 0) {
-              Column({ space: 8 }) {
-                Text(this.relatedTitle)
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4 })
+              Column({ space: FiveMinDimens.spaceXs }) {
+                FiveMinSectionTitle({ title: this.relatedTitle })
 
                 Column({ space: 0 }) {
                   ForEach(this.related, (row: RelatedRow) => {
                     Column() {
                       Row() {
                         Text(row.title)
-                          .fontSize(15)
+                          .fontSize(FiveMinType.listTitle)
+                          .fontFamily(FiveMinFont.medium)
                           .fontColor($r('app.color.ink'))
                           .layoutWeight(1)
                           .maxLines(2)
                           .textOverflow({ overflow: TextOverflow.Ellipsis })
                         SymbolGlyph($r('sys.symbol.chevron_right'))
-                          .fontSize(16)
+                          .fontSize(FiveMinType.bodyLg)
                           .fontColor([$r('app.color.muted')])
                       }
                       .width('100%')
@@ -255,8 +251,8 @@ struct KnowledgeDetail {
                   }, (row: RelatedRow) => row.slug)
                 }
                 .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
+                .backgroundColor($r('app.color.card_surface'))
+                .border({ width: 1, color: $r('app.color.card_border') })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
               }
@@ -265,10 +261,10 @@ struct KnowledgeDetail {
           }
           .width('100%')
           .padding({
-            left: FiveMinDimens.padBody,
-            right: FiveMinDimens.padBody,
+            left: FiveMinDimens.padX,
+            right: FiveMinDimens.padX,
             top: FiveMinDimens.padBody,
-            bottom: 28
+            bottom: FiveMinDimens.spaceLg
           })
         }
         .layoutWeight(1)

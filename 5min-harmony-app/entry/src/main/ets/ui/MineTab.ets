@@ -32,8 +32,9 @@ import { resolveLocale } from '../common/I18n';
 import { APP_LOCALES, normalizeAppLocale } from '../common/AppLocales';
 import { openExternalUrl } from '../common/OpenUrl';
 import { AppUpdate } from '../common/AppUpdate';
-import { FiveMinDimens, FiveMinFont } from '../common/FiveMinDimens';
-import { HarmonyChrome, HarmonySheetHandle } from '../common/HarmonyChrome';
+import { FiveMinDimens, FiveMinFont, FiveMinType } from '../common/FiveMinDimens';
+import { HarmonySheetClip, HarmonySheetHandle } from '../common/HarmonyChrome';
+import { FiveMinFooter, FiveMinNavRow, FiveMinPickRow, FiveMinSectionTitle, FiveMinSheetClose, FiveMinToggleRow } from './FiveMinUi';
 import { AmbientPlayer } from '../alert/AmbientPlayer';
 import {
   ensureNotificationPermission,
@@ -48,6 +49,9 @@ import { util } from '@kit.ArkTS';
 const NUDGE_DAY_IDS: string[] = [NUDGE_DAYS_EVERYDAY, NUDGE_DAYS_WEEKDAYS, NUDGE_DAYS_WEEKENDS];
 const NUDGE_HOUR_IDS: number[] = [
   6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
+];
+const QUIET_HOUR_IDS: number[] = [
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
 ];
 
 const PRIVACY_URL = 'https://5min.chat/privacy.html';
@@ -70,7 +74,7 @@ export struct MineTab {
   @State customMin: number = 5;
   @State customScenes: CustomScene[] = [];
   @State scenesSummary: string = '';
-  /** '' | lang | sound | customScenes | sceneEditor | feedback | storage | ritual | alertProfile | habitNudgeHour | habitNudgeDays | update */
+  /** '' | lang | sound | customScenes | sceneEditor | feedback | storage | ritual | alertProfile | habitNudgeHour | habitNudgeDays | quietStart | quietEnd | update */
   @State dialog: string = '';
   /** Empty string = add; otherwise edit id */
   @State editorId: string = '';
@@ -94,6 +98,10 @@ export struct MineTab {
   @State habitNudgeHourLabel: string = '';
   @State habitNudgeDaysLabel: string = '';
   @State focusQuietEnabled: boolean = false;
+  @State focusQuietStart: number = 22;
+  @State focusQuietEnd: number = 7;
+  @State focusQuietStartLabel: string = '22:00';
+  @State focusQuietEndLabel: string = '07:00';
   @State storageMode: string = STORAGE_MODE_LOCAL;
   @State storageModeName: string = '';
   @State storageSyncStatus: string = '';
@@ -121,6 +129,7 @@ export struct MineTab {
     const host = this.getUIContext().getHostContext();
     this.context = host ? host as common.UIAbilityContext : null;
     this.bootstrap();
+    this.setDialog('');
   }
 
   async bootstrap(): Promise<void> {
@@ -163,6 +172,8 @@ export struct MineTab {
     this.habitNudgeHour = await this.prefs.getNudgeHour();
     this.habitNudgeDays = await this.prefs.getNudgeDays();
     this.focusQuietEnabled = await this.prefs.getFocusQuietEnabled();
+    this.focusQuietStart = await this.prefs.getFocusQuietStart();
+    this.focusQuietEnd = await this.prefs.getFocusQuietEnd();
     this.showFreezeCoach = !(await this.prefs.getBatteryOptDismissed());
     this.storageMode = await this.prefs.getStorageMode();
     this.customMin = await this.prefs.getCustomMin(this.catalog.defaultMin);
@@ -259,6 +270,8 @@ export struct MineTab {
     this.alertProfileName = this.alertProfileLabelOf(this.alertProfile);
     this.habitNudgeHourLabel = this.habitNudgeHourLabelOf(this.habitNudgeHour);
     this.habitNudgeDaysLabel = this.habitNudgeDaysLabelOf(this.habitNudgeDays);
+    this.focusQuietStartLabel = this.habitNudgeHourLabelOf(this.focusQuietStart);
+    this.focusQuietEndLabel = this.habitNudgeHourLabelOf(this.focusQuietEnd);
     this.refreshScenesSummary();
     this.uiTick = this.uiTick + 1;
   }
@@ -290,9 +303,14 @@ export struct MineTab {
   }
 
   closeDialog(): void {
-    this.dialog = '';
+    this.setDialog('');
     this.editorId = '';
     this.editorName = '';
+  }
+
+  private setDialog(kind: string): void {
+    this.dialog = kind;
+    AppStorage.setOrCreate('sheetMineOpen', kind.length > 0);
   }
 
   onAppTab(): void {
@@ -315,7 +333,7 @@ export struct MineTab {
     if (kind === 'customScenes') {
       this.reloadCustomScenes();
     }
-    this.dialog = kind;
+    this.setDialog(kind);
   }
 
   private openSceneEditor(id: string): void {
@@ -335,13 +353,13 @@ export struct MineTab {
       this.editorName = found.name;
       this.editorMinutes = `${found.min}`;
     }
-    this.dialog = 'sceneEditor';
+    this.setDialog('sceneEditor');
   }
 
   private backToScenesList(): void {
     this.editorId = '';
     this.editorName = '';
-    this.dialog = 'customScenes';
+    this.setDialog('customScenes');
   }
 
   async setLocale(code: string): Promise<void> {
@@ -452,6 +470,49 @@ export struct MineTab {
     if (this.habitNudgeEnabled) {
       await this.applyHabitNudgeSchedule();
     }
+    this.pushPrefsIfCloud();
+  }
+
+  async setFocusQuietEnabledUi(on: boolean): Promise<void> {
+    this.focusQuietEnabled = on;
+    await this.prefs.setFocusQuietEnabled(on);
+    await this.applyHabitNudgeSchedule();
+    this.pushPrefsIfCloud();
+  }
+
+  async setFocusQuietStartHour(hour: number): Promise<void> {
+    if (hour === this.focusQuietEnd) {
+      try {
+        this.getUIContext().getPromptAction().showToast({
+          message: this.t('focusQuietSame'),
+          duration: 2000
+        });
+      } catch (_) {
+      }
+      return;
+    }
+    this.closeDialog();
+    this.focusQuietStart = await this.prefs.setFocusQuietStart(hour);
+    this.focusQuietStartLabel = this.habitNudgeHourLabelOf(this.focusQuietStart);
+    await this.applyHabitNudgeSchedule();
+    this.pushPrefsIfCloud();
+  }
+
+  async setFocusQuietEndHour(hour: number): Promise<void> {
+    if (hour === this.focusQuietStart) {
+      try {
+        this.getUIContext().getPromptAction().showToast({
+          message: this.t('focusQuietSame'),
+          duration: 2000
+        });
+      } catch (_) {
+      }
+      return;
+    }
+    this.closeDialog();
+    this.focusQuietEnd = await this.prefs.setFocusQuietEnd(hour);
+    this.focusQuietEndLabel = this.habitNudgeHourLabelOf(this.focusQuietEnd);
+    await this.applyHabitNudgeSchedule();
     this.pushPrefsIfCloud();
   }
 
@@ -644,6 +705,8 @@ export struct MineTab {
     this.habitNudgeHour = await this.prefs.getNudgeHour();
     this.habitNudgeDays = await this.prefs.getNudgeDays();
     this.focusQuietEnabled = await this.prefs.getFocusQuietEnabled();
+    this.focusQuietStart = await this.prefs.getFocusQuietStart();
+    this.focusQuietEnd = await this.prefs.getFocusQuietEnd();
     this.standRitual = await this.prefs.getStandRitual();
     this.alertProfile = await this.prefs.getAlertProfile();
     this.customMin = await this.prefs.getCustomMin(this.catalog.defaultMin);
@@ -982,7 +1045,7 @@ export struct MineTab {
     if (result.kind === 'available' && result.latest) {
       this.pendingUpdateName = result.latest.versionName;
       this.pendingUpdateUrl = result.latest.pageUrl;
-      this.dialog = 'update';
+      this.setDialog('update');
       return;
     }
     try {
@@ -1018,7 +1081,7 @@ export struct MineTab {
       Column() {
         Row() {
           Text(this.ready ? this.t('tabMine') : '…')
-            .fontSize(20)
+            .fontSize(FiveMinType.pageTitle)
             .fontFamily(FiveMinFont.semiBold)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
@@ -1028,533 +1091,215 @@ export struct MineTab {
         .height(FiveMinDimens.headerH)
         .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX })
         .alignItems(VerticalAlign.Center)
-        .backgroundColor(FiveMinDimens.headerBg)
-        .border({ width: { bottom: 1 }, color: FiveMinDimens.headerLine })
+        .backgroundColor($r('app.color.header_bg'))
+        .border({ width: { bottom: 1 }, color: $r('app.color.header_line') })
 
         if (!this.ready) {
           Text('…')
             .fontColor($r('app.color.muted'))
-            .margin({ top: 24 })
+            .margin({ top: FiveMinDimens.spaceMd })
             .width('100%')
             .textAlign(TextAlign.Center)
         } else {
           Scroll() {
-            Column({ space: FiveMinDimens.sectionGap }) {
-              Column({ space: 8 }) {
-                Text(this.t('mineSectionPrefs'))
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4 })
-
+            Column({ space: FiveMinDimens.spaceSm }) {
+              Column({ space: FiveMinDimens.spaceTiny }) {
+                FiveMinSectionTitle({ title: this.t('mineSectionPrefs') })
                 Column({ space: 0 }) {
-                  // Bind values from @State fields directly (avoid @Builder param cache).
-                  Row() {
-                    Text(this.t('langLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Text(this.localeName)
-                      .fontSize(14)
-                      .fontColor($r('app.color.muted'))
-                      .margin({ right: 6 })
-                      .constraintSize({ maxWidth: '46%' })
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .textAlign(TextAlign.End)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                      .flexShrink(0)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openDialog('lang'))
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('ambientLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Text(this.ambientName)
-                      .fontSize(14)
-                      .fontColor($r('app.color.muted'))
-                      .margin({ right: 6 })
-                      .constraintSize({ maxWidth: '46%' })
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .textAlign(TextAlign.End)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                      .flexShrink(0)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openDialog('sound'))
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('customScenesLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Text(this.scenesSummary)
-                      .fontSize(14)
-                      .fontColor($r('app.color.muted'))
-                      .margin({ right: 6 })
-                      .constraintSize({ maxWidth: '46%' })
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .textAlign(TextAlign.End)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                      .flexShrink(0)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openDialog('customScenes'))
-                }
-                .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
-                .borderRadius(FiveMinDimens.radiusCard)
-                .clip(true)
-              }
-              .width('100%')
-
-              Column({ space: 8 }) {
-                Text(this.t('prefAlertsSection'))
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4 })
-
-                Column({ space: 0 }) {
-                  Row() {
-                    Text(this.t('prefFinishTone'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Toggle({ type: ToggleType.Switch, isOn: this.finishTone })
-                      .selectedColor($r('app.color.brand'))
-                      .onChange((on: boolean) => this.setFinishTone(on))
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('prefFinishVibrate'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Toggle({ type: ToggleType.Switch, isOn: this.finishVibrate })
-                      .selectedColor($r('app.color.brand'))
-                      .onChange((on: boolean) => this.setFinishVibrate(on))
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('prefFinishNotify'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Toggle({ type: ToggleType.Switch, isOn: this.finishNotify })
-                      .selectedColor($r('app.color.brand'))
-                      .onChange((on: boolean) => this.setFinishNotify(on))
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('prefOvertimeInsight'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Toggle({ type: ToggleType.Switch, isOn: this.showOvertimeInsight })
-                      .selectedColor($r('app.color.brand'))
-                      .onChange((on: boolean) => this.setShowOvertimeInsight(on))
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('alertProfileLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Text(this.alertProfileName)
-                      .fontSize(14)
-                      .fontColor($r('app.color.muted'))
-                      .margin({ right: 6 })
-                      .constraintSize({ maxWidth: '46%' })
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .textAlign(TextAlign.End)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                      .flexShrink(0)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openDialog('alertProfile'))
-                }
-                .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
-                .borderRadius(FiveMinDimens.radiusCard)
-                .clip(true)
-
-                Text(this.t('alertProfileHint'))
-                  .fontSize(12)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4, right: 4 })
-                  .lineHeight(18)
-              }
-              .width('100%')
-
-              Column({ space: 8 }) {
-                Text(this.t('standRitualSection'))
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4 })
-
-                Column({ space: 0 }) {
-                  Row() {
-                    Text(this.t('standRitualLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Text(this.standRitualName)
-                      .fontSize(14)
-                      .fontColor($r('app.color.muted'))
-                      .margin({ right: 6 })
-                      .constraintSize({ maxWidth: '46%' })
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .textAlign(TextAlign.End)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                      .flexShrink(0)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openDialog('ritual'))
-                }
-                .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
-                .borderRadius(FiveMinDimens.radiusCard)
-                .clip(true)
-              }
-              .width('100%')
-
-              Column({ space: 8 }) {
-                Text(this.t('nudgeSection'))
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4 })
-
-                Column({ space: 0 }) {
-                  Row() {
-                    Text(this.t('nudgeEnabled'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Toggle({ type: ToggleType.Switch, isOn: this.habitNudgeEnabled })
-                      .selectedColor($r('app.color.brand'))
-                      .onChange((on: boolean) => this.setHabitNudgeEnabled(on))
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('nudgeHourLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Text(this.habitNudgeHourLabel)
-                      .fontSize(14)
-                      .fontColor($r('app.color.muted'))
-                      .margin({ right: 6 })
-                      .constraintSize({ maxWidth: '46%' })
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .textAlign(TextAlign.End)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                      .flexShrink(0)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .opacity(this.habitNudgeEnabled ? 1 : 0.45)
-                  .enabled(this.habitNudgeEnabled)
-                  .onClick(() => {
-                    if (this.habitNudgeEnabled) {
-                      this.openDialog('habitNudgeHour');
+                  FiveMinNavRow({
+                    title: this.t('knowledgeTitle'),
+                    onTap: (): void => {
+                      this.openKnowledge();
                     }
                   })
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('nudgeDaysLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Text(this.habitNudgeDaysLabel)
-                      .fontSize(14)
-                      .fontColor($r('app.color.muted'))
-                      .margin({ right: 6 })
-                      .constraintSize({ maxWidth: '46%' })
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .textAlign(TextAlign.End)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                      .flexShrink(0)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .opacity(this.habitNudgeEnabled ? 1 : 0.45)
-                  .enabled(this.habitNudgeEnabled)
-                  .onClick(() => {
-                    if (this.habitNudgeEnabled) {
-                      this.openDialog('habitNudgeDays');
+                  FiveMinNavRow({
+                    title: this.t('langLabel'),
+                    value: this.localeName,
+                    onTap: (): void => {
+                      this.openDialog('lang');
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('ambientLabel'),
+                    value: this.ambientName,
+                    onTap: (): void => {
+                      this.openDialog('sound');
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('customScenesLabel'),
+                    value: this.scenesSummary,
+                    onTap: (): void => {
+                      this.openDialog('customScenes');
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('standRitualLabel'),
+                    value: this.standRitualName,
+                    showDivider: false,
+                    onTap: (): void => {
+                      this.openDialog('ritual');
                     }
                   })
                 }
                 .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
+                .backgroundColor($r('app.color.card_surface'))
+                .border({ width: 1, color: $r('app.color.card_border') })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
-
-                Text(this.t('nudgeHint'))
-                  .fontSize(12)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4, right: 4 })
-                  .lineHeight(18)
               }
               .width('100%')
 
-              if (this.showFreezeCoach) {
-                Column({ space: 8 }) {
-                  Text(this.t('batteryOptTitle'))
-                    .fontSize(13)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.muted'))
-                    .width('100%')
-                    .padding({ left: 4 })
-
-                  Column({ space: 0 }) {
-                    Row() {
-                      Text(this.t('batteryOptAction'))
-                        .fontSize(15)
-                        .fontColor($r('app.color.ink'))
-                        .layoutWeight(1)
-                      SymbolGlyph($r('sys.symbol.chevron_right'))
-                        .fontSize(16)
-                        .fontColor([$r('app.color.muted')])
-                        .flexShrink(0)
+              Column({ space: FiveMinDimens.spaceTiny }) {
+                FiveMinSectionTitle({ title: this.t('mineSectionReminders') })
+                Column({ space: 0 }) {
+                  FiveMinToggleRow({
+                    title: this.t('prefFinishTone'),
+                    isOn: this.finishTone,
+                    onToggle: (on: boolean): void => {
+                      this.setFinishTone(on);
                     }
-                    .width('100%')
-                    .height(FiveMinDimens.controlH)
-                    .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                    .onClick(() => this.openFreezeCoachSettings())
+                  })
+                  FiveMinToggleRow({
+                    title: this.t('prefFinishVibrate'),
+                    isOn: this.finishVibrate,
+                    onToggle: (on: boolean): void => {
+                      this.setFinishVibrate(on);
+                    }
+                  })
+                  FiveMinToggleRow({
+                    title: this.t('prefFinishNotify'),
+                    isOn: this.finishNotify,
+                    onToggle: (on: boolean): void => {
+                      this.setFinishNotify(on);
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('alertProfileLabel'),
+                    value: this.alertProfileName,
+                    onTap: (): void => {
+                      this.openDialog('alertProfile');
+                    }
+                  })
+                  FiveMinToggleRow({
+                    title: this.t('prefOvertimeInsight'),
+                    isOn: this.showOvertimeInsight,
+                    onToggle: (on: boolean): void => {
+                      this.setShowOvertimeInsight(on);
+                    }
+                  })
+                  FiveMinToggleRow({
+                    title: this.t('nudgeEnabled'),
+                    isOn: this.habitNudgeEnabled,
+                    showDivider: this.habitNudgeEnabled || this.focusQuietEnabled || this.showFreezeCoach,
+                    onToggle: (on: boolean): void => {
+                      this.setHabitNudgeEnabled(on);
+                    }
+                  })
+                  if (this.habitNudgeEnabled) {
+                    FiveMinNavRow({
+                      title: this.t('nudgeHourLabel'),
+                      value: this.habitNudgeHourLabel,
+                      onTap: (): void => {
+                        this.openDialog('habitNudgeHour');
+                      }
+                    })
+                    FiveMinNavRow({
+                      title: this.t('nudgeDaysLabel'),
+                      value: this.habitNudgeDaysLabel,
+                      showDivider: this.focusQuietEnabled || this.showFreezeCoach,
+                      onTap: (): void => {
+                        this.openDialog('habitNudgeDays');
+                      }
+                    })
                   }
-                  .width('100%')
-                  .backgroundColor(HarmonyChrome.cardSurface)
-                  .border({ width: 1, color: FiveMinDimens.cardBorder })
-                  .borderRadius(FiveMinDimens.radiusCard)
-                  .clip(true)
-
-                  Text(this.t('batteryOptBody'))
-                    .fontSize(12)
-                    .fontColor($r('app.color.muted'))
-                    .width('100%')
-                    .padding({ left: 4, right: 4 })
-                    .lineHeight(18)
+                  FiveMinToggleRow({
+                    title: this.t('focusQuietEnabled'),
+                    isOn: this.focusQuietEnabled,
+                    showDivider: this.focusQuietEnabled || this.showFreezeCoach,
+                    onToggle: (on: boolean): void => {
+                      this.setFocusQuietEnabledUi(on);
+                    }
+                  })
+                  if (this.focusQuietEnabled) {
+                    FiveMinNavRow({
+                      title: this.t('focusQuietStart'),
+                      value: this.focusQuietStartLabel,
+                      onTap: (): void => {
+                        this.openDialog('quietStart');
+                      }
+                    })
+                    FiveMinNavRow({
+                      title: this.t('focusQuietEnd'),
+                      value: this.focusQuietEndLabel,
+                      showDivider: this.showFreezeCoach,
+                      onTap: (): void => {
+                        this.openDialog('quietEnd');
+                      }
+                    })
+                  }
+                  if (this.showFreezeCoach) {
+                    FiveMinNavRow({
+                      title: this.t('batteryOptAction'),
+                      showDivider: false,
+                      onTap: (): void => {
+                        this.openFreezeCoachSettings();
+                      }
+                    })
+                  }
                 }
                 .width('100%')
-              }
-
-              Column({ space: 8 }) {
-                Text(this.t('focusQuietSection'))
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4 })
-
-                Column({ space: 0 }) {
-                  Row() {
-                    Text(this.t('focusQuietEnabled'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Toggle({ type: ToggleType.Switch, isOn: this.focusQuietEnabled })
-                      .selectedColor($r('app.color.brand'))
-                      .onChange((on: boolean) => {
-                        this.focusQuietEnabled = on;
-                        this.prefs.setFocusQuietEnabled(on).then(() => {
-                          this.applyHabitNudgeSchedule();
-                        });
-                      })
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                }
-                .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
+                .backgroundColor($r('app.color.card_surface'))
+                .border({ width: 1, color: $r('app.color.card_border') })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
-
-                Text(this.t('focusQuietHint'))
-                  .fontSize(12)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4, right: 4 })
-                  .lineHeight(18)
               }
               .width('100%')
 
-              Column({ space: 8 }) {
-                Text(this.t('storageSection'))
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4 })
-
+              Column({ space: FiveMinDimens.spaceTiny }) {
+                FiveMinSectionTitle({ title: this.t('mineSectionData') })
                 Column({ space: 0 }) {
-                  Row() {
-                    Text(this.t('storageModeLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Text(this.storageModeName)
-                      .fontSize(14)
-                      .fontColor($r('app.color.muted'))
-                      .margin({ right: 6 })
-                      .constraintSize({ maxWidth: '46%' })
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .textAlign(TextAlign.End)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                      .flexShrink(0)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openDialog('storage'))
-                }
-                .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
-                .borderRadius(FiveMinDimens.radiusCard)
-                .clip(true)
-
-                Text(this.t('storageModeHint'))
-                  .fontSize(12)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4, right: 4 })
-                  .lineHeight(18)
-
-                if (this.storageSyncStatus.length > 0) {
-                  Text(this.storageSyncStatus)
-                    .fontSize(12)
-                    .fontColor($r('app.color.muted'))
-                    .width('100%')
-                    .padding({ left: 4, right: 4 })
-                }
-
-                if (this.storageMode === STORAGE_MODE_CLOUD) {
-                  Column({ space: 0 }) {
+                  FiveMinNavRow({
+                    title: this.t('storageModeLabel'),
+                    value: this.storageModeName,
+                    onTap: (): void => {
+                      this.openDialog('storage');
+                    }
+                  })
+                  if (this.storageMode === STORAGE_MODE_CLOUD) {
                     Row() {
                       Text(this.t('storageBackupShow'))
-                        .fontSize(15)
+                        .fontSize(FiveMinType.listTitle)
+                        .fontFamily(FiveMinFont.medium)
                         .fontColor($r('app.color.ink'))
                         .layoutWeight(1)
                       SymbolGlyph($r('sys.symbol.chevron_right'))
-                        .fontSize(16)
+                        .fontSize(FiveMinType.bodyLg)
                         .fontColor([$r('app.color.muted')])
-                        .rotate({
-                          angle: this.backupRevealed ? 90 : 0,
-                        })
+                        .rotate({ angle: this.backupRevealed ? 90 : 0 })
                         .animation({ duration: 180, curve: Curve.EaseInOut })
                     }
                     .width('100%')
-                    .height(FiveMinDimens.controlH)
+                    .height(FiveMinDimens.listRowH)
                     .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
                     .onClick(() => this.toggleRecoveryDrawer())
-
                     if (this.backupRevealed && this.backupCode.length > 0) {
-                      Divider().color(FiveMinDimens.cardBorder).margin({ left: FiveMinDimens.padBody })
-                      Column({ space: 12 }) {
+                      Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
+                      Column({ space: FiveMinDimens.spaceXs }) {
                         Text(this.backupCode)
-                          .fontSize(12)
+                          .fontSize(FiveMinType.caption)
                           .fontColor($r('app.color.ink'))
-                          .width('100%')
-                          .lineHeight(18)
-                        Text(this.t('storageBackupHint'))
-                          .fontSize(12)
-                          .fontColor($r('app.color.muted'))
                           .width('100%')
                           .lineHeight(18)
                         Button(this.t('storageBackupCopy'))
                           .type(ButtonType.Normal)
                           .width('100%')
-                          .height(48)
-                          .fontSize(15)
+                          .height(FiveMinDimens.controlH)
+                          .fontSize(FiveMinType.cta)
                           .fontWeight(FontWeight.Medium)
-                          .fontColor(Color.White)
+                          .fontColor($r('app.color.on_brand'))
                           .backgroundColor($r('app.color.brand'))
-                          .borderRadius(FiveMinDimens.radiusSm)
+                          .borderRadius(FiveMinDimens.radius)
                           .stateEffect(true)
                           .onClick(() => this.copyRecoveryCode())
                       }
@@ -1562,71 +1307,56 @@ export struct MineTab {
                       .padding({
                         left: FiveMinDimens.padBody,
                         right: FiveMinDimens.padBody,
-                        top: 14,
-                        bottom: 16
+                        top: FiveMinDimens.padBody,
+                        bottom: FiveMinDimens.padBody
                       })
                       .alignItems(HorizontalAlign.Start)
                     }
+                    Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
                   }
-                  .width('100%')
-                  .backgroundColor(HarmonyChrome.cardSurface)
-                  .border({ width: 1, color: FiveMinDimens.cardBorder })
-                  .borderRadius(FiveMinDimens.radiusCard)
-                  .margin({ top: 8 })
-                  .clip(true)
-                }
-
-                Column({ space: 0 }) {
                   Row() {
                     Text(this.t('storageRestoreLabel'))
-                      .fontSize(15)
+                      .fontSize(FiveMinType.listTitle)
+                      .fontFamily(FiveMinFont.medium)
                       .fontColor($r('app.color.ink'))
                       .layoutWeight(1)
                     SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
+                      .fontSize(FiveMinType.bodyLg)
                       .fontColor([$r('app.color.muted')])
-                      .rotate({
-                        angle: this.restoreRevealed ? 90 : 0,
-                      })
+                      .rotate({ angle: this.restoreRevealed ? 90 : 0 })
                       .animation({ duration: 180, curve: Curve.EaseInOut })
                   }
                   .width('100%')
-                  .height(FiveMinDimens.controlH)
+                  .height(FiveMinDimens.listRowH)
                   .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
                   .onClick(() => {
                     this.restoreRevealed = !this.restoreRevealed;
                   })
-
                   if (this.restoreRevealed) {
-                    Divider().color(FiveMinDimens.cardBorder).margin({ left: FiveMinDimens.padBody })
-                    Column({ space: 12 }) {
+                    Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
+                    Column({ space: FiveMinDimens.spaceXs }) {
                       TextInput({
                         placeholder: this.t('storageRestorePlaceholder'),
                         text: this.restoreCode
                       })
-                        .height(44)
-                        .fontSize(13)
-                        .padding({ left: 12, right: 12 })
+                        .height(FiveMinDimens.fieldH)
+                        .fontSize(FiveMinType.body)
+                        .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
                         .width('100%')
                         .backgroundColor($r('app.color.bg2'))
                         .borderRadius(FiveMinDimens.radiusSm)
                         .onChange((v: string) => {
                           this.restoreCode = v;
                         })
-                      Text(this.t('storageRestoreHint'))
-                        .fontSize(12)
-                        .fontColor($r('app.color.muted'))
-                        .width('100%')
-                        .lineHeight(18)
                       Button(this.t('storageRestoreAction'))
                         .type(ButtonType.Normal)
                         .width('100%')
-                        .height(48)
-                        .fontSize(15)
+                        .height(FiveMinDimens.controlH)
+                        .fontSize(FiveMinType.cta)
                         .fontWeight(FontWeight.Medium)
-                        .fontColor(Color.White)
+                        .fontColor($r('app.color.on_brand'))
                         .backgroundColor($r('app.color.brand'))
-                        .borderRadius(FiveMinDimens.radiusSm)
+                        .borderRadius(FiveMinDimens.radius)
                         .stateEffect(true)
                         .onClick(() => this.restoreWithCode())
                     }
@@ -1634,258 +1364,93 @@ export struct MineTab {
                     .padding({
                       left: FiveMinDimens.padBody,
                       right: FiveMinDimens.padBody,
-                      top: 14,
-                      bottom: 16
+                      top: FiveMinDimens.padBody,
+                      bottom: FiveMinDimens.padBody
                     })
                     .alignItems(HorizontalAlign.Start)
                   }
-                }
-                .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
-                .borderRadius(FiveMinDimens.radiusCard)
-                .margin({ top: 8 })
-                .clip(true)
-              }
-              .width('100%')
-
-              Column({ space: 8 }) {
-                Text(this.t('localBackupSection'))
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4 })
-
-                Column({ space: 0 }) {
-                  Row() {
-                    Text(this.t('localBackupExport'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => {
-                    void this.exportLocalBackup();
-                  })
-
-                  Divider().color(FiveMinDimens.cardBorder).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('localBackupImport'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => {
-                    void this.importLocalBackup();
-                  })
-                }
-                .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
-                .borderRadius(FiveMinDimens.radiusCard)
-                .clip(true)
-
-                Text(this.t('localBackupHint'))
-                  .fontSize(12)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4, right: 4 })
-                  .lineHeight(18)
-
-                if (this.localBackupStatus.length > 0) {
-                  Text(this.localBackupStatus)
-                    .fontSize(12)
-                    .fontColor($r('app.color.muted'))
-                    .width('100%')
-                    .padding({ left: 4, right: 4 })
-                }
-              }
-              .width('100%')
-
-              Column({ space: 8 }) {
-                Text(this.t('knowledgeSection'))
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4 })
-
-                Column({ space: 0 }) {
-                  Row({ space: 8 }) {
-                    Column({ space: 4 }) {
-                      Text(this.t('knowledgeTitle'))
-                        .fontSize(15)
-                        .fontColor($r('app.color.ink'))
-                        .width('100%')
-                      Text(this.t('knowledgeHint'))
-                        .fontSize(12)
-                        .fontColor($r('app.color.muted'))
-                        .width('100%')
-                        .lineHeight(18)
+                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
+                  FiveMinNavRow({
+                    title: this.t('localBackupExport'),
+                    onTap: (): void => {
+                      void this.exportLocalBackup();
                     }
-                    .layoutWeight(1)
-                    .alignItems(HorizontalAlign.Start)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                      .flexShrink(0)
-                  }
-                  .width('100%')
-                  .padding({
-                    left: FiveMinDimens.padBody,
-                    right: FiveMinDimens.padBody,
-                    top: 14,
-                    bottom: 14
                   })
-                  .onClick(() => this.openKnowledge())
+                  FiveMinNavRow({
+                    title: this.t('localBackupImport'),
+                    showDivider: false,
+                    onTap: (): void => {
+                      void this.importLocalBackup();
+                    }
+                  })
                 }
                 .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
+                .backgroundColor($r('app.color.card_surface'))
+                .border({ width: 1, color: $r('app.color.card_border') })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
+
+                if (this.storageSyncStatus.length > 0) {
+                  FiveMinFooter({ text: this.storageSyncStatus })
+                }
+                if (this.localBackupStatus.length > 0) {
+                  FiveMinFooter({ text: this.localBackupStatus })
+                }
               }
               .width('100%')
 
-              Column({ space: 8 }) {
-                Text(this.t('mineSectionSupport'))
-                  .fontSize(13)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .width('100%')
-                  .padding({ left: 4 })
-
+              Column({ space: FiveMinDimens.spaceTiny }) {
+                FiveMinSectionTitle({ title: this.t('mineSectionSupport') })
                 Column({ space: 0 }) {
-                  Row() {
-                    Text(this.t('privacyLink'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openPrivacy())
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('termsLink'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openTerms())
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('aboutLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openAbout())
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('footerDonate'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openDonate())
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('feedbackLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openFeedback())
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('beianEntry'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .onClick(() => this.openBeian())
-
-                  Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
-
-                  Row() {
-                    Text(this.t('softwareUpdateLabel'))
-                      .fontSize(15)
-                      .fontColor($r('app.color.ink'))
-                      .layoutWeight(1)
-                    Text(this.checkingUpdate ? '…' : this.appVersion)
-                      .fontSize(14)
-                      .fontColor($r('app.color.muted'))
-                      .margin({ right: 6 })
-                      .constraintSize({ maxWidth: '46%' })
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      .textAlign(TextAlign.End)
-                    SymbolGlyph($r('sys.symbol.chevron_right'))
-                      .fontSize(16)
-                      .fontColor([$r('app.color.muted')])
-                      .flexShrink(0)
-                  }
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .opacity(this.checkingUpdate ? 0.6 : 1)
-                  .onClick(() => this.checkSoftwareUpdate())
+                  FiveMinNavRow({
+                    title: this.t('footerDonate'),
+                    onTap: (): void => {
+                      this.openDonate();
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('feedbackLabel'),
+                    onTap: (): void => {
+                      this.openFeedback();
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('aboutLabel'),
+                    onTap: (): void => {
+                      this.openAbout();
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('privacyLink'),
+                    onTap: (): void => {
+                      this.openPrivacy();
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('termsLink'),
+                    onTap: (): void => {
+                      this.openTerms();
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('beianEntry'),
+                    onTap: (): void => {
+                      this.openBeian();
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('softwareUpdateLabel'),
+                    value: this.checkingUpdate ? '…' : this.appVersion,
+                    showDivider: false,
+                    rowEnabled: !this.checkingUpdate,
+                    onTap: (): void => {
+                      this.checkSoftwareUpdate();
+                    }
+                  })
                 }
                 .width('100%')
-                .backgroundColor(HarmonyChrome.cardSurface)
-                .border({ width: 1, color: FiveMinDimens.cardBorder })
+                .backgroundColor($r('app.color.card_surface'))
+                .border({ width: 1, color: $r('app.color.card_border') })
                 .borderRadius(FiveMinDimens.radiusCard)
                 .clip(true)
               }
@@ -1893,10 +1458,10 @@ export struct MineTab {
             }
             .width('100%')
             .padding({
-              left: FiveMinDimens.padBody,
-              right: FiveMinDimens.padBody,
-              top: FiveMinDimens.padBody,
-              bottom: 28
+              left: FiveMinDimens.padX,
+              right: FiveMinDimens.padX,
+              top: FiveMinDimens.spaceXs,
+              bottom: FiveMinDimens.spaceMd + FiveMinDimens.tabBarH
             })
             .alignItems(HorizontalAlign.Start)
             .key(`mine-${this.uiTick}`)
@@ -1932,7 +1497,7 @@ export struct MineTab {
       Column()
         .width('100%')
         .layoutWeight(1)
-        .backgroundColor(FiveMinDimens.overlayDim)
+        .backgroundColor($r('app.color.overlay_dim'))
         .onClick(() => {
           if (this.dialog === 'sceneEditor') {
             this.backToScenesList();
@@ -1946,74 +1511,58 @@ export struct MineTab {
 
         Row() {
           Text(this.dialogTitle())
-            .fontSize(18)
+            .fontSize(FiveMinType.sheetTitle)
             .fontFamily(FiveMinFont.semiBold)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
             .layoutWeight(1)
           if (this.dialog === 'customScenes') {
-            Button('+')
-              .type(ButtonType.Circle)
-              .fontSize(20)
-              .fontWeight(FontWeight.Medium)
-              .fontColor(this.customScenes.length >= CustomScene.MAX_COUNT ?
-                $r('app.color.muted') : $r('app.color.brand_strong'))
-              .backgroundColor($r('app.color.brand_soft'))
-              .width(32)
-              .height(32)
+            Button() {
+              SymbolGlyph($r('sys.symbol.plus'))
+                .fontSize(FiveMinType.sheetTitle)
+                .fontColor([this.customScenes.length >= CustomScene.MAX_COUNT ?
+                  $r('app.color.muted') : $r('app.color.brand_strong')])
+            }
+            .type(ButtonType.Circle)
+            .backgroundColor($r('app.color.brand_soft'))
+            .width(FiveMinDimens.secondaryControlH)
+            .height(FiveMinDimens.secondaryControlH)
               .enabled(this.customScenes.length < CustomScene.MAX_COUNT)
               .opacity(this.customScenes.length >= CustomScene.MAX_COUNT ? 0.4 : 1)
               .onClick(() => this.openSceneEditor(''))
           }
-          Button('✕')
-            .type(ButtonType.Circle)
-            .fontSize(16)
-            .fontColor($r('app.color.muted'))
-            .backgroundColor($r('app.color.ghost_bg'))
-            .width(32)
-            .height(32)
-            .margin({ left: 8 })
-            .onClick(() => {
-              if (this.dialog === 'sceneEditor') {
-                this.backToScenesList();
-              } else {
-                this.closeDialog();
+            FiveMinSheetClose({
+              onClose: (): void => {
+                if (this.dialog === 'sceneEditor') {
+                  this.backToScenesList();
+                } else {
+                  this.closeDialog();
+                }
               }
             })
+              .margin({ left: FiveMinDimens.spaceXs })
         }
         .width('100%')
-        .padding({ left: FiveMinDimens.padX, right: 16, top: 4, bottom: 8 })
+        .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.spaceTiny, bottom: FiveMinDimens.spaceXs })
 
         if (this.dialog === 'lang') {
           Scroll() {
-            Column({ space: 4 }) {
+            Column({ space: FiveMinDimens.spaceTiny }) {
               ForEach(this.localeCodes, (code: string) => {
-                Row({ space: 12 }) {
-                  Radio({ value: code, group: 'mine-lang' })
-                    .checked(code === this.locale)
-                    .radioStyle({
-                      checkedBackgroundColor: $r('app.color.brand')
-                    })
-                    .onClick(() => this.setLocale(code))
-                  Text(this.catalog.t(code, 'nativeName'))
-                    .layoutWeight(1)
-                    .fontSize(16)
-                    .fontWeight(code === this.locale ? FontWeight.Medium : FontWeight.Regular)
-                    .fontColor(code === this.locale ? $r('app.color.brand_strong') : $r('app.color.ink'))
-                    .textAlign(TextAlign.Start)
-                    .direction(Direction.Ltr)
-                }
-                .width('100%')
-                .height(56)
-                .padding({ left: 14, right: 14 })
-                .backgroundColor(code === this.locale ? $r('app.color.brand_soft') : Color.Transparent)
-                .borderRadius(FiveMinDimens.radiusSm)
-                .direction(Direction.Ltr)
-                .onClick(() => this.setLocale(code))
+                FiveMinPickRow({
+                  label: this.catalog.t(code, 'nativeName'),
+                  selected: code === this.locale,
+                  radioValue: code,
+                  radioGroup: 'mine-lang',
+                  forceLtr: true,
+                  onPick: (): void => {
+                    this.setLocale(code);
+                  }
+                })
               }, (code: string) => `lang-${code}-${this.uiTick}`)
             }
             .width('100%')
-            .padding({ left: 12, right: 12, bottom: 24 })
+            .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
             .alignItems(HorizontalAlign.Center)
             .direction(Direction.Ltr)
           }
@@ -2023,214 +1572,166 @@ export struct MineTab {
           .edgeEffect(EdgeEffect.Spring)
           .direction(Direction.Ltr)
         } else if (this.dialog === 'sound') {
-          Column({ space: 4 }) {
+          Column({ space: FiveMinDimens.spaceTiny }) {
             ForEach(SOUND_IDS, (id: string) => {
-              Row({ space: 12 }) {
-                Radio({ value: id, group: 'mine-sound' })
-                  .checked(id === this.ambient)
-                  .radioStyle({
-                    checkedBackgroundColor: $r('app.color.brand')
-                  })
-                  .onClick(() => this.setAmbient(id))
-                Text(this.ambientLabelOf(id))
-                  .layoutWeight(1)
-                  .fontSize(16)
-                  .fontWeight(id === this.ambient ? FontWeight.Medium : FontWeight.Regular)
-                  .fontColor(id === this.ambient ? $r('app.color.brand_strong') : $r('app.color.ink'))
-                  .textAlign(TextAlign.Start)
-                  .direction(Direction.Ltr)
-              }
-              .width('100%')
-              .height(56)
-              .padding({ left: 14, right: 14 })
-              .backgroundColor(id === this.ambient ? $r('app.color.brand_soft') : Color.Transparent)
-              .borderRadius(FiveMinDimens.radiusSm)
-              .direction(Direction.Ltr)
-              .onClick(() => this.setAmbient(id))
+              FiveMinPickRow({
+                label: this.ambientLabelOf(id),
+                selected: id === this.ambient,
+                radioValue: id,
+                radioGroup: 'mine-sound',
+                forceLtr: true,
+                onPick: (): void => {
+                  this.setAmbient(id);
+                }
+              })
             }, (id: string) => `snd-${id}-${this.uiTick}`)
           }
           .width('100%')
-          .padding({ left: 12, right: 12, bottom: 28 })
+          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
           .alignItems(HorizontalAlign.Center)
           .direction(Direction.Ltr)
         } else if (this.dialog === 'storage') {
-          Column({ space: 4 }) {
+          Column({ space: FiveMinDimens.spaceTiny }) {
             ForEach(STORAGE_IDS, (id: string) => {
-              Row({ space: 12 }) {
-                Radio({ value: id, group: 'mine-storage' })
-                  .checked(id === this.storageMode)
-                  .radioStyle({
-                    checkedBackgroundColor: $r('app.color.brand')
-                  })
-                  .onClick(() => this.pickStorageMode(id))
-                Text(this.storageLabelOf(id))
-                  .layoutWeight(1)
-                  .fontSize(16)
-                  .fontWeight(id === this.storageMode ? FontWeight.Medium : FontWeight.Regular)
-                  .fontColor(id === this.storageMode ? $r('app.color.brand_strong') : $r('app.color.ink'))
-                  .textAlign(TextAlign.Start)
-                  .direction(Direction.Ltr)
-              }
-              .width('100%')
-              .height(56)
-              .padding({ left: 14, right: 14 })
-              .backgroundColor(id === this.storageMode ? $r('app.color.brand_soft') : Color.Transparent)
-              .borderRadius(FiveMinDimens.radiusSm)
-              .direction(Direction.Ltr)
-              .onClick(() => this.pickStorageMode(id))
+              FiveMinPickRow({
+                label: this.storageLabelOf(id),
+                selected: id === this.storageMode,
+                radioValue: id,
+                radioGroup: 'mine-storage',
+                forceLtr: true,
+                onPick: (): void => {
+                  this.pickStorageMode(id);
+                }
+              })
             }, (id: string) => `storage-${id}-${this.uiTick}`)
           }
           .width('100%')
-          .padding({ left: 12, right: 12, bottom: 28 })
+          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
           .alignItems(HorizontalAlign.Center)
           .direction(Direction.Ltr)
         } else if (this.dialog === 'ritual') {
-          Column({ space: 4 }) {
+          Column({ space: FiveMinDimens.spaceTiny }) {
             ForEach(RITUAL_IDS, (id: string) => {
-              Row({ space: 12 }) {
-                Radio({ value: id, group: 'mine-ritual' })
-                  .checked(id === this.standRitual)
-                  .radioStyle({
-                    checkedBackgroundColor: $r('app.color.brand')
-                  })
-                  .onClick(() => this.setStandRitual(id))
-                Text(this.ritualLabelOf(id))
-                  .layoutWeight(1)
-                  .fontSize(16)
-                  .fontWeight(id === this.standRitual ? FontWeight.Medium : FontWeight.Regular)
-                  .fontColor(id === this.standRitual ? $r('app.color.brand_strong') : $r('app.color.ink'))
-                  .textAlign(TextAlign.Start)
-                  .direction(Direction.Ltr)
-              }
-              .width('100%')
-              .height(56)
-              .padding({ left: 14, right: 14 })
-              .backgroundColor(id === this.standRitual ? $r('app.color.brand_soft') : Color.Transparent)
-              .borderRadius(FiveMinDimens.radiusSm)
-              .direction(Direction.Ltr)
-              .onClick(() => this.setStandRitual(id))
+              FiveMinPickRow({
+                label: this.ritualLabelOf(id),
+                selected: id === this.standRitual,
+                radioValue: id,
+                radioGroup: 'mine-ritual',
+                forceLtr: true,
+                onPick: (): void => {
+                  this.setStandRitual(id);
+                }
+              })
             }, (id: string) => `ritual-${id}-${this.uiTick}`)
           }
           .width('100%')
-          .padding({ left: 12, right: 12, bottom: 28 })
+          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
           .alignItems(HorizontalAlign.Center)
           .direction(Direction.Ltr)
         } else if (this.dialog === 'alertProfile') {
-          Column({ space: 4 }) {
+          Column({ space: FiveMinDimens.spaceTiny }) {
             ForEach(ALERT_PROFILE_IDS, (id: string) => {
-              Row({ space: 12 }) {
-                Radio({ value: id, group: 'mine-alert' })
-                  .checked(id === this.alertProfile)
-                  .radioStyle({
-                    checkedBackgroundColor: $r('app.color.brand')
-                  })
-                  .onClick(() => this.setAlertProfile(id))
-                Text(this.alertProfileLabelOf(id))
-                  .layoutWeight(1)
-                  .fontSize(16)
-                  .fontWeight(id === this.alertProfile ? FontWeight.Medium : FontWeight.Regular)
-                  .fontColor(id === this.alertProfile ? $r('app.color.brand_strong') : $r('app.color.ink'))
-                  .textAlign(TextAlign.Start)
-                  .direction(Direction.Ltr)
-              }
-              .width('100%')
-              .height(56)
-              .padding({ left: 14, right: 14 })
-              .backgroundColor(id === this.alertProfile ? $r('app.color.brand_soft') : Color.Transparent)
-              .borderRadius(FiveMinDimens.radiusSm)
-              .direction(Direction.Ltr)
-              .onClick(() => this.setAlertProfile(id))
+              FiveMinPickRow({
+                label: this.alertProfileLabelOf(id),
+                selected: id === this.alertProfile,
+                radioValue: id,
+                radioGroup: 'mine-alert',
+                forceLtr: true,
+                onPick: (): void => {
+                  this.setAlertProfile(id);
+                }
+              })
             }, (id: string) => `alert-profile-${id}-${this.uiTick}`)
           }
           .width('100%')
-          .padding({ left: 12, right: 12, bottom: 28 })
+          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
           .alignItems(HorizontalAlign.Center)
           .direction(Direction.Ltr)
         } else if (this.dialog === 'habitNudgeHour') {
           Scroll() {
-            Column({ space: 4 }) {
+            Column({ space: FiveMinDimens.spaceTiny }) {
               ForEach(NUDGE_HOUR_IDS, (hour: number) => {
-                Row({ space: 12 }) {
-                  Radio({ value: `${hour}`, group: 'mine-habit-hour' })
-                    .checked(hour === this.habitNudgeHour)
-                    .radioStyle({
-                      checkedBackgroundColor: $r('app.color.brand')
-                    })
-                    .onClick(() => this.setHabitNudgeHour(hour))
-                  Text(this.habitNudgeHourLabelOf(hour))
-                    .layoutWeight(1)
-                    .fontSize(16)
-                    .fontWeight(hour === this.habitNudgeHour ? FontWeight.Medium : FontWeight.Regular)
-                    .fontColor(hour === this.habitNudgeHour ?
-                      $r('app.color.brand_strong') : $r('app.color.ink'))
-                    .textAlign(TextAlign.Start)
-                }
-                .width('100%')
-                .height(56)
-                .padding({ left: 14, right: 14 })
-                .backgroundColor(hour === this.habitNudgeHour ?
-                  $r('app.color.brand_soft') : Color.Transparent)
-                .borderRadius(FiveMinDimens.radiusSm)
-                .onClick(() => this.setHabitNudgeHour(hour))
+                FiveMinPickRow({
+                  label: this.habitNudgeHourLabelOf(hour),
+                  selected: hour === this.habitNudgeHour,
+                  radioValue: `${hour}`,
+                  radioGroup: 'mine-habit-hour',
+                  onPick: (): void => {
+                    this.setHabitNudgeHour(hour);
+                  }
+                })
               }, (hour: number) => `habit-hour-${hour}`)
             }
             .width('100%')
-            .padding({ left: 12, right: 12, bottom: 28 })
+            .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
           }
           .width('100%')
           .constraintSize({ maxHeight: FiveMinDimens.sheetMaxH })
           .scrollBar(BarState.Off)
           .edgeEffect(EdgeEffect.Spring)
         } else if (this.dialog === 'habitNudgeDays') {
-          Column({ space: 4 }) {
+          Column({ space: FiveMinDimens.spaceTiny }) {
             ForEach(NUDGE_DAY_IDS, (id: string) => {
-              Row({ space: 12 }) {
-                Radio({ value: id, group: 'mine-habit-days' })
-                  .checked(id === this.habitNudgeDays)
-                  .radioStyle({
-                    checkedBackgroundColor: $r('app.color.brand')
-                  })
-                  .onClick(() => this.setHabitNudgeDays(id))
-                Text(this.habitNudgeDaysLabelOf(id))
-                  .layoutWeight(1)
-                  .fontSize(16)
-                  .fontWeight(id === this.habitNudgeDays ? FontWeight.Medium : FontWeight.Regular)
-                  .fontColor(id === this.habitNudgeDays ?
-                    $r('app.color.brand_strong') : $r('app.color.ink'))
-                  .textAlign(TextAlign.Start)
-              }
-              .width('100%')
-              .height(56)
-              .padding({ left: 14, right: 14 })
-              .backgroundColor(id === this.habitNudgeDays ?
-                $r('app.color.brand_soft') : Color.Transparent)
-              .borderRadius(FiveMinDimens.radiusSm)
-              .onClick(() => this.setHabitNudgeDays(id))
+              FiveMinPickRow({
+                label: this.habitNudgeDaysLabelOf(id),
+                selected: id === this.habitNudgeDays,
+                radioValue: id,
+                radioGroup: 'mine-habit-days',
+                onPick: (): void => {
+                  this.setHabitNudgeDays(id);
+                }
+              })
             }, (id: string) => `habit-days-${id}`)
           }
           .width('100%')
-          .padding({ left: 12, right: 12, bottom: 28 })
+          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
+        } else if (this.dialog === 'quietStart' || this.dialog === 'quietEnd') {
+          Scroll() {
+            Column({ space: FiveMinDimens.spaceTiny }) {
+              ForEach(QUIET_HOUR_IDS, (hour: number) => {
+                FiveMinPickRow({
+                  label: this.habitNudgeHourLabelOf(hour),
+                  selected: hour === (this.dialog === 'quietStart' ? this.focusQuietStart : this.focusQuietEnd),
+                  radioValue: `${hour}`,
+                  radioGroup: this.dialog === 'quietStart' ? 'mine-quiet-start' : 'mine-quiet-end',
+                  onPick: (): void => {
+                    if (this.dialog === 'quietStart') {
+                      this.setFocusQuietStartHour(hour);
+                    } else {
+                      this.setFocusQuietEndHour(hour);
+                    }
+                  }
+                })
+              }, (hour: number) => `quiet-hour-${hour}-${this.dialog}`)
+            }
+            .width('100%')
+            .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
+          }
+          .width('100%')
+          .constraintSize({ maxHeight: FiveMinDimens.sheetMaxH })
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
         } else if (this.dialog === 'customScenes') {
           this.CustomScenesPane()
         } else if (this.dialog === 'sceneEditor') {
           this.SceneEditorPane()
         } else if (this.dialog === 'feedback') {
-          Column({ space: 16 }) {
+          Column({ space: FiveMinDimens.spaceMd }) {
             Text(this.t('feedbackBody'))
-              .fontSize(14)
+              .fontSize(FiveMinType.body)
               .fontColor($r('app.color.muted'))
               .width('100%')
               .lineHeight(22)
             Text(this.t('feedbackEmail'))
-              .fontSize(15)
+              .fontSize(FiveMinType.body)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.ink'))
               .width('100%')
             Button(this.t('copyEmailLabel'))
               .type(ButtonType.Normal)
               .width('100%')
-              .height(48)
-              .fontSize(16)
+              .height(FiveMinDimens.controlH)
+              .fontSize(FiveMinType.bodyLg)
               .fontWeight(FontWeight.Medium)
               .fontColor(Color.White)
               .backgroundColor($r('app.color.brand'))
@@ -2239,22 +1740,22 @@ export struct MineTab {
               .onClick(() => this.copyFeedbackEmail())
           }
           .width('100%')
-          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: 28, top: 8 })
+          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg, top: FiveMinDimens.spaceXs })
         } else if (this.dialog === 'update') {
-          Column({ space: 16 }) {
+          Column({ space: FiveMinDimens.spaceMd }) {
             Text(this.updateAvailableMessage())
-              .fontSize(15)
+              .fontSize(FiveMinType.body)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.ink'))
               .width('100%')
               .textAlign(TextAlign.Center)
               .lineHeight(22)
-            Row({ space: 10 }) {
+            Row({ space: FiveMinDimens.spaceXs }) {
               Button(this.t('cancelLabel'))
                 .type(ButtonType.Normal)
                 .layoutWeight(1)
-                .height(48)
-                .fontSize(15)
+                .height(FiveMinDimens.controlH)
+                .fontSize(FiveMinType.body)
                 .fontWeight(FontWeight.Medium)
                 .fontColor($r('app.color.muted'))
                 .backgroundColor($r('app.color.ghost_bg'))
@@ -2264,8 +1765,8 @@ export struct MineTab {
               Button(this.t('softwareUpdateAction'))
                 .type(ButtonType.Normal)
                 .layoutWeight(1)
-                .height(48)
-                .fontSize(15)
+                .height(FiveMinDimens.controlH)
+                .fontSize(FiveMinType.body)
                 .fontWeight(FontWeight.Medium)
                 .fontColor(Color.White)
                 .backgroundColor($r('app.color.brand'))
@@ -2276,18 +1777,12 @@ export struct MineTab {
             .width('100%')
           }
           .width('100%')
-          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: 28, top: 8 })
+          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg, top: FiveMinDimens.spaceXs })
         }
       }
       .width('100%')
       .backgroundColor($r('app.color.surface'))
-      .borderRadius({ topLeft: FiveMinDimens.radiusSheet, topRight: FiveMinDimens.radiusSheet })
-      .shadow({
-        radius: 24,
-        color: 'rgba(31, 42, 36, 0.12)',
-        offsetX: 0,
-        offsetY: -4
-      })
+      .clipShape(HarmonySheetClip())
     }
     .width('100%')
     .height('100%')
@@ -2295,24 +1790,24 @@ export struct MineTab {
 
   @Builder
   ScenePacksBlock() {
-    Column({ space: 8 }) {
+    Column({ space: FiveMinDimens.spaceXs }) {
       Text(this.t('scenePackSection'))
-        .fontSize(14)
+        .fontSize(FiveMinType.body)
         .fontFamily(FiveMinFont.semiBold)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.ink'))
         .width('100%')
       Text(this.t('scenePackHint'))
-        .fontSize(12)
+        .fontSize(FiveMinType.caption)
         .fontColor($r('app.color.muted'))
         .width('100%')
-        .margin({ bottom: 4 })
+        .margin({ bottom: FiveMinDimens.spaceTiny })
       ForEach(SCENE_PACKS, (pack: ScenePack) => {
         Button(`${this.t('scenePackApply')} · ${this.t(pack.labelKey)}`)
           .type(ButtonType.Normal)
           .width('100%')
-          .height(44)
-          .fontSize(14)
+          .height(FiveMinDimens.secondaryControlH)
+          .fontSize(FiveMinType.body)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.brand_strong'))
           .backgroundColor($r('app.color.brand_soft'))
@@ -2332,23 +1827,23 @@ export struct MineTab {
   @Builder
   CustomScenesPane() {
     Scroll() {
-      Column({ space: 12 }) {
+      Column({ space: FiveMinDimens.spaceSm }) {
         this.ScenePacksBlock()
 
-        Divider().color($r('app.color.line')).margin({ top: 4, bottom: 4 })
+        Divider().color($r('app.color.line')).margin({ top: FiveMinDimens.spaceTiny, bottom: FiveMinDimens.spaceTiny })
 
         if (this.customScenes.length === 0) {
           Text(this.t('customScenesEmptyHint'))
-            .fontSize(14)
+            .fontSize(FiveMinType.body)
             .fontColor($r('app.color.muted'))
             .textAlign(TextAlign.Center)
             .width('100%')
-            .padding({ left: 8, right: 8, top: 8 })
+            .padding({ left: FiveMinDimens.spaceXs, right: FiveMinDimens.spaceXs, top: FiveMinDimens.spaceXs })
           Button(this.t('customSceneAdd'))
             .type(ButtonType.Normal)
             .width('100%')
-            .height(48)
-            .fontSize(16)
+            .height(FiveMinDimens.controlH)
+            .fontSize(FiveMinType.bodyLg)
             .fontWeight(FontWeight.Medium)
             .fontColor(Color.White)
             .backgroundColor($r('app.color.brand'))
@@ -2357,17 +1852,17 @@ export struct MineTab {
             .onClick(() => this.openSceneEditor(''))
         } else {
           ForEach(this.customScenes, (scene: CustomScene) => {
-            Row({ space: 10 }) {
-              Column({ space: 4 }) {
+            Row({ space: FiveMinDimens.spaceXs }) {
+              Column({ space: FiveMinDimens.spaceTiny }) {
                 Text(scene.name)
-                  .fontSize(15)
+                  .fontSize(FiveMinType.body)
                   .fontWeight(FontWeight.Medium)
                   .fontColor($r('app.color.ink'))
                   .maxLines(1)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
                   .width('100%')
                 Text(`${scene.min} ${this.t('customUnit')}`)
-                  .fontSize(13)
+                  .fontSize(FiveMinType.section)
                   .fontColor($r('app.color.muted'))
                   .width('100%')
               }
@@ -2377,26 +1872,29 @@ export struct MineTab {
 
               Button(this.t('customSceneUse'))
                 .type(ButtonType.Normal)
-                .fontSize(13)
+                .fontSize(FiveMinType.section)
                 .fontWeight(FontWeight.Medium)
                 .fontColor($r('app.color.brand_strong'))
                 .backgroundColor($r('app.color.brand_soft'))
-                .borderRadius(8)
-                .height(32)
-                .padding({ left: 10, right: 10 })
+                .borderRadius(FiveMinDimens.radiusSm)
+                .height(FiveMinDimens.secondaryControlH)
+                .padding({ left: FiveMinDimens.spaceXs, right: FiveMinDimens.spaceXs })
                 .onClick(() => this.useCustomScene(scene.id))
 
-              Button('✕')
+              Button() {
+                SymbolGlyph($r('sys.symbol.xmark'))
+                  .fontSize(FiveMinType.body)
+                  .fontColor([$r('app.color.muted')])
+              }
                 .type(ButtonType.Circle)
-                .fontSize(14)
-                .fontColor($r('app.color.muted'))
                 .backgroundColor($r('app.color.ghost_bg'))
-                .width(32)
-                .height(32)
+                .width(FiveMinDimens.secondaryControlH)
+                .height(FiveMinDimens.secondaryControlH)
+                .accessibilityText(this.t('historyDelete'))
                 .onClick(() => this.deleteCustomScene(scene.id))
             }
             .width('100%')
-            .padding({ left: 4, right: 0, top: 12, bottom: 12 })
+            .padding({ left: FiveMinDimens.spaceTiny, right: 0, top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody })
 
             Divider().color($r('app.color.line'))
           }, (scene: CustomScene) => `scene-${scene.id}-${this.uiTick}`)
@@ -2406,7 +1904,7 @@ export struct MineTab {
       .padding({
         left: FiveMinDimens.padX,
         right: FiveMinDimens.padX,
-        bottom: 28,
+        bottom: FiveMinDimens.spaceLg,
         top: FiveMinDimens.padBody
       })
       .alignItems(HorizontalAlign.Start)
@@ -2419,10 +1917,10 @@ export struct MineTab {
 
   @Builder
   SceneEditorPane() {
-    Column({ space: 20 }) {
-      Column({ space: 8 }) {
+    Column({ space: FiveMinDimens.spaceMd }) {
+      Column({ space: FiveMinDimens.spaceXs }) {
         Text(this.t('customSceneNameLabel'))
-          .fontSize(13)
+          .fontSize(FiveMinType.section)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.muted'))
           .width('100%')
@@ -2432,9 +1930,9 @@ export struct MineTab {
         })
           .width('100%')
           .height(FiveMinDimens.fieldH)
-          .fontSize(15)
+          .fontSize(FiveMinType.body)
           .fontColor($r('app.color.ink'))
-          .padding({ left: 14, right: 14 })
+          .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
           .backgroundColor($r('app.color.surface'))
           .border({ width: 1, color: $r('app.color.line') })
           .borderRadius(FiveMinDimens.radiusSm)
@@ -2445,19 +1943,19 @@ export struct MineTab {
       }
       .width('100%')
 
-      Column({ space: 8 }) {
+      Column({ space: FiveMinDimens.spaceXs }) {
         Text(this.t('customMinutesLabel'))
-          .fontSize(13)
+          .fontSize(FiveMinType.section)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.muted'))
           .width('100%')
 
-        Row({ space: 10 }) {
+        Row({ space: FiveMinDimens.spaceXs }) {
           Button('−')
             .type(ButtonType.Normal)
-            .width(48)
-            .height(48)
-            .fontSize(22)
+            .width(FiveMinDimens.controlH)
+            .height(FiveMinDimens.controlH)
+            .fontSize(FiveMinType.pageTitle)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
             .backgroundColor($r('app.color.ghost_bg'))
@@ -2469,7 +1967,7 @@ export struct MineTab {
           TextInput({ text: this.editorMinutes })
             .layoutWeight(1)
             .height(FiveMinDimens.fieldH)
-            .fontSize(24)
+            .fontSize(FiveMinType.pageTitle)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
             .textAlign(TextAlign.Center)
@@ -2483,9 +1981,9 @@ export struct MineTab {
 
           Button('+')
             .type(ButtonType.Normal)
-            .width(48)
-            .height(48)
-            .fontSize(22)
+            .width(FiveMinDimens.controlH)
+            .height(FiveMinDimens.controlH)
+            .fontSize(FiveMinType.pageTitle)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
             .backgroundColor($r('app.color.ghost_bg'))
@@ -2499,13 +1997,13 @@ export struct MineTab {
       }
       .width('100%')
 
-      Row({ space: 8 }) {
+      Row({ space: FiveMinDimens.spaceXs }) {
         ForEach(QUICK_MINS, (min: number) => {
           Button(`${min}`)
             .type(ButtonType.Normal)
             .layoutWeight(1)
             .height(FiveMinDimens.rowH)
-            .fontSize(14)
+            .fontSize(FiveMinType.body)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.brand_strong'))
             .backgroundColor($r('app.color.brand_soft'))
@@ -2522,7 +2020,7 @@ export struct MineTab {
         .type(ButtonType.Normal)
         .width('100%')
         .height(FiveMinDimens.controlH)
-        .fontSize(16)
+        .fontSize(FiveMinType.bodyLg)
         .fontWeight(FontWeight.Medium)
         .fontColor(Color.White)
         .backgroundColor($r('app.color.brand'))
@@ -2537,7 +2035,7 @@ export struct MineTab {
         })
     }
     .width('100%')
-    .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: 28, top: 8 })
+    .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg, top: FiveMinDimens.spaceXs })
   }
 
   private dialogTitle(): string {
@@ -2561,6 +2059,12 @@ export struct MineTab {
     }
     if (this.dialog === 'habitNudgeDays') {
       return this.t('nudgeDaysLabel');
+    }
+    if (this.dialog === 'quietStart') {
+      return this.t('focusQuietStart');
+    }
+    if (this.dialog === 'quietEnd') {
+      return this.t('focusQuietEnd');
     }
     if (this.dialog === 'customScenes') {
       return this.t('customScenesLabel');

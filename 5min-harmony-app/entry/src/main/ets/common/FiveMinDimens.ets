@@ -1,42 +1,40 @@
 /**
  * Design tokens for 5min Harmony UI.
- * Brand palette mirrors Android / web; radii follow HarmonyOS NEXT sheet / dialog language.
+ * Fibonacci / φ (数学之美): 4 · 8 · 13 · 21 · 34.
+ * Home: major siblings = spaceMd; dial↔cue = spaceSm; clusters = spaceXs.
+ * Surfaces come from $r('app.color.*') so dark mode tracks the system.
  */
 export class FiveMinDimens {
-  /** Small controls / inner chips */
-  static readonly radiusSm: number = 12;
-  /** Home actions / scene trigger — aligned with iOS/Android 20 */
-  static readonly radius: number = 20;
-  /** List cards / stats cards */
-  static readonly radiusCard: number = 16;
-  /** Centered dialogs (ritual) — Harmony dialog ≈ 24–28 */
-  static readonly radiusDialog: number = 28;
-  /** Bottom sheets — HarmonyOS NEXT sheet top corners */
+  static readonly radiusSm: number = 13;
+  static readonly radius: number = 21;
+  static readonly radiusCard: number = 13;
+  static readonly radiusDialog: number = 21;
   static readonly radiusSheet: number = 28;
 
   static readonly controlH: number = 52;
-  /** Scene menu / filter trigger — hierarchy under primary CTA */
   static readonly secondaryControlH: number = 40;
   static readonly fieldH: number = 52;
   static readonly rowH: number = 40;
+  static readonly listRowH: number = 52;
   static readonly chipH: number = 40;
-  /** Quieter tertiary suggested chips */
   static readonly suggestedChipH: number = 28;
-  static readonly tabBarH: number = 58;
+  static readonly tabBarH: number = 55;
   static readonly headerH: number = 52;
-  static readonly iconTap: number = 36;
-  static readonly iconSm: number = 22;
+  static readonly iconTap: number = 44;
+  static readonly iconSm: number = 21;
   static readonly checkHit: number = 44;
-  static readonly checkBox: number = 22;
+  static readonly checkBox: number = 21;
+  static readonly logo: number = 28;
+  static readonly topbarH: number = 44;
 
   static readonly padX: number = 20;
-  static readonly padY: number = 18;
-  static readonly padBody: number = 16;
+  static readonly padY: number = 13;
+  static readonly padBody: number = 13;
   /**
-   * Fibonacci rhythm for 数学之美 (aligned with iOS / MP 8 · 13 · 21 · 34).
-   * Home: major siblings (stage/tip/actions) = spaceMd;
-   * dial↔cue = stageGap; buttons↔scene = spaceSm; chips = spaceXs.
+   * Fibonacci / φ stack (数学之美): 4 · 8 · 13 · 21 · 34.
+   * Home: major siblings share spaceMd; dial↔cue = stageGap; chips = spaceXs.
    */
+  static readonly spaceTiny: number = 4;
   static readonly spaceXs: number = 8;
   static readonly spaceSm: number = 13;
   static readonly spaceMd: number = 21;
@@ -50,11 +48,12 @@ export class FiveMinDimens {
   /** φ dial: ~61.8% of parent width, capped here (vp). */
   static readonly dialWidthPct: string = '61.8%';
   static readonly dialSize: number = 260;
-  /** Digital watch ≈ dial × 0.64 × φ proportions (viewBox 144×48) */
+  static readonly dialMin: number = 160;
   static readonly dialTimeW: number = 166;
   static readonly dialTimeH: number = 55;
-  /** φ action panel ≈ width × 0.618 × φ, capped */
+  /** φ panel ≈ width × 0.618 × φ, capped */
   static readonly panelMax: number = 560;
+  static readonly wideMinW: number = 560;
 
   static readonly sheetMaxH: number = 360;
   static readonly customScenesMaxH: number = 420;
@@ -62,29 +61,42 @@ export class FiveMinDimens {
   static readonly overlayWPct: string = '88%';
   static readonly ritualWPct: string = '86%';
 
-  /** Soft card border used on Records / Mine list cards */
-  static readonly cardBorder: string = 'rgba(215, 229, 220, 0.72)';
-  static readonly cardSurface: string = 'rgba(255, 255, 255, 0.96)';
-  static readonly brandSoftRail: string = 'rgba(229, 245, 236, 0.55)';
-  static readonly brandSoftStat: string = 'rgba(229, 245, 236, 0.55)';
-  static readonly brandBorderSoft: string = 'rgba(47, 154, 104, 0.10)';
-  static readonly brandBorderOpen: string = 'rgba(47, 154, 104, 0.28)';
-  static readonly chipIdleBorder: string = 'rgba(215, 229, 220, 0.7)';
-  static readonly chipIdleFill: string = 'rgba(255, 255, 255, 0.72)';
-  static readonly chipActiveBorder: string = 'rgba(47, 154, 104, 0.28)';
-  static readonly ghostBg: string = 'rgba(232, 236, 234, 0.85)';
-  static readonly headerBg: string = 'rgba(255, 255, 255, 0.92)';
-  static readonly headerLine: string = 'rgba(215, 229, 220, 0.85)';
-  static readonly overlayDim: string = '#00000066';
-  static readonly warnCardBg: string = 'rgba(255, 246, 232, 0.72)';
-  static readonly warnCardBorder: string = 'rgba(201, 134, 45, 0.16)';
+  static dialSide(pageW: number, pageH: number): number {
+    const innerW = Math.max(0, pageW - FiveMinDimens.padX * 2);
+    const phi = pageW * 0.618;
+    const side = Math.min(phi, FiveMinDimens.dialSize, innerW, pageH * 0.42);
+    return Math.max(FiveMinDimens.dialMin, side);
+  }
+
+  static panelSide(pageW: number): number {
+    return Math.min(pageW * 0.618 * 1.618, FiveMinDimens.panelMax);
+  }
+
+  static isWide(pageW: number, pageH: number): boolean {
+    return pageW > pageH && pageW >= FiveMinDimens.wideMinW;
+  }
 }
 
 /**
- * Font families registered in EntryAbility (Plus Jakarta Sans).
- * Only Medium / SemiBold are used in UI today.
+ * Type scale aligned with 数学之美: 12 · 13 · 15 · 17 · 21.
  */
+export class FiveMinType {
+  static readonly pageTitle: number = 21;
+  static readonly sheetTitle: number = 17;
+  static readonly articleTitle: number = 21;
+  static readonly listTitle: number = 15;
+  static readonly listValue: number = 13;
+  static readonly body: number = 15;
+  static readonly bodyLg: number = 17;
+  static readonly caption: number = 12;
+  static readonly section: number = 13;
+  static readonly tab: number = 12;
+  static readonly stat: number = 21;
+  static readonly cta: number = 17;
+  static readonly hint: number = 13;
+}
+
 export class FiveMinFont {
-  static readonly medium: string = 'PlusJakartaSans-Medium';
-  static readonly semiBold: string = 'PlusJakartaSans-SemiBold';
+  static readonly medium: string = 'HarmonyOS Sans';
+  static readonly semiBold: string = 'HarmonyOS Sans';
 }

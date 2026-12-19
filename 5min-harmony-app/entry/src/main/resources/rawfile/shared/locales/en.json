@@ -471,5 +471,9 @@
   "weeklyShareCard": "Weekly report",
   "widgetOvertime": "Overtime",
   "widgetOvertimeElapsed": "Overtime · +{time}",
-  "widgetStartWashHands": "Start washing"
+  "widgetStartWashHands": "Start washing",
+  "mineSectionReminders": "Reminders",
+  "mineSectionData": "Data",
+  "mineSectionWrapUp": "Wrap-Up",
+  "recordsInsightsSection": "Insights"
 }

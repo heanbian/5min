@@ -3,6 +3,8 @@
  * (toilet / brush / washHands) or pause while running.
  * Colors aligned with app.color.* brand tokens (widget cannot use $r in all runtimes).
  */
+import { FiveMinDimens, FiveMinType } from '../../common/FiveMinDimens';
+
 const CARD_STORAGE = new LocalStorage();
 
 @Entry(CARD_STORAGE)
@@ -43,11 +45,11 @@ struct WidgetCard {
   }
 
   build() {
-    Column({ space: 4 }) {
-      Column({ space: 4 }) {
+    Column({ space: FiveMinDimens.spaceTiny }) {
+      Column({ space: FiveMinDimens.spaceTiny }) {
         if (this.brandTitle.length > 0) {
           Text(this.brandTitle)
-            .fontSize(11)
+            .fontSize(FiveMinType.caption)
             .fontWeight(FontWeight.Medium)
             .fontColor('#5F6F66')
             .width('100%')
@@ -57,7 +59,7 @@ struct WidgetCard {
 
         if (this.countLine.length > 0) {
           Text(this.countLine)
-            .fontSize(18)
+            .fontSize(FiveMinType.sheetTitle)
             .fontWeight(FontWeight.Medium)
             .fontColor('#1F2A24')
             .width('100%')
@@ -67,7 +69,7 @@ struct WidgetCard {
 
         if (this.running && this.remainLine.length > 0) {
           Text(this.remainLine)
-            .fontSize(13)
+            .fontSize(FiveMinType.section)
             .fontWeight(FontWeight.Medium)
             .fontColor('#2F9A68')
             .width('100%')
@@ -75,7 +77,7 @@ struct WidgetCard {
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         } else if (this.streakLine.length > 0) {
           Text(this.streakLine)
-            .fontSize(12)
+            .fontSize(FiveMinType.caption)
             .fontWeight(FontWeight.Medium)
             .fontColor('#2F9A68')
             .width('100%')
@@ -94,59 +96,59 @@ struct WidgetCard {
 
       if (this.running) {
         Text(this.pauseLabel.length > 0 ? this.pauseLabel : 'Pause')
-          .fontSize(12)
+          .fontSize(FiveMinType.caption)
           .fontWeight(FontWeight.Medium)
           .fontColor('#FFFFFF')
           .width('100%')
           .textAlign(TextAlign.Center)
-          .padding({ top: 7, bottom: 7 })
+          .padding({ top: FiveMinDimens.spaceXs, bottom: FiveMinDimens.spaceXs })
           .backgroundColor('#5F6F66')
-          .borderRadius(8)
+          .borderRadius(FiveMinDimens.spaceXs)
           .onClick(() => {
             const scene = this.tapScene.length > 0 ? this.tapScene : 'toilet';
             this.openApp(scene, false, true);
           })
       } else {
-        Row({ space: 4 }) {
+        Row({ space: FiveMinDimens.spaceTiny }) {
           Text(this.startToilet.length > 0 ? this.startToilet : 'toilet')
-            .fontSize(10)
+            .fontSize(FiveMinType.caption)
             .fontWeight(FontWeight.Medium)
             .fontColor('#FFFFFF')
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .textAlign(TextAlign.Center)
-            .padding({ left: 4, right: 4, top: 5, bottom: 5 })
+            .padding({ left: FiveMinDimens.spaceTiny, right: FiveMinDimens.spaceTiny, top: FiveMinDimens.spaceTiny, bottom: FiveMinDimens.spaceTiny })
             .layoutWeight(1)
             .backgroundColor('#2F9A68')
-            .borderRadius(8)
+            .borderRadius(FiveMinDimens.spaceXs)
             .onClick(() => {
               this.openApp('toilet', true, false);
             })
           Text(this.startBrush.length > 0 ? this.startBrush : 'brush')
-            .fontSize(10)
+            .fontSize(FiveMinType.caption)
             .fontWeight(FontWeight.Medium)
             .fontColor('#FFFFFF')
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .textAlign(TextAlign.Center)
-            .padding({ left: 4, right: 4, top: 5, bottom: 5 })
+            .padding({ left: FiveMinDimens.spaceTiny, right: FiveMinDimens.spaceTiny, top: FiveMinDimens.spaceTiny, bottom: FiveMinDimens.spaceTiny })
             .layoutWeight(1)
             .backgroundColor('#2F9A68')
-            .borderRadius(8)
+            .borderRadius(FiveMinDimens.spaceXs)
             .onClick(() => {
               this.openApp('brush', true, false);
             })
           Text(this.startWash.length > 0 ? this.startWash : 'wash')
-            .fontSize(10)
+            .fontSize(FiveMinType.caption)
             .fontWeight(FontWeight.Medium)
             .fontColor('#FFFFFF')
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .textAlign(TextAlign.Center)
-            .padding({ left: 4, right: 4, top: 5, bottom: 5 })
+            .padding({ left: FiveMinDimens.spaceTiny, right: FiveMinDimens.spaceTiny, top: FiveMinDimens.spaceTiny, bottom: FiveMinDimens.spaceTiny })
             .layoutWeight(1)
             .backgroundColor('#2F9A68')
-            .borderRadius(8)
+            .borderRadius(FiveMinDimens.spaceXs)
             .onClick(() => {
               this.openApp('washHands', true, false);
             })
@@ -156,10 +158,10 @@ struct WidgetCard {
     }
     .width('100%')
     .height('100%')
-    .padding(10)
+    .padding(FiveMinDimens.spaceXs)
     .justifyContent(FlexAlign.SpaceBetween)
     .alignItems(HorizontalAlign.Start)
     .backgroundColor('#EEF6F1')
-    .borderRadius(16)
+    .borderRadius(FiveMinDimens.radiusCard)
   }
 }

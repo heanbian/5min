@@ -5,8 +5,6 @@ const DIGIT_SEGS: string[] = [
   'afgcd', 'afgcde', 'abc', 'abcdefg', 'abfgcd'
 ];
 const ALL_SEGS = 'abcdefg';
-/** 熄灭段底盘：浅鼠尾草灰绿，不随亮段染色 */
-const CHASSIS = '#E4ECE8';
 const WATCH_W = 144;
 const WATCH_H = 48;
 /**
@@ -21,7 +19,8 @@ const SLOT_XS: number[] = [6, 38, 66, 82, 114];
 @Component
 export struct DigitalWatchTime {
   @Watch('onStyleChange') @Prop text: string = '00:00';
-  @Watch('onStyleChange') @Prop color: string = '#000000';
+  @Watch('onStyleChange') @Prop color: string = '#1F2A24';
+  @Watch('onStyleChange') @Prop chassis: string = '#E4ECE8';
   @Watch('onBlinkChange') @Prop blinking: boolean = false;
   @State private colonLit: boolean = true;
   private settings: RenderingContextSettings = new RenderingContextSettings(true);
@@ -125,7 +124,7 @@ export struct DigitalWatchTime {
         continue;
       }
       this.ctx.globalAlpha = 1;
-      this.ctx.fillStyle = on.indexOf(k) >= 0 ? color : CHASSIS;
+      this.ctx.fillStyle = on.indexOf(k) >= 0 ? color : this.chassis;
       this.ctx.fill(path);
     }
   }

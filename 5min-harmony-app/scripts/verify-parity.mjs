@@ -93,7 +93,26 @@ assert.ok(cloud.includes('isWeakDeviceCredentials'));
 assert.ok(records.includes("[=+\\-@\\t\\r]"));
 assert.ok(mine.includes('prefOvertimeInsight'));
 assert.ok(mine.includes('customSceneDeleteConfirm'));
+assert.ok(mine.includes('mineSectionPrefs'));
+assert.ok(mine.includes('standRitualLabel'));
+assert.ok(mine.includes('mineSectionReminders'));
+assert.ok(mine.includes('mineSectionData'));
+assert.ok(mine.includes('focusQuietStart'));
+assert.ok(records.includes('recordsInsightsSection'));
 assert.ok(index.includes('this.running || this.inOvertime'));
+const dimens = fs.readFileSync(
+  path.join(root, 'entry/src/main/ets/common/FiveMinDimens.ets'),
+  'utf8',
+);
+assert.ok(dimens.includes('static readonly spaceMd: number = 21'));
+assert.ok(dimens.includes('static readonly padX: number = 20'));
+assert.ok(dimens.includes('static readonly controlH: number = 52'));
+assert.ok(index.includes('this.HomeActions()'));
+assert.ok(index.includes('HarmonySheetClip()'));
+assert.ok(records.includes('HarmonySheetClip()'));
+assert.ok(mine.includes('HarmonySheetClip()'));
+assert.ok(index.includes('barOverlap(true)'));
+assert.ok(index.includes('this.dialVp()'));
 assert.ok(index.includes('privacyDisagree'));
 assert.ok(mine.includes('https://5min.chat/privacy.html'));
 assert.ok(mine.includes('https://5min.chat/terms.html'));

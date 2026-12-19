@@ -1,6 +1,6 @@
-import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { font, window } from '@kit.ArkUI';
+import { window } from '@kit.ArkUI';
 
 /** App Linking query: ?scene=&start=&pause= (ArkTS forbids object-literal types). */
 class AppLinkQuery {
@@ -106,23 +106,21 @@ export default class EntryAbility extends UIAbility {
     return out;
   }
 
+  private syncColorMode(config: Configuration): void {
+    const dark = config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+    AppStorage.setOrCreate('appDark', dark);
+  }
+
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(0x0000, '5min', 'Ability onCreate');
     AppStorage.setOrCreate('FIVEMIN_BOOT_EPOCH', 0);
+    AppStorage.setOrCreate('appDark', false);
+    this.syncColorMode(this.context.config);
     this.applyLaunchWant(want);
-    // Only register weights used by FiveMinFont
-    try {
-      font.registerFont({
-        familyName: 'PlusJakartaSans-Medium',
-        familySrc: $rawfile('fonts/PlusJakartaSans-Medium.ttf')
-      });
-      font.registerFont({
-        familyName: 'PlusJakartaSans-SemiBold',
-        familySrc: $rawfile('fonts/PlusJakartaSans-SemiBold.ttf')
-      });
-    } catch (e) {
-      hilog.warn(0x0000, '5min', 'registerFont failed %{public}s', JSON.stringify(e));
-    }
+  }
+
+  onConfigurationUpdate(newConfig: Configuration): void {
+    this.syncColorMode(newConfig);
   }
 
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {

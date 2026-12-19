@@ -30,8 +30,9 @@ import {
 import { DigitalWatchTime } from '../ui/DigitalWatch';
 import { RecordsTab } from '../ui/RecordsTab';
 import { MineTab } from '../ui/MineTab';
-import { FiveMinDimens, FiveMinFont } from '../common/FiveMinDimens';
-import { HarmonyChrome, HarmonySheetHandle } from '../common/HarmonyChrome';
+import { FiveMinDimens, FiveMinFont, FiveMinType } from '../common/FiveMinDimens';
+import { HarmonyChrome, HarmonySheetClip, HarmonySheetHandle } from '../common/HarmonyChrome';
+import { FiveMinPickRow, FiveMinSectionTitle, FiveMinSheetClose } from '../ui/FiveMinUi';
 import { WidgetGlance } from '../common/WidgetGlance';
 import {
   dayKeyNow,
@@ -51,6 +52,7 @@ const TERMS_URL = 'https://5min.chat/terms.html';
 struct DialRing {
   @Prop progress: number = 1;
   @Prop ringColor: string = '#2F9A68';
+  @Prop trackColor: string = '#CFE0D6';
   private settings: RenderingContextSettings = new RenderingContextSettings(true);
   private ctx: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings);
 
@@ -76,7 +78,7 @@ struct DialRing {
     this.ctx.lineWidth = stroke;
     this.ctx.lineCap = 'round';
 
-    this.ctx.strokeStyle = '#CFE0D6';
+    this.ctx.strokeStyle = this.trackColor;
     this.ctx.beginPath();
     this.ctx.arc(cx, cy, r, 0, Math.PI * 2);
     this.ctx.stroke();
@@ -119,7 +121,7 @@ struct Index {
   @State activeSceneId: string = '';
   @State progress: number = 1;
   @State ringColor: string = '#2F9A68';
-  @State timeColor: string = '#000000';
+  @State timeColor: string = '#1F2A24';
   @State statusColor: string = '#5F6F66';
   @State bgColor: string = '#EEF6F1';
   /** Idle/running matches Records/Mine & other platforms: bg → bg2 → bgBottom */
@@ -128,11 +130,16 @@ struct Index {
   @State resetEnabled: boolean = false;
   @State setupEnabled: boolean = true;
   @State showScenes: boolean = false;
+  @State pageW: number = 360;
+  @State pageH: number = 720;
   @StorageLink('appAmbient') @Watch('onAmbientLink') ambient: string = 'off';
   @StorageLink('appFinishTone') finishTone: boolean = true;
   @StorageLink('appFinishVibrate') finishVibrate: boolean = true;
   @StorageLink('appFinishNotify') finishNotify: boolean = true;
   @StorageLink('appLocale') @Watch('onLocaleLink') linkedLocale: string = 'zh-CN';
+  @StorageLink('appDark') @Watch('onDarkLink') appDark: boolean = false;
+  @StorageLink('sheetRecordsOpen') sheetRecordsOpen: boolean = false;
+  @StorageLink('sheetMineOpen') sheetMineOpen: boolean = false;
   /** Bumped by EntryAbility onNewWant / form router so warm deep links apply. */
   @StorageLink('FIVEMIN_BOOT_EPOCH') @Watch('onBootEpoch') bootEpoch: number = 0;
   @State groups: SceneGroup[] = [];
@@ -188,6 +195,8 @@ struct Index {
     const host = this.getUIContext().getHostContext();
     this.context = host ? host as common.UIAbilityContext : null;
     AppStorage.setOrCreate('appTabIndex', this.currentTab);
+    AppStorage.setOrCreate('sheetRecordsOpen', false);
+    AppStorage.setOrCreate('sheetMineOpen', false);
     this.bootstrap();
   }
 
@@ -665,6 +674,13 @@ struct Index {
     void AmbientPlayer.setMode(this.ambient);
   }
 
+  onDarkLink(): void {
+    if (this.ready) {
+      this.applyPhaseColors(this.state.phase);
+      this.dialKey = `${this.progress.toFixed(3)}|${this.state.phase}|${this.appDark ? 'd' : 'l'}`;
+    }
+  }
+
   onTabChange(index: number): void {
     this.currentTab = index;
     AppStorage.setOrCreate('appTabIndex', index);
@@ -1056,23 +1072,29 @@ struct Index {
 
   private applyPhaseColors(phase: string): void {
     if (phase === 'warn') {
-      this.ringColor = '#C9862D';
-      this.timeColor = '#C9862D';
-      this.statusColor = '#C9862D';
-      this.bgColor = '#FFF6E8';
-      this.bgGradient = [['#FFF6E8', 0], ['#FFFAF2', 1]];
+      this.ringColor = this.appDark ? '#E0A04A' : '#C9862D';
+      this.timeColor = this.ringColor;
+      this.statusColor = this.ringColor;
+      this.bgColor = this.appDark ? '#2A2218' : '#FFF6E8';
+      this.bgGradient = this.appDark
+        ? [['#2A2218', 0], ['#241E16', 1]]
+        : [['#FFF6E8', 0], ['#FFFAF2', 1]];
     } else if (phase === 'done') {
-      this.ringColor = '#D2554A';
-      this.timeColor = '#D2554A';
-      this.statusColor = '#D2554A';
-      this.bgColor = '#FFEFED';
-      this.bgGradient = [['#FFEFED', 0], ['#FFF7F6', 1]];
+      this.ringColor = this.appDark ? '#E07068' : '#D2554A';
+      this.timeColor = this.ringColor;
+      this.statusColor = this.ringColor;
+      this.bgColor = this.appDark ? '#2A1A18' : '#FFEFED';
+      this.bgGradient = this.appDark
+        ? [['#2A1A18', 0], ['#241614', 1]]
+        : [['#FFEFED', 0], ['#FFF7F6', 1]];
     } else {
-      this.ringColor = '#2F9A68';
-      this.timeColor = '#000000';
-      this.statusColor = '#5F6F66';
-      this.bgColor = '#EEF6F1';
-      this.bgGradient = [['#EEF6F1', 0], ['#F2F5F3', 0.48], ['#F4F8F5', 1]];
+      this.ringColor = this.appDark ? '#3AAD76' : '#2F9A68';
+      this.timeColor = this.appDark ? '#E8F0EB' : '#1F2A24';
+      this.statusColor = this.appDark ? '#9AABA1' : '#5F6F66';
+      this.bgColor = this.appDark ? '#121A16' : '#EEF6F1';
+      this.bgGradient = this.appDark
+        ? [['#121A16', 0], ['#18211C', 0.48], ['#141C18', 1]]
+        : [['#EEF6F1', 0], ['#F2F5F3', 0.48], ['#F4F8F5', 1]];
     }
   }
 
@@ -1361,14 +1383,14 @@ struct Index {
       Column() {
       if (!this.privacyReady) {
         Text('…')
-          .fontSize(18)
+          .fontSize(FiveMinType.sheetTitle)
           .fontColor($r('app.color.muted'))
       } else if (!this.privacyAccepted) {
         // First-launch privacy consent (AppGallery 7.5) — centered card, aligned with Android / iOS / MP.
         this.PrivacyConsentPane()
       } else if (!this.ready) {
         Text('…')
-          .fontSize(18)
+          .fontSize(FiveMinType.sheetTitle)
           .fontColor($r('app.color.muted'))
       } else {
         Tabs({ barPosition: BarPosition.End, index: this.currentTab }) {
@@ -1392,9 +1414,14 @@ struct Index {
         }
         .width('100%')
         .height('100%')
-        .barHeight(FiveMinDimens.tabBarH)
-        .barBackgroundColor($r('app.color.surface'))
-        .divider({ strokeWidth: 1, color: FiveMinDimens.headerLine })
+        .barOverlap(true)
+        .barBackgroundBlurStyle(BlurStyle.NONE)
+        .barHeight(this.sheetCoversChrome() ? 0 : FiveMinDimens.tabBarH)
+        .barBackgroundColor($r('app.color.tab_bar'))
+        .divider({
+          strokeWidth: this.sheetCoversChrome() ? 0 : 1,
+          color: $r('app.color.header_line')
+        })
         // Match Android: tab switch by tap only — swipe fights chip horizontal scroll.
         .scrollable(false)
         .onChange((i: number) => this.onTabChange(i))
@@ -1415,19 +1442,45 @@ struct Index {
     }
     .width('100%')
     .height('100%')
+    .onAreaChange((_old: Area, area: Area) => {
+      const w = Number(area.width);
+      const h = Number(area.height);
+      if (w > 0 && Math.abs(w - this.pageW) > 0.5) {
+        this.pageW = w;
+      }
+      if (h > 0 && Math.abs(h - this.pageH) > 0.5) {
+        this.pageH = h;
+      }
+    })
+  }
+
+  private sheetCoversChrome(): boolean {
+    return this.showScenes || this.showRitual || this.sheetRecordsOpen || this.sheetMineOpen;
+  }
+
+  private dialVp(): number {
+    return FiveMinDimens.dialSide(this.pageW, this.pageH);
+  }
+
+  private panelVp(): number {
+    return FiveMinDimens.panelSide(this.pageW);
+  }
+
+  private homeWide(): boolean {
+    return FiveMinDimens.isWide(this.pageW, this.pageH);
   }
 
   @Builder
   PrivacyConsentPane() {
     Scroll() {
-      Column({ space: 20 }) {
-        Row({ space: 10 }) {
+      Column({ space: FiveMinDimens.spaceMd }) {
+        Row({ space: FiveMinDimens.spaceXs }) {
           Image($r('app.media.logo'))
-            .width(36)
-            .height(36)
+            .width(FiveMinDimens.logo)
+            .height(FiveMinDimens.logo)
             .objectFit(ImageFit.Contain)
           Text(this.t('brandTitle'))
-            .fontSize(20)
+            .fontSize(FiveMinType.pageTitle)
             .fontFamily(FiveMinFont.semiBold)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
@@ -1438,21 +1491,21 @@ struct Index {
         .alignItems(VerticalAlign.Center)
         .width('100%')
 
-        Column({ space: 14 }) {
+        Column({ space: FiveMinDimens.spaceSm }) {
           Text(this.t('privacyTitle'))
-            .fontSize(18)
+            .fontSize(FiveMinType.sheetTitle)
             .fontFamily(FiveMinFont.semiBold)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
             .width('100%')
 
           Text(this.t('privacyMessage'))
-            .fontSize(14)
+            .fontSize(FiveMinType.body)
             .fontColor($r('app.color.muted'))
             .lineHeight(22)
             .width('100%')
 
-          Row({ space: 10 }) {
+          Row({ space: FiveMinDimens.spaceXs }) {
             Toggle({ type: ToggleType.Checkbox, isOn: this.privacyChecked })
               .selectedColor($r('app.color.brand'))
               .width(FiveMinDimens.checkBox)
@@ -1463,7 +1516,7 @@ struct Index {
               })
 
             Text(this.t('privacyCheckLabel'))
-              .fontSize(14)
+              .fontSize(FiveMinType.body)
               .fontColor($r('app.color.ink'))
               .lineHeight(20)
               .layoutWeight(1)
@@ -1475,26 +1528,26 @@ struct Index {
           .alignItems(VerticalAlign.Center)
           .padding({ top: 2, bottom: 2 })
 
-          Row({ space: 8 }) {
+          Row({ space: FiveMinDimens.spaceXs }) {
             Button(this.t('privacyLink'))
               .type(ButtonType.Normal)
-              .fontSize(14)
+              .fontSize(FiveMinType.body)
               .fontFamily(FiveMinFont.medium)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.brand_strong'))
               .backgroundColor(Color.Transparent)
               .padding({ left: 4, right: 4 })
-              .height(36)
+              .height(FiveMinDimens.secondaryControlH)
               .onClick(() => this.openPrivacy())
             Button(this.t('termsLink'))
               .type(ButtonType.Normal)
-              .fontSize(14)
+              .fontSize(FiveMinType.body)
               .fontFamily(FiveMinFont.medium)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.brand_strong'))
               .backgroundColor(Color.Transparent)
               .padding({ left: 4, right: 4 })
-              .height(36)
+              .height(FiveMinDimens.secondaryControlH)
               .onClick(() => this.openTerms())
           }
           .width('100%')
@@ -1504,7 +1557,7 @@ struct Index {
             .type(ButtonType.Normal)
             .width('100%')
             .height(FiveMinDimens.controlH)
-            .fontSize(16)
+            .fontSize(FiveMinType.bodyLg)
             .fontFamily(FiveMinFont.semiBold)
             .fontWeight(FontWeight.Medium)
             .fontColor(this.privacyChecked ? Color.White : $r('app.color.muted'))
@@ -1523,21 +1576,21 @@ struct Index {
           Button(this.t('privacyDisagree'))
             .type(ButtonType.Normal)
             .width('100%')
-            .height(40)
-            .fontSize(14)
+            .height(FiveMinDimens.secondaryControlH)
+            .fontSize(FiveMinType.body)
             .fontColor($r('app.color.muted'))
             .backgroundColor(Color.Transparent)
             .onClick(() => this.declinePrivacy())
 
           Text(this.t('privacyFooter'))
-            .fontSize(12)
+            .fontSize(FiveMinType.caption)
             .fontColor($r('app.color.muted'))
             .width('100%')
             .lineHeight(18)
             .textAlign(TextAlign.Center)
         }
         .width('100%')
-        .constraintSize({ maxWidth: 360 })
+        .constraintSize({ maxWidth: FiveMinDimens.panelMax })
         .padding({
           left: FiveMinDimens.padY,
           right: FiveMinDimens.padY,
@@ -1547,10 +1600,10 @@ struct Index {
         .alignItems(HorizontalAlign.Start)
         .linearGradient({
           angle: 180,
-          colors: [['rgba(229, 245, 236, 0.55)', 0], [$r('app.color.surface'), 0.42]]
+          colors: [[$r('app.color.brand_soft_stat'), 0], [$r('app.color.surface'), 0.42]]
         })
         .borderRadius(FiveMinDimens.radiusDialog)
-        .border({ width: 1, color: FiveMinDimens.cardBorder })
+        .border({ width: 1, color: $r('app.color.card_border') })
         .backgroundColor($r('app.color.surface'))
         .shadow({
           radius: 24,
@@ -1560,7 +1613,7 @@ struct Index {
         })
       }
       .width('100%')
-      .padding({ left: 24, right: 24, top: 32, bottom: 36 })
+      .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.spaceLg, bottom: FiveMinDimens.spaceLg })
       .alignItems(HorizontalAlign.Center)
     }
     .width('100%')
@@ -1579,98 +1632,70 @@ struct Index {
       Column()
         .width('100%')
         .layoutWeight(1)
-        .backgroundColor(FiveMinDimens.overlayDim)
+        .backgroundColor($r('app.color.overlay_dim'))
         .onClick(() => {
           this.showScenes = false;
         })
 
-      Column({ space: 8 }) {
+      Column({ space: 0 }) {
         HarmonySheetHandle()
 
         Row() {
           Text(this.t('scenesLabel'))
-            .fontSize(18)
+            .fontSize(FiveMinType.sheetTitle)
             .fontFamily(FiveMinFont.semiBold)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
             .layoutWeight(1)
-          Button(this.t('confirmLabel'))
-            .type(ButtonType.Normal)
-            .fontSize(15)
-            .fontFamily(FiveMinFont.semiBold)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.brand_strong'))
-            .backgroundColor(Color.Transparent)
-            .height(36)
-            .onClick(() => {
+          FiveMinSheetClose({
+            onClose: (): void => {
               this.showScenes = false;
-            })
+            }
+          })
         }
         .width('100%')
-        .padding({ left: FiveMinDimens.padBody, right: 8 })
+        .padding({
+          left: FiveMinDimens.padX,
+          right: FiveMinDimens.padX,
+          top: FiveMinDimens.spaceTiny,
+          bottom: FiveMinDimens.spaceXs
+        })
         .alignItems(VerticalAlign.Center)
 
         // Standalone scroll so every group is reachable.
         Scroll() {
-          Column({ space: 10 }) {
+          Column({ space: FiveMinDimens.spaceSm }) {
             ForEach(this.groups, (group: SceneGroup) => {
-              Column({ space: 2 }) {
-                Row({ space: 8 }) {
-                  Column()
-                    .width(3)
-                    .height(12)
-                    .borderRadius(2)
-                    .backgroundColor($r('app.color.brand'))
-                  Text(this.t(group.labelKey))
-                    .fontSize(11)
-                    .fontWeight(FontWeight.Bold)
-                    .fontColor($r('app.color.brand_strong'))
-                    .letterSpacing(0.8)
-                }
-                .width('100%')
-                .padding({ left: 10, right: 10, top: 7, bottom: 7 })
-                .backgroundColor($r('app.color.brand_soft'))
-                .border({ width: 1, color: 'rgba(47, 154, 104, 0.14)' })
-                .borderRadius(8)
-                .opacity(0.9)
+              Column({ space: FiveMinDimens.spaceTiny }) {
+                FiveMinSectionTitle({ title: this.t(group.labelKey) })
 
                 ForEach(this.scenesInGroup(group.id), (scene: SceneItem) => {
-                  Button(this.sceneLabelText(scene.id) || scene.id)
-                    .type(ButtonType.Normal)
-                    .width('100%')
-                    .height(48)
-                    .fontSize(16)
-                    .fontWeight(scene.id === this.activeSceneId ? FontWeight.Medium : FontWeight.Regular)
-                    .fontColor(scene.id === this.activeSceneId ?
-                      $r('app.color.brand_strong') : $r('app.color.ink'))
-                    .backgroundColor(scene.id === this.activeSceneId ?
-                      $r('app.color.brand_soft') : Color.Transparent)
-                    .borderRadius(FiveMinDimens.radiusSm)
-                    .stateEffect(true)
-                    .onClick(() => this.selectScene(scene.id))
+                  FiveMinPickRow({
+                    label: this.sceneLabelText(scene.id) || scene.id,
+                    selected: scene.id === this.activeSceneId,
+                    radioValue: scene.id,
+                    radioGroup: 'home-scene',
+                    onPick: (): void => {
+                      this.selectScene(scene.id);
+                    }
+                  })
                 }, (scene: SceneItem) => `${group.id}:${scene.id}`)
               }
               .width('100%')
             }, (group: SceneGroup) => group.id)
           }
           .width('100%')
-          .padding({ left: 12, right: 12, bottom: 28 })
+          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
         }
         .width('100%')
         .constraintSize({ maxHeight: '62%' })
-        .scrollBar(BarState.Auto)
+        .scrollBar(BarState.Off)
         .edgeEffect(EdgeEffect.Spring)
         .align(Alignment.TopStart)
       }
       .width('100%')
       .backgroundColor($r('app.color.surface'))
-      .borderRadius({ topLeft: FiveMinDimens.radiusSheet, topRight: FiveMinDimens.radiusSheet })
-      .shadow({
-        radius: 12,
-        color: 'rgba(31, 42, 36, 0.08)',
-        offsetX: 0,
-        offsetY: -2
-      })
+      .clipShape(HarmonySheetClip())
     }
     .width('100%')
     .height('100%')
@@ -1683,14 +1708,14 @@ struct Index {
       Column()
         .width('100%')
         .layoutWeight(1)
-        .backgroundColor(FiveMinDimens.overlayDim)
+        .backgroundColor($r('app.color.overlay_dim'))
         .onClick(() => this.dismissRitual())
 
-      Column({ space: 12 }) {
+      Column({ space: FiveMinDimens.spaceSm }) {
         HarmonySheetHandle()
 
         Text(this.t(this.ritualTitleKey))
-          .fontSize(18)
+          .fontSize(FiveMinType.sheetTitle)
           .fontFamily(FiveMinFont.semiBold)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.ink'))
@@ -1702,17 +1727,17 @@ struct Index {
 
         Scroll() {
           Column({ space: 0 }) {
-            Row({ space: 12 }) {
+            Row({ space: FiveMinDimens.spaceSm }) {
               Toggle({ type: ToggleType.Checkbox, isOn: this.ritualUp })
                 .selectedColor($r('app.color.brand'))
-                .width(22)
-                .height(22)
+                .width(FiveMinDimens.checkBox)
+                .height(FiveMinDimens.checkBox)
                 .flexShrink(0)
                 .onChange((on: boolean) => {
                   this.ritualUp = on;
                 })
               Text(this.t(this.ritualStep1Key))
-                .fontSize(15)
+                .fontSize(FiveMinType.body)
                 .fontColor($r('app.color.ink'))
                 .layoutWeight(1)
                 .maxLines(3)
@@ -1722,19 +1747,19 @@ struct Index {
                 })
             }
             .width('100%')
-            .padding({ top: 10, bottom: 10 })
+            .padding({ top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody })
 
-            Row({ space: 12 }) {
+            Row({ space: FiveMinDimens.spaceSm }) {
               Toggle({ type: ToggleType.Checkbox, isOn: this.ritualStretch })
                 .selectedColor($r('app.color.brand'))
-                .width(22)
-                .height(22)
+                .width(FiveMinDimens.checkBox)
+                .height(FiveMinDimens.checkBox)
                 .flexShrink(0)
                 .onChange((on: boolean) => {
                   this.ritualStretch = on;
                 })
               Text(this.t(this.ritualStep2Key))
-                .fontSize(15)
+                .fontSize(FiveMinType.body)
                 .fontColor($r('app.color.ink'))
                 .layoutWeight(1)
                 .maxLines(3)
@@ -1744,19 +1769,19 @@ struct Index {
                 })
             }
             .width('100%')
-            .padding({ top: 10, bottom: 10 })
+            .padding({ top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody })
 
-            Row({ space: 12 }) {
+            Row({ space: FiveMinDimens.spaceSm }) {
               Toggle({ type: ToggleType.Checkbox, isOn: this.ritualLeave })
                 .selectedColor($r('app.color.brand'))
-                .width(22)
-                .height(22)
+                .width(FiveMinDimens.checkBox)
+                .height(FiveMinDimens.checkBox)
                 .flexShrink(0)
                 .onChange((on: boolean) => {
                   this.ritualLeave = on;
                 })
               Text(this.t(this.ritualStep3Key))
-                .fontSize(15)
+                .fontSize(FiveMinType.body)
                 .fontColor($r('app.color.ink'))
                 .layoutWeight(1)
                 .maxLines(3)
@@ -1766,7 +1791,7 @@ struct Index {
                 })
             }
             .width('100%')
-            .padding({ top: 10, bottom: 10 })
+            .padding({ top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody })
           }
           .width('100%')
           .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX })
@@ -1776,12 +1801,12 @@ struct Index {
         .edgeEffect(EdgeEffect.Spring)
         .width('100%')
 
-        Row({ space: 10 }) {
+        Row({ space: FiveMinDimens.spaceXs }) {
           Button(this.t('standRitualSkip'))
             .type(ButtonType.Normal)
             .layoutWeight(1)
             .height(FiveMinDimens.controlH)
-            .fontSize(16)
+            .fontSize(FiveMinType.bodyLg)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
             .backgroundColor($r('app.color.ghost_bg'))
@@ -1793,7 +1818,7 @@ struct Index {
             .type(ButtonType.Normal)
             .layoutWeight(1)
             .height(FiveMinDimens.controlH)
-            .fontSize(16)
+            .fontSize(FiveMinType.bodyLg)
             .fontWeight(FontWeight.Medium)
             .fontColor(Color.White)
             .backgroundColor($r('app.color.brand'))
@@ -1802,17 +1827,11 @@ struct Index {
             .onClick(() => this.dismissRitual())
         }
         .width('100%')
-        .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: 28, top: 4 })
+        .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg, top: FiveMinDimens.spaceTiny })
       }
       .width('100%')
       .backgroundColor($r('app.color.surface'))
-      .borderRadius({ topLeft: FiveMinDimens.radiusSheet, topRight: FiveMinDimens.radiusSheet })
-      .shadow({
-        radius: 24,
-        color: 'rgba(31, 42, 36, 0.12)',
-        offsetX: 0,
-        offsetY: -4
-      })
+      .clipShape(HarmonySheetClip())
     }
     .width('100%')
     .height('100%')
@@ -1821,14 +1840,14 @@ struct Index {
 
   @Builder
   TabBarItem(index: number, icon: Resource, labelKey: string) {
-    Column({ space: 2 }) {
+    Column({ space: FiveMinDimens.spaceTiny }) {
       Image(icon)
         .width(FiveMinDimens.iconSm)
         .height(FiveMinDimens.iconSm)
         .objectFit(ImageFit.Contain)
         .fillColor(this.currentTab === index ? $r('app.color.brand_strong') : $r('app.color.muted'))
       Text(this.t(labelKey))
-        .fontSize(11)
+        .fontSize(FiveMinType.tab)
         .fontFamily(FiveMinFont.medium)
         .fontWeight(this.currentTab === index ? FontWeight.Medium : FontWeight.Regular)
         .fontColor(this.currentTab === index ? $r('app.color.brand_strong') : $r('app.color.muted'))
@@ -1839,18 +1858,337 @@ struct Index {
     .justifyContent(FlexAlign.Center)
   }
 
+
+  @Builder
+  HomeStage() {
+    // —— stage: dial + cue ——
+    Column({ space: FiveMinDimens.stageGap }) {
+      Stack() {
+        DialRing({
+          progress: this.progress,
+          ringColor: this.ringColor,
+          trackColor: this.appDark ? '#2A3D34' : '#CFE0D6',
+          syncKey: this.dialKey
+        })
+          .width('100%')
+          .height('100%')
+        // Full-bleed center host — fixed vp size was off-center in Stack
+        Column() {
+          DigitalWatchTime({
+            text: this.clock,
+            color: this.timeColor,
+            chassis: this.appDark ? '#2A3A32' : '#E4ECE8',
+            blinking: this.running || this.inOvertime
+          })
+            .width('64%')
+            .aspectRatio(144 / 48)
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+      }
+      .width(this.dialVp())
+      .height(this.dialVp())
+      .alignSelf(ItemAlign.Center)
+      .onClick(() => {
+        if (this.state.finished) {
+          this.realert();
+        }
+      })
+
+      Column({ space: FiveMinDimens.spaceXs }) {
+        Text(this.status)
+          .fontSize(FiveMinType.body)
+          .fontFamily(FiveMinFont.medium)
+          .fontWeight(this.state.phase === 'done' ? FontWeight.Medium : FontWeight.Regular)
+          .fontColor(this.statusColor)
+          .textAlign(TextAlign.Center)
+          .lineHeight(21)
+          .width('92%')
+        if (this.statsEmpty) {
+          Text(this.statsText)
+            .fontSize(FiveMinType.caption)
+            .fontFamily(FiveMinFont.medium)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.muted'))
+            .textAlign(TextAlign.Center)
+        } else {
+          Row({ space: FiveMinDimens.spaceXs }) {
+            Text(this.t('dailyStatsLabel'))
+              .fontSize(FiveMinType.caption)
+              .fontFamily(FiveMinFont.medium)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.muted'))
+            Row()
+              .width(4.5)
+              .height(4.5)
+              .borderRadius(50)
+              .backgroundColor($r('app.color.brand_strong'))
+            Text(`${this.state.statsCount}${this.t('dailyStatsCountUnit')}`)
+              .fontSize(FiveMinType.caption)
+              .fontFamily(FiveMinFont.semiBold)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.ink'))
+            Row()
+              .width(4.5)
+              .height(4.5)
+              .borderRadius(50)
+              .backgroundColor($r('app.color.brand_strong'))
+            Text(`${this.statsMinutesText}${this.t('dailyStatsMinutesUnit')}`)
+              .fontSize(FiveMinType.caption)
+              .fontFamily(FiveMinFont.semiBold)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.ink'))
+          }
+        }
+        if (this.showStreakRecover && !this.running) {
+          Text(this.t('streakRecoverHint'))
+            .fontSize(FiveMinType.caption)
+            .fontFamily(FiveMinFont.medium)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.brand_strong'))
+            .textAlign(TextAlign.Center)
+            .padding({ left: 4, right: 4 })
+        }
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Center)
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Center)
+
+  }
+
+  @Builder
+  HomeActions() {
+    // —— actions: 52 → 40 → 28 ——
+    Column({ space: FiveMinDimens.spaceSm }) {
+      Column({ space: FiveMinDimens.spaceXs }) {
+        Row({ space: FiveMinDimens.controlGap }) {
+          Button(this.startLabel)
+            .type(ButtonType.Normal)
+            .layoutWeight(1)
+            .height(FiveMinDimens.controlH)
+            .fontSize(FiveMinType.bodyLg)
+            .fontFamily(FiveMinFont.semiBold)
+            .fontWeight(FontWeight.Medium)
+            .fontColor(Color.White)
+            .backgroundColor($r('app.color.brand'))
+            .borderRadius(FiveMinDimens.radius)
+            .shadow({
+              radius: 6,
+              color: 'rgba(47, 154, 104, 0.18)',
+              offsetX: 0,
+              offsetY: 3
+            })
+            .stateEffect(true)
+            .accessibilityText(this.startLabel)
+            .onClick(() => this.toggleStart())
+          Button(this.t('reset'))
+            .type(ButtonType.Normal)
+            .layoutWeight(1)
+            .height(FiveMinDimens.controlH)
+            .fontSize(FiveMinType.bodyLg)
+            .fontFamily(FiveMinFont.semiBold)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.muted'))
+            .backgroundColor($r('app.color.surface'))
+            .border({ width: 1, color: $r('app.color.line') })
+            .borderRadius(FiveMinDimens.radius)
+            .enabled(this.resetEnabled)
+            .opacity(this.resetEnabled ? 1 : 0.4)
+            .stateEffect(true)
+            .onClick(() => {
+              if (this.resetEnabled) {
+                this.reset();
+              }
+            })
+        }
+        .width('100%')
+
+        if (this.showIgnore) {
+          Button(this.t('finishIgnore'))
+            .type(ButtonType.Normal)
+            .width('100%')
+            .height(FiveMinDimens.controlH)
+            .fontSize(FiveMinType.body)
+            .fontFamily(FiveMinFont.medium)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.danger'))
+            .backgroundColor($r('app.color.surface'))
+            .border({
+              width: 1,
+              color: 'rgba(210, 85, 74, 0.4)',
+              style: BorderStyle.Solid
+            })
+            .borderRadius(FiveMinDimens.radius)
+            .stateEffect(true)
+            .onClick(() => this.ignoreLastSession())
+        }
+      }
+      .width('100%')
+
+      Column({ space: FiveMinDimens.spaceXs }) {
+        Button() {
+          Row() {
+            Text(this.t('scenesLabel'))
+              .fontSize(FiveMinType.body)
+              .fontColor($r('app.color.muted'))
+              .margin({ right: FiveMinDimens.spaceXs })
+              .flexShrink(0)
+            Text(this.sceneLabel)
+              .layoutWeight(1)
+              .fontSize(FiveMinType.bodyLg)
+              .fontFamily(FiveMinFont.medium)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(this.scenePlaceholder ? $r('app.color.muted') : $r('app.color.ink'))
+              .maxLines(1)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .textAlign(TextAlign.Start)
+            SymbolGlyph(this.showScenes ? $r('sys.symbol.chevron_up') : $r('sys.symbol.chevron_down'))
+              .fontSize(FiveMinType.body)
+              .fontColor([this.showScenes ? $r('app.color.brand_strong') : $r('app.color.muted')])
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+        }
+        .type(ButtonType.Normal)
+        .width('100%')
+        .height(HarmonyChrome.triggerH)
+        .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+        .backgroundColor($r('app.color.ghost_fill'))
+        .border({
+          width: 1,
+          color: this.showScenes ? $r('app.color.brand_border_open') : Color.Transparent
+        })
+        .borderRadius(FiveMinDimens.radiusSm)
+        .enabled(this.setupEnabled)
+        .opacity(this.setupEnabled ? 1 : 0.55)
+        .stateEffect(true)
+        .onClick(() => {
+          if (this.setupEnabled) {
+            if (!this.showScenes) {
+              this.reloadCustomScenes();
+            }
+            this.showScenes = !this.showScenes;
+          }
+        })
+
+        if (this.chipSceneIds.length > 0) {
+          Scroll() {
+            Row({ space: FiveMinDimens.chipGap }) {
+              ForEach(this.chipSceneIds, (id: string) => {
+                Button(this.sceneTitle(id) || id)
+                  .type(ButtonType.Normal)
+                  .fontSize(FiveMinType.caption)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(id === this.activeSceneId ?
+                    $r('app.color.brand_strong') : $r('app.color.muted'))
+                  .height(FiveMinDimens.suggestedChipH)
+                  .padding({ left: FiveMinDimens.spaceSm, right: FiveMinDimens.spaceSm })
+                  .constraintSize({ minHeight: FiveMinDimens.suggestedChipH, maxWidth: 160 })
+                  .flexShrink(0)
+                  .backgroundColor(id === this.activeSceneId ?
+                    $r('app.color.brand_soft') : $r('app.color.chip_idle_fill'))
+                  .border({
+                    width: 1,
+                    color: id === this.activeSceneId ?
+                      $r('app.color.chip_active_border') : $r('app.color.chip_idle_border')
+                  })
+                  .borderRadius(50)
+                  .enabled(this.setupEnabled)
+                  .opacity(this.setupEnabled ? 1 : 0.4)
+                  .stateEffect(true)
+                  .onClick(() => {
+                    if (this.setupEnabled) {
+                      this.selectScene(id);
+                    }
+                  })
+              }, (id: string) => `${id}|${id === this.activeSceneId ? '1' : '0'}`)
+            }
+            .justifyContent(FlexAlign.Start)
+            .alignItems(VerticalAlign.Center)
+            .padding({ left: FiveMinDimens.spaceXs, right: FiveMinDimens.spaceXs, top: FiveMinDimens.spaceTiny, bottom: FiveMinDimens.spaceTiny })
+          }
+          .scrollable(ScrollDirection.Horizontal)
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
+          .nestedScroll({
+            scrollForward: NestedScrollMode.SELF_FIRST,
+            scrollBackward: NestedScrollMode.SELF_FIRST
+          })
+          .align(Alignment.Start)
+          .width('100%')
+          .backgroundColor($r('app.color.brand_soft_rail'))
+          .border({ width: 1, color: $r('app.color.brand_border_soft') })
+          .borderRadius(FiveMinDimens.radiusSm)
+          .clip(true)
+        }
+      }
+      .width('100%')
+    }
+    .width('100%')
+
+  }
+
+  @Builder
+  HomeDailyTip() {
+    Column() {
+      if (this.dailyTipSlug) {
+        Column({ space: FiveMinDimens.spaceXs }) {
+          Row() {
+            Text(this.t('dailyTipLabel'))
+              .fontSize(FiveMinType.caption)
+              .fontFamily(FiveMinFont.semiBold)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.brand_strong'))
+            Blank()
+            Text(this.t('dailyTipMore'))
+              .fontSize(FiveMinType.caption)
+              .fontFamily(FiveMinFont.medium)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.muted'))
+          }
+          .width('100%')
+          Row() {
+            Text(this.t(this.dailyTipTitleKey))
+              .fontSize(FiveMinType.body)
+              .fontFamily(FiveMinFont.semiBold)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.ink'))
+              .layoutWeight(1)
+              .lineHeight(21)
+            Text('›')
+              .fontSize(FiveMinType.pageTitle)
+              .fontColor($r('app.color.muted'))
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+        }
+        .width('100%')
+        .padding(FiveMinDimens.padBody)
+        .backgroundColor($r('app.color.brand_soft_stat'))
+        .border({ width: 1, color: $r('app.color.brand_border_soft') })
+        .borderRadius(FiveMinDimens.radiusCard)
+        .onClick(() => this.openDailyTip())
+      }
+    }
+    .width('100%')
+  }
+
   @Builder
   HomePane() {
     // 数学之美：顶栏固定；表盘+操作为一块 φ 主面板，短屏垂直居中，高内容可滚。
     Column() {
       Row() {
-        Row({ space: 10 }) {
+        Row({ space: FiveMinDimens.spaceXs }) {
           Image($r('app.media.logo'))
-            .width(26)
-            .height(26)
+            .width(FiveMinDimens.logo)
+            .height(FiveMinDimens.logo)
             .objectFit(ImageFit.Contain)
           Text(this.brandTitle)
-            .fontSize(19)
+            .fontSize(FiveMinType.bodyLg)
             .fontFamily(FiveMinFont.semiBold)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
@@ -1859,7 +2197,7 @@ struct Index {
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         }
         .layoutWeight(1)
-        .height(36)
+        .height(FiveMinDimens.topbarH)
         .alignItems(VerticalAlign.Center)
 
         Button() {
@@ -1880,20 +2218,20 @@ struct Index {
         })
       }
       .width('100%')
-      .height(FiveMinDimens.iconTap)
+      .height(FiveMinDimens.topbarH)
       .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.padY })
       .alignItems(VerticalAlign.Center)
 
       if (this.showNudgeBanner) {
         Column({ space: FiveMinDimens.spaceXs }) {
           Text(this.t('nudgeBannerTitle'))
-            .fontSize(15)
+            .fontSize(FiveMinType.body)
             .fontFamily(FiveMinFont.semiBold)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
             .width('100%')
           Text(this.t('nudgeBannerBody'))
-            .fontSize(13)
+            .fontSize(FiveMinType.section)
             .fontColor($r('app.color.muted'))
             .width('100%')
             .lineHeight(19)
@@ -1902,7 +2240,7 @@ struct Index {
               .type(ButtonType.Normal)
               .layoutWeight(1)
               .height(FiveMinDimens.secondaryControlH)
-              .fontSize(14)
+              .fontSize(FiveMinType.body)
               .fontFamily(FiveMinFont.semiBold)
               .fontWeight(FontWeight.Medium)
               .fontColor(Color.White)
@@ -1913,7 +2251,7 @@ struct Index {
               .type(ButtonType.Normal)
               .layoutWeight(1)
               .height(FiveMinDimens.secondaryControlH)
-              .fontSize(14)
+              .fontSize(FiveMinType.body)
               .fontFamily(FiveMinFont.medium)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.muted'))
@@ -1932,321 +2270,50 @@ struct Index {
         })
         .padding(FiveMinDimens.padBody)
         .alignItems(HorizontalAlign.Start)
-        .backgroundColor(FiveMinDimens.brandSoftStat)
-        .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
+        .backgroundColor($r('app.color.brand_soft_stat'))
+        .border({ width: 1, color: $r('app.color.brand_border_soft') })
         .borderRadius(FiveMinDimens.radiusCard)
       }
 
+      if (this.homeWide()) {
+        Row({ space: FiveMinDimens.spaceMd }) {
+          Column() {
+            this.HomeStage()
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Center)
+
+          Column({ space: FiveMinDimens.spaceMd }) {
+            this.HomeActions()
+            this.HomeDailyTip()
+          }
+          .width(Math.min(420, this.pageW * 0.46))
+        }
+        .layoutWeight(1)
+        .width('100%')
+        .padding({
+          left: FiveMinDimens.padX,
+          right: FiveMinDimens.padX,
+          bottom: FiveMinDimens.padY + FiveMinDimens.tabBarH
+        })
+        .alignItems(VerticalAlign.Center)
+      } else {
       Scroll() {
         // 数学之美: major siblings share spaceMd; top-weighted (align top, breath below).
         Column({ space: FiveMinDimens.spaceMd }) {
-          // —— stage: dial + cue ——
-          Column({ space: FiveMinDimens.stageGap }) {
-            Stack() {
-              DialRing({
-                progress: this.progress,
-                ringColor: this.ringColor,
-                syncKey: this.dialKey
-              })
-                .width('100%')
-                .height('100%')
-              // Full-bleed center host — fixed vp size was off-center in Stack
-              Column() {
-                DigitalWatchTime({
-                  text: this.clock,
-                  color: this.timeColor,
-                  blinking: this.running || this.inOvertime
-                })
-                  .width('64%')
-                  .aspectRatio(144 / 48)
-              }
-              .width('100%')
-              .height('100%')
-              .justifyContent(FlexAlign.Center)
-              .alignItems(HorizontalAlign.Center)
-            }
-            .width(FiveMinDimens.dialWidthPct)
-            .aspectRatio(1)
-            .constraintSize({ maxWidth: FiveMinDimens.dialSize, maxHeight: FiveMinDimens.dialSize })
-            .alignSelf(ItemAlign.Center)
-            .onClick(() => {
-              if (this.state.finished) {
-                this.realert();
-              }
-            })
-
-            Column({ space: FiveMinDimens.spaceXs }) {
-              Text(this.status)
-                .fontSize(14)
-                .fontFamily(FiveMinFont.medium)
-                .fontWeight(this.state.phase === 'done' ? FontWeight.Medium : FontWeight.Regular)
-                .fontColor(this.statusColor)
-                .textAlign(TextAlign.Center)
-                .lineHeight(21)
-                .width('92%')
-              if (this.statsEmpty) {
-                Text(this.statsText)
-                  .fontSize(12)
-                  .fontFamily(FiveMinFont.medium)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .textAlign(TextAlign.Center)
-              } else {
-                Row({ space: FiveMinDimens.spaceXs }) {
-                  Text(this.t('dailyStatsLabel'))
-                    .fontSize(12)
-                    .fontFamily(FiveMinFont.medium)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.muted'))
-                  Row()
-                    .width(4.5)
-                    .height(4.5)
-                    .borderRadius(50)
-                    .backgroundColor($r('app.color.brand_strong'))
-                  Text(`${this.state.statsCount}${this.t('dailyStatsCountUnit')}`)
-                    .fontSize(12)
-                    .fontFamily(FiveMinFont.semiBold)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.ink'))
-                  Row()
-                    .width(4.5)
-                    .height(4.5)
-                    .borderRadius(50)
-                    .backgroundColor($r('app.color.brand_strong'))
-                  Text(`${this.statsMinutesText}${this.t('dailyStatsMinutesUnit')}`)
-                    .fontSize(12)
-                    .fontFamily(FiveMinFont.semiBold)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.ink'))
-                }
-              }
-              if (this.showStreakRecover && !this.running) {
-                Text(this.t('streakRecoverHint'))
-                  .fontSize(12)
-                  .fontFamily(FiveMinFont.medium)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.brand_strong'))
-                  .textAlign(TextAlign.Center)
-                  .padding({ left: 4, right: 4 })
-              }
-            }
-            .width('100%')
-            .alignItems(HorizontalAlign.Center)
-          }
-          .width('100%')
-          .alignItems(HorizontalAlign.Center)
-
-          if (this.dailyTipSlug) {
-            Column({ space: FiveMinDimens.spaceXs }) {
-              Row() {
-                Text(this.t('dailyTipLabel'))
-                  .fontSize(12)
-                  .fontFamily(FiveMinFont.semiBold)
-                  .fontWeight(FontWeight.Bold)
-                  .fontColor($r('app.color.brand_strong'))
-                Blank()
-                Text(this.t('dailyTipMore'))
-                  .fontSize(12)
-                  .fontFamily(FiveMinFont.medium)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-              }
-              .width('100%')
-              Row() {
-                Text(this.t(this.dailyTipTitleKey))
-                  .fontSize(15)
-                  .fontFamily(FiveMinFont.semiBold)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.ink'))
-                  .layoutWeight(1)
-                  .lineHeight(21)
-                Text('›')
-                  .fontSize(20)
-                  .fontColor($r('app.color.muted'))
-              }
-              .width('100%')
-              .alignItems(VerticalAlign.Center)
-            }
-            .width('100%')
-            .padding(FiveMinDimens.padBody)
-            .backgroundColor(FiveMinDimens.brandSoftStat)
-            .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
-            .borderRadius(FiveMinDimens.radiusCard)
-            .onClick(() => this.openDailyTip())
-          }
-
-          // —— actions: 52 → 40 → 28 ——
-          Column({ space: FiveMinDimens.spaceSm }) {
-            Column({ space: FiveMinDimens.spaceXs }) {
-              Row({ space: FiveMinDimens.controlGap }) {
-                Button(this.startLabel)
-                  .type(ButtonType.Normal)
-                  .layoutWeight(1)
-                  .height(FiveMinDimens.controlH)
-                  .fontSize(16)
-                  .fontFamily(FiveMinFont.semiBold)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(Color.White)
-                  .backgroundColor($r('app.color.brand'))
-                  .borderRadius(FiveMinDimens.radius)
-                  .shadow({
-                    radius: 6,
-                    color: 'rgba(47, 154, 104, 0.18)',
-                    offsetX: 0,
-                    offsetY: 3
-                  })
-                  .stateEffect(true)
-                  .accessibilityText(this.startLabel)
-                  .onClick(() => this.toggleStart())
-                Button(this.t('reset'))
-                  .type(ButtonType.Normal)
-                  .layoutWeight(1)
-                  .height(FiveMinDimens.controlH)
-                  .fontSize(16)
-                  .fontFamily(FiveMinFont.semiBold)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.muted'))
-                  .backgroundColor($r('app.color.surface'))
-                  .border({ width: 1, color: $r('app.color.line') })
-                  .borderRadius(FiveMinDimens.radius)
-                  .enabled(this.resetEnabled)
-                  .opacity(this.resetEnabled ? 1 : 0.4)
-                  .stateEffect(true)
-                  .onClick(() => {
-                    if (this.resetEnabled) {
-                      this.reset();
-                    }
-                  })
-              }
-              .width('100%')
-
-              if (this.showIgnore) {
-                Button(this.t('finishIgnore'))
-                  .type(ButtonType.Normal)
-                  .width('100%')
-                  .height(FiveMinDimens.controlH)
-                  .fontSize(15)
-                  .fontFamily(FiveMinFont.medium)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor($r('app.color.danger'))
-                  .backgroundColor($r('app.color.surface'))
-                  .border({
-                    width: 1,
-                    color: 'rgba(210, 85, 74, 0.4)',
-                    style: BorderStyle.Solid
-                  })
-                  .borderRadius(FiveMinDimens.radius)
-                  .stateEffect(true)
-                  .onClick(() => this.ignoreLastSession())
-              }
-            }
-            .width('100%')
-
-            Column({ space: FiveMinDimens.spaceXs }) {
-              Button() {
-                Row() {
-                  Text(this.sceneLabel)
-                    .layoutWeight(1)
-                    .fontSize(13)
-                    .fontFamily(FiveMinFont.medium)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor(this.scenePlaceholder ? $r('app.color.muted') : $r('app.color.ink'))
-                    .maxLines(1)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                    .textAlign(TextAlign.Start)
-                  Text('▾')
-                    .fontSize(11)
-                    .fontFamily(FiveMinFont.medium)
-                    .fontColor(this.showScenes ? $r('app.color.brand_strong') : $r('app.color.muted'))
-                    .opacity(this.showScenes ? 1 : 0.7)
-                    .rotate({ angle: this.showScenes ? 180 : 0 })
-                }
-                .width('100%')
-                .padding({ left: 2, right: 2 })
-              }
-              .type(ButtonType.Normal)
-              .width('100%')
-              .height(HarmonyChrome.triggerH)
-              .backgroundColor(FiveMinDimens.ghostBg)
-              .border({
-                width: 1,
-                color: this.showScenes ? FiveMinDimens.brandBorderOpen : Color.Transparent
-              })
-              .borderRadius(FiveMinDimens.radiusSm)
-              .enabled(this.setupEnabled)
-              .opacity(this.setupEnabled ? 1 : 0.55)
-              .stateEffect(true)
-              .onClick(() => {
-                if (this.setupEnabled) {
-                  if (!this.showScenes) {
-                    this.reloadCustomScenes();
-                  }
-                  this.showScenes = !this.showScenes;
-                }
-              })
-
-              if (this.chipSceneIds.length > 0) {
-                Scroll() {
-                  Row({ space: FiveMinDimens.chipGap }) {
-                    ForEach(this.chipSceneIds, (id: string) => {
-                      Button(this.sceneTitle(id) || id)
-                        .type(ButtonType.Normal)
-                        .fontSize(12)
-                        .fontWeight(FontWeight.Medium)
-                        .fontColor(id === this.activeSceneId ?
-                          $r('app.color.brand_strong') : $r('app.color.muted'))
-                        .height(FiveMinDimens.suggestedChipH)
-                        .padding({ left: 11, right: 11 })
-                        .constraintSize({ minHeight: FiveMinDimens.suggestedChipH, maxWidth: 160 })
-                        .flexShrink(0)
-                        .backgroundColor(id === this.activeSceneId ?
-                          $r('app.color.brand_soft') : FiveMinDimens.chipIdleFill)
-                        .border({
-                          width: 1,
-                          color: id === this.activeSceneId ?
-                            FiveMinDimens.chipActiveBorder : FiveMinDimens.chipIdleBorder
-                        })
-                        .borderRadius(50)
-                        .enabled(this.setupEnabled)
-                        .opacity(this.setupEnabled ? 1 : 0.4)
-                        .stateEffect(true)
-                        .onClick(() => {
-                          if (this.setupEnabled) {
-                            this.selectScene(id);
-                          }
-                        })
-                    }, (id: string) => `${id}|${id === this.activeSceneId ? '1' : '0'}`)
-                  }
-                  .justifyContent(FlexAlign.Start)
-                  .alignItems(VerticalAlign.Center)
-                  .padding({ left: 6, right: 6, top: 5, bottom: 5 })
-                }
-                .scrollable(ScrollDirection.Horizontal)
-                .scrollBar(BarState.Off)
-                .edgeEffect(EdgeEffect.Spring)
-                .nestedScroll({
-                  scrollForward: NestedScrollMode.SELF_FIRST,
-                  scrollBackward: NestedScrollMode.SELF_FIRST
-                })
-                .align(Alignment.Start)
-                .width('100%')
-                .backgroundColor(FiveMinDimens.brandSoftRail)
-                .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
-                .borderRadius(FiveMinDimens.radiusSm)
-                .clip(true)
-              }
-            }
-            .width('100%')
-          }
-          .width('100%')
+          this.HomeStage()
+          this.HomeActions()
+          this.HomeDailyTip()
+          Blank()
+            .height(FiveMinDimens.spaceLg)
         }
         .width('100%')
-        .constraintSize({ maxWidth: FiveMinDimens.panelMax })
+        .constraintSize({ maxWidth: this.panelVp() })
         .padding({
           left: FiveMinDimens.padX,
           right: FiveMinDimens.padX,
           top: FiveMinDimens.spaceSm,
-          bottom: FiveMinDimens.spaceMd
+          bottom: FiveMinDimens.spaceMd + FiveMinDimens.tabBarH
         })
         .alignItems(HorizontalAlign.Center)
       }
@@ -2255,6 +2322,7 @@ struct Index {
       .align(Alignment.Top)
       .scrollBar(BarState.Off)
       .edgeEffect(EdgeEffect.Spring)
+      }
     }
     .width('100%')
     .height('100%')

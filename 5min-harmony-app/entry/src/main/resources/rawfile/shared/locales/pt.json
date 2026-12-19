@@ -470,5 +470,9 @@
   "weeklyShareCard": "Weekly share card",
   "widgetOvertime": "Tempo extra",
   "widgetOvertimeElapsed": "Tempo extra · +{time}",
-  "widgetStartWashHands": "Lavar as mãos"
+  "widgetStartWashHands": "Lavar as mãos",
+  "mineSectionReminders": "Lembretes",
+  "mineSectionData": "Dados",
+  "mineSectionWrapUp": "Encerramento",
+  "recordsInsightsSection": "Insights"
 }

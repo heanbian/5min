@@ -15,8 +15,9 @@ import {
 } from '../common/RetentionFeatures';
 import { WeeklyShareCard } from '../common/WeeklyShareCard';
 import { resolveLocale } from '../common/I18n';
-import { FiveMinDimens, FiveMinFont } from '../common/FiveMinDimens';
-import { HarmonyChrome, HarmonySheetHandle } from '../common/HarmonyChrome';
+import { FiveMinDimens, FiveMinFont, FiveMinType } from '../common/FiveMinDimens';
+import { HarmonyChrome, HarmonySheetClip, HarmonySheetHandle } from '../common/HarmonyChrome';
+import { FiveMinPickRow, FiveMinSectionTitle, FiveMinSheetClose } from './FiveMinUi';
 import { i18n } from '@kit.LocalizationKit';
 
 /** One list row: scene / duration / time on separate lines. */
@@ -76,6 +77,12 @@ export struct RecordsTab {
     const host = this.getUIContext().getHostContext();
     this.context = host ? host as common.UIAbilityContext : null;
     this.bootstrap();
+    this.setFilterOpen(false);
+  }
+
+  private setFilterOpen(open: boolean): void {
+    this.showFilter = open;
+    AppStorage.setOrCreate('sheetRecordsOpen', open);
   }
 
   onEpoch(): void {
@@ -86,7 +93,7 @@ export struct RecordsTab {
 
   onAppTab(): void {
     if (this.appTab !== 0) {
-      this.showFilter = false;
+      this.setFilterOpen(false);
     }
   }
 
@@ -360,7 +367,7 @@ export struct RecordsTab {
 
   async setFilter(sceneId: string): Promise<void> {
     this.filterSceneId = sceneId;
-    this.showFilter = false;
+    this.setFilterOpen(false);
     await this.reload();
     this.uiTick = this.uiTick + 1;
   }
@@ -432,258 +439,313 @@ export struct RecordsTab {
       Column() {
         Row() {
           Text(this.ready ? this.t('tabRecords') : '…')
-            .fontSize(20)
+            .fontSize(FiveMinType.pageTitle)
             .fontFamily(FiveMinFont.semiBold)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
             .layoutWeight(1)
             .key(`records-title-${this.uiTick}`)
           if (this.ready) {
-            Button(this.t('weeklyShareCard'))
-              .type(ButtonType.Normal)
-              .fontSize(14)
-              .fontFamily(FiveMinFont.semiBold)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.brand_strong'))
-              .backgroundColor(Color.Transparent)
-              .height(36)
-              .onClick(() => this.shareSummary())
-            Button(this.t('exportLabel'))
-              .type(ButtonType.Normal)
-              .fontSize(14)
-              .fontFamily(FiveMinFont.semiBold)
-              .fontWeight(FontWeight.Medium)
-              .fontColor($r('app.color.brand_strong'))
-              .backgroundColor(Color.Transparent)
-              .height(36)
-              .onClick(() => this.exportCsv())
+            Button() {
+              SymbolGlyph($r('sys.symbol.share'))
+                .fontSize(FiveMinType.pageTitle)
+                .fontColor([$r('app.color.brand_strong')])
+            }
+            .type(ButtonType.Circle)
+            .width(FiveMinDimens.iconTap)
+            .height(FiveMinDimens.iconTap)
+            .backgroundColor(Color.Transparent)
+            .accessibilityText(this.t('weeklyShareCard'))
+            .onClick(() => this.shareSummary())
+            Button() {
+              SymbolGlyph($r('sys.symbol.ellipsis_circle'))
+                .fontSize(FiveMinType.pageTitle)
+                .fontColor([$r('app.color.brand_strong')])
+            }
+            .type(ButtonType.Circle)
+            .width(FiveMinDimens.iconTap)
+            .height(FiveMinDimens.iconTap)
+            .backgroundColor(Color.Transparent)
+            .accessibilityText(this.t('exportLabel'))
+            .onClick(() => this.exportCsv())
           }
         }
         .width('100%')
         .height(FiveMinDimens.headerH)
         .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX })
         .alignItems(VerticalAlign.Center)
-        .backgroundColor(FiveMinDimens.headerBg)
-        .border({ width: { bottom: 1 }, color: FiveMinDimens.headerLine })
+        .backgroundColor($r('app.color.header_bg'))
+        .border({ width: { bottom: 1 }, color: $r('app.color.header_line') })
 
         if (!this.ready) {
           Text('…')
             .fontColor($r('app.color.muted'))
-            .margin({ top: 24 })
+            .margin({ top: FiveMinDimens.spaceMd })
             .width('100%')
             .textAlign(TextAlign.Center)
         } else {
           Scroll() {
             Column({ space: FiveMinDimens.listSectionGap }) {
-              Text(this.t('weekStatsLabel'))
-                .fontSize(13)
-                .fontWeight(FontWeight.Medium)
-                .fontColor($r('app.color.muted'))
-                .width('100%')
-                .padding({ left: 4 })
-                .key(`rec-period-${this.uiTick}-${HISTORY_DAYS}`)
+              FiveMinSectionTitle({ title: this.t('weekStatsLabel') })
 
-              Row({ space: 10 }) {
-                Column({ space: 6 }) {
+              Row() {
+                Column({ space: FiveMinDimens.spaceTiny }) {
                   Text(this.t('weekStatsCountLabel'))
-                    .fontSize(12)
+                    .fontSize(FiveMinType.caption)
                     .fontFamily(FiveMinFont.medium)
                     .fontColor($r('app.color.muted'))
-                  Text(`${this.periodCount}`)
-                    .fontSize(28)
-                    .fontFamily(FiveMinFont.semiBold)
-                    .fontWeight(FontWeight.Medium)
-                    .fontColor($r('app.color.brand_strong'))
+                    .width('100%')
+                    .textAlign(TextAlign.Center)
+                  Row() {
+                    Text(`${this.periodCount}`)
+                      .fontSize(FiveMinType.stat)
+                      .fontFamily(FiveMinFont.semiBold)
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor($r('app.color.brand_strong'))
+                  }
+                  .width('100%')
+                  .height(FiveMinDimens.logo)
+                  .justifyContent(FlexAlign.Center)
+                  .alignItems(VerticalAlign.Bottom)
                 }
                 .layoutWeight(1)
-                .padding(FiveMinDimens.padBody)
-                .alignItems(HorizontalAlign.Start)
-                .backgroundColor(FiveMinDimens.brandSoftStat)
-                .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
-                .borderRadius(FiveMinDimens.radiusCard)
+                .alignItems(HorizontalAlign.Center)
 
-                Column({ space: 6 }) {
+                Column()
+                  .width(1)
+                  .height(FiveMinDimens.spaceLg)
+                  .backgroundColor($r('app.color.brand_border_soft'))
+
+                Column({ space: FiveMinDimens.spaceTiny }) {
                   Text(this.t('weekStatsMinsLabel'))
-                    .fontSize(12)
+                    .fontSize(FiveMinType.caption)
                     .fontFamily(FiveMinFont.medium)
                     .fontColor($r('app.color.muted'))
-                  Row({ space: 4 }) {
+                    .width('100%')
+                    .textAlign(TextAlign.Center)
+                  Row({ space: FiveMinDimens.spaceTiny }) {
                     Text(`${this.periodMins}`)
-                      .fontSize(28)
+                      .fontSize(FiveMinType.stat)
                       .fontFamily(FiveMinFont.semiBold)
                       .fontWeight(FontWeight.Medium)
                       .fontColor($r('app.color.brand_strong'))
                     Text(this.t('customUnit'))
-                      .fontSize(13)
+                      .fontSize(FiveMinType.caption)
+                      .fontFamily(FiveMinFont.medium)
                       .fontColor($r('app.color.muted'))
-                      .margin({ top: 10 })
                   }
+                  .width('100%')
+                  .height(FiveMinDimens.logo)
+                  .alignItems(VerticalAlign.Bottom)
+                  .justifyContent(FlexAlign.Center)
                 }
                 .layoutWeight(1)
-                .padding(FiveMinDimens.padBody)
-                .alignItems(HorizontalAlign.Start)
-                .backgroundColor(FiveMinDimens.brandSoftStat)
-                .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
-                .borderRadius(FiveMinDimens.radiusCard)
+                .alignItems(HorizontalAlign.Center)
+
+                Column()
+                  .width(1)
+                  .height(FiveMinDimens.spaceLg)
+                  .backgroundColor($r('app.color.brand_border_soft'))
+
+                Column({ space: FiveMinDimens.spaceTiny }) {
+                  Text(this.t('streakLabel'))
+                    .fontSize(FiveMinType.caption)
+                    .fontFamily(FiveMinFont.medium)
+                    .fontColor($r('app.color.muted'))
+                    .width('100%')
+                    .textAlign(TextAlign.Center)
+                  Row() {
+                    Text(this.streakDays > 0 ? `${this.streakDays}` : '—')
+                      .fontSize(FiveMinType.stat)
+                      .fontFamily(FiveMinFont.semiBold)
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor($r('app.color.brand_strong'))
+                  }
+                  .width('100%')
+                  .height(FiveMinDimens.logo)
+                  .justifyContent(FlexAlign.Center)
+                  .alignItems(VerticalAlign.Bottom)
+                }
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Center)
               }
               .width('100%')
+              .alignItems(VerticalAlign.Top)
+              .padding({ top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody, left: FiveMinDimens.spaceXs, right: FiveMinDimens.spaceXs })
+              .backgroundColor($r('app.color.brand_soft_stat'))
+              .border({ width: 1, color: $r('app.color.brand_border_soft') })
+              .borderRadius(FiveMinDimens.radiusCard)
+              .key(`rec-period-${this.uiTick}-${HISTORY_DAYS}`)
 
-              Column({ space: 4 }) {
+              Column({ space: FiveMinDimens.spaceTiny }) {
                 Text(this.streakLine())
-                  .fontSize(13)
+                  .fontSize(FiveMinType.section)
                   .fontFamily(FiveMinFont.medium)
                   .fontWeight(FontWeight.Medium)
                   .fontColor($r('app.color.muted'))
                   .width('100%')
                 if (this.streakMilestoneLine.length > 0) {
                   Text(this.streakMilestoneLine)
-                    .fontSize(12)
+                    .fontSize(FiveMinType.caption)
                     .fontFamily(FiveMinFont.medium)
                     .fontColor($r('app.color.brand_strong'))
                     .width('100%')
                 }
               }
               .width('100%')
-              .padding({ left: 4 })
+              .padding({ left: FiveMinDimens.spaceTiny, right: FiveMinDimens.spaceTiny })
               .alignItems(HorizontalAlign.Start)
               .key(`rec-streak-${this.uiTick}-${this.streakDays}`)
 
+              FiveMinSectionTitle({ title: this.t('recordsInsightsSection') })
+
               if (this.showWeekInsight) {
-                Column({ space: 8 }) {
+                Column({ space: FiveMinDimens.spaceXs }) {
                   Text(this.weekInsightTitle)
-                    .fontSize(12)
+                    .fontSize(FiveMinType.caption)
                     .fontFamily(FiveMinFont.semiBold)
-                    .fontWeight(FontWeight.Bold)
+                    .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.muted'))
-                    .letterSpacing(0.5)
                     .width('100%')
                   Text(this.weekInsightLine)
-                    .fontSize(15)
+                    .fontSize(FiveMinType.bodyLg)
                     .fontFamily(this.weekInsightEmpty ? FiveMinFont.medium : FiveMinFont.semiBold)
                     .fontWeight(FontWeight.Medium)
                     .fontColor(this.weekInsightEmpty ? $r('app.color.muted') : $r('app.color.ink'))
                     .width('100%')
-                    .lineHeight(21)
+                    .lineHeight(22)
                 }
                 .width('100%')
                 .padding(FiveMinDimens.padBody)
                 .alignItems(HorizontalAlign.Start)
-                .backgroundColor(FiveMinDimens.brandSoftStat)
-                .border({ width: 1, color: FiveMinDimens.brandBorderSoft })
+                .backgroundColor($r('app.color.brand_soft_stat'))
+                .border({ width: 1, color: $r('app.color.brand_border_soft') })
                 .borderRadius(FiveMinDimens.radiusCard)
               }
 
               if (this.showOvertimeInsight) {
-                Column({ space: 8 }) {
+                Column({ space: FiveMinDimens.spaceXs }) {
                   Text(this.t('overtimeInsightTitle'))
-                    .fontSize(12)
+                    .fontSize(FiveMinType.caption)
                     .fontFamily(FiveMinFont.semiBold)
-                    .fontWeight(FontWeight.Bold)
+                    .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.muted'))
-                    .letterSpacing(0.5)
                     .width('100%')
                   Text(this.overtimeInsightLine)
-                    .fontSize(15)
+                    .fontSize(FiveMinType.bodyLg)
                     .fontFamily(FiveMinFont.medium)
                     .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.ink'))
                     .width('100%')
                   Text(this.overtimeInsightNote)
-                    .fontSize(13)
+                    .fontSize(FiveMinType.body)
                     .fontColor($r('app.color.muted'))
                     .width('100%')
-                    .lineHeight(19)
+                    .lineHeight(20)
                 }
                 .width('100%')
                 .padding(FiveMinDimens.padBody)
                 .alignItems(HorizontalAlign.Start)
-                .backgroundColor(FiveMinDimens.warnCardBg)
-                .border({ width: 1, color: FiveMinDimens.warnCardBorder })
+                .backgroundColor($r('app.color.warn_card_bg'))
+                .border({ width: 1, color: $r('app.color.warn_card_border') })
                 .borderRadius(FiveMinDimens.radiusCard)
               }
 
               Row() {
                 Text(this.t('historyLabel'))
-                  .fontSize(13)
+                  .fontSize(FiveMinType.section)
+                  .fontFamily(FiveMinFont.medium)
                   .fontWeight(FontWeight.Medium)
                   .fontColor($r('app.color.muted'))
                   .layoutWeight(1)
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
                 Button(this.t('historyClear'))
                   .type(ButtonType.Normal)
-                  .fontSize(13)
+                  .fontSize(FiveMinType.section)
                   .fontWeight(FontWeight.Medium)
                   .fontColor($r('app.color.danger'))
                   .backgroundColor(Color.Transparent)
-                  .height(32)
+                  .height(FiveMinDimens.secondaryControlH)
+                  .padding({ left: FiveMinDimens.spaceXs, right: 0 })
+                  .flexShrink(0)
                   .onClick(() => this.clearAll())
               }
               .width('100%')
-              .padding({ left: 4, right: 4, top: 4 })
+              .padding({
+                left: FiveMinDimens.spaceTiny,
+                right: FiveMinDimens.spaceTiny,
+                top: FiveMinDimens.spaceTiny
+              })
+              .alignItems(VerticalAlign.Center)
 
               Button() {
                 Row() {
                   Text(this.t('historyFilterLabel'))
-                    .fontSize(13)
+                    .fontSize(FiveMinType.body)
                     .fontColor($r('app.color.muted'))
-                    .margin({ right: 8 })
+                    .margin({ right: FiveMinDimens.spaceXs })
+                    .flexShrink(0)
                   Text(this.filterLabel)
-                    .fontSize(14)
+                    .fontSize(FiveMinType.bodyLg)
                     .fontColor($r('app.color.ink'))
                     .layoutWeight(1)
                     .maxLines(1)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
                     .textAlign(TextAlign.Start)
-                  Text('▾')
-                    .fontSize(12)
-                    .fontColor(this.showFilter ? $r('app.color.brand_strong') : $r('app.color.muted'))
-                    .rotate({ angle: this.showFilter ? 180 : 0 })
+                  SymbolGlyph(this.showFilter ? $r('sys.symbol.chevron_up') : $r('sys.symbol.chevron_down'))
+                    .fontSize(FiveMinType.body)
+                    .fontColor([this.showFilter ? $r('app.color.brand_strong') : $r('app.color.muted')])
                 }
                 .width('100%')
+                .alignItems(VerticalAlign.Center)
               }
               .type(ButtonType.Normal)
               .width('100%')
               .height(HarmonyChrome.triggerH)
-              .padding({ left: 12, right: 12 })
-              .backgroundColor(FiveMinDimens.ghostBg)
+              .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+              .backgroundColor($r('app.color.ghost_fill'))
               .border({
                 width: 1,
-                color: this.showFilter ? FiveMinDimens.brandBorderOpen : Color.Transparent
+                color: this.showFilter ? $r('app.color.brand_border_open') : Color.Transparent
               })
               .borderRadius(FiveMinDimens.radiusSm)
               .stateEffect(true)
               .onClick(() => {
-                this.showFilter = true;
+                this.setFilterOpen(true);
               })
 
               Column({ space: 0 }) {
                 if (this.historyRows.length === 0) {
                   Text(this.t('historyEmpty'))
                     .width('100%')
-                    .fontSize(14)
+                    .fontSize(FiveMinType.bodyLg)
                     .fontColor($r('app.color.muted'))
-                    .padding(20)
+                    .padding(FiveMinDimens.padX)
                     .textAlign(TextAlign.Center)
                 } else {
                   ForEach(this.historyRows, (row: HistoryRowView) => {
                     Column() {
-                      Row({ space: 8 }) {
-                        Column({ space: 6 }) {
+                      Row({ space: FiveMinDimens.spaceXs }) {
+                        Column({ space: FiveMinDimens.spaceTiny }) {
                           Text(row.sceneLine)
                             .width('100%')
-                            .fontSize(14)
+                            .fontSize(FiveMinType.listTitle)
+                            .fontFamily(FiveMinFont.medium)
+                            .fontWeight(FontWeight.Medium)
                             .fontColor($r('app.color.ink'))
                             .maxLines(2)
                             .textOverflow({ overflow: TextOverflow.Ellipsis })
                           Text(row.durationLine)
                             .width('100%')
-                            .fontSize(14)
+                            .fontSize(FiveMinType.body)
                             .fontColor($r('app.color.ink'))
                             .maxLines(1)
                             .textOverflow({ overflow: TextOverflow.Ellipsis })
                           Text(row.timeLine)
                             .width('100%')
-                            .fontSize(14)
-                            .fontColor($r('app.color.ink'))
+                            .fontSize(FiveMinType.caption)
+                            .fontColor($r('app.color.muted'))
                             .maxLines(1)
                             .textOverflow({ overflow: TextOverflow.Ellipsis })
                         }
@@ -692,15 +754,21 @@ export struct RecordsTab {
 
                         Button(this.t('historyDelete'))
                           .type(ButtonType.Normal)
-                          .fontSize(13)
+                          .fontSize(FiveMinType.section)
                           .fontWeight(FontWeight.Medium)
                           .fontColor($r('app.color.danger'))
                           .backgroundColor(Color.Transparent)
-                          .height(36)
+                          .height(FiveMinDimens.secondaryControlH)
                           .onClick(() => this.deleteRow(row.id))
                       }
                       .width('100%')
-                      .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody, top: 14, bottom: 14 })
+                      .alignItems(VerticalAlign.Center)
+                      .padding({
+                        left: FiveMinDimens.padBody,
+                        right: FiveMinDimens.padBody,
+                        top: FiveMinDimens.padBody,
+                        bottom: FiveMinDimens.padBody
+                      })
                       Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
                     }
                     .width('100%')
@@ -708,17 +776,17 @@ export struct RecordsTab {
                 }
               }
               .width('100%')
-              .backgroundColor(HarmonyChrome.cardSurface)
-              .border({ width: 1, color: FiveMinDimens.cardBorder })
+              .backgroundColor($r('app.color.card_surface'))
+              .border({ width: 1, color: $r('app.color.card_border') })
               .borderRadius(FiveMinDimens.radiusCard)
               .clip(true)
             }
             .width('100%')
             .padding({
-              left: FiveMinDimens.padBody,
-              right: FiveMinDimens.padBody,
+              left: FiveMinDimens.padX,
+              right: FiveMinDimens.padX,
               top: FiveMinDimens.padBody,
-              bottom: 24
+              bottom: FiveMinDimens.spaceLg + FiveMinDimens.tabBarH
             })
           }
           .layoutWeight(1)
@@ -742,9 +810,9 @@ export struct RecordsTab {
           Column()
             .width('100%')
             .layoutWeight(1)
-            .backgroundColor(FiveMinDimens.overlayDim)
+            .backgroundColor($r('app.color.overlay_dim'))
             .onClick(() => {
-              this.showFilter = false;
+              this.setFilterOpen(false);
             })
 
           Column({ space: 0 }) {
@@ -752,55 +820,36 @@ export struct RecordsTab {
 
             Row() {
               Text(this.t('historyFilterLabel'))
-                .fontSize(18)
+                .fontSize(FiveMinType.sheetTitle)
                 .fontFamily(FiveMinFont.semiBold)
                 .fontWeight(FontWeight.Medium)
                 .fontColor($r('app.color.ink'))
                 .layoutWeight(1)
-              Button('✕')
-                .type(ButtonType.Circle)
-                .fontSize(16)
-                .fontColor($r('app.color.muted'))
-                .backgroundColor($r('app.color.ghost_bg'))
-                .width(32)
-                .height(32)
-                .onClick(() => {
-                  this.showFilter = false;
-                })
+              FiveMinSheetClose({
+                onClose: (): void => {
+                  this.setFilterOpen(false);
+                }
+              })
             }
             .width('100%')
-            .padding({ left: FiveMinDimens.padX, right: 16, top: 4, bottom: 8 })
+            .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.spaceTiny, bottom: FiveMinDimens.spaceXs })
 
             Scroll() {
-              Column({ space: 4 }) {
+              Column({ space: FiveMinDimens.spaceTiny }) {
                 ForEach(this.filterOptions, (opt: FilterOption) => {
-                  Row({ space: 12 }) {
-                    Radio({ value: opt.id.length > 0 ? opt.id : '__all__', group: 'records-filter' })
-                      .checked(opt.id === this.filterSceneId)
-                      .radioStyle({
-                        checkedBackgroundColor: $r('app.color.brand')
-                      })
-                      .onClick(() => this.setFilter(opt.id))
-                    Text(opt.label)
-                      .fontSize(16)
-                      .fontColor(opt.id === this.filterSceneId ?
-                        $r('app.color.brand_strong') : $r('app.color.ink'))
-                      .fontWeight(opt.id === this.filterSceneId ? FontWeight.Medium : FontWeight.Regular)
-                      .layoutWeight(1)
-                      .maxLines(1)
-                      .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  }
-                  .width('100%')
-                  .height(56)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                  .borderRadius(FiveMinDimens.radiusSm)
-                  .backgroundColor(opt.id === this.filterSceneId ?
-                    $r('app.color.brand_soft') : Color.Transparent)
-                  .onClick(() => this.setFilter(opt.id))
+                  FiveMinPickRow({
+                    label: opt.label,
+                    selected: opt.id === this.filterSceneId,
+                    radioValue: opt.id.length > 0 ? opt.id : '__all__',
+                    radioGroup: 'records-filter',
+                    onPick: (): void => {
+                      this.setFilter(opt.id);
+                    }
+                  })
                 }, (opt: FilterOption) => `filt-${opt.id}`)
               }
               .width('100%')
-              .padding({ left: 8, right: 8, bottom: 28 })
+              .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
             }
             .width('100%')
             .constraintSize({ maxHeight: FiveMinDimens.sheetMaxH })
@@ -809,13 +858,7 @@ export struct RecordsTab {
           }
           .width('100%')
           .backgroundColor($r('app.color.surface'))
-          .borderRadius({ topLeft: FiveMinDimens.radiusSheet, topRight: FiveMinDimens.radiusSheet })
-          .shadow({
-            radius: 12,
-            color: 'rgba(31, 42, 36, 0.08)',
-            offsetX: 0,
-            offsetY: -2
-          })
+          .clipShape(HarmonySheetClip())
         }
         .width('100%')
         .height('100%')

@@ -2,21 +2,38 @@
  * Copyright 2026 MA HONG
  * Licensed under the Apache License, Version 2.0
  *
- * HarmonyOS NEXT–style shared chrome (sheet drag handle + surface tokens).
- * Brand colors remain FiveMin; shapes follow system sheet language.
+ * HarmonyOS NEXT–style shared chrome (sheet drag handle + list surfaces).
+ * Brand colors remain FiveMin; shapes follow system sheet / settings language.
  */
+
+import { RectShape } from '@kit.ArkUI';
+import { FiveMinDimens } from './FiveMinDimens';
 
 /** Shared sheet / card chrome constants aligned with HarmonyOS NEXT. */
 export class HarmonyChrome {
-  /** Drag-handle pill (system sheet). */
   static readonly handleW: number = 36;
   static readonly handleH: number = 4;
   static readonly handleRadius: number = 2;
-  static readonly handleTop: number = 10;
-  /** Soft surface for list cards (near-opaque). */
-  static readonly cardSurface: string = 'rgba(255, 255, 255, 0.96)';
-  /** Ghost trigger height (scene / filter) — under primary CTA. */
+  static readonly handleTop: number = 8;
   static readonly triggerH: number = 40;
+}
+
+/**
+ * Clip a bottom sheet to rounded top corners and square bottom corners.
+ * RectShape radius order: top-left, top-right, bottom-left, bottom-right.
+ */
+export function HarmonySheetClip(): RectShape {
+  const radii: number[] = [
+    FiveMinDimens.radiusSheet,
+    FiveMinDimens.radiusSheet,
+    0,
+    0
+  ];
+  return new RectShape({
+    width: '100%',
+    height: '100%',
+    radius: radii
+  });
 }
 
 /**
@@ -30,6 +47,6 @@ export function HarmonySheetHandle() {
     .borderRadius(HarmonyChrome.handleRadius)
     .backgroundColor($r('app.color.line'))
     .opacity(0.95)
-    .margin({ top: HarmonyChrome.handleTop, bottom: 2 })
+    .margin({ top: HarmonyChrome.handleTop, bottom: 4 })
     .alignSelf(ItemAlign.Center)
 }
