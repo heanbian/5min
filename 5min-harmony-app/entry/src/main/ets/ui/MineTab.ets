@@ -33,7 +33,7 @@ import { APP_LOCALES, normalizeAppLocale } from '../common/AppLocales';
 import { openExternalUrl } from '../common/OpenUrl';
 import { AppUpdate } from '../common/AppUpdate';
 import { FiveMinDimens, FiveMinFont, FiveMinType } from '../common/FiveMinDimens';
-import { HarmonySheetClip, HarmonySheetHandle } from '../common/HarmonyChrome';
+import { HarmonySheetHandle, HarmonySheetRadius } from '../common/HarmonyChrome';
 import { FiveMinFooter, FiveMinNavRow, FiveMinPickRow, FiveMinSectionTitle, FiveMinSheetClose, FiveMinToggleRow } from './FiveMinUi';
 import { AmbientPlayer } from '../alert/AmbientPlayer';
 import {
@@ -1493,10 +1493,10 @@ export struct MineTab {
 
   @Builder
   DialogLayer() {
-    Column() {
+    Stack({ alignContent: Alignment.Bottom }) {
       Column()
         .width('100%')
-        .layoutWeight(1)
+        .height('100%')
         .backgroundColor($r('app.color.overlay_dim'))
         .onClick(() => {
           if (this.dialog === 'sceneEditor') {
@@ -1782,7 +1782,8 @@ export struct MineTab {
       }
       .width('100%')
       .backgroundColor($r('app.color.surface'))
-      .clipShape(HarmonySheetClip())
+      .borderRadius(HarmonySheetRadius)
+      .clip(true)
     }
     .width('100%')
     .height('100%')

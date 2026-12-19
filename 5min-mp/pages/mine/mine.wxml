@@ -230,7 +230,7 @@
     </view>
     <!-- Official WeChat reward (base lib ≥ 3.17.5). One per mini program; zero business props. -->
     <view class="reward-wrap">
-      <reward theme="white" width="92" />
+      <reward theme="white" />
     </view>
     <view class="weui-safe-bottom"></view>
   </scroll-view>

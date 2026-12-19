@@ -62,12 +62,10 @@
   padding: 8rpx var(--pad-x, 32rpx) 0;
 }
 
-/* Official <reward /> — match section rhythm after 关于 cells */
+/* Official <reward /> centers itself; extra side padding shifts the native card left. */
 .reward-wrap {
   width: 100%;
   box-sizing: border-box;
   margin-top: var(--section-gap, 24rpx);
-  padding: 0 var(--pad-x, 32rpx) calc(8rpx + env(safe-area-inset-bottom));
-  display: flex;
-  justify-content: center;
+  padding: 0 0 calc(8rpx + env(safe-area-inset-bottom));
 }

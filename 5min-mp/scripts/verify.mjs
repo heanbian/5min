@@ -358,6 +358,14 @@ check('mine sheets use root-portal and global sheet styles', () => {
     /reward-wrap[\s\S]*margin-top:\s*var\(--section-gap/.test(mineCss),
     'reward wrap must use section-gap under 关于',
   );
+  assert.ok(
+    /<reward theme="white"\s*\/>/.test(wxml) && !/reward[^>]*width=/.test(wxml),
+    'reward uses official default width so the card stays centered',
+  );
+  assert.ok(
+    !/\.reward-wrap\s*\{[^}]*padding:\s*0\s+var\(--pad-x/.test(mineCss),
+    'reward wrap must not add side padding that offsets the native card',
+  );
   const appCssScene = fs.readFileSync(path.join(root, 'app.wxss'), 'utf8');
   assert.ok(
     appCssScene.includes('.scene-sheet'),

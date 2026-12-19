@@ -6,7 +6,6 @@
  * Brand colors remain FiveMin; shapes follow system sheet / settings language.
  */
 
-import { RectShape } from '@kit.ArkUI';
 import { FiveMinDimens } from './FiveMinDimens';
 
 /** Shared sheet / card chrome constants aligned with HarmonyOS NEXT. */
@@ -19,22 +18,17 @@ export class HarmonyChrome {
 }
 
 /**
- * Clip a bottom sheet to rounded top corners and square bottom corners.
- * RectShape radius order: top-left, top-right, bottom-left, bottom-right.
+ * Bottom sheet outline: rounded top corners, square bottom corners.
+ * Use with backgroundColor + clip(true) so the fill and children share one edge.
+ * The dim mask must cover the full overlay, including behind the sheet, so the
+ * rounded top corners reveal the same dimmed surface instead of a square ear.
  */
-export function HarmonySheetClip(): RectShape {
-  const radii: number[] = [
-    FiveMinDimens.radiusSheet,
-    FiveMinDimens.radiusSheet,
-    0,
-    0
-  ];
-  return new RectShape({
-    width: '100%',
-    height: '100%',
-    radius: radii
-  });
-}
+export const HarmonySheetRadius: BorderRadiuses = {
+  topLeft: FiveMinDimens.radiusSheet,
+  topRight: FiveMinDimens.radiusSheet,
+  bottomLeft: 0,
+  bottomRight: 0
+};
 
 /**
  * System-style bottom-sheet drag handle.

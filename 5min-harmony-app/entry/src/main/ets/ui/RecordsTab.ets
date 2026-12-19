@@ -16,7 +16,7 @@ import {
 import { WeeklyShareCard } from '../common/WeeklyShareCard';
 import { resolveLocale } from '../common/I18n';
 import { FiveMinDimens, FiveMinFont, FiveMinType } from '../common/FiveMinDimens';
-import { HarmonyChrome, HarmonySheetClip, HarmonySheetHandle } from '../common/HarmonyChrome';
+import { HarmonyChrome, HarmonySheetHandle, HarmonySheetRadius } from '../common/HarmonyChrome';
 import { FiveMinPickRow, FiveMinSectionTitle, FiveMinSheetClose } from './FiveMinUi';
 import { i18n } from '@kit.LocalizationKit';
 
@@ -806,10 +806,10 @@ export struct RecordsTab {
       })
 
       if (this.showFilter) {
-        Column() {
+        Stack({ alignContent: Alignment.Bottom }) {
           Column()
             .width('100%')
-            .layoutWeight(1)
+            .height('100%')
             .backgroundColor($r('app.color.overlay_dim'))
             .onClick(() => {
               this.setFilterOpen(false);
@@ -858,7 +858,8 @@ export struct RecordsTab {
           }
           .width('100%')
           .backgroundColor($r('app.color.surface'))
-          .clipShape(HarmonySheetClip())
+          .borderRadius(HarmonySheetRadius)
+          .clip(true)
         }
         .width('100%')
         .height('100%')

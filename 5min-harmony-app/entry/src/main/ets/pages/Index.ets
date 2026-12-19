@@ -31,7 +31,7 @@ import { DigitalWatchTime } from '../ui/DigitalWatch';
 import { RecordsTab } from '../ui/RecordsTab';
 import { MineTab } from '../ui/MineTab';
 import { FiveMinDimens, FiveMinFont, FiveMinType } from '../common/FiveMinDimens';
-import { HarmonyChrome, HarmonySheetClip, HarmonySheetHandle } from '../common/HarmonyChrome';
+import { HarmonyChrome, HarmonySheetHandle, HarmonySheetRadius } from '../common/HarmonyChrome';
 import { FiveMinPickRow, FiveMinSectionTitle, FiveMinSheetClose } from '../ui/FiveMinUi';
 import { WidgetGlance } from '../common/WidgetGlance';
 import {
@@ -1628,10 +1628,10 @@ struct Index {
 
   @Builder
   ScenePickerOverlay() {
-    Column() {
+    Stack({ alignContent: Alignment.Bottom }) {
       Column()
         .width('100%')
-        .layoutWeight(1)
+        .height('100%')
         .backgroundColor($r('app.color.overlay_dim'))
         .onClick(() => {
           this.showScenes = false;
@@ -1695,19 +1695,19 @@ struct Index {
       }
       .width('100%')
       .backgroundColor($r('app.color.surface'))
-      .clipShape(HarmonySheetClip())
+      .borderRadius(HarmonySheetRadius)
+      .clip(true)
     }
     .width('100%')
     .height('100%')
-    .justifyContent(FlexAlign.End)
   }
 
   @Builder
   RitualOverlay() {
-    Column() {
+    Stack({ alignContent: Alignment.Bottom }) {
       Column()
         .width('100%')
-        .layoutWeight(1)
+        .height('100%')
         .backgroundColor($r('app.color.overlay_dim'))
         .onClick(() => this.dismissRitual())
 
@@ -1831,11 +1831,11 @@ struct Index {
       }
       .width('100%')
       .backgroundColor($r('app.color.surface'))
-      .clipShape(HarmonySheetClip())
+      .borderRadius(HarmonySheetRadius)
+      .clip(true)
     }
     .width('100%')
     .height('100%')
-    .justifyContent(FlexAlign.End)
   }
 
   @Builder

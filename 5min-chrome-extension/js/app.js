@@ -242,7 +242,6 @@ const weeklyReportBtn = document.querySelector('#weeklyReportBtn');
 const extNtpSectionTitle = document.querySelector('#extNtpSectionTitle');
 const extNtpEnabledLabel = document.querySelector('#extNtpEnabledLabel');
 const extNtpEnabledToggle = document.querySelector('#extNtpEnabledToggle');
-const extNtpHint = document.querySelector('#extNtpHint');
 const stageSection = document.querySelector('#stageSection');
 const actionsSection = document.querySelector('#actionsSection');
 const ambientBtn = document.querySelector('#ambientBtn');
@@ -335,7 +334,6 @@ const nudgeHourLabel = document.querySelector('#nudgeHourLabel');
 const nudgeHourSelect = document.querySelector('#nudgeHourSelect');
 const nudgeDaysLabel = document.querySelector('#nudgeDaysLabel');
 const nudgeDaysSelect = document.querySelector('#nudgeDaysSelect');
-const nudgeHint = document.querySelector('#nudgeHint');
 const focusQuietSectionTitle = document.querySelector('#focusQuietSectionTitle');
 const focusQuietEnabledLabel = document.querySelector('#focusQuietEnabledLabel');
 const focusQuietEnabledToggle = document.querySelector('#focusQuietEnabledToggle');
@@ -343,9 +341,7 @@ const focusQuietStartLabel = document.querySelector('#focusQuietStartLabel');
 const focusQuietStartSelect = document.querySelector('#focusQuietStartSelect');
 const focusQuietEndLabel = document.querySelector('#focusQuietEndLabel');
 const focusQuietEndSelect = document.querySelector('#focusQuietEndSelect');
-const focusQuietHint = document.querySelector('#focusQuietHint');
 const profileSectionTitle = document.querySelector('#profileSectionTitle');
-const profileHint = document.querySelector('#profileHint');
 const profileList = document.querySelector('#profileList');
 const profileAddBtn = document.querySelector('#profileAddBtn');
 const profileAddLabel = document.querySelector('#profileAddLabel');
@@ -365,37 +361,31 @@ const privacyAgree = document.querySelector('#privacyAgree');
 const privacyDisagree = document.querySelector('#privacyDisagree');
 const localBackupExportBtn = document.querySelector('#localBackupExportBtn');
 const localBackupExportLabel = document.querySelector('#localBackupExportLabel');
-const localBackupExportHint = document.querySelector('#localBackupExportHint');
 const localBackupImportBtn = document.querySelector('#localBackupImportBtn');
 const localBackupImportLabel = document.querySelector('#localBackupImportLabel');
-const localBackupImportHint = document.querySelector('#localBackupImportHint');
 const localBackupFile = document.querySelector('#localBackupFile');
 const localBackupStatus = document.querySelector('#localBackupStatus');
 const settingsTitle = document.querySelector('#settingsTitle');
 const alertProfileLabel = document.querySelector('#alertProfileLabel');
 const alertProfileSelect = document.querySelector('#alertProfileSelect');
-const alertProfileHint = document.querySelector('#alertProfileHint');
 const standRitualLabel = document.querySelector('#standRitualLabel');
 const standRitualSelect = document.querySelector('#standRitualSelect');
 const overtimeInsightPrefLabel = document.querySelector('#overtimeInsightPrefLabel');
 const overtimeInsightToggle = document.querySelector('#overtimeInsightToggle');
 const storageModeLabel = document.querySelector('#storageModeLabel');
 const storageModeSelect = document.querySelector('#storageModeSelect');
-const storageModeHint = document.querySelector('#storageModeHint');
 const storageSyncStatus = document.querySelector('#storageSyncStatus');
 const storageBackupBlock = document.querySelector('#storageBackupBlock');
 const storageBackupShowBtn = document.querySelector('#storageBackupShowBtn');
 const storageBackupShowLabel = document.querySelector('#storageBackupShowLabel');
 const storageBackupBody = document.querySelector('#storageBackupBody');
 const storageBackupCode = document.querySelector('#storageBackupCode');
-const storageBackupHint = document.querySelector('#storageBackupHint');
 const storageBackupCopyBtn = document.querySelector('#storageBackupCopyBtn');
 const storageBackupStatus = document.querySelector('#storageBackupStatus');
 const storageRestoreToggle = document.querySelector('#storageRestoreToggle');
 const storageRestoreLabel = document.querySelector('#storageRestoreLabel');
 const storageRestoreBody = document.querySelector('#storageRestoreBody');
 const storageRestoreInput = document.querySelector('#storageRestoreInput');
-const storageRestoreHint = document.querySelector('#storageRestoreHint');
 const storageRestoreBtn = document.querySelector('#storageRestoreBtn');
 const ritualMask = document.querySelector('#ritualMask');
 const ritualTitle = document.querySelector('#ritualTitle');
@@ -1340,7 +1330,6 @@ const syncSettingsI18n = () => {
   if (localBackupSectionTitle) localBackupSectionTitle.textContent = tr('localBackupSection');
 
   if (alertProfileLabel) alertProfileLabel.textContent = tr('alertProfileLabel');
-  if (alertProfileHint) alertProfileHint.textContent = tr('alertProfileHint');
   fillSelect(alertProfileSelect, [
     { value: p0.PROFILE_NORMAL, label: tr('alertProfileNormal') },
     { value: p0.PROFILE_QUIET, label: tr('alertProfileQuiet') },
@@ -1381,7 +1370,6 @@ const syncSettingsI18n = () => {
     ],
     retention.getNudgeDays(),
   );
-  if (nudgeHint) nudgeHint.textContent = tr('nudgeHint');
   if (focusQuietSectionTitle) focusQuietSectionTitle.textContent = tr('focusQuietSection');
   if (focusQuietEnabledLabel) focusQuietEnabledLabel.textContent = tr('focusQuietEnabled');
   if (focusQuietEnabledToggle instanceof HTMLInputElement) {
@@ -1395,9 +1383,7 @@ const syncSettingsI18n = () => {
   }));
   fillSelect(focusQuietStartSelect, quietHours, String(retention.getFocusQuietStart()));
   fillSelect(focusQuietEndSelect, quietHours, String(retention.getFocusQuietEnd()));
-  if (focusQuietHint) focusQuietHint.textContent = tr('focusQuietHint');
   if (profileSectionTitle) profileSectionTitle.textContent = tr('profileSection');
-  if (profileHint) profileHint.textContent = tr('profileHint');
   if (profileAddLabel) profileAddLabel.textContent = tr('profileAdd');
   else if (profileAddBtn) profileAddBtn.textContent = tr('profileAdd');
   renderProfileList();
@@ -1407,8 +1393,6 @@ const syncSettingsI18n = () => {
   if (warnMinuteToggle instanceof HTMLInputElement) {
     warnMinuteToggle.checked = prefs.getWarnMinute();
   }
-  if (localBackupExportHint) localBackupExportHint.textContent = tr('localBackupExportHint');
-  if (localBackupImportHint) localBackupImportHint.textContent = tr('localBackupImportHint');
   if (localBackupExportLabel) localBackupExportLabel.textContent = tr('localBackupExport');
   else if (localBackupExportBtn) localBackupExportBtn.textContent = tr('localBackupExport');
   if (localBackupImportLabel) localBackupImportLabel.textContent = tr('localBackupImport');
@@ -1419,9 +1403,6 @@ const syncSettingsI18n = () => {
   if (extNtpEnabledLabel) {
     extNtpEnabledLabel.textContent = extMsg('ntpEnabledLabel') || 'New tab widget';
   }
-  if (extNtpHint) {
-    extNtpHint.textContent = extMsg('ntpEnabledHint') || '';
-  }
   if (weeklyReportBtn) {
     weeklyReportBtn.textContent = extMsg('footerWeekly') || tr('weekInsightTitle') || 'Weekly';
   }
@@ -1429,7 +1410,6 @@ const syncSettingsI18n = () => {
   syncAlertWizardI18n();
 
   if (storageModeLabel) storageModeLabel.textContent = tr('storageModeLabel');
-  if (storageModeHint) storageModeHint.textContent = tr('storageModeHint');
   fillSelect(storageModeSelect, [
     { value: 'local', label: tr('storageModeLocal') },
     { value: 'cloud', label: tr('storageModeCloud') },
@@ -1437,10 +1417,8 @@ const syncSettingsI18n = () => {
 
   if (storageBackupShowLabel) storageBackupShowLabel.textContent = tr('storageBackupShow');
   else if (storageBackupShowBtn) storageBackupShowBtn.textContent = tr('storageBackupShow');
-  if (storageBackupHint) storageBackupHint.textContent = tr('storageBackupHint');
   if (storageBackupCopyBtn) storageBackupCopyBtn.textContent = tr('storageBackupCopy');
   if (storageRestoreLabel) storageRestoreLabel.textContent = tr('storageRestoreLabel');
-  if (storageRestoreHint) storageRestoreHint.textContent = tr('storageRestoreHint');
   if (storageRestoreInput) {
     storageRestoreInput.placeholder = tr('storageRestorePlaceholder');
   }

@@ -474,7 +474,6 @@ const weeklyReportBtn = document.querySelector('#weeklyReportBtn');
 const extNtpSectionTitle = document.querySelector('#extNtpSectionTitle');
 const extNtpEnabledLabel = document.querySelector('#extNtpEnabledLabel');
 const extNtpEnabledToggle = document.querySelector('#extNtpEnabledToggle');
-const extNtpHint = document.querySelector('#extNtpHint');
 `,
     );
   }
@@ -540,9 +539,6 @@ const openWeeklyReport = () => {
   }
   if (extNtpEnabledLabel) {
     extNtpEnabledLabel.textContent = extMsg('ntpEnabledLabel') || 'New tab widget';
-  }
-  if (extNtpHint) {
-    extNtpHint.textContent = extMsg('ntpEnabledHint') || '';
   }
   if (weeklyReportBtn) {
     weeklyReportBtn.textContent = extMsg('footerWeekly') || tr('weekInsightTitle') || 'Weekly';
@@ -953,7 +949,6 @@ patch('index.html', (src) => {
  <span class="settings-label" id="extNtpEnabledLabel"></span>
  <input type="checkbox" id="extNtpEnabledToggle">
  </label>
- <p class="settings-section-footer" id="extNtpHint"></p>
  </div>
  </section>
  </div>
