@@ -1,8 +1,15 @@
 /** App-supported UI languages (Harmony client). */
-export const APP_LOCALES: string[] = ['zh-CN', 'zh-TW', 'en', 'fr', 'ru', 'es', 'ar', 'de', 'bo', 'ja', 'ko', 'pt', 'id'];
+export const APP_LOCALES: string[] = ['zh-CN', 'zh-TW', 'en'];
+
+/** Previously shipped UI languages; stored values fall back to English. */
+const RETIRED_LOCALES: string[] = ['fr', 'ru', 'es', 'ar', 'de', 'bo', 'ja', 'ko', 'pt', 'id'];
 
 export function isAppLocale(code: string): boolean {
   return APP_LOCALES.indexOf(code) >= 0;
+}
+
+function isRetiredLocale(base: string): boolean {
+  return RETIRED_LOCALES.indexOf(base) >= 0;
 }
 
 export function normalizeAppLocale(code: string, fallback: string = 'zh-CN'): string {
@@ -25,10 +32,11 @@ export function normalizeAppLocale(code: string, fallback: string = 'zh-CN'): st
     }
     return 'zh-CN';
   }
-  if ((base === 'en' || base === 'fr' || base === 'ru' || base === 'es' || base === 'ar' ||
-    base === 'de' || base === 'bo' || base === 'ja' || base === 'ko' || base === 'pt' || base === 'id') &&
-    isAppLocale(base)) {
-    return base;
+  if (base === 'en') {
+    return 'en';
+  }
+  if (isRetiredLocale(base)) {
+    return 'en';
   }
   return fallback;
 }

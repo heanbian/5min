@@ -139,4 +139,76 @@ export class SharedCatalog {
     merged['tip'] = this.t(locale, tipKey);
     return this.t(locale, 'notifyBodyTip', merged);
   }
+
+  /** Strip a trailing " · 15 min" style duration from a stored scene label. */
+  stripDurationSuffix(name: string): string {
+    const raw = name.trim();
+    if (!raw) {
+      return '';
+    }
+    const idx = raw.lastIndexOf(' · ');
+    if (idx <= 0) {
+      return raw;
+    }
+    const tail = raw.substring(idx + 3).trim();
+    let i = 0;
+    while (i < tail.length) {
+      const ch = tail.charAt(i);
+      if (ch < '0' || ch > '9') {
+        break;
+      }
+      i += 1;
+    }
+    if (i > 0 && i < tail.length && tail.charAt(i) === ' ') {
+      const unitPart = tail.substring(i + 1).trim();
+      if (unitPart.length > 0 && unitPart.indexOf(' ') < 0) {
+        const base = raw.substring(0, idx).trim();
+        return base.length > 0 ? base : raw;
+      }
+    }
+    return raw;
+  }
+
+  private matchesCatalogName(scene: SceneItem, name: string): boolean {
+    if (!name) {
+      return false;
+    }
+    for (let i = 0; i < this.localeCodes.length; i++) {
+      const code = this.localeCodes[i];
+      const title = this.t(code, scene.titleKey);
+      if (title === name) {
+        return true;
+      }
+      const label = this.t(code, scene.labelKey);
+      if (label === name) {
+        return true;
+      }
+      if (this.stripDurationSuffix(label) === name) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Pack / migrated custom scenes keep the locale they were created in.
+   * If the stored name matches a built-in scene title, show the current locale.
+   */
+  localizeStoredSceneName(name: string, locale: string): string {
+    const raw = name.trim();
+    if (!raw) {
+      return '';
+    }
+    const base = this.stripDurationSuffix(raw);
+    for (let i = 0; i < this.scenes.length; i++) {
+      const scene = this.scenes[i];
+      if (this.matchesCatalogName(scene, raw) || this.matchesCatalogName(scene, base)) {
+        const title = this.t(locale, scene.titleKey);
+        if (title.length > 0 && title !== scene.titleKey) {
+          return title;
+        }
+      }
+    }
+    return base.length > 0 ? base : raw;
+  }
 }

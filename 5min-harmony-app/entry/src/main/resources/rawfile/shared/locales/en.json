@@ -156,6 +156,7 @@
   "sceneIrrigationTitle": "Irrigation",
   "dailyStatsLabel": "Today",
   "dailyStatsCountUnit": " sessions",
+  "dailyStatsCountUnitOne": " session",
   "dailyStatsMinutesUnit": " min",
   "dailyStatsEmpty": "No sessions yet",
   "ambientLabel": "Ambient sound",
@@ -491,5 +492,6 @@
   "widgetStartWashHands": "Start washing",
   "mineSectionReminders": "Reminders",
   "mineSectionData": "Data",
-  "recordsInsightsSection": "Insights"
+  "recordsInsightsSection": "Insights",
+  "streakDaysOne": "{n}-day streak"
 }

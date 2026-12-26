@@ -6,6 +6,7 @@ import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { PrefsStore, CustomScene, STORAGE_MODE_CLOUD, STORAGE_MODE_LOCAL } from './PrefsStore';
 import { HistoryStore, SyncSession } from './HistoryStore';
+import { normalizeAppLocale } from './AppLocales';
 
 const API_BASE = 'https://5min.chat/api/v1/storage';
 const LOG_DOMAIN = 0x5f1d;
@@ -235,7 +236,7 @@ export class CloudSync {
     }
     const locale = String(remote['locale'] ?? '');
     if (locale.length > 0) {
-      await this.prefs.setLocale(locale);
+      await this.prefs.setLocale(normalizeAppLocale(locale, 'zh-CN'));
     }
     const ambient = String(remote['ambient'] ?? '');
     if (ambient.length > 0) {

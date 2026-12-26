@@ -71,6 +71,7 @@ export struct RecordsTab {
   private scenes: SceneItem[] = [];
   private customScenes: CustomScene[] = [];
   private context: common.UIAbilityContext | null = null;
+  private recScroller: Scroller = new Scroller();
 
   aboutToAppear(): void {
     // ArkTS forbids `instanceof` on namespace types; cast host Context instead.
@@ -94,6 +95,15 @@ export struct RecordsTab {
   onAppTab(): void {
     if (this.appTab !== 0) {
       this.setFilterOpen(false);
+      return;
+    }
+    // Hidden tabs can miss locale Watch; refresh baked history rows on show.
+    if (this.ready) {
+      this.reload();
+      try {
+        this.recScroller.scrollEdge(Edge.Top);
+      } catch (_) {
+      }
     }
   }
 
@@ -208,6 +218,12 @@ export struct RecordsTab {
     if (this.streakDays > 0) {
       const vars: Record<string, string> = {};
       vars['n'] = `${this.streakDays}`;
+      if (this.streakDays === 1) {
+        const one = this.t('streakDaysOne');
+        if (one.length > 0 && one !== 'streakDaysOne') {
+          return this.t('streakDaysOne', vars);
+        }
+      }
       return this.t('streakDays', vars);
     }
     if (this.streakRecoverHint.length > 0) {
@@ -309,7 +325,7 @@ export struct RecordsTab {
     }
     const custom = this.customScenes.find((s) => s.id === sceneId);
     if (custom) {
-      return custom.name;
+      return this.catalog.localizeStoredSceneName(custom.name, this.locale);
     }
     const found = this.scenes.find((s) => s.id === sceneId);
     if (found) {
@@ -444,6 +460,7 @@ export struct RecordsTab {
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
             .layoutWeight(1)
+            .textAlign(TextAlign.Start)
             .key(`records-title-${this.uiTick}`)
           if (this.ready) {
             Button() {
@@ -476,6 +493,7 @@ export struct RecordsTab {
         .alignItems(VerticalAlign.Center)
         .backgroundColor($r('app.color.header_bg'))
         .border({ width: { bottom: 1 }, color: $r('app.color.header_line') })
+        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
         if (!this.ready) {
           Text('…')
@@ -484,7 +502,7 @@ export struct RecordsTab {
             .width('100%')
             .textAlign(TextAlign.Center)
         } else {
-          Scroll() {
+          Scroll(this.recScroller) {
             Column({ space: FiveMinDimens.listSectionGap }) {
               FiveMinSectionTitle({ title: this.t('weekStatsLabel') })
 
@@ -575,6 +593,7 @@ export struct RecordsTab {
               .backgroundColor($r('app.color.brand_soft_stat'))
               .border({ width: 1, color: $r('app.color.brand_border_soft') })
               .borderRadius(FiveMinDimens.radiusCard)
+              .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
               .key(`rec-period-${this.uiTick}-${HISTORY_DAYS}`)
 
               Column({ space: FiveMinDimens.spaceTiny }) {
@@ -584,12 +603,14 @@ export struct RecordsTab {
                   .fontWeight(FontWeight.Medium)
                   .fontColor($r('app.color.muted'))
                   .width('100%')
+                  .textAlign(TextAlign.Start)
                 if (this.streakMilestoneLine.length > 0) {
                   Text(this.streakMilestoneLine)
                     .fontSize(FiveMinType.caption)
                     .fontFamily(FiveMinFont.medium)
                     .fontColor($r('app.color.brand_strong'))
                     .width('100%')
+                    .textAlign(TextAlign.Start)
                 }
               }
               .width('100%')
@@ -607,6 +628,7 @@ export struct RecordsTab {
                     .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.muted'))
                     .width('100%')
+                    .textAlign(TextAlign.Start)
                   Text(this.weekInsightLine)
                     .fontSize(FiveMinType.bodyLg)
                     .fontFamily(this.weekInsightEmpty ? FiveMinFont.medium : FiveMinFont.semiBold)
@@ -614,6 +636,7 @@ export struct RecordsTab {
                     .fontColor(this.weekInsightEmpty ? $r('app.color.muted') : $r('app.color.ink'))
                     .width('100%')
                     .lineHeight(22)
+                    .textAlign(TextAlign.Start)
                 }
                 .width('100%')
                 .padding(FiveMinDimens.padBody)
@@ -631,17 +654,20 @@ export struct RecordsTab {
                     .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.muted'))
                     .width('100%')
+                    .textAlign(TextAlign.Start)
                   Text(this.overtimeInsightLine)
                     .fontSize(FiveMinType.bodyLg)
                     .fontFamily(FiveMinFont.medium)
                     .fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.ink'))
                     .width('100%')
+                    .textAlign(TextAlign.Start)
                   Text(this.overtimeInsightNote)
                     .fontSize(FiveMinType.body)
                     .fontColor($r('app.color.muted'))
                     .width('100%')
-                    .lineHeight(20)
+                    .lineHeight(24)
+                    .textAlign(TextAlign.Start)
                 }
                 .width('100%')
                 .padding(FiveMinDimens.padBody)
@@ -667,11 +693,14 @@ export struct RecordsTab {
                   .fontColor($r('app.color.danger'))
                   .backgroundColor(Color.Transparent)
                   .height(FiveMinDimens.secondaryControlH)
-                  .padding({ left: FiveMinDimens.spaceXs, right: 0 })
+                  .padding(this.locale.indexOf('ar') === 0 ?
+                    { left: 0, right: FiveMinDimens.spaceXs } :
+                    { left: FiveMinDimens.spaceXs, right: 0 })
                   .flexShrink(0)
                   .onClick(() => this.clearAll())
               }
               .width('100%')
+              .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
               .padding({
                 left: FiveMinDimens.spaceTiny,
                 right: FiveMinDimens.spaceTiny,
@@ -684,7 +713,8 @@ export struct RecordsTab {
                   Text(this.t('historyFilterLabel'))
                     .fontSize(FiveMinType.body)
                     .fontColor($r('app.color.muted'))
-                    .margin({ right: FiveMinDimens.spaceXs })
+                    .margin(this.locale.indexOf('ar') === 0 ?
+                      { left: FiveMinDimens.spaceXs } : { right: FiveMinDimens.spaceXs })
                     .flexShrink(0)
                   Text(this.filterLabel)
                     .fontSize(FiveMinType.bodyLg)
@@ -699,6 +729,7 @@ export struct RecordsTab {
                 }
                 .width('100%')
                 .alignItems(VerticalAlign.Center)
+                .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
               }
               .type(ButtonType.Normal)
               .width('100%')
@@ -736,18 +767,21 @@ export struct RecordsTab {
                             .fontColor($r('app.color.ink'))
                             .maxLines(2)
                             .textOverflow({ overflow: TextOverflow.Ellipsis })
+                            .textAlign(TextAlign.Start)
                           Text(row.durationLine)
                             .width('100%')
                             .fontSize(FiveMinType.body)
                             .fontColor($r('app.color.ink'))
                             .maxLines(1)
                             .textOverflow({ overflow: TextOverflow.Ellipsis })
+                            .textAlign(TextAlign.Start)
                           Text(row.timeLine)
                             .width('100%')
                             .fontSize(FiveMinType.caption)
                             .fontColor($r('app.color.muted'))
                             .maxLines(1)
                             .textOverflow({ overflow: TextOverflow.Ellipsis })
+                            .textAlign(TextAlign.Start)
                         }
                         .layoutWeight(1)
                         .alignItems(HorizontalAlign.Start)
@@ -769,7 +803,9 @@ export struct RecordsTab {
                         top: FiveMinDimens.padBody,
                         bottom: FiveMinDimens.padBody
                       })
-                      Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
+                      .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
+                      Divider().color($r('app.color.line')).margin(this.locale.indexOf('ar') === 0 ?
+                        { right: FiveMinDimens.padBody } : { left: FiveMinDimens.padBody })
                     }
                     .width('100%')
                   }, (row: HistoryRowView) => `${this.locale}|${row.key}|${row.sceneLine}|${row.durationLine}|${row.timeLine}`)
@@ -833,6 +869,7 @@ export struct RecordsTab {
             }
             .width('100%')
             .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.spaceTiny, bottom: FiveMinDimens.spaceXs })
+            .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
             Scroll() {
               Column({ space: FiveMinDimens.spaceTiny }) {
@@ -849,7 +886,7 @@ export struct RecordsTab {
                 }, (opt: FilterOption) => `filt-${this.locale}|${opt.id}|${opt.label}`)
               }
               .width('100%')
-              .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
+              .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.sheetSafeBottom })
             }
             .width('100%')
             .constraintSize({ maxHeight: FiveMinDimens.sheetMaxH })
@@ -859,6 +896,7 @@ export struct RecordsTab {
           .width('100%')
           .backgroundColor($r('app.color.surface'))
           .borderRadius(HarmonySheetRadius)
+          .padding({ bottom: FiveMinDimens.sheetSafeBottom })
           .clip(true)
         }
         .width('100%')
@@ -867,5 +905,6 @@ export struct RecordsTab {
     }
     .width('100%')
     .height('100%')
+    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
   }
 }

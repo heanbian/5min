@@ -1,18 +1,33 @@
 import { SharedCatalog } from './SharedCatalog';
-import { normalizeAppLocale } from './AppLocales';
+import { isAppLocale, normalizeAppLocale } from './AppLocales';
 
 export function resolveLocale(catalog: SharedCatalog, tag: string, systemTags: string[]): string {
-  const direct = matchTag(catalog, tag);
+  const direct = matchSupported(catalog, tag);
   if (direct) {
-    return normalizeAppLocale(direct, catalog.defaultLocale);
+    return direct;
   }
   for (let i = 0; i < systemTags.length; i++) {
-    const hit = matchTag(catalog, systemTags[i]);
+    const hit = matchSupported(catalog, systemTags[i]);
     if (hit) {
-      return normalizeAppLocale(hit, catalog.defaultLocale);
+      return hit;
     }
   }
   return normalizeAppLocale(catalog.defaultLocale, 'zh-CN');
+}
+
+function matchSupported(catalog: SharedCatalog, tag: string): string | null {
+  const matched = matchTag(catalog, tag);
+  if (matched) {
+    return normalizeAppLocale(matched, catalog.defaultLocale);
+  }
+  if (!tag) {
+    return null;
+  }
+  const migrated = normalizeAppLocale(tag, '');
+  if (migrated.length > 0 && isAppLocale(migrated) && catalog.localeCodes.indexOf(migrated) >= 0) {
+    return migrated;
+  }
+  return null;
 }
 
 function matchTag(catalog: SharedCatalog, tag: string): string | null {

@@ -86,6 +86,39 @@ export class CustomScene {
     }
     return trimmed.substring(0, CustomScene.MAX_NAME_LENGTH);
   }
+
+  /** Pack scenes used catalog labels such as "洗碗 · 15 分钟"; show the scene title only. */
+  static displayName(name: string, min: number, unit: string): string {
+    const raw = name.trim();
+    if (!raw) {
+      return '';
+    }
+    const current = ` · ${min} ${unit}`;
+    if (unit.length > 0 && raw.endsWith(current)) {
+      const base = raw.substring(0, raw.length - current.length).trim();
+      return base.length > 0 ? base : raw;
+    }
+    const idx = raw.lastIndexOf(' · ');
+    if (idx > 0) {
+      const tail = raw.substring(idx + 3).trim();
+      let i = 0;
+      while (i < tail.length) {
+        const ch = tail.charAt(i);
+        if (ch < '0' || ch > '9') {
+          break;
+        }
+        i += 1;
+      }
+      if (i > 0 && i < tail.length && tail.charAt(i) === ' ') {
+        const unitPart = tail.substring(i + 1).trim();
+        if (unitPart.length > 0 && unitPart.indexOf(' ') < 0) {
+          const base = raw.substring(0, idx).trim();
+          return base.length > 0 ? base : raw;
+        }
+      }
+    }
+    return raw;
+  }
 }
 
 export const STORAGE_MODE_LOCAL: string = 'local';

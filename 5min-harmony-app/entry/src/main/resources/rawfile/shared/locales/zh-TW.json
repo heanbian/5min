@@ -156,6 +156,7 @@
   "sceneIrrigationTitle": "灌溉",
   "dailyStatsLabel": "今日",
   "dailyStatsCountUnit": "次",
+  "dailyStatsCountUnitOne": "次",
   "dailyStatsMinutesUnit": "分鐘",
   "dailyStatsEmpty": "暫無完成記錄",
   "ambientLabel": "環境音",
@@ -221,7 +222,7 @@
   "customScenesLabel": "自訂場景",
   "customScenesEmpty": "尚未新增",
   "customScenesCount": "{n} 個",
-  "customScenesEmptyHint": "新增常用計時場景後，可在主頁場景清單中選用。",
+  "customScenesEmptyHint": "新增常用計時場景後，\n可在主頁場景清單中選用。",
   "customSceneAdd": "新增場景",
   "customSceneEdit": "編輯場景",
   "customSceneUse": "使用",
@@ -491,5 +492,6 @@
   "mineSectionData": "資料",
   "recordsInsightsSection": "洞察",
   "focusQuietSame": "開始與結束不能相同",
-  "storageCloudDegraded": "雲同步暫停中（服務暫不可用），本機資料仍可用。"
+  "storageCloudDegraded": "雲同步暫停中（服務暫不可用），本機資料仍可用。",
+  "streakDaysOne": "已連續 {n} 天"
 }

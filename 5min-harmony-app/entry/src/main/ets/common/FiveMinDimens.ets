@@ -39,6 +39,8 @@ export class FiveMinDimens {
   static readonly spaceSm: number = 13;
   static readonly spaceMd: number = 21;
   static readonly spaceLg: number = 34;
+  /** Extra inset so sheet rows stay above the gesture / home indicator. */
+  static readonly sheetSafeBottom: number = 55;
   static readonly stageGap: number = 13;
   static readonly sectionGap: number = 13;
   static readonly listSectionGap: number = 13;

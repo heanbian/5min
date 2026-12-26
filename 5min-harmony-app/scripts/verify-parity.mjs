@@ -99,7 +99,68 @@ assert.ok(mine.includes('mineSectionReminders'));
 assert.ok(mine.includes('mineSectionData'));
 assert.ok(mine.includes('focusQuietStart'));
 assert.ok(records.includes('recordsInsightsSection'));
+assert.ok(records.includes('.textAlign(TextAlign.Start)'));
+assert.ok(records.includes(".direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)"));
 assert.ok(index.includes('this.running || this.inOvertime'));
+assert.ok(index.includes('this.statsCountText'));
+assert.ok(index.includes('dailyStatsCountUnitOne'));
+assert.ok(records.includes('streakDaysOne'));
+assert.ok(index.includes('FlexWrap.Wrap'));
+assert.ok(index.includes('this.suggestedSceneIds.indexOf(c.id) >= 0'));
+assert.ok(index.includes('sheetSafeBottom'));
+assert.ok(mine.includes('sheetSafeBottom'));
+assert.ok(mine.includes('.textAlign(TextAlign.Start)'));
+assert.ok(index.includes(".direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)"));
+assert.ok(index.includes(".direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)"));
+const indexDirCount = index.split(".direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)").length - 1;
+assert.ok(indexDirCount >= 12);
+assert.ok(!index.includes('chipScroller'));
+assert.ok(index.includes(".justifyContent(FlexAlign.Center)"));
+assert.ok(!index.includes('maxWidth: 160'));
+const fiveMinUi = fs.readFileSync(path.join(root, 'entry/src/main/ets/ui/FiveMinUi.ets'), 'utf8');
+assert.ok(fiveMinUi.includes("this.locale.indexOf('ar') === 0 ? Direction.Rtl"));
+assert.ok(fiveMinUi.includes('TextAlign.RIGHT'));
+assert.ok(fiveMinUi.includes('sys.symbol.chevron_left'));
+assert.ok(index.includes('this.showIgnore && !this.finishDialogOpen'));
+assert.ok(!index.includes('this.state.statsCount}${this.t(\'dailyStatsCountUnit\')}'));
+assert.ok(records.includes('Hidden tabs can miss locale Watch'));
+assert.ok(records.includes('localizeStoredSceneName'));
+assert.ok(index.includes('localizeStoredSceneName'));
+assert.ok(mine.includes('localizeStoredSceneName'));
+const catalog = fs.readFileSync(
+  path.join(root, 'entry/src/main/ets/common/SharedCatalog.ets'),
+  'utf8',
+);
+assert.ok(catalog.includes('localizeStoredSceneName'));
+assert.ok(catalog.includes('stripDurationSuffix'));
+const localeDir = path.join(root, 'entry/src/main/resources/rawfile/shared/locales');
+const keptLocales = ['zh-CN', 'zh-TW', 'en'];
+const localeIndex = JSON.parse(fs.readFileSync(path.join(localeDir, 'index.json'), 'utf8'));
+assert.deepEqual(localeIndex.codes, keptLocales);
+const shipped = fs.readdirSync(localeDir).filter((name) => name.endsWith('.json') && name !== 'index.json').sort();
+assert.deepEqual(shipped, ['en.json', 'zh-CN.json', 'zh-TW.json']);
+const appLocales = fs.readFileSync(path.join(root, 'entry/src/main/ets/common/AppLocales.ets'), 'utf8');
+assert.ok(appLocales.includes("export const APP_LOCALES: string[] = ['zh-CN', 'zh-TW', 'en'];"));
+const scenesDoc = JSON.parse(fs.readFileSync(path.join(root, 'entry/src/main/resources/rawfile/shared/scenes.json'), 'utf8'));
+assert.deepEqual(scenesDoc.localeCodes, keptLocales);
+for (const code of keptLocales) {
+  const pack = JSON.parse(fs.readFileSync(path.join(localeDir, `${code}.json`), 'utf8'));
+  assert.ok(typeof pack.weeklyShareCard === 'string' && pack.weeklyShareCard.length > 0);
+  assert.ok(typeof pack.streakRecoverHint === 'string' && pack.streakRecoverHint.length > 0);
+  assert.ok(typeof pack.streakDaysOne === 'string' && pack.streakDaysOne.length > 0);
+  assert.ok(typeof pack.recordsInsightsSection === 'string' && pack.recordsInsightsSection !== 'recordsInsightsSection');
+  assert.ok(typeof pack.mineSectionReminders === 'string' && pack.mineSectionReminders !== 'mineSectionReminders');
+  if (code !== 'en') {
+    assert.ok(!pack.weeklyShareCard.includes('Weekly share card'));
+    assert.ok(!pack.streakRecoverHint.includes('Missed yesterday'));
+  }
+}
+assert.equal(JSON.parse(fs.readFileSync(path.join(localeDir, 'zh-CN.json'), 'utf8')).recordsInsightsSection, '洞察');
+assert.equal(JSON.parse(fs.readFileSync(path.join(localeDir, 'zh-CN.json'), 'utf8')).mineSectionReminders, '提醒');
+assert.equal(JSON.parse(fs.readFileSync(path.join(localeDir, 'zh-TW.json'), 'utf8')).nativeName, '繁體中文');
+assert.equal(JSON.parse(fs.readFileSync(path.join(localeDir, 'en.json'), 'utf8')).nativeName, 'English');
+assert.ok(!fs.existsSync(path.join(root, 'entry/src/main/resources/ja_JP')));
+assert.ok(!fs.existsSync(path.join(root, 'entry/src/main/resources/ko_KR')));
 const dimens = fs.readFileSync(
   path.join(root, 'entry/src/main/ets/common/FiveMinDimens.ets'),
   'utf8',

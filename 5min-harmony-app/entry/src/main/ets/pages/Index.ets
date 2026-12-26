@@ -113,6 +113,8 @@ struct Index {
   @State status: string = '';
   @State brandTitle: string = '';
   @State statsText: string = '';
+  /** Mirrored from TimerState so today's session count re-renders under ArkUI. */
+  @State statsCountText: string = '0';
   @State statsMinutesText: string = '0';
   @State statsEmpty: boolean = true;
   @State startLabel: string = '';
@@ -157,6 +159,7 @@ struct Index {
   @State recordsEpoch: number = 0;
   @State localeTick: number = 0;
   @State showIgnore: boolean = false;
+  @State finishDialogOpen: boolean = false;
   @State showRitual: boolean = false;
   @State ritualUp: boolean = false;
   @State ritualStretch: boolean = false;
@@ -193,8 +196,6 @@ struct Index {
   private lastGlancePublishAt: number = 0;
   /** Explicit pause flag so remain == total after an immediate pause still counts as paused. */
   private timerPaused: boolean = false;
-  private chipScroller: Scroller = new Scroller();
-  private lastChipScrollKey: string = '';
 
   aboutToAppear(): void {
     // ArkTS forbids `instanceof` on namespace types; cast host Context instead.
@@ -584,41 +585,6 @@ struct Index {
     ).filter((id: string) => this.sceneItemForId(id, SceneRanker.GROUP_ID) !== null);
     this.chipSceneIds = this.suggestedSceneIds.slice(0, SceneRanker.CHIP_N);
     this.refreshPickerGroups();
-    this.scheduleChipScroll();
-  }
-
-  private scheduleChipScroll(): void {
-    const key = `${this.state.activeSceneId}|${this.chipSceneIds.join(',')}`;
-    if (key === this.lastChipScrollKey) {
-      this.scrollActiveChipIntoView();
-      return;
-    }
-    this.lastChipScrollKey = key;
-    this.scrollActiveChipIntoView();
-    setTimeout(() => {
-      this.scrollActiveChipIntoView();
-    }, 80);
-    setTimeout(() => {
-      this.scrollActiveChipIntoView();
-    }, 240);
-  }
-
-  private scrollActiveChipIntoView(): void {
-    const id = this.state.activeSceneId;
-    let idx = -1;
-    for (let i = 0; i < this.chipSceneIds.length; i++) {
-      if (this.chipSceneIds[i] === id) {
-        idx = i;
-        break;
-      }
-    }
-    if (idx < 0) {
-      return;
-    }
-    try {
-      this.chipScroller.scrollToIndex(idx, false, ScrollAlign.CENTER);
-    } catch (_) {
-    }
   }
 
   private refreshPickerGroups(): void {
@@ -638,6 +604,10 @@ struct Index {
     const custom: SceneItem[] = [];
     for (let i = 0; i < this.customScenes.length; i++) {
       const c = this.customScenes[i];
+      // Skip customs already listed under 常用 so the picker does not show the same scene twice.
+      if (this.suggestedSceneIds.indexOf(c.id) >= 0) {
+        continue;
+      }
       custom.push({
         id: c.id,
         min: c.min,
@@ -1072,7 +1042,7 @@ struct Index {
     }
     const custom = this.customScenes.find((s) => s.id === id);
     if (custom) {
-      return custom.name;
+      return this.catalog.localizeStoredSceneName(custom.name, this.locale);
     }
     const scene = this.scenes.find((s) => s.id === id);
     return scene ? this.t(scene.titleKey) : '';
@@ -1084,7 +1054,8 @@ struct Index {
     }
     const custom = this.customScenes.find((s) => s.id === id);
     if (custom) {
-      return `${custom.name} · ${custom.min} ${this.t('customUnit')}`;
+      const title = this.catalog.localizeStoredSceneName(custom.name, this.locale);
+      return `${title} · ${custom.min} ${this.t('customUnit')}`;
     }
     const scene = this.scenes.find((s) => s.id === id);
     return scene ? this.t(scene.labelKey) : '';
@@ -1118,6 +1089,17 @@ struct Index {
 
   t(key: string, vars?: Record<string, string>): string {
     return this.catalog.t(this.locale, key, vars);
+  }
+
+  /** English and similar locales need a singular unit when today-count is 1. */
+  private dailyCountUnit(): string {
+    if (this.statsCountText === '1') {
+      const one = this.t('dailyStatsCountUnitOne');
+      if (one.length > 0 && one !== 'dailyStatsCountUnitOne') {
+        return one;
+      }
+    }
+    return this.t('dailyStatsCountUnit');
   }
 
   /** ArkTS forbids untyped object literals; build i18n vars via typed Record. */
@@ -1168,7 +1150,6 @@ struct Index {
     this.applyPhaseColors(this.state.phase);
 
     this.activeSceneId = this.state.activeSceneId;
-    this.scheduleChipScroll();
     if (this.state.activeSceneId) {
       const title = this.sceneTitle(this.state.activeSceneId);
       const label = this.sceneLabelText(this.state.activeSceneId);
@@ -1187,12 +1168,14 @@ struct Index {
     this.statsEmpty = this.state.statsCount <= 0;
     if (this.statsEmpty) {
       this.statsText = `${this.t('dailyStatsLabel')} · ${this.t('dailyStatsEmpty')}`;
+      this.statsCountText = '0';
       this.statsMinutesText = '0';
     } else {
       const mins = Math.max(1, Math.ceil(this.state.statsMs / 60000));
+      this.statsCountText = `${this.state.statsCount}`;
       this.statsMinutesText = `${mins}`;
       this.statsText =
-        `${this.state.statsCount}${this.t('dailyStatsCountUnit')} · ${mins}${this.t('dailyStatsMinutesUnit')}`;
+        `${this.state.statsCount}${this.dailyCountUnit()} · ${mins}${this.t('dailyStatsMinutesUnit')}`;
     }
 
     this.showIgnore = this.state.phase === 'done' && this.lastRecordedSessionId > 0;
@@ -1524,11 +1507,18 @@ struct Index {
     const soundP = this.context
       ? FinishAlerter.play(this.context, this.catalog.alertDurationMs, alerts.withTone, alerts.withVibrate)
       : Promise.resolve();
+    this.finishDialogOpen = alerts.withNotify;
+    this.refreshUi();
     const dialogP = alerts.withNotify
       ? this.ackFinishDialog(title, body, ack, again)
       : Promise.resolve(false);
-    const finishPair = await Promise.all([soundP, dialogP]);
-    const wantAgain = finishPair[1] as boolean;
+    let wantAgain = false;
+    try {
+      const finishPair = await Promise.all([soundP, dialogP]);
+      wantAgain = finishPair[1] as boolean;
+    } finally {
+      this.finishDialogOpen = false;
+    }
     if (ambientMode !== 'off') {
       await AmbientPlayer.setMode(ambientMode);
     }
@@ -1612,6 +1602,7 @@ struct Index {
         .scrollable(false)
         .onChange((i: number) => this.onTabChange(i))
         .animationDuration(200)
+        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
       }
       }
       .width('100%')
@@ -1713,6 +1704,7 @@ struct Index {
           .width('100%')
           .alignItems(VerticalAlign.Center)
           .padding({ top: 2, bottom: 2 })
+          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
           Row({ space: FiveMinDimens.spaceXs }) {
             Button(this.t('privacyLink'))
@@ -1738,6 +1730,7 @@ struct Index {
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
+          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
           Button(this.t('privacyAgree'))
             .type(ButtonType.Normal)
@@ -1847,6 +1840,7 @@ struct Index {
           bottom: FiveMinDimens.spaceXs
         })
         .alignItems(VerticalAlign.Center)
+        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
         // Standalone scroll so every group is reachable.
         Scroll() {
@@ -1871,7 +1865,7 @@ struct Index {
             }, (group: SceneGroup) => `${this.locale}|${group.id}`)
           }
           .width('100%')
-          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
+          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.sheetSafeBottom })
         }
         .width('100%')
         .constraintSize({ maxHeight: '62%' })
@@ -1882,10 +1876,12 @@ struct Index {
       .width('100%')
       .backgroundColor($r('app.color.surface'))
       .borderRadius(HarmonySheetRadius)
+      .padding({ bottom: FiveMinDimens.sheetSafeBottom })
       .clip(true)
     }
     .width('100%')
     .height('100%')
+    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
   }
 
   @Builder
@@ -1934,6 +1930,7 @@ struct Index {
             }
             .width('100%')
             .padding({ top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody })
+            .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
             Row({ space: FiveMinDimens.spaceSm }) {
               Toggle({ type: ToggleType.Checkbox, isOn: this.ritualStretch })
@@ -1956,6 +1953,7 @@ struct Index {
             }
             .width('100%')
             .padding({ top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody })
+            .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
             Row({ space: FiveMinDimens.spaceSm }) {
               Toggle({ type: ToggleType.Checkbox, isOn: this.ritualLeave })
@@ -1978,6 +1976,7 @@ struct Index {
             }
             .width('100%')
             .padding({ top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody })
+            .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
           }
           .width('100%')
           .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX })
@@ -2013,15 +2012,18 @@ struct Index {
             .onClick(() => this.dismissRitual())
         }
         .width('100%')
-        .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg, top: FiveMinDimens.spaceTiny })
+        .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.sheetSafeBottom, top: FiveMinDimens.spaceTiny })
+        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
       }
       .width('100%')
       .backgroundColor($r('app.color.surface'))
       .borderRadius(HarmonySheetRadius)
+      .padding({ bottom: FiveMinDimens.sheetSafeBottom })
       .clip(true)
     }
     .width('100%')
     .height('100%')
+    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
   }
 
   @Builder
@@ -2111,7 +2113,7 @@ struct Index {
               .height(4.5)
               .borderRadius(50)
               .backgroundColor($r('app.color.brand_strong'))
-            Text(`${this.state.statsCount}${this.t('dailyStatsCountUnit')}`)
+            Text(`${this.statsCountText}${this.dailyCountUnit()}`)
               .fontSize(FiveMinType.caption)
               .fontFamily(FiveMinFont.semiBold)
               .fontWeight(FontWeight.Medium)
@@ -2127,6 +2129,9 @@ struct Index {
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.ink'))
           }
+          .width('100%')
+          .justifyContent(FlexAlign.Center)
+          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
         }
         if (this.showStreakRecover && !this.running) {
           Text(this.t('streakRecoverHint'))
@@ -2192,8 +2197,9 @@ struct Index {
             })
         }
         .width('100%')
+        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
-        if (this.showIgnore) {
+        if (this.showIgnore && !this.finishDialogOpen) {
           Button(this.t('finishIgnore'))
             .type(ButtonType.Normal)
             .width('100%')
@@ -2221,7 +2227,8 @@ struct Index {
             Text(this.t('scenesLabel'))
               .fontSize(FiveMinType.body)
               .fontColor($r('app.color.muted'))
-              .margin({ right: FiveMinDimens.spaceXs })
+              .margin(this.locale.indexOf('ar') === 0 ?
+                { left: FiveMinDimens.spaceXs } : { right: FiveMinDimens.spaceXs })
               .flexShrink(0)
             Text(this.sceneLabel)
               .layoutWeight(1)
@@ -2238,6 +2245,7 @@ struct Index {
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
+          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
         }
         .type(ButtonType.Normal)
         .width('100%')
@@ -2262,54 +2270,49 @@ struct Index {
         })
 
         if (this.chipSceneIds.length > 0) {
-          List({ space: FiveMinDimens.chipGap, scroller: this.chipScroller }) {
+          Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center }) {
             ForEach(this.chipSceneIds, (id: string) => {
-              ListItem() {
-                Button(this.sceneTitle(id) || id)
-                  .type(ButtonType.Normal)
-                  .fontSize(FiveMinType.caption)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(id === this.activeSceneId ?
-                    $r('app.color.brand_strong') : $r('app.color.muted'))
-                  .height(FiveMinDimens.suggestedChipH)
-                  .padding({ left: FiveMinDimens.spaceSm, right: FiveMinDimens.spaceSm })
-                  .constraintSize({ minHeight: FiveMinDimens.suggestedChipH, maxWidth: 160 })
-                  .backgroundColor(id === this.activeSceneId ?
-                    $r('app.color.brand_soft') : $r('app.color.chip_idle_fill'))
-                  .border({
-                    width: 1,
-                    color: id === this.activeSceneId ?
-                      $r('app.color.chip_active_border') : $r('app.color.chip_idle_border')
-                  })
-                  .borderRadius(50)
-                  .enabled(this.setupEnabled)
-                  .opacity(this.setupEnabled ? 1 : 0.4)
-                  .stateEffect(true)
-                  .onClick(() => {
-                    if (this.setupEnabled) {
-                      this.selectScene(id);
-                    }
-                  })
-              }
+              Button(this.sceneTitle(id) || id)
+                .type(ButtonType.Normal)
+                .fontSize(FiveMinType.caption)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(id === this.activeSceneId ?
+                  $r('app.color.brand_strong') : $r('app.color.muted'))
+                .height(FiveMinDimens.suggestedChipH)
+                .padding({ left: FiveMinDimens.spaceSm, right: FiveMinDimens.spaceSm })
+                .margin(this.locale.indexOf('ar') === 0 ?
+                  { left: FiveMinDimens.chipGap, bottom: FiveMinDimens.spaceTiny } :
+                  { right: FiveMinDimens.chipGap, bottom: FiveMinDimens.spaceTiny })
+                .constraintSize({ minHeight: FiveMinDimens.suggestedChipH, maxWidth: '100%' })
+                .backgroundColor(id === this.activeSceneId ?
+                  $r('app.color.brand_soft') : $r('app.color.chip_idle_fill'))
+                .border({
+                  width: 1,
+                  color: id === this.activeSceneId ?
+                    $r('app.color.chip_active_border') : $r('app.color.chip_idle_border')
+                })
+                .borderRadius(50)
+                .enabled(this.setupEnabled)
+                .opacity(this.setupEnabled ? 1 : 0.4)
+                .stateEffect(true)
+                .onClick(() => {
+                  if (this.setupEnabled) {
+                    this.selectScene(id);
+                  }
+                })
             }, (id: string) => `${this.locale}|${id}|${id === this.activeSceneId ? '1' : '0'}`)
           }
-          .listDirection(Axis.Horizontal)
-          .scrollBar(BarState.Off)
-          .edgeEffect(EdgeEffect.Spring)
-          .nestedScroll({
-            scrollForward: NestedScrollMode.SELF_FIRST,
-            scrollBackward: NestedScrollMode.SELF_FIRST
-          })
           .width('100%')
-          .height(FiveMinDimens.suggestedChipH + FiveMinDimens.spaceTiny * 2)
-          .padding({ left: FiveMinDimens.spaceXs, right: FiveMinDimens.spaceXs })
+          .padding({
+            left: FiveMinDimens.spaceXs,
+            right: FiveMinDimens.spaceXs,
+            top: FiveMinDimens.spaceTiny,
+            bottom: FiveMinDimens.spaceTiny
+          })
           .backgroundColor($r('app.color.brand_soft_rail'))
           .border({ width: 1, color: $r('app.color.brand_border_soft') })
           .borderRadius(FiveMinDimens.radiusSm)
-          .clip(true)
-          .onAppear(() => {
-            this.scrollActiveChipIntoView();
-          })
+          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
         }
       }
       .width('100%')
@@ -2337,6 +2340,7 @@ struct Index {
               .fontColor($r('app.color.muted'))
           }
           .width('100%')
+          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
           Row() {
             Text(this.t(this.dailyTipTitleKey))
               .fontSize(FiveMinType.body)
@@ -2345,12 +2349,14 @@ struct Index {
               .fontColor($r('app.color.ink'))
               .layoutWeight(1)
               .lineHeight(21)
-            Text('›')
+              .textAlign(TextAlign.Start)
+            Text(this.locale.indexOf('ar') === 0 ? '‹' : '›')
               .fontSize(FiveMinType.pageTitle)
               .fontColor($r('app.color.muted'))
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
+          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
         }
         .width('100%')
         .padding(FiveMinDimens.padBody)
@@ -2381,10 +2387,12 @@ struct Index {
             .layoutWeight(1)
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .textAlign(TextAlign.Start)
         }
         .layoutWeight(1)
         .height(FiveMinDimens.topbarH)
         .alignItems(VerticalAlign.Center)
+        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
         Button() {
           Image(this.ambient === 'off' ? $r('app.media.ic_volume_mute') : $r('app.media.ic_volume'))
@@ -2407,6 +2415,7 @@ struct Index {
       .height(FiveMinDimens.topbarH)
       .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.padY })
       .alignItems(VerticalAlign.Center)
+      .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
       if (this.showNudgeBanner) {
         Column({ space: FiveMinDimens.spaceXs }) {
@@ -2447,6 +2456,7 @@ struct Index {
               .onClick(() => this.dismissNudgeBanner())
           }
           .width('100%')
+          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
         }
         .width('100%')
         .margin({
@@ -2483,6 +2493,7 @@ struct Index {
           bottom: FiveMinDimens.padY + FiveMinDimens.tabBarH
         })
         .alignItems(VerticalAlign.Center)
+        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
       } else {
       Scroll() {
         // 数学之美: major siblings share spaceMd; top-weighted (align top, breath below).
@@ -2512,6 +2523,7 @@ struct Index {
     }
     .width('100%')
     .height('100%')
+    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
     .linearGradient({
       angle: 180,
       colors: this.bgGradient

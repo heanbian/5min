@@ -24,6 +24,7 @@ export class HistoryItem {
   id: number = 0;
   at: number = 0;
   minutes: number = 0;
+  elapsedMs: number = 0;
   sceneId: string = '';
   clientId: string = '';
 }
@@ -281,6 +282,11 @@ export class HistoryStore {
           item.id = rs.getLong(rs.getColumnIndex('id'));
           item.at = rs.getLong(rs.getColumnIndex('at'));
           item.minutes = rs.getLong(rs.getColumnIndex('minutes'));
+          try {
+            item.elapsedMs = rs.getLong(rs.getColumnIndex('elapsed_ms'));
+          } catch (_) {
+            item.elapsedMs = 0;
+          }
           item.sceneId = rs.getString(rs.getColumnIndex('scene_id'));
           try {
             item.clientId = rs.getString(rs.getColumnIndex('client_id'));
@@ -431,11 +437,13 @@ export class HistoryStore {
   async shareSummaryValues(): Promise<[number, number, number]> {
     const list = await this.getHistory();
     let count = 0;
-    let minutes = 0;
+    let ms = 0;
     for (let i = 0; i < list.length; i++) {
       count += 1;
-      minutes += list[i].minutes;
+      const elapsed = list[i].elapsedMs;
+      ms += elapsed > 0 ? elapsed : list[i].minutes * 60000;
     }
+    const minutes = count <= 0 ? 0 : Math.max(1, Math.ceil(ms / 60000));
     return [count, minutes, HistoryStore.streakFromList(list)];
   }
 

@@ -202,6 +202,7 @@ export struct DigitalWatchTime {
     Canvas(this.ctx)
       .width('100%')
       .height('100%')
+      .direction(Direction.Ltr)
       .onReady(() => {
         this.areaW = this.ctx.width;
         this.areaH = this.ctx.height;

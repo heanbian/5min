@@ -71,7 +71,8 @@ export async function applyScenePack(
     if (!def) {
       continue;
     }
-    const name = CustomScene.normalizedName(localize(def.labelKey));
+    const title = localize(def.titleKey);
+    const name = CustomScene.normalizedName(title.length > 0 ? title : localize(def.labelKey));
     if (!name) {
       continue;
     }

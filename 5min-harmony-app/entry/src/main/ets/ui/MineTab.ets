@@ -358,7 +358,7 @@ export struct MineTab {
         return;
       }
       this.editorId = found.id;
-      this.editorName = found.name;
+      this.editorName = this.catalog.localizeStoredSceneName(found.name, this.locale);
       this.editorMinutes = `${found.min}`;
     }
     this.setDialog('sceneEditor');
@@ -1102,6 +1102,8 @@ export struct MineTab {
             .fontFamily(FiveMinFont.semiBold)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.ink'))
+            .layoutWeight(1)
+            .textAlign(TextAlign.Start)
             .key(`mine-title-${this.uiTick}`)
         }
         .width('100%')
@@ -1110,6 +1112,7 @@ export struct MineTab {
         .alignItems(VerticalAlign.Center)
         .backgroundColor($r('app.color.header_bg'))
         .border({ width: { bottom: 1 }, color: $r('app.color.header_line') })
+        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
         if (!this.ready) {
           Text('…')
@@ -1279,6 +1282,7 @@ export struct MineTab {
                   FiveMinNavRow({
                     title: this.t('liveViewStatus'),
                     value: this.liveViewOn ? this.t('liveViewStatusOn') : this.t('liveViewStatusOff'),
+                    showChevron: false,
                     onTap: (): void => {
                     }
                   })
@@ -1322,6 +1326,9 @@ export struct MineTab {
                         .fontFamily(FiveMinFont.medium)
                         .fontColor($r('app.color.ink'))
                         .layoutWeight(1)
+                        .maxLines(2)
+                        .textOverflow({ overflow: TextOverflow.Ellipsis })
+                        .textAlign(TextAlign.Start)
                       SymbolGlyph($r('sys.symbol.chevron_right'))
                         .fontSize(FiveMinType.bodyLg)
                         .fontColor([$r('app.color.muted')])
@@ -1329,8 +1336,13 @@ export struct MineTab {
                         .animation({ duration: 180, curve: Curve.EaseInOut })
                     }
                     .width('100%')
-                    .height(FiveMinDimens.listRowH)
-                    .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+                    .constraintSize({ minHeight: FiveMinDimens.listRowH })
+                    .padding({
+                      left: FiveMinDimens.padBody,
+                      right: FiveMinDimens.padBody,
+                      top: FiveMinDimens.spaceXs,
+                      bottom: FiveMinDimens.spaceXs
+                    })
                     .onClick(() => this.toggleRecoveryDrawer())
                     if (this.backupRevealed && this.backupCode.length > 0) {
                       Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
@@ -1369,6 +1381,9 @@ export struct MineTab {
                       .fontFamily(FiveMinFont.medium)
                       .fontColor($r('app.color.ink'))
                       .layoutWeight(1)
+                      .maxLines(2)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                      .textAlign(TextAlign.Start)
                     SymbolGlyph($r('sys.symbol.chevron_right'))
                       .fontSize(FiveMinType.bodyLg)
                       .fontColor([$r('app.color.muted')])
@@ -1376,8 +1391,13 @@ export struct MineTab {
                       .animation({ duration: 180, curve: Curve.EaseInOut })
                   }
                   .width('100%')
-                  .height(FiveMinDimens.listRowH)
-                  .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
+                  .constraintSize({ minHeight: FiveMinDimens.listRowH })
+                  .padding({
+                    left: FiveMinDimens.padBody,
+                    right: FiveMinDimens.padBody,
+                    top: FiveMinDimens.spaceXs,
+                    bottom: FiveMinDimens.spaceXs
+                  })
                   .onClick(() => {
                     this.restoreRevealed = !this.restoreRevealed;
                   })
@@ -1537,6 +1557,7 @@ export struct MineTab {
     }
     .width('100%')
     .height('100%')
+    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
     .key(`mine-root-${this.uiTick}`)
   }
 
@@ -1842,6 +1863,7 @@ export struct MineTab {
       .width('100%')
       .backgroundColor($r('app.color.surface'))
       .borderRadius(HarmonySheetRadius)
+      .padding({ bottom: FiveMinDimens.sheetSafeBottom })
       .clip(true)
     }
     .width('100%')
@@ -1914,7 +1936,7 @@ export struct MineTab {
           ForEach(this.customScenes, (scene: CustomScene) => {
             Row({ space: FiveMinDimens.spaceXs }) {
               Column({ space: FiveMinDimens.spaceTiny }) {
-                Text(scene.name)
+                Text(this.catalog.localizeStoredSceneName(scene.name, this.locale))
                   .fontSize(FiveMinType.body)
                   .fontWeight(FontWeight.Medium)
                   .fontColor($r('app.color.ink'))
@@ -1964,7 +1986,7 @@ export struct MineTab {
       .padding({
         left: FiveMinDimens.padX,
         right: FiveMinDimens.padX,
-        bottom: FiveMinDimens.spaceLg,
+        bottom: FiveMinDimens.sheetSafeBottom,
         top: FiveMinDimens.padBody
       })
       .alignItems(HorizontalAlign.Start)

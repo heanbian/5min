@@ -156,6 +156,7 @@
   "sceneIrrigationTitle": "灌溉",
   "dailyStatsLabel": "今日",
   "dailyStatsCountUnit": "次",
+  "dailyStatsCountUnitOne": "次",
   "dailyStatsMinutesUnit": "分钟",
   "dailyStatsEmpty": "暂无完成记录",
   "ambientLabel": "环境音",
@@ -221,7 +222,7 @@
   "customScenesLabel": "自定义场景",
   "customScenesEmpty": "尚未添加",
   "customScenesCount": "{n} 个",
-  "customScenesEmptyHint": "添加常用计时场景后，可在主页场景列表中选用。",
+  "customScenesEmptyHint": "添加常用计时场景后，\n可在主页场景列表中选用。",
   "customSceneAdd": "添加场景",
   "customSceneEdit": "编辑场景",
   "customSceneUse": "使用",
@@ -491,5 +492,6 @@
   "widgetStartWashHands": "开始洗手",
   "mineSectionReminders": "提醒",
   "mineSectionData": "数据",
-  "recordsInsightsSection": "洞察"
+  "recordsInsightsSection": "洞察",
+  "streakDaysOne": "已连续 {n} 天"
 }
