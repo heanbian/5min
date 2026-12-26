@@ -201,11 +201,11 @@ struct KnowledgeDetail {
                       .fontColor($r('app.color.ink'))
                       .width('100%')
                       .lineHeight(24)
-                  }, (para: string) => `${sec.heading}-${para.length}`)
+                  }, (para: string) => `${this.locale}|${sec.heading}-${para.length}`)
                 }
                 .width('100%')
                 .alignItems(HorizontalAlign.Start)
-              }, (sec: SectionView) => sec.heading)
+              }, (sec: SectionView) => `${this.locale}|${sec.heading}`)
 
               Text(this.footnote)
                 .fontSize(FiveMinType.caption)
@@ -248,7 +248,7 @@ struct KnowledgeDetail {
                       }
                     }
                     .width('100%')
-                  }, (row: RelatedRow) => row.slug)
+                  }, (row: RelatedRow) => `${this.locale}|${row.slug}`)
                 }
                 .width('100%')
                 .backgroundColor($r('app.color.card_surface'))

@@ -1,0 +1,48 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "如廁計時器"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "倒數主畫面"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "如廁計時器"
+    },
+    {
+      "name": "EntryFormAbility_desc",
+      "value": "今日統計服務卡片"
+    },
+    {
+      "name": "EntryFormAbility_label",
+      "value": "如廁計時器卡片"
+    },
+    {
+      "name": "form_glance_display_name",
+      "value": "今日統計"
+    },
+    {
+      "name": "form_glance_desc",
+      "value": "今日次數、連續與如廁/刷牙/洗手一鍵開始"
+    },
+    {
+      "name": "form_glance_wide_display_name",
+      "value": "計時卡片"
+    },
+    {
+      "name": "form_glance_wide_desc",
+      "value": "剩餘時間、暫停與快速開始"
+    },
+    {
+      "name": "perm_vibrate",
+      "value": "用於倒數結束後的振動提醒"
+    },
+    {
+      "name": "perm_reminder",
+      "value": "用於倒數結束後由系統發送本機提醒通知"
+    }
+  ]
+}

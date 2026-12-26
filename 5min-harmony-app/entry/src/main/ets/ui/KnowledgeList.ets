@@ -179,7 +179,7 @@ struct KnowledgeList {
                       }
                     }
                     .width('100%')
-                  }, (row: KnowledgeArticleRow) => `${group.id}-${row.slug}`)
+                  }, (row: KnowledgeArticleRow) => `${this.locale}|${group.id}-${row.slug}`)
                 }
                 .width('100%')
                 .backgroundColor($r('app.color.card_surface'))
@@ -188,7 +188,7 @@ struct KnowledgeList {
                 .clip(true)
               }
               .width('100%')
-            }, (group: KnowledgeGroupView) => group.id)
+            }, (group: KnowledgeGroupView) => `${this.locale}|${group.id}`)
 
             Text(this.footnote)
               .fontSize(FiveMinType.caption)

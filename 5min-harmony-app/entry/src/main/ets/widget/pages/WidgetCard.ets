@@ -14,6 +14,7 @@ struct WidgetCard {
   @LocalStorageProp('streakDays') streakDays: number = 0;
   @LocalStorageProp('remainText') remainText: string = '';
   @LocalStorageProp('running') running: boolean = false;
+  @LocalStorageProp('paused') paused: boolean = false;
   @LocalStorageProp('brandTitle') brandTitle: string = '';
   @LocalStorageProp('countLine') countLine: string = '';
   @LocalStorageProp('streakLine') streakLine: string = '';
@@ -24,6 +25,8 @@ struct WidgetCard {
   @LocalStorageProp('startBrush') startBrush: string = '';
   @LocalStorageProp('startWash') startWash: string = '';
   @LocalStorageProp('pauseLabel') pauseLabel: string = '';
+  @LocalStorageProp('resumeLabel') resumeLabel: string = '';
+  @LocalStorageProp('timingLabel') timingLabel: string = '';
 
   private openApp(scene: string, start: boolean, pause: boolean): void {
     const sid = scene.length > 0 ? scene : 'toilet';
@@ -67,7 +70,7 @@ struct WidgetCard {
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         }
 
-        if (this.running && this.remainLine.length > 0) {
+        if ((this.running || this.paused) && this.remainLine.length > 0) {
           Text(this.remainLine)
             .fontSize(FiveMinType.section)
             .fontWeight(FontWeight.Medium)
@@ -95,7 +98,7 @@ struct WidgetCard {
       })
 
       if (this.running) {
-        Text(this.pauseLabel.length > 0 ? this.pauseLabel : 'Pause')
+        Text(this.pauseLabel.length > 0 ? this.pauseLabel : '暂停')
           .fontSize(FiveMinType.caption)
           .fontWeight(FontWeight.Medium)
           .fontColor('#FFFFFF')
@@ -108,9 +111,23 @@ struct WidgetCard {
             const scene = this.tapScene.length > 0 ? this.tapScene : 'toilet';
             this.openApp(scene, false, true);
           })
+      } else if (this.paused) {
+        Text(this.resumeLabel.length > 0 ? this.resumeLabel : '继续')
+          .fontSize(FiveMinType.caption)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#FFFFFF')
+          .width('100%')
+          .textAlign(TextAlign.Center)
+          .padding({ top: FiveMinDimens.spaceXs, bottom: FiveMinDimens.spaceXs })
+          .backgroundColor('#2F9A68')
+          .borderRadius(FiveMinDimens.spaceXs)
+          .onClick(() => {
+            const scene = this.tapScene.length > 0 ? this.tapScene : 'toilet';
+            this.openApp(scene, true, false);
+          })
       } else {
         Row({ space: FiveMinDimens.spaceTiny }) {
-          Text(this.startToilet.length > 0 ? this.startToilet : 'toilet')
+          Text(this.startToilet.length > 0 ? this.startToilet : '开始')
             .fontSize(FiveMinType.caption)
             .fontWeight(FontWeight.Medium)
             .fontColor('#FFFFFF')
@@ -124,7 +141,7 @@ struct WidgetCard {
             .onClick(() => {
               this.openApp('toilet', true, false);
             })
-          Text(this.startBrush.length > 0 ? this.startBrush : 'brush')
+          Text(this.startBrush.length > 0 ? this.startBrush : '刷牙')
             .fontSize(FiveMinType.caption)
             .fontWeight(FontWeight.Medium)
             .fontColor('#FFFFFF')
@@ -138,7 +155,7 @@ struct WidgetCard {
             .onClick(() => {
               this.openApp('brush', true, false);
             })
-          Text(this.startWash.length > 0 ? this.startWash : 'wash')
+          Text(this.startWash.length > 0 ? this.startWash : '洗手')
             .fontSize(FiveMinType.caption)
             .fontWeight(FontWeight.Medium)
             .fontColor('#FFFFFF')

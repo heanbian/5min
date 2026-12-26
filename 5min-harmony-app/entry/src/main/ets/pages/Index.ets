@@ -34,6 +34,7 @@ import { FiveMinDimens, FiveMinFont, FiveMinType } from '../common/FiveMinDimens
 import { HarmonyChrome, HarmonySheetHandle, HarmonySheetRadius } from '../common/HarmonyChrome';
 import { FiveMinPickRow, FiveMinSectionTitle, FiveMinSheetClose } from '../ui/FiveMinUi';
 import { WidgetGlance } from '../common/WidgetGlance';
+import { TimerLiveSnapshot, TimerLiveView } from '../common/TimerLiveView';
 import {
   dayKeyNow,
   shouldShowInAppNudge,
@@ -142,6 +143,7 @@ struct Index {
   @StorageLink('sheetMineOpen') sheetMineOpen: boolean = false;
   /** Bumped by EntryAbility onNewWant / form router so warm deep links apply. */
   @StorageLink('FIVEMIN_BOOT_EPOCH') @Watch('onBootEpoch') bootEpoch: number = 0;
+  @StorageLink('appShowSceneNames') @Watch('onShowSceneLink') showSceneNames: boolean = false;
   @State groups: SceneGroup[] = [];
   @State scenes: SceneItem[] = [];
   @State customScenes: CustomScene[] = [];
@@ -189,6 +191,10 @@ struct Index {
   private lastTickProgressBucket: number = -1;
   /** Throttle service-widget glance updates while the timer is running. */
   private lastGlancePublishAt: number = 0;
+  /** Explicit pause flag so remain == total after an immediate pause still counts as paused. */
+  private timerPaused: boolean = false;
+  private chipScroller: Scroller = new Scroller();
+  private lastChipScrollKey: string = '';
 
   aboutToAppear(): void {
     // ArkTS forbids `instanceof` on namespace types; cast host Context instead.
@@ -207,6 +213,7 @@ struct Index {
       await this.consumeBootScene();
       await this.refreshTodayStats();
       await this.refreshRetentionUi();
+      await this.syncLiveView();
     });
   }
 
@@ -214,6 +221,7 @@ struct Index {
     this.stopTicker();
     this.setKeepScreenOn(false);
     FinishAlerter.stop();
+    void this.persistTimerSession();
   }
 
   /** Only keep the screen on while countdown is running (battery / thermal). */
@@ -257,6 +265,8 @@ struct Index {
     AppStorage.setOrCreate('appFinishTone', this.finishTone);
     AppStorage.setOrCreate('appFinishVibrate', this.finishVibrate);
     AppStorage.setOrCreate('appFinishNotify', this.finishNotify);
+    this.showSceneNames = await this.prefs.getShowSceneOnSurfaces();
+    AppStorage.setOrCreate('appShowSceneNames', this.showSceneNames);
     this.linkedLocale = this.locale;
     this.localeTick = this.localeTick + 1;
     const custom = await this.prefs.getCustomMin(this.catalog.defaultMin);
@@ -273,6 +283,7 @@ struct Index {
     } else {
       await this.setPreset(custom, '');
     }
+    await this.restoreTimerSession();
     await this.refreshTodayStats();
     this.privacyAccepted = await this.prefs.isPrivacyAccepted();
     this.privacyReady = true;
@@ -341,7 +352,11 @@ struct Index {
       }
       return;
     }
-    if (sceneId && sceneId.length > 0 && !this.state.running) {
+    if (startFlag === '1' && this.isTimerPaused()) {
+      await this.start();
+      return;
+    }
+    if (sceneId && sceneId.length > 0 && !this.state.running && !this.isTimerPaused()) {
       await this.selectScene(sceneId);
     }
     if (startFlag === '1' && !this.state.running && !this.state.finished) {
@@ -569,6 +584,41 @@ struct Index {
     ).filter((id: string) => this.sceneItemForId(id, SceneRanker.GROUP_ID) !== null);
     this.chipSceneIds = this.suggestedSceneIds.slice(0, SceneRanker.CHIP_N);
     this.refreshPickerGroups();
+    this.scheduleChipScroll();
+  }
+
+  private scheduleChipScroll(): void {
+    const key = `${this.state.activeSceneId}|${this.chipSceneIds.join(',')}`;
+    if (key === this.lastChipScrollKey) {
+      this.scrollActiveChipIntoView();
+      return;
+    }
+    this.lastChipScrollKey = key;
+    this.scrollActiveChipIntoView();
+    setTimeout(() => {
+      this.scrollActiveChipIntoView();
+    }, 80);
+    setTimeout(() => {
+      this.scrollActiveChipIntoView();
+    }, 240);
+  }
+
+  private scrollActiveChipIntoView(): void {
+    const id = this.state.activeSceneId;
+    let idx = -1;
+    for (let i = 0; i < this.chipSceneIds.length; i++) {
+      if (this.chipSceneIds[i] === id) {
+        idx = i;
+        break;
+      }
+    }
+    if (idx < 0) {
+      return;
+    }
+    try {
+      this.chipScroller.scrollToIndex(idx, false, ScrollAlign.CENTER);
+    } catch (_) {
+    }
   }
 
   private refreshPickerGroups(): void {
@@ -667,7 +717,15 @@ struct Index {
       void this.resyncHabitNudgeFromPrefs();
       void this.refreshRetentionUi();
       this.refreshUi();
+      this.publishGlance(true);
     }
+  }
+
+  onShowSceneLink(): void {
+    if (!this.ready) {
+      return;
+    }
+    this.publishGlance(true);
   }
 
   onAmbientLink(): void {
@@ -795,6 +853,9 @@ struct Index {
     this.state.running = false;
     this.state.finished = false;
     this.state.phase = 'idle';
+    this.timerPaused = false;
+    await this.prefs.clearTimerSession();
+    await TimerLiveView.stop();
     this.refreshUi();
     this.publishGlance(true);
   }
@@ -822,7 +883,9 @@ struct Index {
       return;
     }
     this.lastGlancePublishAt = now;
-    const remain = this.state.running ? formatMs(this.state.remainMs) : '';
+    const paused = this.isTimerPaused();
+    const active = this.state.running || paused;
+    const remain = active ? formatMs(this.state.remainMs) : '';
     const countVars: Record<string, string> = {};
     countVars['n'] = `${this.state.statsCount}`;
     const remainVars: Record<string, string> = {};
@@ -831,24 +894,131 @@ struct Index {
     streakVars['n'] = `${this.streakDays}`;
     const streakLine = this.streakDays > 0 ? this.t('widgetStreak', streakVars) : '';
     const tapScene = this.state.activeSceneId.length > 0 ? this.state.activeSceneId : 'toilet';
+    const showScene = this.showSceneNames;
+    const brand = showScene ? this.t('brandTitle') : this.t('liveViewBrandSafe');
+    const toiletStart = showScene ? this.t('sceneToiletTitle') : this.t('widgetStartSafe');
+    const timing = paused ? this.t('liveViewPaused') : this.t('liveViewTiming');
     WidgetGlance.publish(
       this.context,
       this.state.statsCount,
       remain,
       this.state.running,
-      this.t('brandTitle'),
+      brand,
       this.t('widgetTodayCount', countVars),
-      this.state.running && remain.length > 0 ? this.t('widgetRemain', remainVars) : '',
+      active && remain.length > 0 ? this.t('widgetRemain', remainVars) : '',
       this.t('widgetTapOpen'),
       this.streakDays,
       streakLine,
       tapScene,
-      this.t('sceneToiletTitle'),
+      toiletStart,
       this.t('sceneBrushTitle'),
       this.t('sceneWashHandsTitle'),
-      this.t('pause')
+      this.t('pause'),
+      paused,
+      this.t('widgetResume'),
+      timing
     ).catch(() => {
     });
+    void this.syncLiveView();
+  }
+
+  private isTimerPaused(): boolean {
+    return this.timerPaused && !this.state.running && !this.state.finished && this.state.remainMs > 0;
+  }
+
+  private liveSceneName(): string {
+    if (this.state.activeSceneId) {
+      const title = this.sceneTitle(this.state.activeSceneId);
+      if (title.length > 0) {
+        return title;
+      }
+    }
+    return this.t('sceneToiletTitle');
+  }
+
+  private async syncLiveView(): Promise<void> {
+    const snap = new TimerLiveSnapshot();
+    snap.remainMs = this.state.remainMs;
+    snap.totalMs = this.state.totalMs;
+    snap.running = this.state.running;
+    snap.paused = this.isTimerPaused();
+    snap.showScene = this.showSceneNames;
+    snap.sceneName = this.liveSceneName();
+    snap.timingLabel = this.t('liveViewTiming');
+    snap.pausedLabel = this.t('liveViewPaused');
+    snap.doneLabel = this.t('liveViewDone');
+    snap.brandSafe = this.t('liveViewBrandSafe');
+    await TimerLiveView.sync(snap);
+  }
+
+  private async persistTimerSession(): Promise<void> {
+    const paused = this.isTimerPaused();
+    if (!this.state.running && !paused) {
+      await this.prefs.clearTimerSession();
+      return;
+    }
+    const remain = this.state.running
+      ? Math.max(0, this.state.endAt - Date.now())
+      : this.state.remainMs;
+    await this.prefs.saveTimerSession(
+      this.state.running,
+      paused,
+      this.state.running ? this.state.endAt : 0,
+      remain,
+      this.state.totalMs,
+      this.state.activeSceneId
+    );
+  }
+
+  private async restoreTimerSession(): Promise<void> {
+    const snap = await this.prefs.loadTimerSession();
+    if ((!snap.running && !snap.paused) || snap.totalMs <= 0) {
+      return;
+    }
+    this.state.totalMs = snap.totalMs;
+    this.state.activeSceneId = snap.sceneId;
+    this.lastRecordedSessionId = 0;
+    this.finishedHandled = false;
+    this.state.finished = false;
+    if (snap.paused && snap.remainMs > 0) {
+      this.state.remainMs = snap.remainMs;
+      this.state.running = false;
+      this.state.endAt = 0;
+      this.timerPaused = true;
+      this.state.phase = phaseOf(this.state);
+      this.refreshUi();
+      this.publishGlance(true);
+      return;
+    }
+    if (!snap.running) {
+      await this.prefs.clearTimerSession();
+      return;
+    }
+    const remain = Math.max(0, snap.endAt - Date.now());
+    this.state.endAt = snap.endAt;
+    this.state.remainMs = remain;
+    this.timerPaused = false;
+    if (remain <= 0) {
+      this.state.running = true;
+      await this.handleFinish();
+      return;
+    }
+    this.state.running = true;
+    const secs = Math.max(1, Math.ceil(remain / 1000));
+    const notifyVars = this.varsNotify(String(this.sessionMinutes()), this.notifySceneName());
+    const alerts = await this.effectiveFinishAlerts();
+    if (alerts.withNotify) {
+      await scheduleFinishReminder(
+        secs,
+        this.t('notifyTitle', notifyVars),
+        this.notifyBodyText(notifyVars),
+        alerts.withTone
+      );
+    }
+    this.startTicker();
+    this.setKeepScreenOn(true);
+    this.refreshUi();
+    this.publishGlance(true);
   }
 
   /** Apply custom scene chosen in Me when returning to home. */
@@ -998,6 +1168,7 @@ struct Index {
     this.applyPhaseColors(this.state.phase);
 
     this.activeSceneId = this.state.activeSceneId;
+    this.scheduleChipScroll();
     if (this.state.activeSceneId) {
       const title = this.sceneTitle(this.state.activeSceneId);
       const label = this.sceneLabelText(this.state.activeSceneId);
@@ -1146,6 +1317,11 @@ struct Index {
     this.state.finished = false;
     this.state.activeSceneId = sceneId;
     this.state.phase = 'idle';
+    this.timerPaused = false;
+    if (this.ready) {
+      await this.prefs.clearTimerSession();
+      await TimerLiveView.stop();
+    }
     this.refreshUi();
   }
 
@@ -1195,6 +1371,7 @@ struct Index {
       await ensureNotificationPermission(this.context);
     }
     this.finishedHandled = false;
+    this.timerPaused = false;
     this.state.endAt = Date.now() + this.state.remainMs;
     this.state.running = true;
     this.state.finished = false;
@@ -1213,6 +1390,7 @@ struct Index {
     this.startTicker();
     this.setKeepScreenOn(true);
     this.refreshUi();
+    await this.persistTimerSession();
     this.publishGlance(true);
   }
 
@@ -1222,10 +1400,12 @@ struct Index {
     }
     this.state.remainMs = Math.max(0, this.state.endAt - Date.now());
     this.state.running = false;
+    this.timerPaused = true;
     this.stopTicker();
     this.setKeepScreenOn(false);
     await cancelFinishReminder();
     this.refreshUi();
+    await this.persistTimerSession();
     this.publishGlance(true);
   }
 
@@ -1243,6 +1423,9 @@ struct Index {
     this.state.running = false;
     this.state.finished = false;
     this.state.phase = 'idle';
+    this.timerPaused = false;
+    await this.prefs.clearTimerSession();
+    await TimerLiveView.stop();
     this.refreshUi();
     this.publishGlance(true);
   }
@@ -1310,6 +1493,9 @@ struct Index {
     this.state.remainMs = 0;
     this.state.running = false;
     this.state.finished = true;
+    this.timerPaused = false;
+    await this.prefs.clearTimerSession();
+    await TimerLiveView.stop();
     this.lastRecordedSessionId =
       await this.history.recordSession(this.state.totalMs, this.state.activeSceneId);
     if (this.cloud) {
@@ -1679,10 +1865,10 @@ struct Index {
                       this.selectScene(scene.id);
                     }
                   })
-                }, (scene: SceneItem) => `${group.id}:${scene.id}`)
+                }, (scene: SceneItem) => `${this.locale}|${group.id}:${scene.id}`)
               }
               .width('100%')
-            }, (group: SceneGroup) => group.id)
+            }, (group: SceneGroup) => `${this.locale}|${group.id}`)
           }
           .width('100%')
           .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })
@@ -2076,9 +2262,9 @@ struct Index {
         })
 
         if (this.chipSceneIds.length > 0) {
-          Scroll() {
-            Row({ space: FiveMinDimens.chipGap }) {
-              ForEach(this.chipSceneIds, (id: string) => {
+          List({ space: FiveMinDimens.chipGap, scroller: this.chipScroller }) {
+            ForEach(this.chipSceneIds, (id: string) => {
+              ListItem() {
                 Button(this.sceneTitle(id) || id)
                   .type(ButtonType.Normal)
                   .fontSize(FiveMinType.caption)
@@ -2088,7 +2274,6 @@ struct Index {
                   .height(FiveMinDimens.suggestedChipH)
                   .padding({ left: FiveMinDimens.spaceSm, right: FiveMinDimens.spaceSm })
                   .constraintSize({ minHeight: FiveMinDimens.suggestedChipH, maxWidth: 160 })
-                  .flexShrink(0)
                   .backgroundColor(id === this.activeSceneId ?
                     $r('app.color.brand_soft') : $r('app.color.chip_idle_fill'))
                   .border({
@@ -2105,25 +2290,26 @@ struct Index {
                       this.selectScene(id);
                     }
                   })
-              }, (id: string) => `${id}|${id === this.activeSceneId ? '1' : '0'}`)
-            }
-            .justifyContent(FlexAlign.Start)
-            .alignItems(VerticalAlign.Center)
-            .padding({ left: FiveMinDimens.spaceXs, right: FiveMinDimens.spaceXs, top: FiveMinDimens.spaceTiny, bottom: FiveMinDimens.spaceTiny })
+              }
+            }, (id: string) => `${this.locale}|${id}|${id === this.activeSceneId ? '1' : '0'}`)
           }
-          .scrollable(ScrollDirection.Horizontal)
+          .listDirection(Axis.Horizontal)
           .scrollBar(BarState.Off)
           .edgeEffect(EdgeEffect.Spring)
           .nestedScroll({
             scrollForward: NestedScrollMode.SELF_FIRST,
             scrollBackward: NestedScrollMode.SELF_FIRST
           })
-          .align(Alignment.Start)
           .width('100%')
+          .height(FiveMinDimens.suggestedChipH + FiveMinDimens.spaceTiny * 2)
+          .padding({ left: FiveMinDimens.spaceXs, right: FiveMinDimens.spaceXs })
           .backgroundColor($r('app.color.brand_soft_rail'))
           .border({ width: 1, color: $r('app.color.brand_border_soft') })
           .borderRadius(FiveMinDimens.radiusSm)
           .clip(true)
+          .onAppear(() => {
+            this.scrollActiveChipIntoView();
+          })
         }
       }
       .width('100%')

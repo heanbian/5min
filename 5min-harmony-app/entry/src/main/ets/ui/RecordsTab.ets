@@ -772,7 +772,7 @@ export struct RecordsTab {
                       Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
                     }
                     .width('100%')
-                  }, (row: HistoryRowView) => row.key)
+                  }, (row: HistoryRowView) => `${this.locale}|${row.key}|${row.sceneLine}|${row.durationLine}|${row.timeLine}`)
                 }
               }
               .width('100%')
@@ -846,7 +846,7 @@ export struct RecordsTab {
                       this.setFilter(opt.id);
                     }
                   })
-                }, (opt: FilterOption) => `filt-${opt.id}`)
+                }, (opt: FilterOption) => `filt-${this.locale}|${opt.id}|${opt.label}`)
               }
               .width('100%')
               .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg })

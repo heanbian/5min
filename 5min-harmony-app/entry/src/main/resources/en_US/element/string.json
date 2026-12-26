@@ -1,0 +1,48 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Toilet Timer"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Countdown home"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Toilet Timer"
+    },
+    {
+      "name": "EntryFormAbility_desc",
+      "value": "Today stats service card"
+    },
+    {
+      "name": "EntryFormAbility_label",
+      "value": "Toilet Timer card"
+    },
+    {
+      "name": "form_glance_display_name",
+      "value": "Today stats"
+    },
+    {
+      "name": "form_glance_desc",
+      "value": "Today count, streak, and one-tap Toilet / Brush / Wash"
+    },
+    {
+      "name": "form_glance_wide_display_name",
+      "value": "Timer card"
+    },
+    {
+      "name": "form_glance_wide_desc",
+      "value": "Remaining time, pause, and quick start"
+    },
+    {
+      "name": "perm_vibrate",
+      "value": "Used for vibration when the countdown ends"
+    },
+    {
+      "name": "perm_reminder",
+      "value": "Used to send a local reminder when the countdown ends"
+    }
+  ]
+}

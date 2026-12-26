@@ -43,6 +43,15 @@ export class RecoveryCreds {
   }
 }
 
+export class TimerSessionSnapshot {
+  running: boolean = false;
+  paused: boolean = false;
+  endAt: number = 0;
+  remainMs: number = 0;
+  totalMs: number = 0;
+  sceneId: string = '';
+}
+
 export class CustomScene {
   id: string = '';
   name: string = '';
@@ -531,6 +540,54 @@ export class PrefsStore {
   async setHabitNudgeReminderId(id: number): Promise<void> {
     await this.pref?.put('5min.habit_nudge_reminder_id', Math.floor(id));
     await this.pref?.flush();
+  }
+
+  /** Default false: lock screen and cards hide scene names such as 如厕. */
+  async getShowSceneOnSurfaces(): Promise<boolean> {
+    return Boolean(await this.pref?.get('show_scene_on_surfaces', false) ?? false);
+  }
+
+  async setShowSceneOnSurfaces(on: boolean): Promise<void> {
+    await this.pref?.put('show_scene_on_surfaces', !!on);
+    await this.pref?.flush();
+  }
+
+  async saveTimerSession(
+    running: boolean,
+    paused: boolean,
+    endAt: number,
+    remainMs: number,
+    totalMs: number,
+    sceneId: string
+  ): Promise<void> {
+    await this.pref?.put('timer_session_running', !!running);
+    await this.pref?.put('timer_session_paused', !!paused);
+    await this.pref?.put('timer_session_end_at', Math.floor(endAt));
+    await this.pref?.put('timer_session_remain_ms', Math.floor(remainMs));
+    await this.pref?.put('timer_session_total_ms', Math.floor(totalMs));
+    await this.pref?.put('timer_session_scene', sceneId ? sceneId : '');
+    await this.pref?.flush();
+  }
+
+  async clearTimerSession(): Promise<void> {
+    await this.pref?.put('timer_session_running', false);
+    await this.pref?.put('timer_session_paused', false);
+    await this.pref?.put('timer_session_end_at', 0);
+    await this.pref?.put('timer_session_remain_ms', 0);
+    await this.pref?.put('timer_session_total_ms', 0);
+    await this.pref?.put('timer_session_scene', '');
+    await this.pref?.flush();
+  }
+
+  async loadTimerSession(): Promise<TimerSessionSnapshot> {
+    const snap = new TimerSessionSnapshot();
+    snap.running = Boolean(await this.pref?.get('timer_session_running', false) ?? false);
+    snap.paused = Boolean(await this.pref?.get('timer_session_paused', false) ?? false);
+    snap.endAt = Math.floor(Number(await this.pref?.get('timer_session_end_at', 0) ?? 0));
+    snap.remainMs = Math.floor(Number(await this.pref?.get('timer_session_remain_ms', 0) ?? 0));
+    snap.totalMs = Math.floor(Number(await this.pref?.get('timer_session_total_ms', 0) ?? 0));
+    snap.sceneId = String(await this.pref?.get('timer_session_scene', '') ?? '');
+    return snap;
   }
 
   /** Mine coaching for freeze / reminderAgent reliability (parity with Android batteryOpt). */

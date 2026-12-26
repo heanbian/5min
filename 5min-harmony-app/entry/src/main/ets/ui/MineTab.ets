@@ -35,6 +35,7 @@ import { AppUpdate } from '../common/AppUpdate';
 import { FiveMinDimens, FiveMinFont, FiveMinType } from '../common/FiveMinDimens';
 import { HarmonySheetHandle, HarmonySheetRadius } from '../common/HarmonyChrome';
 import { FiveMinFooter, FiveMinNavRow, FiveMinPickRow, FiveMinSectionTitle, FiveMinSheetClose, FiveMinToggleRow } from './FiveMinUi';
+import { TimerLiveView } from '../common/TimerLiveView';
 import { AmbientPlayer } from '../alert/AmbientPlayer';
 import {
   ensureNotificationPermission,
@@ -117,6 +118,8 @@ export struct MineTab {
   @State pendingUpdateUrl: string = '';
   /** Show freeze / reminderAgent reliability coaching (Android batteryOpt parity). */
   @State showFreezeCoach: boolean = true;
+  @State showSceneNames: boolean = false;
+  @State liveViewOn: boolean = false;
 
   private catalog: SharedCatalog = new SharedCatalog();
   private prefs: PrefsStore = new PrefsStore();
@@ -175,6 +178,9 @@ export struct MineTab {
     this.focusQuietStart = await this.prefs.getFocusQuietStart();
     this.focusQuietEnd = await this.prefs.getFocusQuietEnd();
     this.showFreezeCoach = !(await this.prefs.getBatteryOptDismissed());
+    this.showSceneNames = await this.prefs.getShowSceneOnSurfaces();
+    AppStorage.setOrCreate('appShowSceneNames', this.showSceneNames);
+    this.liveViewOn = await TimerLiveView.isEnabled();
     this.storageMode = await this.prefs.getStorageMode();
     this.customMin = await this.prefs.getCustomMin(this.catalog.defaultMin);
     await this.migrateLegacyCustomMinIfNeeded();
@@ -321,6 +327,8 @@ export struct MineTab {
         this.habitNudgeDays = await this.prefs.getNudgeDays();
         this.habitNudgeHourLabel = this.habitNudgeHourLabelOf(this.habitNudgeHour);
         this.habitNudgeDaysLabel = this.habitNudgeDaysLabelOf(this.habitNudgeDays);
+        this.liveViewOn = await TimerLiveView.isEnabled();
+        this.showSceneNames = await this.prefs.getShowSceneOnSurfaces();
         this.uiTick = this.uiTick + 1;
       });
     }
@@ -390,6 +398,12 @@ export struct MineTab {
     // Start / stop procedural ambient immediately (reviewer: 选择后应有声音).
     await AmbientPlayer.setMode(mode);
     this.pushPrefsIfCloud();
+  }
+
+  async setShowSceneNames(on: boolean): Promise<void> {
+    this.showSceneNames = on;
+    AppStorage.setOrCreate('appShowSceneNames', on);
+    await this.prefs.setShowSceneOnSurfaces(on);
   }
 
   async setFinishTone(on: boolean): Promise<void> {
@@ -698,6 +712,9 @@ export struct MineTab {
     this.finishVibrate = await this.prefs.getFinishVibrate();
     this.finishNotify = await this.prefs.getFinishNotify();
     this.showOvertimeInsight = await this.prefs.getShowOvertimeInsight();
+    this.showSceneNames = await this.prefs.getShowSceneOnSurfaces();
+    AppStorage.setOrCreate('appShowSceneNames', this.showSceneNames);
+    this.liveViewOn = await TimerLiveView.isEnabled();
     AppStorage.setOrCreate('appFinishTone', this.finishTone);
     AppStorage.setOrCreate('appFinishVibrate', this.finishVibrate);
     AppStorage.setOrCreate('appFinishNotify', this.finishNotify);
@@ -1257,6 +1274,38 @@ export struct MineTab {
               .width('100%')
 
               Column({ space: FiveMinDimens.spaceTiny }) {
+                FiveMinSectionTitle({ title: this.t('mineSectionLive') })
+                Column({ space: 0 }) {
+                  FiveMinNavRow({
+                    title: this.t('liveViewStatus'),
+                    value: this.liveViewOn ? this.t('liveViewStatusOn') : this.t('liveViewStatusOff'),
+                    onTap: (): void => {
+                    }
+                  })
+                  FiveMinToggleRow({
+                    title: this.t('liveViewShowScene'),
+                    isOn: this.showSceneNames,
+                    onToggle: (on: boolean): void => {
+                      this.setShowSceneNames(on);
+                    }
+                  })
+                  FiveMinNavRow({
+                    title: this.t('liveViewAddCard'),
+                    showDivider: false,
+                    onTap: (): void => {
+                      this.openDialog('cardGuide');
+                    }
+                  })
+                }
+                .width('100%')
+                .backgroundColor($r('app.color.card_surface'))
+                .border({ width: 1, color: $r('app.color.card_border') })
+                .borderRadius(FiveMinDimens.radiusCard)
+                .clip(true)
+              }
+              .width('100%')
+
+              Column({ space: FiveMinDimens.spaceTiny }) {
                 FiveMinSectionTitle({ title: this.t('mineSectionData') })
                 Column({ space: 0 }) {
                   FiveMinNavRow({
@@ -1715,6 +1764,16 @@ export struct MineTab {
           this.CustomScenesPane()
         } else if (this.dialog === 'sceneEditor') {
           this.SceneEditorPane()
+        } else if (this.dialog === 'cardGuide') {
+          Column({ space: FiveMinDimens.spaceMd }) {
+            Text(this.t('liveViewCardGuideBody'))
+              .fontSize(FiveMinType.body)
+              .fontColor($r('app.color.muted'))
+              .width('100%')
+              .lineHeight(22)
+          }
+          .width('100%')
+          .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.spaceLg, top: FiveMinDimens.spaceXs })
         } else if (this.dialog === 'feedback') {
           Column({ space: FiveMinDimens.spaceMd }) {
             Text(this.t('feedbackBody'))
@@ -2072,6 +2131,9 @@ export struct MineTab {
     }
     if (this.dialog === 'sceneEditor') {
       return this.editorId.length > 0 ? this.t('customSceneEdit') : this.t('customSceneAdd');
+    }
+    if (this.dialog === 'cardGuide') {
+      return this.t('liveViewCardGuideTitle');
     }
     if (this.dialog === 'feedback') {
       return this.t('feedbackLabel');
