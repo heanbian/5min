@@ -133,7 +133,7 @@ struct KnowledgeDetail {
     Column() {
       Row() {
         Button() {
-          SymbolGlyph(this.locale.indexOf('ar') === 0 ? $r('sys.symbol.chevron_right') : $r('sys.symbol.chevron_left'))
+          SymbolGlyph($r('sys.symbol.chevron_left'))
             .fontSize(FiveMinType.pageTitle)
             .fontColor([$r('app.color.ink')])
         }
@@ -159,7 +159,6 @@ struct KnowledgeDetail {
       .alignItems(VerticalAlign.Center)
       .backgroundColor($r('app.color.header_bg'))
       .border({ width: { bottom: 1 }, color: $r('app.color.header_line') })
-      .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
       if (!this.ready) {
         Text('…')
@@ -237,18 +236,16 @@ struct KnowledgeDetail {
                           .maxLines(2)
                           .textOverflow({ overflow: TextOverflow.Ellipsis })
                           .textAlign(TextAlign.Start)
-                        SymbolGlyph(this.locale.indexOf('ar') === 0 ? $r('sys.symbol.chevron_left') : $r('sys.symbol.chevron_right'))
+                        SymbolGlyph($r('sys.symbol.chevron_right'))
                           .fontSize(FiveMinType.bodyLg)
                           .fontColor([$r('app.color.muted')])
                       }
                       .width('100%')
                       .height(FiveMinDimens.controlH)
                       .padding({ left: FiveMinDimens.padBody, right: FiveMinDimens.padBody })
-                      .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
                       .onClick(() => this.openRelated(row.slug))
                       if (row.slug !== this.related[this.related.length - 1].slug) {
-                        Divider().color($r('app.color.line')).margin(this.locale.indexOf('ar') === 0 ?
-                          { right: FiveMinDimens.padBody } : { left: FiveMinDimens.padBody })
+                        Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
                       }
                     }
                     .width('100%')
@@ -281,7 +278,6 @@ struct KnowledgeDetail {
     .width('100%')
     .height('100%')
     .justifyContent(FlexAlign.Start)
-    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
     .linearGradient({
       angle: 180,
       colors: [[$r('app.color.bg'), 0], [$r('app.color.bg2'), 0.48], [$r('app.color.bg_bottom'), 1]]

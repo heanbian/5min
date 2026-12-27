@@ -16,13 +16,11 @@ export class FiveMinDimens {
   static readonly fieldH: number = 52;
   static readonly rowH: number = 40;
   static readonly listRowH: number = 52;
-  static readonly chipH: number = 40;
   static readonly suggestedChipH: number = 28;
   static readonly tabBarH: number = 55;
   static readonly headerH: number = 52;
   static readonly iconTap: number = 44;
   static readonly iconSm: number = 21;
-  static readonly checkHit: number = 44;
   static readonly checkBox: number = 21;
   static readonly logo: number = 28;
   static readonly topbarH: number = 44;
@@ -42,26 +40,18 @@ export class FiveMinDimens {
   /** Extra inset so sheet rows stay above the gesture / home indicator. */
   static readonly sheetSafeBottom: number = 55;
   static readonly stageGap: number = 13;
-  static readonly sectionGap: number = 13;
   static readonly listSectionGap: number = 13;
   static readonly controlGap: number = 8;
   static readonly chipGap: number = 8;
 
-  /** φ dial: ~61.8% of parent width, capped here (vp). */
-  static readonly dialWidthPct: string = '61.8%';
   static readonly dialSize: number = 260;
   static readonly dialMin: number = 160;
-  static readonly dialTimeW: number = 166;
-  static readonly dialTimeH: number = 55;
   /** φ panel ≈ width × 0.618 × φ, capped */
   static readonly panelMax: number = 560;
   static readonly wideMinW: number = 560;
 
   static readonly sheetMaxH: number = 360;
   static readonly customScenesMaxH: number = 420;
-  static readonly overlayMaxPct: string = '78%';
-  static readonly overlayWPct: string = '88%';
-  static readonly ritualWPct: string = '86%';
 
   static dialSide(pageW: number, pageH: number): number {
     const innerW = Math.max(0, pageW - FiveMinDimens.padX * 2);

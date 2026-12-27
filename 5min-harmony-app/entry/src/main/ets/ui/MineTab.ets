@@ -1112,7 +1112,6 @@ export struct MineTab {
         .alignItems(VerticalAlign.Center)
         .backgroundColor($r('app.color.header_bg'))
         .border({ width: { bottom: 1 }, color: $r('app.color.header_line') })
-        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
         if (!this.ready) {
           Text('…')
@@ -1557,7 +1556,6 @@ export struct MineTab {
     }
     .width('100%')
     .height('100%')
-    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
     .key(`mine-root-${this.uiTick}`)
   }
 
@@ -1624,7 +1622,6 @@ export struct MineTab {
                   selected: code === this.locale,
                   radioValue: code,
                   radioGroup: 'mine-lang',
-                  forceLtr: true,
                   onPick: (): void => {
                     this.setLocale(code);
                   }
@@ -1649,7 +1646,6 @@ export struct MineTab {
                 selected: id === this.ambient,
                 radioValue: id,
                 radioGroup: 'mine-sound',
-                forceLtr: true,
                 onPick: (): void => {
                   this.setAmbient(id);
                 }
@@ -1668,7 +1664,6 @@ export struct MineTab {
                 selected: id === this.storageMode,
                 radioValue: id,
                 radioGroup: 'mine-storage',
-                forceLtr: true,
                 onPick: (): void => {
                   this.pickStorageMode(id);
                 }
@@ -1687,7 +1682,6 @@ export struct MineTab {
                 selected: id === this.standRitual,
                 radioValue: id,
                 radioGroup: 'mine-ritual',
-                forceLtr: true,
                 onPick: (): void => {
                   this.setStandRitual(id);
                 }
@@ -1706,7 +1700,6 @@ export struct MineTab {
                 selected: id === this.alertProfile,
                 radioValue: id,
                 radioGroup: 'mine-alert',
-                forceLtr: true,
                 onPick: (): void => {
                   this.setAlertProfile(id);
                 }

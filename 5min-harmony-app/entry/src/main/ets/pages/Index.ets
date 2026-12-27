@@ -1602,13 +1602,11 @@ struct Index {
         .scrollable(false)
         .onChange((i: number) => this.onTabChange(i))
         .animationDuration(200)
-        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
       }
       }
       .width('100%')
       .height('100%')
       .backgroundColor(this.privacyAccepted && this.ready ? this.bgColor : $r('app.color.bg'))
-      .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
       if (this.showRitual) {
         this.RitualOverlay()
@@ -1704,7 +1702,6 @@ struct Index {
           .width('100%')
           .alignItems(VerticalAlign.Center)
           .padding({ top: 2, bottom: 2 })
-          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
           Row({ space: FiveMinDimens.spaceXs }) {
             Button(this.t('privacyLink'))
@@ -1730,7 +1727,6 @@ struct Index {
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
-          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
           Button(this.t('privacyAgree'))
             .type(ButtonType.Normal)
@@ -1840,7 +1836,6 @@ struct Index {
           bottom: FiveMinDimens.spaceXs
         })
         .alignItems(VerticalAlign.Center)
-        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
         // Standalone scroll so every group is reachable.
         Scroll() {
@@ -1881,7 +1876,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
   }
 
   @Builder
@@ -1930,7 +1924,6 @@ struct Index {
             }
             .width('100%')
             .padding({ top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody })
-            .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
             Row({ space: FiveMinDimens.spaceSm }) {
               Toggle({ type: ToggleType.Checkbox, isOn: this.ritualStretch })
@@ -1953,7 +1946,6 @@ struct Index {
             }
             .width('100%')
             .padding({ top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody })
-            .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
             Row({ space: FiveMinDimens.spaceSm }) {
               Toggle({ type: ToggleType.Checkbox, isOn: this.ritualLeave })
@@ -1976,7 +1968,6 @@ struct Index {
             }
             .width('100%')
             .padding({ top: FiveMinDimens.padBody, bottom: FiveMinDimens.padBody })
-            .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
           }
           .width('100%')
           .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX })
@@ -2013,7 +2004,6 @@ struct Index {
         }
         .width('100%')
         .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, bottom: FiveMinDimens.sheetSafeBottom, top: FiveMinDimens.spaceTiny })
-        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
       }
       .width('100%')
       .backgroundColor($r('app.color.surface'))
@@ -2023,7 +2013,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
   }
 
   @Builder
@@ -2131,7 +2120,6 @@ struct Index {
           }
           .width('100%')
           .justifyContent(FlexAlign.Center)
-          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
         }
         if (this.showStreakRecover && !this.running) {
           Text(this.t('streakRecoverHint'))
@@ -2197,7 +2185,6 @@ struct Index {
             })
         }
         .width('100%')
-        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
         if (this.showIgnore && !this.finishDialogOpen) {
           Button(this.t('finishIgnore'))
@@ -2227,8 +2214,7 @@ struct Index {
             Text(this.t('scenesLabel'))
               .fontSize(FiveMinType.body)
               .fontColor($r('app.color.muted'))
-              .margin(this.locale.indexOf('ar') === 0 ?
-                { left: FiveMinDimens.spaceXs } : { right: FiveMinDimens.spaceXs })
+              .margin({ right: FiveMinDimens.spaceXs })
               .flexShrink(0)
             Text(this.sceneLabel)
               .layoutWeight(1)
@@ -2245,7 +2231,6 @@ struct Index {
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
-          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
         }
         .type(ButtonType.Normal)
         .width('100%')
@@ -2280,9 +2265,7 @@ struct Index {
                   $r('app.color.brand_strong') : $r('app.color.muted'))
                 .height(FiveMinDimens.suggestedChipH)
                 .padding({ left: FiveMinDimens.spaceSm, right: FiveMinDimens.spaceSm })
-                .margin(this.locale.indexOf('ar') === 0 ?
-                  { left: FiveMinDimens.chipGap, bottom: FiveMinDimens.spaceTiny } :
-                  { right: FiveMinDimens.chipGap, bottom: FiveMinDimens.spaceTiny })
+                .margin({ right: FiveMinDimens.chipGap, bottom: FiveMinDimens.spaceTiny })
                 .constraintSize({ minHeight: FiveMinDimens.suggestedChipH, maxWidth: '100%' })
                 .backgroundColor(id === this.activeSceneId ?
                   $r('app.color.brand_soft') : $r('app.color.chip_idle_fill'))
@@ -2312,7 +2295,6 @@ struct Index {
           .backgroundColor($r('app.color.brand_soft_rail'))
           .border({ width: 1, color: $r('app.color.brand_border_soft') })
           .borderRadius(FiveMinDimens.radiusSm)
-          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
         }
       }
       .width('100%')
@@ -2340,7 +2322,6 @@ struct Index {
               .fontColor($r('app.color.muted'))
           }
           .width('100%')
-          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
           Row() {
             Text(this.t(this.dailyTipTitleKey))
               .fontSize(FiveMinType.body)
@@ -2350,13 +2331,12 @@ struct Index {
               .layoutWeight(1)
               .lineHeight(21)
               .textAlign(TextAlign.Start)
-            Text(this.locale.indexOf('ar') === 0 ? '‹' : '›')
+            Text('›')
               .fontSize(FiveMinType.pageTitle)
               .fontColor($r('app.color.muted'))
           }
           .width('100%')
           .alignItems(VerticalAlign.Center)
-          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
         }
         .width('100%')
         .padding(FiveMinDimens.padBody)
@@ -2392,7 +2372,6 @@ struct Index {
         .layoutWeight(1)
         .height(FiveMinDimens.topbarH)
         .alignItems(VerticalAlign.Center)
-        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
         Button() {
           Image(this.ambient === 'off' ? $r('app.media.ic_volume_mute') : $r('app.media.ic_volume'))
@@ -2415,7 +2394,6 @@ struct Index {
       .height(FiveMinDimens.topbarH)
       .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.padY })
       .alignItems(VerticalAlign.Center)
-      .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
       if (this.showNudgeBanner) {
         Column({ space: FiveMinDimens.spaceXs }) {
@@ -2456,7 +2434,6 @@ struct Index {
               .onClick(() => this.dismissNudgeBanner())
           }
           .width('100%')
-          .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
         }
         .width('100%')
         .margin({
@@ -2493,7 +2470,6 @@ struct Index {
           bottom: FiveMinDimens.padY + FiveMinDimens.tabBarH
         })
         .alignItems(VerticalAlign.Center)
-        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
       } else {
       Scroll() {
         // 数学之美: major siblings share spaceMd; top-weighted (align top, breath below).
@@ -2523,7 +2499,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
     .linearGradient({
       angle: 180,
       colors: this.bgGradient

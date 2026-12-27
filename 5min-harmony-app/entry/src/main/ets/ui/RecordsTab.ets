@@ -493,7 +493,6 @@ export struct RecordsTab {
         .alignItems(VerticalAlign.Center)
         .backgroundColor($r('app.color.header_bg'))
         .border({ width: { bottom: 1 }, color: $r('app.color.header_line') })
-        .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
         if (!this.ready) {
           Text('…')
@@ -593,7 +592,6 @@ export struct RecordsTab {
               .backgroundColor($r('app.color.brand_soft_stat'))
               .border({ width: 1, color: $r('app.color.brand_border_soft') })
               .borderRadius(FiveMinDimens.radiusCard)
-              .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
               .key(`rec-period-${this.uiTick}-${HISTORY_DAYS}`)
 
               Column({ space: FiveMinDimens.spaceTiny }) {
@@ -693,14 +691,11 @@ export struct RecordsTab {
                   .fontColor($r('app.color.danger'))
                   .backgroundColor(Color.Transparent)
                   .height(FiveMinDimens.secondaryControlH)
-                  .padding(this.locale.indexOf('ar') === 0 ?
-                    { left: 0, right: FiveMinDimens.spaceXs } :
-                    { left: FiveMinDimens.spaceXs, right: 0 })
+                  .padding({ left: FiveMinDimens.spaceXs, right: 0 })
                   .flexShrink(0)
                   .onClick(() => this.clearAll())
               }
               .width('100%')
-              .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
               .padding({
                 left: FiveMinDimens.spaceTiny,
                 right: FiveMinDimens.spaceTiny,
@@ -713,8 +708,7 @@ export struct RecordsTab {
                   Text(this.t('historyFilterLabel'))
                     .fontSize(FiveMinType.body)
                     .fontColor($r('app.color.muted'))
-                    .margin(this.locale.indexOf('ar') === 0 ?
-                      { left: FiveMinDimens.spaceXs } : { right: FiveMinDimens.spaceXs })
+                    .margin({ right: FiveMinDimens.spaceXs })
                     .flexShrink(0)
                   Text(this.filterLabel)
                     .fontSize(FiveMinType.bodyLg)
@@ -729,7 +723,6 @@ export struct RecordsTab {
                 }
                 .width('100%')
                 .alignItems(VerticalAlign.Center)
-                .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
               }
               .type(ButtonType.Normal)
               .width('100%')
@@ -803,9 +796,7 @@ export struct RecordsTab {
                         top: FiveMinDimens.padBody,
                         bottom: FiveMinDimens.padBody
                       })
-                      .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
-                      Divider().color($r('app.color.line')).margin(this.locale.indexOf('ar') === 0 ?
-                        { right: FiveMinDimens.padBody } : { left: FiveMinDimens.padBody })
+                      Divider().color($r('app.color.line')).margin({ left: FiveMinDimens.padBody })
                     }
                     .width('100%')
                   }, (row: HistoryRowView) => `${this.locale}|${row.key}|${row.sceneLine}|${row.durationLine}|${row.timeLine}`)
@@ -869,7 +860,6 @@ export struct RecordsTab {
             }
             .width('100%')
             .padding({ left: FiveMinDimens.padX, right: FiveMinDimens.padX, top: FiveMinDimens.spaceTiny, bottom: FiveMinDimens.spaceXs })
-            .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
 
             Scroll() {
               Column({ space: FiveMinDimens.spaceTiny }) {
@@ -905,6 +895,5 @@ export struct RecordsTab {
     }
     .width('100%')
     .height('100%')
-    .direction(this.locale.indexOf('ar') === 0 ? Direction.Rtl : Direction.Ltr)
   }
 }
