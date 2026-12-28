@@ -166,11 +166,16 @@ final class TimerViewModel {
     var alertSoundOn: Bool { resolvedFinishAlerts().withTone }
 
     private func resolvedFinishAlerts() -> P0Features.FinishAlerts {
-        P0Features.resolveFinishAlerts(
+        var alerts = P0Features.resolveFinishAlerts(
             finishTone: finishTone,
             finishVibrate: finishVibrate,
             finishNotify: finishNotify
         )
+        if RetentionFeatures.isInFocusQuietHours() || WidgetShared.focusVibrateOnly {
+            alerts.withTone = false
+            if finishVibrate { alerts.withVibrate = true }
+        }
+        return alerts
     }
 
     var appLocaleCodes: [String] {
@@ -860,6 +865,7 @@ final class TimerViewModel {
         pendingSceneId = nil
         let shouldStart = pendingAutoStart
         pendingAutoStart = false
+        guard WidgetShared.isPlausibleSceneId(pending) else { return }
         selectScene(pending)
         if shouldStart {
             Task {
@@ -1008,6 +1014,7 @@ final class TimerViewModel {
         if reload {
             WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
         }
+        WatchSessionBridge.shared.pushSnapshot()
     }
 
     func deleteHistorySession(id: Int64) {
@@ -1553,10 +1560,13 @@ final class TimerViewModel {
     }
 
     /// Short ritual nudge for lock-screen notification / Live Activity (P2).
+    /// Lock surfaces stay generic unless the user opted in to scene names.
     private func ritualLockScreenHint() -> String? {
         guard P0Features.getStandRitual() == P0Features.ritualBasic else { return nil }
-        let pack = ritualPackForActiveScene()
-        return t(pack.titleKey)
+        if showSceneOnSurfaces {
+            return t(ritualPackForActiveScene().titleKey)
+        }
+        return t("standRitualTitle")
     }
 
     private func statusDoneText() -> String {
@@ -1573,6 +1583,20 @@ final class TimerViewModel {
         let m = totalSec / 60
         let s = totalSec % 60
         return String(format: "%d:%02d", m, s)
+    }
+
+    var menuBarTimeText: String {
+        if running || remainMs > 0 && remainMs < totalMs {
+            return format(remainMs)
+        }
+        return format(totalMs)
+    }
+
+    var menuBarLabel: String {
+        if running || (remainMs > 0 && remainMs < totalMs) {
+            return format(remainMs)
+        }
+        return t("liveViewBrandSafe")
     }
 
     func statsMinutes() -> Int {

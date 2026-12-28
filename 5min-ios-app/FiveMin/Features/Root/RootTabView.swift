@@ -4,16 +4,17 @@ struct RootTabView: View {
     @Environment(TimerViewModel.self) private var model
     @Environment(\.openURL) private var openURL
     @State private var privacyChecked = false
+    /// Local tab selection avoids Catalyst crashes from binding TabView straight into Observation.
+    @State private var selectedTab = 1
 
     var body: some View {
-        @Bindable var model = model
         let isRTL = PlatformDisplay.isRTL(locale: model.locale)
         Group {
             if !model.privacyAccepted {
                 // Dedicated consent surface (no timer UI behind) — aligned with Harmony / MP.
                 privacyGate
             } else {
-                TabView(selection: $model.selectedTab) {
+                TabView(selection: $selectedTab) {
                     Tab(model.t("tabRecords"), systemImage: "list.bullet", value: 0) {
                         RecordsView()
                     }
@@ -31,7 +32,13 @@ struct RootTabView: View {
         .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
         // Cap readable width on iPad / Mac / Duo inner display without locking phone outer display.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onChange(of: model.selectedTab) { _, newValue in
+        .onAppear {
+            selectedTab = model.selectedTab
+        }
+        .onChange(of: selectedTab) { _, newValue in
+            if model.selectedTab != newValue {
+                model.selectedTab = newValue
+            }
             if newValue == 0 {
                 model.recordsEpoch += 1
             } else if newValue == 1 {
@@ -39,6 +46,11 @@ struct RootTabView: View {
                 model.refreshTodayStats()
                 model.refreshSuggested()
                 model.refreshInAppNudge()
+            }
+        }
+        .onChange(of: model.selectedTab) { _, newValue in
+            if selectedTab != newValue {
+                selectedTab = newValue
             }
         }
     }

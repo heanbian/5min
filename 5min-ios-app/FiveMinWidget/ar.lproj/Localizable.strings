@@ -1,13 +1,13 @@
 /* Generated for App Store global localization */
 "intent.startToilet.title" = "بدء مؤقّت الحمّام";
-"intent.startToilet.description" = "يفتح مؤقّت الحمّام ويضع مشهد الحمّام في قائمة الانتظار.";
+"intent.startToilet.description" = "Starts the toilet timer without opening the app.";
 "intent.startBrush.title" = "بدء مؤقّت تنظيف الأسنان";
-"intent.startBrush.description" = "يفتح مؤقّت الحمّام ويضع مشهد تنظيف الأسنان في قائمة الانتظار.";
+"intent.startBrush.description" = "Starts the brushing timer without opening the app.";
 "shortcut.startToilet" = "بدء الحمّام";
 "shortcut.startBrush" = "بدء التنظيف";
-"intent.startWashHands.title" = "بدء مؤقّت غسل اليدين";
-"intent.startWashHands.description" = "يفتح مؤقّت الحمّام ويبدأ مشهد غسل اليدين.";
-"shortcut.startWashHands" = "بدء الغسل";
+"intent.startWashHands.title" = "Start Hand-Wash Timer";
+"intent.startWashHands.description" = "Starts the hand-wash timer without opening the app.";
+"shortcut.startWashHands" = "Start washing";
 "intent.pauseTimer.title" = "Pause Timer";
 "intent.pauseTimer.description" = "Pause the current countdown.";
 "intent.resumeTimer.title" = "Resume Timer";
@@ -20,3 +20,9 @@
 "intent.startToiletSurface.description" = "Start a 5-minute toilet timer.";
 "control.timer.displayName" = "Toilet Timer";
 "control.timer.description" = "Start, pause, or resume a 5-minute timer.";
+"shortcut.pauseTimer" = "Pause timer";
+"shortcut.resumeTimer" = "Resume timer";
+"shortcut.toggleTimer" = "Start or pause";
+"intent.focusFilter.title" = "Focus filter";
+"intent.focusFilter.description" = "During Sleep or Do Not Disturb, finish alerts vibrate only.";
+"intent.focusFilter.vibrateOnly" = "Vibrate only when finished";

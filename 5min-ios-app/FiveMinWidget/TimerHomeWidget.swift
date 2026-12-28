@@ -104,7 +104,7 @@ enum WidgetCopy {
     static var pause: String { t("pause", fallback: "Pause") }
     static var resume: String { t("resume", fallback: "Resume") }
     static var reset: String { t("reset", fallback: "Reset") }
-    static var brandSafe: String { t("liveViewBrandSafe", fallback: "Timer") }
+    static var brandSafe: String { t("liveViewBrandSafe", fallback: "Toilet Timer") }
     static var startSafe: String { t("widgetStartSafe", fallback: "Start") }
 
     private static func t(_ key: String, fallback: String) -> String {
@@ -186,7 +186,7 @@ struct TimerHomeWidget: Widget {
         }
         .configurationDisplayName(WidgetCopy.brand)
         .description(WidgetCopy.description)
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
@@ -196,7 +196,9 @@ struct TimerHomeWidgetView: View {
 
     var body: some View {
         Group {
-            if family == .systemMedium {
+            if family == .systemLarge {
+                largeBody
+            } else if family == .systemMedium {
                 mediumBody
             } else {
                 smallBody
@@ -310,6 +312,60 @@ struct TimerHomeWidgetView: View {
             .frame(width: 132)
         }
         .padding(16)
+    }
+
+    /// StandBy / large Home Screen face: remaining time first, brand-safe copy.
+    private var largeBody: some View {
+        VStack(spacing: 16) {
+            Text(WidgetCopy.brandSafe)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(WidgetBrand.greenStrong)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            largeRemain
+            Text(entry.sessionActive ? (entry.running ? WidgetCopy.running : WidgetCopy.paused) : WidgetCopy.startSafe)
+                .font(.title3.weight(.medium))
+                .foregroundStyle(WidgetBrand.muted)
+            Spacer(minLength: 0)
+            if entry.sessionActive {
+                pauseResumeButton
+                    .frame(maxWidth: 220)
+            } else {
+                Button(intent: StartToiletSurfaceIntent()) {
+                    Text(WidgetCopy.startSafe)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: 220)
+                        .padding(.vertical, 12)
+                        .background(WidgetBrand.green)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(24)
+    }
+
+    @ViewBuilder
+    private var largeRemain: some View {
+        if entry.running, let end = entry.endAt, end > entry.date {
+            Text(timerInterval: entry.date...end, countsDown: true)
+                .font(.system(size: 64, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(WidgetBrand.greenStrong)
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+        } else if entry.remainMs > 0 {
+            Text(formatMs(entry.remainMs))
+                .font(.system(size: 64, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(WidgetBrand.greenStrong)
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+        } else {
+            Text("5:00")
+                .font(.system(size: 64, weight: .bold, design: .rounded).monospacedDigit())
+                .foregroundStyle(WidgetBrand.ink)
+        }
     }
 
     @ViewBuilder

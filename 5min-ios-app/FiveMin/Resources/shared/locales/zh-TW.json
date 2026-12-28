@@ -477,7 +477,12 @@
   "mineSectionWrapUp": "結束後",
   "recordsInsightsSection": "洞察",
   "liveViewShowScene": "顯示場景名",
-  "liveViewBrandSafe": "計時器",
+  "liveViewBrandSafe": "如廁計時器",
   "widgetStartSafe": "開始",
-  "widgetResume": "繼續"
+  "widgetResume": "繼續",
+  "shortcutPause": "暫停",
+  "shortcutResume": "繼續",
+  "shortcutToggle": "開始或暫停",
+  "focusFilterTitle": "專注過濾",
+  "focusFilterVibrateOnly": "結束時僅震動"
 }

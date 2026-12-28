@@ -1,13 +1,13 @@
 /* Generated for App Store global localization */
 "intent.startToilet.title" = "トイレタイマーを開始";
-"intent.startToilet.description" = "トイレタイマーを開き、トイレシーンを予約します。";
+"intent.startToilet.description" = "Starts the toilet timer without opening the app.";
 "intent.startBrush.title" = "歯磨きタイマーを開始";
-"intent.startBrush.description" = "トイレタイマーを開き、歯磨きシーンを予約します。";
+"intent.startBrush.description" = "Starts the brushing timer without opening the app.";
 "shortcut.startToilet" = "トイレ開始";
 "shortcut.startBrush" = "歯磨き開始";
-"intent.startWashHands.title" = "手洗いタイマーを開始";
-"intent.startWashHands.description" = "トイレタイマーを開き、手洗いシーンを開始します。";
-"shortcut.startWashHands" = "手洗いを開始";
+"intent.startWashHands.title" = "Start Hand-Wash Timer";
+"intent.startWashHands.description" = "Starts the hand-wash timer without opening the app.";
+"shortcut.startWashHands" = "Start washing";
 "intent.pauseTimer.title" = "Pause Timer";
 "intent.pauseTimer.description" = "Pause the current countdown.";
 "intent.resumeTimer.title" = "Resume Timer";
@@ -20,3 +20,9 @@
 "intent.startToiletSurface.description" = "Start a 5-minute toilet timer.";
 "control.timer.displayName" = "Toilet Timer";
 "control.timer.description" = "Start, pause, or resume a 5-minute timer.";
+"shortcut.pauseTimer" = "Pause timer";
+"shortcut.resumeTimer" = "Resume timer";
+"shortcut.toggleTimer" = "Start or pause";
+"intent.focusFilter.title" = "Focus filter";
+"intent.focusFilter.description" = "During Sleep or Do Not Disturb, finish alerts vibrate only.";
+"intent.focusFilter.vibrateOnly" = "Vibrate only when finished";

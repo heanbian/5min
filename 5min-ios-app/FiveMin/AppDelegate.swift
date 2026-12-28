@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         NotificationService.configure()
+        WatchSessionBridge.shared.activate()
         return true
     }
 }

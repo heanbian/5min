@@ -55,6 +55,7 @@ enum WidgetShared {
     static let showSceneNamesKey = "widget.showSceneNames"
     static let finishNotifyKey = "widget.finishNotify"
     static let finishToneKey = "widget.finishTone"
+    static let focusVibrateOnlyKey = "widget.focusVibrateOnly"
     static let urlScheme = "fiveMin"
     static let surfaceDidChange = Notification.Name("chat.5min.app.timerSurface")
     static let surfaceDarwinName = "chat.5min.app.timerSurface" as CFString
@@ -185,9 +186,11 @@ enum WidgetShared {
         let host = (url.host ?? "").lowercased()
         if host == "start" || url.path.contains("start") {
             if let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
-               let scene = comps.queryItems?.first(where: { $0.name == "scene" })?.value,
-               isPlausibleSceneId(scene) {
-                return scene
+               let scene = comps.queryItems?.first(where: { $0.name == "scene" })?.value {
+                let trimmed = scene.trimmingCharacters(in: .whitespacesAndNewlines)
+                if trimmed.isEmpty { return "toilet" }
+                // Reject path-like / junk query values instead of falling back to toilet.
+                return isPlausibleSceneId(trimmed) ? trimmed : nil
             }
             return "toilet"
         }
@@ -340,10 +343,16 @@ enum WidgetShared {
         set { defaults.set(newValue, forKey: finishToneKey) }
     }
 
+    /// Focus filter: Sleep / Do Not Disturb finish as vibrate-only.
+    static var focusVibrateOnly: Bool {
+        get { defaults.bool(forKey: focusVibrateOnlyKey) }
+        set { defaults.set(newValue, forKey: focusVibrateOnlyKey) }
+    }
+
     static func surfaceSceneTitle(_ sceneTitle: String) -> String {
         let trimmed = sceneTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         if showSceneNames, !trimmed.isEmpty { return trimmed }
-        return localeText("liveViewBrandSafe", fallback: "Timer")
+        return localeText("liveViewBrandSafe", fallback: "Toilet Timer")
     }
 
     static func localeText(_ key: String, fallback: String) -> String {

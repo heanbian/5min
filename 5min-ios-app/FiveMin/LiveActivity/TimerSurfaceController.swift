@@ -42,7 +42,8 @@ enum TimerSurfaceController {
     @discardableResult
     static func startScene(_ sceneId: String) async -> Bool {
         guard WidgetShared.privacyAccepted else { return false }
-        let id = WidgetShared.isPlausibleSceneId(sceneId) ? sceneId : "toilet"
+        guard WidgetShared.isPlausibleSceneId(sceneId) else { return false }
+        let id = sceneId
         let minutes = sceneMinutes(id)
         let totalMs = Int64(minutes) * 60_000
         let remainMs = totalMs
@@ -241,8 +242,9 @@ enum TimerSurfaceController {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.sound = WidgetShared.finishTone ? .default : nil
-        content.interruptionLevel = .timeSensitive
+        let vibrateOnly = WidgetShared.focusVibrateOnly
+        content.sound = (WidgetShared.finishTone && !vibrateOnly) ? .default : nil
+        content.interruptionLevel = vibrateOnly ? .passive : .timeSensitive
         content.relevanceScore = 1.0
         let comps = Calendar.current.dateComponents(
             [.year, .month, .day, .hour, .minute, .second],
@@ -287,9 +289,14 @@ enum TimerSurfaceController {
             running: running,
             sceneTitle: sceneTitle
         )
-        if let existing = Activity<TimerActivityAttributes>.activities.first {
+        if let existing = Activity<TimerActivityAttributes>.activities.first(where: {
+            $0.activityState == .active || $0.activityState == .stale
+        }) {
             await existing.update(.init(state: state, staleDate: running ? endAt : nil))
             return
+        }
+        for stale in Activity<TimerActivityAttributes>.activities {
+            await stale.end(nil, dismissalPolicy: .immediate)
         }
         let attributes = TimerActivityAttributes(
             sceneId: sceneId.isEmpty ? "toilet" : sceneId,

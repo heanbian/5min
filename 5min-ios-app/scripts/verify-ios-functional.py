@@ -167,21 +167,69 @@ def check_timer_surfaces() -> None:
     shared = (ROOT / "FiveMin/LiveActivity/WidgetShared.swift").read_text()
     if "showSceneNames" not in shared or "saveSession" not in shared:
         fail("App Group session / scene privacy missing")
+    if 'return isPlausibleSceneId(trimmed) ? trimmed : nil' not in shared:
+        fail("invalid deep-link scene must be rejected")
+    live_ctrl = (ROOT / "FiveMin/Services/LiveActivityController.swift").read_text()
+    if "endAllImmediate" not in live_ctrl or "usableActivity" not in live_ctrl:
+        fail("Live Activity start must await end and recreate dismissed activities")
+    siri = (ROOT / "FiveMinWidget/StartToiletIntent.swift").read_text()
+    if "LiveActivityIntent" not in siri or "openAppWhenRun = false" not in siri:
+        fail("Siri start intents must run in the background")
+    if "ToggleTimerIntent" not in siri or "PauseTimerIntent" not in siri:
+        fail("App Shortcuts missing Action Button pause / toggle")
+    if "systemLarge" not in home:
+        fail("home widget missing StandBy large family")
     mine = (ROOT / "FiveMin/Features/Mine/MineView.swift").read_text()
     if "liveViewShowScene" not in mine:
         fail("Mine missing show-scene-names toggle")
+    vm = (ROOT / "FiveMin/Features/Timer/TimerViewModel.swift").read_text()
+    if 't("standRitualTitle")' not in vm:
+        fail("lock-screen ritual hint must stay generic unless scene names are opted in")
+    menu = (ROOT / "FiveMin/Features/Timer/MacMenuBarTimerView.swift").read_text()
+    status = (ROOT / "FiveMin/Features/Timer/MacStatusItem.m").read_text()
+    if "MacMenuBarController" not in menu or "NSStatusBar" not in status:
+        fail("Mac menu bar countdown missing")
+    timer = (ROOT / "FiveMin/Features/Timer/TimerView.swift").read_text()
+    if "shouldUseOuterCompact" not in timer or "outerCompactContent" not in timer:
+        fail("Duo outer-screen one-tap start missing")
+    if "size.height <= 700" not in timer:
+        fail("Duo outer compact height cap must stay below standard iPhone content height")
+    if not (ROOT / "FiveMinWatch/FiveMinWatchApp.swift").exists():
+        fail("Apple Watch app missing")
+    if not (ROOT / "FiveMinWatchWidget/TimerWatchComplication.swift").exists():
+        fail("Watch complication missing")
+    focus = (ROOT / "FiveMin/LiveActivity/TimerFocusFilterIntent.swift").read_text()
+    if "default: false" not in focus:
+        fail("Focus filter default must stay off so leaving Focus clears vibrate-only")
+    notify = (ROOT / "FiveMin/Services/NotificationService.swift").read_text()
+    if "focusVibrateOnly" not in notify:
+        fail("in-app finish notifications must honor Focus vibrate-only")
     pbx = (ROOT / "FiveMin.xcodeproj/project.pbxproj").read_text()
     for name in (
         "TimerSurfaceController.swift",
         "TimerControlIntents.swift",
         "TimerLockWidget.swift",
         "TimerControlWidget.swift",
+        "StartToiletIntent.swift",
+        "TimerFocusFilterIntent.swift",
+        "WatchSessionBridge.swift",
+        "MacMenuBarTimerView.swift",
+        "FiveMinWatch.app",
+        "TimerWatchComplication.swift",
     ):
         if name not in pbx:
             fail(f"{name} not registered in Xcode project")
     zh = (ROOT / "FiveMin/Resources/shared/locales/zh-CN.json").read_text()
     if "liveViewShowScene" not in zh or "liveViewBrandSafe" not in zh:
         fail("zh-CN locale missing lock-screen privacy strings")
+    if '"liveViewBrandSafe": "如厕计时器"' not in zh:
+        fail("zh-CN default surface copy must be 如厕计时器")
+    zh_tw = (ROOT / "FiveMin/Resources/shared/locales/zh-TW.json").read_text()
+    if '"liveViewBrandSafe": "如廁計時器"' not in zh_tw:
+        fail("zh-TW default surface copy must be 如廁計時器")
+    en = (ROOT / "FiveMin/Resources/shared/locales/en.json").read_text()
+    if '"liveViewBrandSafe": "Toilet Timer"' not in en:
+        fail("en default surface copy must be Toilet Timer")
 
 
 def main() -> int:

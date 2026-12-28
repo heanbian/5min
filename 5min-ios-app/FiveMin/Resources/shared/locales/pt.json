@@ -477,7 +477,12 @@
   "widgetOvertimeElapsed": "Overtime · +{time}",
   "widgetStartWashHands": "Start washing",
   "liveViewShowScene": "Show scene names",
-  "liveViewBrandSafe": "Timer",
+  "liveViewBrandSafe": "Timer do Banheiro",
   "widgetStartSafe": "Start",
-  "widgetResume": "Resume"
+  "widgetResume": "Resume",
+  "shortcutPause": "Pause",
+  "shortcutResume": "Resume",
+  "shortcutToggle": "Start or pause",
+  "focusFilterTitle": "Focus filter",
+  "focusFilterVibrateOnly": "Vibrate only when finished"
 }

@@ -1,8 +1,8 @@
 /* Generated for App Store global localization */
 "intent.startToilet.title" = "화장실 타이머 시작";
-"intent.startToilet.description" = "화장실 타이머를 열고 화장실 장면을 대기열에 넣습니다.";
+"intent.startToilet.description" = "Starts the toilet timer without opening the app.";
 "intent.startBrush.title" = "양치 타이머 시작";
-"intent.startBrush.description" = "화장실 타이머를 열고 양치 장면을 대기열에 넣습니다.";
+"intent.startBrush.description" = "Starts the brushing timer without opening the app.";
 "shortcut.startToilet" = "화장실 시작";
 "shortcut.startBrush" = "양치 시작";
 "intent.pauseTimer.title" = "Pause Timer";
@@ -17,3 +17,12 @@
 "intent.startToiletSurface.description" = "Start a 5-minute toilet timer.";
 "control.timer.displayName" = "Toilet Timer";
 "control.timer.description" = "Start, pause, or resume a 5-minute timer.";
+"intent.startWashHands.title" = "Start Hand-Wash Timer";
+"intent.startWashHands.description" = "Starts the hand-wash timer without opening the app.";
+"shortcut.startWashHands" = "Start washing";
+"shortcut.pauseTimer" = "Pause timer";
+"shortcut.resumeTimer" = "Resume timer";
+"shortcut.toggleTimer" = "Start or pause";
+"intent.focusFilter.title" = "Focus filter";
+"intent.focusFilter.description" = "During Sleep or Do Not Disturb, finish alerts vibrate only.";
+"intent.focusFilter.vibrateOnly" = "Vibrate only when finished";

@@ -1,12 +1,12 @@
 /* Generated for App Store global localization */
 "intent.startToilet.title" = "開始如廁計時";
-"intent.startToilet.description" = "打開如廁計時器並排隊如廁場景。";
+"intent.startToilet.description" = "開始如廁計時，無需打開 App。";
 "intent.startBrush.title" = "開始刷牙計時";
-"intent.startBrush.description" = "打開如廁計時器並排隊刷牙場景。";
+"intent.startBrush.description" = "開始刷牙計時，無需打開 App。";
 "shortcut.startToilet" = "開始如廁";
 "shortcut.startBrush" = "開始刷牙";
 "intent.startWashHands.title" = "開始洗手計時";
-"intent.startWashHands.description" = "打開如廁計時器並開始洗手場景。";
+"intent.startWashHands.description" = "開始洗手計時，無需打開 App。";
 "shortcut.startWashHands" = "開始洗手";
 "intent.pauseTimer.title" = "暫停計時";
 "intent.pauseTimer.description" = "暫停目前倒數。";
@@ -20,3 +20,9 @@
 "intent.startToiletSurface.description" = "開始 5 分鐘如廁計時。";
 "control.timer.displayName" = "如廁計時";
 "control.timer.description" = "開始、暫停或繼續 5 分鐘計時。";
+"shortcut.pauseTimer" = "暫停計時";
+"shortcut.resumeTimer" = "繼續計時";
+"shortcut.toggleTimer" = "開始或暫停";
+"intent.focusFilter.title" = "專注過濾";
+"intent.focusFilter.description" = "睡眠或勿擾時，結束提醒改為僅震動。";
+"intent.focusFilter.vibrateOnly" = "結束時僅震動";

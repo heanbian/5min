@@ -477,7 +477,12 @@
   "mineSectionWrapUp": "Wrap-Up",
   "recordsInsightsSection": "Insights",
   "liveViewShowScene": "Show scene names",
-  "liveViewBrandSafe": "Timer",
+  "liveViewBrandSafe": "Toilet Timer",
   "widgetStartSafe": "Start",
-  "widgetResume": "Resume"
+  "widgetResume": "Resume",
+  "shortcutPause": "Pause",
+  "shortcutResume": "Resume",
+  "shortcutToggle": "Start or pause",
+  "focusFilterTitle": "Focus filter",
+  "focusFilterVibrateOnly": "Vibrate only when finished"
 }

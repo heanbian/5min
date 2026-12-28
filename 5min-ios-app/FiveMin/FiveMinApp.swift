@@ -12,6 +12,9 @@ struct FiveMinApp: App {
                 .environment(model)
                 .task {
                     model.bootstrap()
+                    #if targetEnvironment(macCatalyst)
+                    MacMenuBarController.shared.attach(model)
+                    #endif
                 }
                 .onOpenURL { url in
                     // UIScene / SwiftUI path (replaces deprecated UIApplicationDelegate open-URL APIs).

@@ -1,13 +1,13 @@
 /* Generated for App Store global localization */
 "intent.startToilet.title" = "Запустить таймер туалета";
-"intent.startToilet.description" = "Открывает таймер и ставит сцену «туалет» в очередь.";
+"intent.startToilet.description" = "Starts the toilet timer without opening the app.";
 "intent.startBrush.title" = "Запустить таймер чистки зубов";
-"intent.startBrush.description" = "Открывает таймер и ставит сцену чистки зубов в очередь.";
+"intent.startBrush.description" = "Starts the brushing timer without opening the app.";
 "shortcut.startToilet" = "Начать туалет";
 "shortcut.startBrush" = "Начать чистку";
-"intent.startWashHands.title" = "Запустить таймер мытья рук";
-"intent.startWashHands.description" = "Открывает Toilet Timer и запускает сцену мытья рук.";
-"shortcut.startWashHands" = "Мытьё рук";
+"intent.startWashHands.title" = "Start Hand-Wash Timer";
+"intent.startWashHands.description" = "Starts the hand-wash timer without opening the app.";
+"shortcut.startWashHands" = "Start washing";
 "intent.pauseTimer.title" = "Pause Timer";
 "intent.pauseTimer.description" = "Pause the current countdown.";
 "intent.resumeTimer.title" = "Resume Timer";
@@ -20,3 +20,9 @@
 "intent.startToiletSurface.description" = "Start a 5-minute toilet timer.";
 "control.timer.displayName" = "Toilet Timer";
 "control.timer.description" = "Start, pause, or resume a 5-minute timer.";
+"shortcut.pauseTimer" = "Pause timer";
+"shortcut.resumeTimer" = "Resume timer";
+"shortcut.toggleTimer" = "Start or pause";
+"intent.focusFilter.title" = "Focus filter";
+"intent.focusFilter.description" = "During Sleep or Do Not Disturb, finish alerts vibrate only.";
+"intent.focusFilter.vibrateOnly" = "Vibrate only when finished";

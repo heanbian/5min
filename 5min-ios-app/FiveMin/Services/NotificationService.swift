@@ -47,8 +47,9 @@ enum NotificationService {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.sound = withSound ? .default : nil
-        content.interruptionLevel = .timeSensitive
+        let vibrateOnly = WidgetShared.focusVibrateOnly
+        content.sound = (withSound && !vibrateOnly) ? .default : nil
+        content.interruptionLevel = vibrateOnly ? .passive : .timeSensitive
         content.relevanceScore = 1.0
 
         let comps = Calendar.current.dateComponents(
@@ -75,8 +76,9 @@ enum NotificationService {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.sound = withSound ? .default : nil
-        content.interruptionLevel = .timeSensitive
+        let vibrateOnly = WidgetShared.focusVibrateOnly
+        content.sound = (withSound && !vibrateOnly) ? .default : nil
+        content.interruptionLevel = vibrateOnly ? .passive : .timeSensitive
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 0.15, repeats: false)
         let req = UNNotificationRequest(
             identifier: "\(finishId).now.\(Int(Date().timeIntervalSince1970 * 1000))",
@@ -152,6 +154,10 @@ private final class NotificationCenterDelegate: NSObject, UNUserNotificationCent
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+        if WidgetShared.focusVibrateOnly {
+            [.banner, .list]
+        } else {
+            [.banner, .sound, .list]
+        }
     }
 }

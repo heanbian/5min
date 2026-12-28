@@ -23,7 +23,10 @@
 - 今日累计；计时中常亮（`isIdleTimerDisabled`）；结束后轻触表盘可再次提醒
 - **iPhone Duo**：按窗口尺寸自适应；外屏竖排，内屏/横屏/分屏双栏；Tab 使用 `sidebarAdaptable`
 - **iPadOS**：`TARGETED_DEVICE_FAMILY = 1,2`；自适应侧栏 Tab；全方向
-- **macOS**：Mac Catalyst + Designed for iPad；沙盒 + 网络客户端权限；Live Activity 在 Mac 上自动停用
+- **macOS**：Mac Catalyst + Designed for iPad；沙盒 + 网络客户端权限；Live Activity 在 Mac 上自动停用；菜单栏倒计时
+- **系统表面**：Live Activity / 主屏幕（含 StandBy 大号）/ 锁屏 / 控制中心；Siri 与快捷指令可后台开始、暂停、继续
+- **Apple Watch**：手腕开始/暂停，结束震动；表盘复杂功能只显示剩余时间，默认不显示场景名
+- **专注过滤**：睡眠 / 勿扰时结束提醒仅震动
 
 ### iPhone Duo / 多窗口说明
 

@@ -7,7 +7,7 @@ struct PauseTimerIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "intent.pauseTimer.title"
     static var description = IntentDescription("intent.pauseTimer.description")
     static var openAppWhenRun = false
-    static var isDiscoverable = false
+    static var isDiscoverable = true
 
     func perform() async throws -> some IntentResult {
         await TimerSurfaceController.pause()
@@ -19,7 +19,7 @@ struct ResumeTimerIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "intent.resumeTimer.title"
     static var description = IntentDescription("intent.resumeTimer.description")
     static var openAppWhenRun = false
-    static var isDiscoverable = false
+    static var isDiscoverable = true
 
     func perform() async throws -> some IntentResult {
         await TimerSurfaceController.resume()

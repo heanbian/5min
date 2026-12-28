@@ -9,7 +9,7 @@ enum ShortcutPending {
 
     static func offer(_ id: String, autoStart: Bool = true) {
         let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard WidgetShared.isPlausibleSceneId(trimmed) else { return }
         memoryScene = trimmed
         memoryStart = autoStart
         UserDefaults.standard.set(trimmed, forKey: key)

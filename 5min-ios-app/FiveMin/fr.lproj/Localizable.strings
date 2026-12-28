@@ -1,8 +1,8 @@
 /* Generated for App Store global localization */
 "intent.startToilet.title" = "Démarrer le minuteur WC";
-"intent.startToilet.description" = "Ouvre Minuteur WC et met en file la scène toilettes.";
+"intent.startToilet.description" = "Starts the toilet timer without opening the app.";
 "intent.startBrush.title" = "Démarrer le brossage";
-"intent.startBrush.description" = "Ouvre Minuteur WC et met en file la scène brossage.";
+"intent.startBrush.description" = "Starts the brushing timer without opening the app.";
 "shortcut.startToilet" = "Démarrer toilettes";
 "shortcut.startBrush" = "Démarrer brossage";
 "intent.pauseTimer.title" = "Pause Timer";
@@ -17,3 +17,12 @@
 "intent.startToiletSurface.description" = "Start a 5-minute toilet timer.";
 "control.timer.displayName" = "Toilet Timer";
 "control.timer.description" = "Start, pause, or resume a 5-minute timer.";
+"intent.startWashHands.title" = "Start Hand-Wash Timer";
+"intent.startWashHands.description" = "Starts the hand-wash timer without opening the app.";
+"shortcut.startWashHands" = "Start washing";
+"shortcut.pauseTimer" = "Pause timer";
+"shortcut.resumeTimer" = "Resume timer";
+"shortcut.toggleTimer" = "Start or pause";
+"intent.focusFilter.title" = "Focus filter";
+"intent.focusFilter.description" = "During Sleep or Do Not Disturb, finish alerts vibrate only.";
+"intent.focusFilter.vibrateOnly" = "Vibrate only when finished";

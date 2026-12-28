@@ -21,6 +21,7 @@ struct TimerView: View {
         let isRTL = PlatformDisplay.isRTL(locale: model.locale)
         GeometryReader { geo in
             let wide = shouldUseWideLayout(size: geo.size)
+            let outer = shouldUseOuterCompact(size: geo.size)
             let dial = dialSize(for: geo.size, wide: wide)
 
             ZStack {
@@ -30,6 +31,8 @@ struct TimerView: View {
                 Group {
                     if wide {
                         wideContent(dial: dial, size: geo.size)
+                    } else if outer {
+                        outerCompactContent(size: geo.size)
                     } else {
                         compactContent(dial: dial, size: geo.size)
                     }
@@ -151,6 +154,36 @@ struct TimerView: View {
         if horizontalSizeClass == .regular { return true }
         // Unfolded / landscape / Split View: wider than tall with enough room for two columns.
         return size.width > size.height && size.width >= 560
+    }
+
+    /// iPhone Duo outer (~678pt) / very short compact window: one-tap start without the full home stack.
+    /// Keep the cap below a standard iPhone tab content height so the home dial still shows.
+    private func shouldUseOuterCompact(size: CGSize) -> Bool {
+        !shouldUseWideLayout(size: size) && size.width <= 560 && size.height <= 700
+    }
+
+    private func outerCompactContent(size: CGSize) -> some View {
+        VStack(spacing: FiveMinDimens.spaceMd) {
+            Text(model.t("liveViewBrandSafe"))
+                .font(FiveMinFont.ui(15, weight: .semibold))
+                .foregroundStyle(FiveMinColor.muted)
+            Text(model.format(model.remainMs))
+                .font(FiveMinFont.ui(min(64, size.width * 0.22), weight: .bold))
+                .foregroundStyle(FiveMinColor.ink)
+                .monospacedDigit()
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+            Button(model.startLabel) { model.toggleStart() }
+                .buttonStyle(PrimaryButtonStyle())
+                .frame(maxWidth: min(280, size.width - FiveMinDimens.padX * 2))
+            if model.canReset {
+                Button(model.t("reset")) { model.reset() }
+                    .buttonStyle(SecondaryButtonStyle(enabled: true))
+                    .frame(maxWidth: min(280, size.width - FiveMinDimens.padX * 2))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, FiveMinDimens.padX)
     }
 
     private func dialSize(for size: CGSize, wide: Bool) -> CGFloat {

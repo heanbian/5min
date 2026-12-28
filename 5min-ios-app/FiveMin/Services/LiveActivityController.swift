@@ -15,6 +15,8 @@ final class LiveActivityController {
     private var overtimeUpdateTask: Task<Void, Never>?
     private var lastOvertimePushAt: Date?
     private var lastOvertimePushedMs: Int64 = -1
+    /// Bumped on every start/end so a late async end cannot dismiss a newly requested activity.
+    private var generation = 0
     #endif
 
     /// While foreground: ~1s. Background: 5–15s (lock screen doesn’t need sub-second).
@@ -35,26 +37,18 @@ final class LiveActivityController {
         #if targetEnvironment(macCatalyst)
         return
         #else
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        end()
-        let attributes = TimerActivityAttributes(
-            sceneId: sceneId.isEmpty ? "toilet" : sceneId,
-            sceneTitle: sceneTitle
-        )
-        let state = TimerActivityAttributes.ContentState(
-            endAt: endAt,
-            remainMs: remainMs,
-            running: true,
-            sceneTitle: sceneTitle
-        )
-        do {
-            activity = try Activity.request(
-                attributes: attributes,
-                content: .init(state: state, staleDate: endAt),
-                pushType: nil
+        generation += 1
+        let token = generation
+        Task {
+            await endAllImmediate(token: token)
+            guard token == generation else { return }
+            requestActivity(
+                sceneId: sceneId,
+                sceneTitle: sceneTitle,
+                endAt: endAt,
+                remainMs: remainMs,
+                running: true
             )
-        } catch {
-            activity = nil
         }
         #endif
     }
@@ -63,10 +57,11 @@ final class LiveActivityController {
         #if targetEnvironment(macCatalyst)
         return
         #else
-        if activity == nil {
-            activity = Activity<TimerActivityAttributes>.activities.first
+        guard let current = usableActivity() else {
+            activity = nil
+            return
         }
-        guard let activity else { return }
+        activity = current
         let state = TimerActivityAttributes.ContentState(
             endAt: endAt,
             remainMs: remainMs,
@@ -74,7 +69,7 @@ final class LiveActivityController {
             sceneTitle: sceneTitle
         )
         Task {
-            await activity.update(.init(state: state, staleDate: running ? endAt : nil))
+            await current.update(.init(state: state, staleDate: running ? endAt : nil))
         }
         #endif
     }
@@ -90,8 +85,12 @@ final class LiveActivityController {
         #if targetEnvironment(macCatalyst)
         return
         #else
-        guard let activity else { return }
-        let prev = activity.content.state
+        guard let current = usableActivity() else {
+            activity = nil
+            return
+        }
+        activity = current
+        let prev = current.content.state
         let state = TimerActivityAttributes.ContentState(
             endAt: prev.endAt,
             remainMs: 0,
@@ -106,7 +105,7 @@ final class LiveActivityController {
         lastOvertimePushAt = Date()
         lastOvertimePushedMs = max(0, overtimeMs)
         Task {
-            await activity.update(.init(state: state, staleDate: nil))
+            await current.update(.init(state: state, staleDate: nil))
         }
         #endif
     }
@@ -122,7 +121,11 @@ final class LiveActivityController {
         #if targetEnvironment(macCatalyst)
         return
         #else
-        guard let activity else { return }
+        guard let current = usableActivity() else {
+            activity = nil
+            return
+        }
+        activity = current
         let ms = max(0, overtimeMs)
         let now = Date()
         if !force {
@@ -139,7 +142,7 @@ final class LiveActivityController {
         }
         lastOvertimePushAt = now
         lastOvertimePushedMs = ms
-        let prev = activity.content.state
+        let prev = current.content.state
         let state = TimerActivityAttributes.ContentState(
             endAt: prev.endAt,
             remainMs: 0,
@@ -153,26 +156,23 @@ final class LiveActivityController {
         )
         overtimeUpdateTask?.cancel()
         overtimeUpdateTask = Task {
-            await activity.update(.init(state: state, staleDate: nil))
+            await current.update(.init(state: state, staleDate: nil))
         }
         #endif
     }
 
-    /// After process death the in-memory activity is gone; recreate if still counting down.
+    /// After process death or a user-dismissed Live Activity, recreate if still counting down.
     func ensureRunning(sceneId: String, sceneTitle: String, endAt: Date, remainMs: Int64) {
         #if targetEnvironment(macCatalyst)
         return
         #else
         guard remainMs > 0 else { return }
-        if activity != nil {
-            update(endAt: endAt, remainMs: remainMs, running: true, sceneTitle: sceneTitle)
-            return
-        }
-        if let existing = Activity<TimerActivityAttributes>.activities.first {
+        if let existing = usableActivity() {
             activity = existing
             update(endAt: endAt, remainMs: remainMs, running: true, sceneTitle: sceneTitle)
             return
         }
+        activity = nil
         start(sceneId: sceneId, sceneTitle: sceneTitle, endAt: endAt, remainMs: remainMs)
         #endif
     }
@@ -190,10 +190,23 @@ final class LiveActivityController {
         return
         #else
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        if activity == nil, let existing = Activity<TimerActivityAttributes>.activities.first {
+        if let existing = usableActivity() {
             activity = existing
+            enterOvertime(
+                sceneTitle: sceneTitle,
+                overtimeMs: overtimeMs,
+                todayCount: todayCount,
+                streakDays: streakDays,
+                ritualHint: ritualHint
+            )
+            return
         }
-        if activity == nil {
+        activity = nil
+        generation += 1
+        let token = generation
+        Task {
+            await endAllImmediate(token: token)
+            guard token == generation else { return }
             let attributes = TimerActivityAttributes(
                 sceneId: sceneId.isEmpty ? "toilet" : sceneId,
                 sceneTitle: sceneTitle
@@ -218,15 +231,7 @@ final class LiveActivityController {
             } catch {
                 activity = nil
             }
-            return
         }
-        enterOvertime(
-            sceneTitle: sceneTitle,
-            overtimeMs: overtimeMs,
-            todayCount: todayCount,
-            streakDays: streakDays,
-            ritualHint: ritualHint
-        )
         #endif
     }
 
@@ -234,19 +239,16 @@ final class LiveActivityController {
         #if targetEnvironment(macCatalyst)
         return
         #else
+        generation += 1
+        let token = generation
         let summaryCount = todayCount
         let summaryStreak = streakDays
         let summaryRitual = ritualHint
-        let current = activity
         activity = nil
         Task {
-            let targets: [Activity<TimerActivityAttributes>]
-            if let current {
-                targets = [current]
-            } else {
-                targets = Array(Activity<TimerActivityAttributes>.activities)
-            }
+            let targets = Array(Activity<TimerActivityAttributes>.activities)
             for item in targets {
+                guard token == generation else { return }
                 if let summaryCount {
                     let prev = item.content.state
                     let state = TimerActivityAttributes.ContentState(
@@ -268,10 +270,65 @@ final class LiveActivityController {
                     await item.end(nil, dismissalPolicy: .immediate)
                 }
             }
-            for item in Activity<TimerActivityAttributes>.activities where item.id != current?.id {
-                await item.end(nil, dismissalPolicy: .immediate)
-            }
         }
         #endif
     }
+
+    #if !targetEnvironment(macCatalyst)
+    private func usableActivity() -> Activity<TimerActivityAttributes>? {
+        let items = Activity<TimerActivityAttributes>.activities.filter(Self.isUsable)
+        if let activity, items.contains(where: { $0.id == activity.id }) {
+            return items.first(where: { $0.id == activity.id })
+        }
+        return items.first
+    }
+
+    private static func isUsable(_ item: Activity<TimerActivityAttributes>) -> Bool {
+        switch item.activityState {
+        case .active, .stale:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func requestActivity(
+        sceneId: String,
+        sceneTitle: String,
+        endAt: Date,
+        remainMs: Int64,
+        running: Bool
+    ) {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let attributes = TimerActivityAttributes(
+            sceneId: sceneId.isEmpty ? "toilet" : sceneId,
+            sceneTitle: sceneTitle
+        )
+        let state = TimerActivityAttributes.ContentState(
+            endAt: endAt,
+            remainMs: remainMs,
+            running: running,
+            sceneTitle: sceneTitle
+        )
+        do {
+            activity = try Activity.request(
+                attributes: attributes,
+                content: .init(state: state, staleDate: running ? endAt : nil),
+                pushType: nil
+            )
+        } catch {
+            activity = nil
+        }
+    }
+
+    /// End leftover activities and wait until they disappear, unless a newer start/end superseded this call.
+    private func endAllImmediate(token: Int) async {
+        let targets = Array(Activity<TimerActivityAttributes>.activities)
+        for item in targets {
+            guard token == generation else { return }
+            await item.end(nil, dismissalPolicy: .immediate)
+        }
+        activity = nil
+    }
+    #endif
 }

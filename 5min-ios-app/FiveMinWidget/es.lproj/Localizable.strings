@@ -1,13 +1,13 @@
 /* Generated for App Store global localization */
 "intent.startToilet.title" = "Iniciar temporizador de baño";
-"intent.startToilet.description" = "Abre el temporizador y pone en cola la escena del baño.";
+"intent.startToilet.description" = "Starts the toilet timer without opening the app.";
 "intent.startBrush.title" = "Iniciar temporizador de cepillado";
-"intent.startBrush.description" = "Abre el temporizador y pone en cola la escena de cepillado.";
+"intent.startBrush.description" = "Starts the brushing timer without opening the app.";
 "shortcut.startToilet" = "Iniciar baño";
 "shortcut.startBrush" = "Iniciar cepillado";
-"intent.startWashHands.title" = "Iniciar temporizador de lavado";
-"intent.startWashHands.description" = "Abre Toilet Timer e inicia la escena de lavarse las manos.";
-"shortcut.startWashHands" = "Iniciar lavado";
+"intent.startWashHands.title" = "Start Hand-Wash Timer";
+"intent.startWashHands.description" = "Starts the hand-wash timer without opening the app.";
+"shortcut.startWashHands" = "Start washing";
 "intent.pauseTimer.title" = "Pause Timer";
 "intent.pauseTimer.description" = "Pause the current countdown.";
 "intent.resumeTimer.title" = "Resume Timer";
@@ -20,3 +20,9 @@
 "intent.startToiletSurface.description" = "Start a 5-minute toilet timer.";
 "control.timer.displayName" = "Toilet Timer";
 "control.timer.description" = "Start, pause, or resume a 5-minute timer.";
+"shortcut.pauseTimer" = "Pause timer";
+"shortcut.resumeTimer" = "Resume timer";
+"shortcut.toggleTimer" = "Start or pause";
+"intent.focusFilter.title" = "Focus filter";
+"intent.focusFilter.description" = "During Sleep or Do Not Disturb, finish alerts vibrate only.";
+"intent.focusFilter.vibrateOnly" = "Vibrate only when finished";
