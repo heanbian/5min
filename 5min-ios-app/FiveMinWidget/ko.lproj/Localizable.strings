@@ -8,3 +8,15 @@
 "intent.startWashHands.title" = "손 씻기 타이머 시작";
 "intent.startWashHands.description" = "화장실 타이머를 열고 손 씻기 장면을 시작합니다.";
 "shortcut.startWashHands" = "손 씻기 시작";
+"intent.pauseTimer.title" = "Pause Timer";
+"intent.pauseTimer.description" = "Pause the current countdown.";
+"intent.resumeTimer.title" = "Resume Timer";
+"intent.resumeTimer.description" = "Resume the paused countdown.";
+"intent.resetTimer.title" = "Reset Timer";
+"intent.resetTimer.description" = "Stop and reset the current countdown.";
+"intent.toggleTimer.title" = "Toilet Timer";
+"intent.toggleTimer.description" = "Start a 5-minute toilet timer, or pause and resume while it is active.";
+"intent.startToiletSurface.title" = "Start Toilet Timer";
+"intent.startToiletSurface.description" = "Start a 5-minute toilet timer.";
+"control.timer.displayName" = "Toilet Timer";
+"control.timer.description" = "Start, pause, or resume a 5-minute timer.";

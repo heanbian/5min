@@ -47,6 +47,7 @@ final class TimerViewModel {
     var finishTone = true
     var finishVibrate = true
     var finishNotify = true
+    var showSceneOnSurfaces = false
     var inOvertime = false
     var overtimeMs: Int64 = 0
     var storageMode = PrefsStore.modeLocal
@@ -89,6 +90,10 @@ final class TimerViewModel {
     private var overtimeInsightRecorded = false
     /// Last elapsed written during overtime (skip no-op SQLite updates).
     private var lastCommittedElapsedMs: Int64 = 0
+    @ObservationIgnored
+    private var surfaceObserver: NSObjectProtocol?
+    @ObservationIgnored
+    private var applyingSurface = false
 
     var suggestedGroup: SceneGroupDTO {
         SceneGroupDTO(id: SceneRanker.groupId, labelKey: SceneRanker.labelKey, doneKey: nil)
@@ -186,6 +191,7 @@ final class TimerViewModel {
         finishTone = prefs.finishTone
         finishVibrate = prefs.finishVibrate
         finishNotify = prefs.finishNotify
+        showSceneOnSurfaces = prefs.showSceneOnSurfaces
         standRitual = P0Features.getStandRitual()
         alertProfile = P0Features.getAlertProfile()
         nudgeEnabled = RetentionFeatures.getNudgeEnabled()
@@ -227,6 +233,8 @@ final class TimerViewModel {
         applyStoreScreenshotSceneIfNeeded()
         scheduleCloudSyncIfNeeded()
         WidgetShared.setLocale(locale)
+        publishSurfacePrefs()
+        observeSurfaceChanges()
         restorePersistedSessionIfNeeded()
         restorePersistedOvertimeIfNeeded()
         LiveActivityController.shared.setAppActive(true)
@@ -263,6 +271,7 @@ final class TimerViewModel {
     /// Call when returning to foreground — catches finish while suspended / after relaunch.
     func reconcileTimerAfterForeground() {
         LiveActivityController.shared.setAppActive(true)
+        applySurfaceSessionIfNeeded()
         if running, let endAt {
             let remain = max(0, Int64(endAt.timeIntervalSinceNow * 1000))
             if remain <= 0 {
@@ -286,6 +295,10 @@ final class TimerViewModel {
         }
         if inOvertime {
             if tickTask == nil { startTicker() }
+            refreshPhase()
+            return
+        }
+        if !running, remainMs > 0, remainMs <= totalMs, !finished {
             refreshPhase()
         }
     }
@@ -437,6 +450,7 @@ final class TimerViewModel {
     func acceptPrivacy() {
         privacyAccepted = true
         prefs.privacyAccepted = true
+        WidgetShared.privacyAccepted = true
         consumeShortcutPending()
         Task {
             await NotificationService.requestPermission()
@@ -476,6 +490,7 @@ final class TimerViewModel {
     func setFinishTone(_ on: Bool) {
         finishTone = on
         prefs.finishTone = on
+        WidgetShared.finishTone = on
         cloud.schedulePushPrefs()
     }
 
@@ -488,6 +503,23 @@ final class TimerViewModel {
     func setFinishNotify(_ on: Bool) {
         finishNotify = on
         prefs.finishNotify = on
+        WidgetShared.finishNotify = on
+        cloud.schedulePushPrefs()
+    }
+
+    func setShowSceneOnSurfaces(_ on: Bool) {
+        showSceneOnSurfaces = on
+        prefs.showSceneOnSurfaces = on
+        WidgetShared.showSceneNames = on
+        WidgetCenter.shared.reloadAllTimelines()
+        if running || (!finished && remainMs > 0 && remainMs <= totalMs) {
+            LiveActivityController.shared.update(
+                endAt: endAt ?? Date().addingTimeInterval(Double(remainMs) / 1000.0),
+                remainMs: remainMs,
+                running: running,
+                sceneTitle: notifySceneName()
+            )
+        }
         cloud.schedulePushPrefs()
     }
 
@@ -593,6 +625,7 @@ final class TimerViewModel {
         finishTone = prefs.finishTone
         finishVibrate = prefs.finishVibrate
         finishNotify = prefs.finishNotify
+        showSceneOnSurfaces = prefs.showSceneOnSurfaces
         customScenes = prefs.customScenes()
         standRitual = P0Features.getStandRitual()
         alertProfile = P0Features.getAlertProfile()
@@ -723,6 +756,7 @@ final class TimerViewModel {
         finishTone = prefs.finishTone
         finishVibrate = prefs.finishVibrate
         finishNotify = prefs.finishNotify
+        showSceneOnSurfaces = prefs.showSceneOnSurfaces
         standRitual = P0Features.getStandRitual()
         alertProfile = P0Features.getAlertProfile()
         nudgeEnabled = RetentionFeatures.getNudgeEnabled()
@@ -737,6 +771,7 @@ final class TimerViewModel {
         invalidatePickerCache()
         refreshInAppNudge()
         refreshDailyNudgeSchedule()
+        publishSurfacePrefs()
     }
 
     var dialTimeText: String {
@@ -965,7 +1000,7 @@ final class TimerViewModel {
     private func publishHomeWidget(reload: Bool) {
         if running {
             WidgetShared.setTimerState(running: true, endAt: endAt, remainMs: remainMs)
-        } else if remainMs > 0, remainMs < totalMs, !finished {
+        } else if remainMs > 0, totalMs > 0, remainMs <= totalMs, !finished {
             WidgetShared.setTimerState(running: false, endAt: nil, remainMs: remainMs)
         } else {
             WidgetShared.clearTimerState()
@@ -1058,8 +1093,10 @@ final class TimerViewModel {
         finished = false
         endAt = nil
         prefs.clearRunningSession()
+        WidgetShared.clearSession()
         UIApplication.shared.isIdleTimerDisabled = false
         refreshPhase()
+        publishHomeWidget(reload: true)
         resumeAmbientAfterAlertIfNeeded()
     }
 
@@ -1206,17 +1243,149 @@ final class TimerViewModel {
     }
 
     private func persistRunningSession() {
+        let updatedAt = Date().timeIntervalSince1970
         prefs.saveRunningSession(
             running: running,
             endAt: endAt,
             totalMs: totalMs,
             remainMs: remainMs,
-            sceneId: activeSceneId
+            sceneId: activeSceneId,
+            updatedAt: updatedAt
         )
+        if running || (remainMs > 0 && totalMs > 0 && remainMs <= totalMs && !finished) {
+            WidgetShared.saveSession(
+                running: running,
+                endAt: endAt,
+                remainMs: remainMs,
+                totalMs: totalMs,
+                sceneId: activeSceneId,
+                sceneTitle: notifySceneName(),
+                updatedAt: updatedAt
+            )
+        }
+    }
+
+    private func publishSurfacePrefs() {
+        WidgetShared.privacyAccepted = privacyAccepted
+        WidgetShared.showSceneNames = showSceneOnSurfaces
+        WidgetShared.finishNotify = finishNotify
+        WidgetShared.finishTone = finishTone
+    }
+
+    private func observeSurfaceChanges() {
+        guard surfaceObserver == nil else { return }
+        surfaceObserver = NotificationCenter.default.addObserver(
+            forName: WidgetShared.surfaceDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.applySurfaceSessionIfNeeded()
+            }
+        }
+        TimerSurfaceDarwin.observe { [weak self] in
+            Task { @MainActor in
+                self?.applySurfaceSessionIfNeeded()
+            }
+        }
+    }
+
+    /// Pull pause / resume / reset / start that happened on lock screen, widgets, or Control Center.
+    func applySurfaceSessionIfNeeded() {
+        guard !applyingSurface else { return }
+        guard WidgetShared.sessionKnown else { return }
+        let group = WidgetShared.loadSession()
+        let prefsUpdated = prefs.sessionUpdatedAt
+        guard group.updatedAt > prefsUpdated + 0.001 else { return }
+        applyingSurface = true
+        defer { applyingSurface = false }
+        if inOvertime || finished {
+            guard group.active else { return }
+            clearOvertimeState(recordInsight: false)
+            finished = false
+            finishedHandled = false
+        }
+        if !group.active {
+            if running || remainMs < totalMs {
+                stopTicker()
+                NotificationService.cancelFinish()
+                LiveActivityController.shared.end()
+                running = false
+                finished = false
+                endAt = nil
+                remainMs = totalMs
+                prefs.clearRunningSession()
+                prefs.markSessionUpdatedAt(group.updatedAt)
+                UIApplication.shared.isIdleTimerDisabled = false
+                refreshPhase()
+                publishHomeWidget(reload: true)
+            } else {
+                prefs.markSessionUpdatedAt(group.updatedAt)
+            }
+            return
+        }
+        totalMs = group.totalMs > 0 ? group.totalMs : totalMs
+        activeSceneId = group.sceneId ?? activeSceneId
+        remainMs = group.remainMs
+        if group.running, let end = group.endAt, remainMs > 0 {
+            endAt = end
+            running = true
+            finished = false
+            finishedHandled = false
+            remainMs = max(0, Int64(end.timeIntervalSinceNow * 1000))
+            prefs.saveRunningSession(
+                running: true,
+                endAt: end,
+                totalMs: totalMs,
+                remainMs: remainMs,
+                sceneId: activeSceneId,
+                updatedAt: group.updatedAt
+            )
+            UIApplication.shared.isIdleTimerDisabled = remainMs > 0
+            if remainMs <= 0 {
+                handleFinish(fromTicker: false)
+                return
+            }
+            if tickTask == nil { startTicker() }
+            refreshPhase()
+            LiveActivityController.shared.ensureRunning(
+                sceneId: activeSceneId ?? "toilet",
+                sceneTitle: notifySceneName(),
+                endAt: end,
+                remainMs: remainMs
+            )
+            publishHomeWidget(reload: true)
+            return
+        }
+        running = false
+        finished = false
+        endAt = nil
+        stopTicker()
+        prefs.saveRunningSession(
+            running: false,
+            endAt: nil,
+            totalMs: totalMs,
+            remainMs: remainMs,
+            sceneId: activeSceneId,
+            updatedAt: group.updatedAt
+        )
+        UIApplication.shared.isIdleTimerDisabled = false
+        refreshPhase()
+        LiveActivityController.shared.update(
+            endAt: Date().addingTimeInterval(Double(remainMs) / 1000.0),
+            remainMs: remainMs,
+            running: false,
+            sceneTitle: notifySceneName()
+        )
+        publishHomeWidget(reload: true)
     }
 
     private func restorePersistedSessionIfNeeded() {
         guard !running, !finished, !inOvertime else { return }
+        if WidgetShared.sessionKnown, WidgetShared.sessionUpdatedAt > prefs.sessionUpdatedAt + 0.001 {
+            applySurfaceSessionIfNeeded()
+            return
+        }
         guard let snap = prefs.loadRunningSession() else { return }
         totalMs = snap.totalMs
         activeSceneId = snap.sceneId
@@ -1227,12 +1396,14 @@ final class TimerViewModel {
             finishedHandled = false
             remainMs = max(0, Int64(end.timeIntervalSinceNow * 1000))
             UIApplication.shared.isIdleTimerDisabled = remainMs > 0
+            refreshPhase()
             publishHomeWidget(reload: true)
-        } else if !snap.running, snap.remainMs > 0, snap.remainMs < snap.totalMs {
+        } else if !snap.running, snap.remainMs > 0 {
             remainMs = snap.remainMs
             running = false
             finished = false
             endAt = nil
+            refreshPhase()
             publishHomeWidget(reload: true)
         }
     }
@@ -1297,6 +1468,7 @@ final class TimerViewModel {
         remainMs = 0
         endAt = nil
         prefs.clearRunningSession()
+        WidgetShared.clearSession()
         UIApplication.shared.isIdleTimerDisabled = false
         let recordedId = history.recordSession(elapsedMs: totalMs, sceneId: activeSceneId ?? "")
         // SQLite failure returns 0 — do not expose a fake "ignore" affordance.
@@ -1368,7 +1540,8 @@ final class TimerViewModel {
     }
 
     private func notifyVars() -> [String: String] {
-        ["n": "\(sessionMinutes())", "scene": notifySceneName()]
+        let scene = showSceneOnSurfaces ? notifySceneName() : t("liveViewBrandSafe")
+        return ["n": "\(sessionMinutes())", "scene": scene]
     }
 
     private func notifyBodyText(_ vars: [String: String]) -> String {

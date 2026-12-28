@@ -46,12 +46,14 @@ final class PrefsStore {
     private let sessionTotalMsKey = "5min.session.totalMs"
     private let sessionRemainMsKey = "5min.session.remainMs"
     private let sessionSceneKey = "5min.session.sceneId"
+    private let sessionUpdatedAtKey = "5min.session.updatedAt"
     private let overtimeActiveKey = "5min.overtime.active"
     private let overtimeStartKey = "5min.overtime.startAt"
     private let overtimeTotalKey = "5min.overtime.totalMs"
     private let overtimeMsKey = "5min.overtime.ms"
     private let overtimeSceneKey = "5min.overtime.sceneId"
     private let overtimeSessionKey = "5min.overtime.sessionId"
+    private let showSceneOnSurfacesKey = "5min.show_scene_on_surfaces"
 
     static let modeLocal = "local"
     static let modeCloud = "cloud"
@@ -73,6 +75,12 @@ final class PrefsStore {
     var privacyAccepted: Bool {
         get { defaults.bool(forKey: privacyKey) }
         set { defaults.set(newValue, forKey: privacyKey) }
+    }
+
+    /// Default false: lock screen, Live Activity, and widgets hide specific scene names.
+    var showSceneOnSurfaces: Bool {
+        get { defaults.bool(forKey: showSceneOnSurfacesKey) }
+        set { defaults.set(newValue, forKey: showSceneOnSurfacesKey) }
     }
 
     var storageMode: String {
@@ -254,6 +262,7 @@ final class PrefsStore {
         var remainMs: Int64
         var sceneId: String?
         var running: Bool
+        var updatedAt: TimeInterval
     }
 
     func saveRunningSession(
@@ -261,12 +270,14 @@ final class PrefsStore {
         endAt: Date?,
         totalMs: Int64,
         remainMs: Int64,
-        sceneId: String?
+        sceneId: String?,
+        updatedAt: TimeInterval = Date().timeIntervalSince1970
     ) {
         clearOvertimeSession()
         defaults.set(running, forKey: sessionRunningKey)
         defaults.set(NSNumber(value: totalMs), forKey: sessionTotalMsKey)
         defaults.set(NSNumber(value: remainMs), forKey: sessionRemainMsKey)
+        defaults.set(updatedAt, forKey: sessionUpdatedAtKey)
         if let sceneId, !sceneId.isEmpty {
             defaults.set(sceneId, forKey: sessionSceneKey)
         } else {
@@ -295,8 +306,17 @@ final class PrefsStore {
             totalMs: totalMs,
             remainMs: max(0, remainMs),
             sceneId: (scene?.isEmpty == false) ? scene : nil,
-            running: running
+            running: running,
+            updatedAt: defaults.double(forKey: sessionUpdatedAtKey)
         )
+    }
+
+    var sessionUpdatedAt: TimeInterval {
+        defaults.double(forKey: sessionUpdatedAtKey)
+    }
+
+    func markSessionUpdatedAt(_ updatedAt: TimeInterval) {
+        defaults.set(updatedAt, forKey: sessionUpdatedAtKey)
     }
 
     func clearRunningSession() {
@@ -305,6 +325,7 @@ final class PrefsStore {
         defaults.removeObject(forKey: sessionTotalMsKey)
         defaults.removeObject(forKey: sessionRemainMsKey)
         defaults.removeObject(forKey: sessionSceneKey)
+        defaults.set(Date().timeIntervalSince1970, forKey: sessionUpdatedAtKey)
     }
 
     /// Snapshot of post-finish overtime so kill / relaunch can resume the overtime clock.

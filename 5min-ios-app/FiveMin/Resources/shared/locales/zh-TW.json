@@ -475,5 +475,9 @@
   "mineSectionReminders": "提醒",
   "mineSectionData": "資料",
   "mineSectionWrapUp": "結束後",
-  "recordsInsightsSection": "洞察"
+  "recordsInsightsSection": "洞察",
+  "liveViewShowScene": "顯示場景名",
+  "liveViewBrandSafe": "計時器",
+  "widgetStartSafe": "開始",
+  "widgetResume": "繼續"
 }

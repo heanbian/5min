@@ -5,3 +5,15 @@
 "intent.startBrush.description" = "Abre o Timer do Banheiro e enfileira a cena de escovação.";
 "shortcut.startToilet" = "Iniciar banheiro";
 "shortcut.startBrush" = "Iniciar escovação";
+"intent.pauseTimer.title" = "Pause Timer";
+"intent.pauseTimer.description" = "Pause the current countdown.";
+"intent.resumeTimer.title" = "Resume Timer";
+"intent.resumeTimer.description" = "Resume the paused countdown.";
+"intent.resetTimer.title" = "Reset Timer";
+"intent.resetTimer.description" = "Stop and reset the current countdown.";
+"intent.toggleTimer.title" = "Toilet Timer";
+"intent.toggleTimer.description" = "Start a 5-minute toilet timer, or pause and resume while it is active.";
+"intent.startToiletSurface.title" = "Start Toilet Timer";
+"intent.startToiletSurface.description" = "Start a 5-minute toilet timer.";
+"control.timer.displayName" = "Toilet Timer";
+"control.timer.description" = "Start, pause, or resume a 5-minute timer.";

@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -8,6 +9,10 @@ struct TimerHomeEntry: TimelineEntry {
     let running: Bool
     let endAt: Date?
     let remainMs: Int64
+
+    var sessionActive: Bool {
+        running || remainMs > 0
+    }
 }
 
 struct TimerHomeProvider: TimelineProvider {
@@ -96,6 +101,11 @@ enum WidgetCopy {
     }
     static var again: String { t("again", fallback: "Again") }
     static var startWashHands: String { t("widgetStartWashHands", fallback: "Start washing") }
+    static var pause: String { t("pause", fallback: "Pause") }
+    static var resume: String { t("resume", fallback: "Resume") }
+    static var reset: String { t("reset", fallback: "Reset") }
+    static var brandSafe: String { t("liveViewBrandSafe", fallback: "Timer") }
+    static var startSafe: String { t("widgetStartSafe", fallback: "Start") }
 
     private static func t(_ key: String, fallback: String) -> String {
         currentPack()[key] ?? fallback
@@ -221,9 +231,13 @@ struct TimerHomeWidgetView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
-            Text(WidgetCopy.startToilet)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(WidgetBrand.green)
+            if entry.sessionActive {
+                pauseResumeButton
+            } else {
+                Text(WidgetCopy.startToilet)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(WidgetBrand.green)
+            }
         }
         .padding(16)
     }
@@ -251,37 +265,78 @@ struct TimerHomeWidgetView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(spacing: 8) {
-                Link(destination: WidgetShared.startURL(scene: "toilet")) {
-                    Text(WidgetCopy.startToilet)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(WidgetBrand.green)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                Link(destination: WidgetShared.startURL(scene: "brush")) {
-                    Text(WidgetCopy.startBrush)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(WidgetBrand.greenStrong)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(WidgetBrand.soft)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                Link(destination: WidgetShared.startURL(scene: "washHands")) {
-                    Text(WidgetCopy.startWashHands)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(WidgetBrand.greenStrong)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(WidgetBrand.soft)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                if entry.sessionActive {
+                    pauseResumeButton
+                    Button(intent: ResetTimerIntent()) {
+                        Text(WidgetCopy.reset)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(WidgetBrand.greenStrong)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(WidgetBrand.soft)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Link(destination: WidgetShared.startURL(scene: "toilet")) {
+                        Text(WidgetCopy.startToilet)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(WidgetBrand.green)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    Link(destination: WidgetShared.startURL(scene: "brush")) {
+                        Text(WidgetCopy.startBrush)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(WidgetBrand.greenStrong)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(WidgetBrand.soft)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    Link(destination: WidgetShared.startURL(scene: "washHands")) {
+                        Text(WidgetCopy.startWashHands)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(WidgetBrand.greenStrong)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(WidgetBrand.soft)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
                 }
             }
             .frame(width: 132)
         }
         .padding(16)
+    }
+
+    @ViewBuilder
+    private var pauseResumeButton: some View {
+        if entry.running {
+            Button(intent: PauseTimerIntent()) {
+                Text(WidgetCopy.pause)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(WidgetBrand.green)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        } else {
+            Button(intent: ResumeTimerIntent()) {
+                Text(WidgetCopy.resume)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(WidgetBrand.green)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     @ViewBuilder

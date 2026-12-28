@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>widget.locale</key>
+	<string>zh-CN</string>
+	<key>widget.privacyAccepted</key>
+	<true/>
+	<key>widget.sessionActive</key>
+	<true/>
+	<key>widget.sessionKnown</key>
+	<true/>
+	<key>widget.sessionPaused</key>
+	<false/>
+	<key>widget.sessionSceneId</key>
+	<string>toilet</string>
+	<key>widget.sessionSceneTitle</key>
+	<string>如厕</string>
+	<key>widget.sessionTotalMs</key>
+	<integer>180000</integer>
+	<key>widget.sessionUpdatedAt</key>
+	<real>1798466633.706927</real>
+	<key>widget.showSceneNames</key>
+	<false/>
+	<key>widget.timerEndAt</key>
+	<real>1798466813.706927</real>
+	<key>widget.timerRemainMs</key>
+	<integer>180000</integer>
+	<key>widget.timerRunning</key>
+	<true/>
+</dict>
+</plist>

@@ -475,5 +475,9 @@
   "mineSectionReminders": "Reminders",
   "mineSectionData": "Data",
   "mineSectionWrapUp": "Wrap-Up",
-  "recordsInsightsSection": "Insights"
+  "recordsInsightsSection": "Insights",
+  "liveViewShowScene": "Show scene names",
+  "liveViewBrandSafe": "Timer",
+  "widgetStartSafe": "Start",
+  "widgetResume": "Resume"
 }

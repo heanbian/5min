@@ -44,7 +44,20 @@ enum WidgetShared {
     static let timerRunningKey = "widget.timerRunning"
     static let timerEndAtKey = "widget.timerEndAt"
     static let timerRemainMsKey = "widget.timerRemainMs"
+    static let sessionKnownKey = "widget.sessionKnown"
+    static let sessionActiveKey = "widget.sessionActive"
+    static let sessionTotalMsKey = "widget.sessionTotalMs"
+    static let sessionSceneIdKey = "widget.sessionSceneId"
+    static let sessionSceneTitleKey = "widget.sessionSceneTitle"
+    static let sessionUpdatedAtKey = "widget.sessionUpdatedAt"
+    static let sessionPausedKey = "widget.sessionPaused"
+    static let privacyAcceptedKey = "widget.privacyAccepted"
+    static let showSceneNamesKey = "widget.showSceneNames"
+    static let finishNotifyKey = "widget.finishNotify"
+    static let finishToneKey = "widget.finishTone"
     static let urlScheme = "fiveMin"
+    static let surfaceDidChange = Notification.Name("chat.5min.app.timerSurface")
+    static let surfaceDarwinName = "chat.5min.app.timerSurface" as CFString
 
     static var defaults: UserDefaults {
         UserDefaults(suiteName: appGroupId) ?? .standard
@@ -204,5 +217,198 @@ enum WidgetShared {
             return rest.range(of: #"^[0-9a-fA-F-]{36}$"#, options: .regularExpression) != nil
         }
         return id.range(of: #"^[a-z][a-z0-9_]{0,47}$"#, options: .regularExpression) != nil
+    }
+
+    struct SessionSnapshot {
+        var active: Bool
+        var running: Bool
+        var paused: Bool
+        var endAt: Date?
+        var remainMs: Int64
+        var totalMs: Int64
+        var sceneId: String?
+        var sceneTitle: String
+        var updatedAt: TimeInterval
+    }
+
+    static var sessionKnown: Bool {
+        defaults.bool(forKey: sessionKnownKey)
+    }
+
+    static var sessionActive: Bool {
+        defaults.bool(forKey: sessionActiveKey)
+    }
+
+    static var sessionUpdatedAt: TimeInterval {
+        defaults.double(forKey: sessionUpdatedAtKey)
+    }
+
+    static var sessionTotalMs: Int64 {
+        let n = defaults.object(forKey: sessionTotalMsKey) as? NSNumber
+        return max(0, n?.int64Value ?? Int64(defaults.integer(forKey: sessionTotalMsKey)))
+    }
+
+    static var sessionSceneId: String? {
+        let value = defaults.string(forKey: sessionSceneIdKey)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return value.isEmpty ? nil : value
+    }
+
+    static var sessionSceneTitle: String {
+        defaults.string(forKey: sessionSceneTitleKey) ?? ""
+    }
+
+    static func loadSession() -> SessionSnapshot {
+        SessionSnapshot(
+            active: sessionActive,
+            running: timerRunning,
+            paused: defaults.bool(forKey: sessionPausedKey),
+            endAt: timerEndAt,
+            remainMs: timerRemainMs,
+            totalMs: sessionTotalMs,
+            sceneId: sessionSceneId,
+            sceneTitle: sessionSceneTitle,
+            updatedAt: sessionUpdatedAt
+        )
+    }
+
+    static func saveSession(
+        running: Bool,
+        endAt: Date?,
+        remainMs: Int64,
+        totalMs: Int64,
+        sceneId: String?,
+        sceneTitle: String,
+        updatedAt: TimeInterval = Date().timeIntervalSince1970
+    ) {
+        let remain = max(0, remainMs)
+        let paused = !running && remain > 0 && totalMs > 0
+        let active = (running && remain > 0) || paused
+        defaults.set(true, forKey: sessionKnownKey)
+        defaults.set(active, forKey: sessionActiveKey)
+        defaults.set(paused, forKey: sessionPausedKey)
+        defaults.set(max(0, totalMs), forKey: sessionTotalMsKey)
+        defaults.set(updatedAt, forKey: sessionUpdatedAtKey)
+        if let sceneId, !sceneId.isEmpty {
+            defaults.set(sceneId, forKey: sessionSceneIdKey)
+        } else {
+            defaults.removeObject(forKey: sessionSceneIdKey)
+        }
+        defaults.set(sceneTitle, forKey: sessionSceneTitleKey)
+        if active {
+            setTimerState(running: running && remain > 0, endAt: running ? endAt : nil, remainMs: remain)
+        } else {
+            clearTimerState()
+        }
+    }
+
+    static func clearSession(updatedAt: TimeInterval = Date().timeIntervalSince1970) {
+        defaults.set(true, forKey: sessionKnownKey)
+        defaults.set(false, forKey: sessionActiveKey)
+        defaults.set(false, forKey: sessionPausedKey)
+        defaults.set(updatedAt, forKey: sessionUpdatedAtKey)
+        defaults.removeObject(forKey: sessionTotalMsKey)
+        defaults.removeObject(forKey: sessionSceneIdKey)
+        defaults.removeObject(forKey: sessionSceneTitleKey)
+        clearTimerState()
+    }
+
+    static var privacyAccepted: Bool {
+        get { defaults.bool(forKey: privacyAcceptedKey) }
+        set { defaults.set(newValue, forKey: privacyAcceptedKey) }
+    }
+
+    /// Lock screen / widgets / Live Activity hide scene names unless the user opts in.
+    static var showSceneNames: Bool {
+        get { defaults.bool(forKey: showSceneNamesKey) }
+        set { defaults.set(newValue, forKey: showSceneNamesKey) }
+    }
+
+    static var finishNotify: Bool {
+        get {
+            if defaults.object(forKey: finishNotifyKey) == nil { return true }
+            return defaults.bool(forKey: finishNotifyKey)
+        }
+        set { defaults.set(newValue, forKey: finishNotifyKey) }
+    }
+
+    static var finishTone: Bool {
+        get {
+            if defaults.object(forKey: finishToneKey) == nil { return true }
+            return defaults.bool(forKey: finishToneKey)
+        }
+        set { defaults.set(newValue, forKey: finishToneKey) }
+    }
+
+    static func surfaceSceneTitle(_ sceneTitle: String) -> String {
+        let trimmed = sceneTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        if showSceneNames, !trimmed.isEmpty { return trimmed }
+        return localeText("liveViewBrandSafe", fallback: "Timer")
+    }
+
+    static func localeText(_ key: String, fallback: String) -> String {
+        currentLocalePack()[key] ?? fallback
+    }
+
+    static func postSurfaceDidChange() {
+        NotificationCenter.default.post(name: surfaceDidChange, object: nil)
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(),
+            CFNotificationName(surfaceDarwinName),
+            nil,
+            nil,
+            true
+        )
+    }
+
+    private static func currentLocalePack() -> [String: String] {
+        let code = resolvedLocaleCode()
+        if let pack = readLocaleJSON(code) { return pack }
+        if code != "zh-CN", let pack = readLocaleJSON("zh-CN") { return pack }
+        if let pack = readLocaleJSON("en") { return pack }
+        return [:]
+    }
+
+    private static func resolvedLocaleCode() -> String {
+        if let saved = locale, let hit = matchLocale(saved) { return hit }
+        for tag in Locale.preferredLanguages {
+            if let hit = matchLocale(tag) { return hit }
+        }
+        return "zh-CN"
+    }
+
+    private static func matchLocale(_ tag: String) -> String? {
+        let lower = tag.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "_", with: "-")
+        if lower.isEmpty { return nil }
+        let codes = ["zh-CN", "zh-TW", "en", "fr", "ru", "es", "ar", "de", "bo", "ja", "ko", "pt", "id"]
+        if codes.contains(lower) { return lower }
+        let parts = lower.split(separator: "-").map(String.init)
+        let base = parts.first?.lowercased() ?? ""
+        let region = parts.count > 1 ? parts[1].uppercased() : ""
+        if base == "zh" {
+            if ["TW", "HK", "MO"].contains(region) || lower.lowercased().contains("hant") {
+                return "zh-TW"
+            }
+            return "zh-CN"
+        }
+        if base == "en" { return "en" }
+        if codes.contains(base) { return base }
+        return nil
+    }
+
+    private static func readLocaleJSON(_ code: String) -> [String: String]? {
+        let url = Bundle.main.url(forResource: code, withExtension: "json", subdirectory: "shared/locales")
+            ?? Bundle.main.url(forResource: code, withExtension: "json")
+        guard let url,
+              let data = try? Data(contentsOf: url),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            return nil
+        }
+        var flat: [String: String] = [:]
+        for (k, v) in obj {
+            flat[k] = "\(v)"
+        }
+        return flat
     }
 }

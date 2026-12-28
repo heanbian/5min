@@ -144,6 +144,46 @@ def check_entitlements() -> None:
         fail("application-groups missing")
 
 
+def check_timer_surfaces() -> None:
+    live = (ROOT / "FiveMinWidget/TimerLiveActivity.swift").read_text()
+    if "PauseTimerIntent" not in live or "ResumeTimerIntent" not in live or "ResetTimerIntent" not in live:
+        fail("Live Activity must expose Pause / Resume / Reset")
+    if "surfaceSceneTitle" not in live:
+        fail("Live Activity must hide scene names unless opted in")
+    home = (ROOT / "FiveMinWidget/TimerHomeWidget.swift").read_text()
+    if "PauseTimerIntent" not in home or "ResumeTimerIntent" not in home:
+        fail("home widget must pause / resume while timing")
+    lock = (ROOT / "FiveMinWidget/TimerLockWidget.swift").read_text()
+    if "accessoryCircular" not in lock or "accessoryRectangular" not in lock:
+        fail("lock screen widgets missing accessory families")
+    if "brandSafe" not in lock:
+        fail("lock screen widgets must use brand-safe copy")
+    control = (ROOT / "FiveMinWidget/TimerControlWidget.swift").read_text()
+    if "ToggleTimerIntent" not in control or "ControlWidgetButton" not in control:
+        fail("Control Center timer control missing")
+    bundle = (ROOT / "FiveMinWidget/FiveMinWidgetBundle.swift").read_text()
+    if "TimerLockWidget" not in bundle or "TimerControlWidget" not in bundle:
+        fail("widget bundle missing lock / Control Center widgets")
+    shared = (ROOT / "FiveMin/LiveActivity/WidgetShared.swift").read_text()
+    if "showSceneNames" not in shared or "saveSession" not in shared:
+        fail("App Group session / scene privacy missing")
+    mine = (ROOT / "FiveMin/Features/Mine/MineView.swift").read_text()
+    if "liveViewShowScene" not in mine:
+        fail("Mine missing show-scene-names toggle")
+    pbx = (ROOT / "FiveMin.xcodeproj/project.pbxproj").read_text()
+    for name in (
+        "TimerSurfaceController.swift",
+        "TimerControlIntents.swift",
+        "TimerLockWidget.swift",
+        "TimerControlWidget.swift",
+    ):
+        if name not in pbx:
+            fail(f"{name} not registered in Xcode project")
+    zh = (ROOT / "FiveMin/Resources/shared/locales/zh-CN.json").read_text()
+    if "liveViewShowScene" not in zh or "liveViewBrandSafe" not in zh:
+        fail("zh-CN locale missing lock-screen privacy strings")
+
+
 def main() -> int:
     check_knowledge_catalogs()
     check_locale_packs()
@@ -152,6 +192,7 @@ def main() -> int:
     check_deployment_and_platforms()
     check_duo_layout_hygiene()
     check_entitlements()
+    check_timer_surfaces()
     if errors:
         print("VERIFY FAIL")
         for e in errors:

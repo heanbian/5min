@@ -8,3 +8,15 @@
 "intent.startWashHands.title" = "开始洗手计时";
 "intent.startWashHands.description" = "打开如厕计时器并开始洗手场景。";
 "shortcut.startWashHands" = "开始洗手";
+"intent.pauseTimer.title" = "暂停计时";
+"intent.pauseTimer.description" = "暂停当前倒计时。";
+"intent.resumeTimer.title" = "继续计时";
+"intent.resumeTimer.description" = "继续已暂停的倒计时。";
+"intent.resetTimer.title" = "重置计时";
+"intent.resetTimer.description" = "停止并重置当前倒计时。";
+"intent.toggleTimer.title" = "如厕计时";
+"intent.toggleTimer.description" = "开始 5 分钟如厕计时；计时中可暂停或继续。";
+"intent.startToiletSurface.title" = "开始如厕计时";
+"intent.startToiletSurface.description" = "开始 5 分钟如厕计时。";
+"control.timer.displayName" = "如厕计时";
+"control.timer.description" = "开始、暂停或继续 5 分钟计时。";

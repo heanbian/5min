@@ -475,5 +475,9 @@
   "recordsInsightsSection": "Аналитика",
   "widgetOvertime": "Overtime",
   "widgetOvertimeElapsed": "Overtime · +{time}",
-  "widgetStartWashHands": "Start washing"
+  "widgetStartWashHands": "Start washing",
+  "liveViewShowScene": "Show scene names",
+  "liveViewBrandSafe": "Timer",
+  "widgetStartSafe": "Start",
+  "widgetResume": "Resume"
 }

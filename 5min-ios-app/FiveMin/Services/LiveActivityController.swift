@@ -63,6 +63,9 @@ final class LiveActivityController {
         #if targetEnvironment(macCatalyst)
         return
         #else
+        if activity == nil {
+            activity = Activity<TimerActivityAttributes>.activities.first
+        }
         guard let activity else { return }
         let state = TimerActivityAttributes.ContentState(
             endAt: endAt,

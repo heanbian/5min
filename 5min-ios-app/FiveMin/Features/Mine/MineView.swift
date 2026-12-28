@@ -241,6 +241,10 @@ struct MineView: View {
                 get: { model.finishNotify },
                 set: { model.setFinishNotify($0) }
             ))
+            alertToggleRow(model.t("liveViewShowScene"), isOn: alertBinding(
+                get: { model.showSceneOnSurfaces },
+                set: { model.setShowSceneOnSurfaces($0) }
+            ))
             prefRow(model.t("alertProfileLabel"), value: alertProfileValue) {
                 sheet = .alertProfile
             }
