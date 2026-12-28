@@ -1,8 +1,7 @@
 /**
  * 5min locale runtime — ES module.
  * SPDX-License-Identifier: Apache-2.0
- * App UI locales (UN official languages first, then additional):
- *   zh-CN / zh-TW / en / fr / ru / es / ar · de / bo / ja / ko / pt / id
+ * App UI locales: zh-CN / zh-TW / en
  * Packs live under ./packs/; zh-CN is eager, others load via ensureLocale().
  */
 
@@ -12,6 +11,13 @@ export const LOCALE_CODES = Object.freeze([
   'zh-CN',
   'zh-TW',
   'en',
+]);
+
+export const STORAGE_KEY = '5min.locale';
+export const DEFAULT_LOCALE = 'zh-CN';
+
+/** Previously shipped UI languages; stored values fall back to English. */
+const RETIRED_LOCALES = Object.freeze(new Set([
   'fr',
   'ru',
   'es',
@@ -22,42 +28,19 @@ export const LOCALE_CODES = Object.freeze([
   'ko',
   'pt',
   'id',
-]);
-
-export const STORAGE_KEY = '5min.locale';
-export const DEFAULT_LOCALE = 'zh-CN';
+]));
 
 /** Picker labels without loading full packs. */
 export const LOCALE_NATIVE_NAMES = Object.freeze({
   'zh-CN': '简体中文',
   'zh-TW': '繁體中文',
   en: 'English',
-  fr: 'Français',
-  ru: 'Русский',
-  es: 'Español',
-  ar: 'العربية',
-  de: 'Deutsch',
-  bo: 'བོད་ཡིག',
-  ja: '日本語',
-  ko: '한국어',
-  pt: 'Português',
-  id: 'Bahasa Indonesia',
 });
 
 const packLoaders = Object.freeze({
   'zh-CN': () => Promise.resolve({ default: zhCN }),
   'zh-TW': () => import('./packs/zh-TW.js'),
   en: () => import('./packs/en.js'),
-  fr: () => import('./packs/fr.js'),
-  ru: () => import('./packs/ru.js'),
-  es: () => import('./packs/es.js'),
-  ar: () => import('./packs/ar.js'),
-  de: () => import('./packs/de.js'),
-  bo: () => import('./packs/bo.js'),
-  ja: () => import('./packs/ja.js'),
-  ko: () => import('./packs/ko.js'),
-  pt: () => import('./packs/pt.js'),
-  id: () => import('./packs/id.js'),
 });
 
 /** @type {Record<string, Readonly<Record<string, string>>>} */
@@ -90,22 +73,13 @@ export function resolveLocale(tag) {
   const base = lower.split('-')[0]?.toLowerCase();
   const region = lower.split('-')[1]?.toUpperCase();
   if (base === 'zh') {
-    if (region === 'TW' || region === 'HK' || region === 'MO' || lower.includes('hant')) {
+    if (region === 'TW' || region === 'HK' || region === 'MO' || lower.toLowerCase().includes('hant')) {
       return 'zh-TW';
     }
     return 'zh-CN';
   }
   if (base === 'en') return 'en';
-  if (base === 'fr') return 'fr';
-  if (base === 'ru') return 'ru';
-  if (base === 'es') return 'es';
-  if (base === 'ar') return 'ar';
-  if (base === 'de') return 'de';
-  if (base === 'bo') return 'bo';
-  if (base === 'ja') return 'ja';
-  if (base === 'ko') return 'ko';
-  if (base === 'pt') return 'pt';
-  if (base === 'id') return 'id';
+  if (RETIRED_LOCALES.has(base)) return 'en';
   return null;
 }
 

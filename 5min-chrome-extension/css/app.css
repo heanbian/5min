@@ -287,68 +287,6 @@
     overflow:hidden;clip:rect(0,0,0,0);
     white-space:nowrap;border:0;
   }
-  /* 藏文：优先系统 / 本机藏文字体 */
-  html[lang="bo"] body,
-  html[lang="bo"] button,
-  html[lang="bo"] select{
-    font-family:"Noto Sans Tibetan","Kailasa","Microsoft Himalaya","Jomolhari","Plus Jakarta Sans","Noto Sans SC",system-ui,sans-serif;
-    line-height:1.7;
-  }
-  /* 韩文：优先系统韩文字体 */
-  html[lang="ko"] body,
-  html[lang="ko"] button,
-  html[lang="ko"] select{
-    font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Plus Jakarta Sans","Noto Sans SC",system-ui,sans-serif;
-    line-height:1.6;
-  }
-  /*
-   * 阿拉伯文：文档保持 dir=ltr（骨架与其它语言一致），文案岛用 RTL 对齐。
-   * 阿语连字勿加 letter-spacing；优先系统阿语字体。
-   */
-  html[lang="ar"] body,
-  html[lang="ar"] button,
-  html[lang="ar"] select{
-    font-family:"Segoe UI","Tahoma","Arial Unicode MS","Noto Sans Arabic","Plus Jakarta Sans","Noto Sans SC",system-ui,sans-serif;
-    line-height:1.65;
-  }
-  html[lang="ar"] .brand h1,
-  html[lang="ar"] .scene-group-label,
-  html[lang="ar"] .cue-meta,
-  html[lang="ar"] .status,
-  html[lang="ar"] .scene-trigger,
-  html[lang="ar"] .menu-panel,
-  html[lang="ar"] .footnote{
-    letter-spacing:normal;
-  }
-  html[lang="ar"] .brand h1,
-  html[lang="ar"] .status,
-  html[lang="ar"] .cue-meta,
-  html[lang="ar"] .scene-group-label,
-  html[lang="ar"] .menu-panel button,
-  html[lang="ar"] .scene-list button,
-  html[lang="ar"] .scene-filter-chip,
-  html[lang="ar"] .scene-search,
-  html[lang="ar"] .scene-filter-empty,
-  html[lang="ar"] .scene-trigger,
-  html[lang="ar"] .settings-row,
-  html[lang="ar"] .settings-label,
-  html[lang="ar"] .settings-drawer-toggle,
-  html[lang="ar"] .inline-banner,
-  html[lang="ar"] .persist-hint,
-  html[lang="ar"] .persist-hint-copy{
-    direction:rtl;
-    unicode-bidi:plaintext;
-  }
-  html[lang="ar"] .settings-value,
-  html[lang="ar"] .settings-row select.settings-value{
-    text-align:start;
-    text-align-last:start;
-    padding:0 0 0 18px;
-    background-position:left center;
-  }
-  html[lang="ar"] .settings-drawer-toggle[aria-expanded="true"] .settings-drawer-chevron{
-    transform:rotate(-90deg);
-  }
 
   .stage{
     flex:0 0 auto;
@@ -2603,13 +2541,6 @@
   .confirm-btn-primary:hover{
     background:linear-gradient(180deg, var(--brand-lift) 0%, var(--brand-strong) 100%);
   }
-  html[lang="ar"] .confirm-message,
-  html[lang="ar"] .prompt-title,
-  html[lang="ar"] .prompt-input,
-  html[lang="ar"] .app-toast{
-    direction:rtl;
-    unicode-bidi:plaintext;
-  }
 
   .privacy-gate{
     position:fixed;
@@ -2694,14 +2625,6 @@
   .privacy-actions{
     display:flex;
     gap:10px;
-  }
-  html[lang="ar"] .privacy-title,
-  html[lang="ar"] .privacy-message,
-  html[lang="ar"] .privacy-check,
-  html[lang="ar"] .habit-streak,
-  html[lang="ar"] .install-hint-copy{
-    direction:rtl;
-    unicode-bidi:plaintext;
   }
 
   .ritual-mask{
@@ -2963,26 +2886,6 @@
   .custom-scene-form input:focus-visible{
     outline:2px solid var(--brand);
     outline-offset:2px;
-  }
-  html[lang="ar"] .sheet-title,
-  html[lang="ar"] .sheet-stat-row,
-  html[lang="ar"] .history-item-scene,
-  html[lang="ar"] .custom-scene-item-name,
-  html[lang="ar"] .sheet-hint,
-  html[lang="ar"] .sheet-toast,
-  html[lang="ar"] .insight-title,
-  html[lang="ar"] .insight-line,
-  html[lang="ar"] .insight-hint,
-  html[lang="ar"] .ritual-title,
-  html[lang="ar"] .ritual-step-label{
-    direction:rtl;
-    unicode-bidi:plaintext;
-    text-align:start;
-  }
-  html[lang="ar"] .sheet-toast,
-  html[lang="ar"] .ritual-title,
-  html[lang="ar"] .confirm-message{
-    text-align:center;
   }
 
   @media (min-width: 900px){

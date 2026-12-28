@@ -6,7 +6,7 @@
  */
 
 /** @param {string} locale */
-const isZh = (locale) => String(locale || '').toLowerCase().startsWith('zh');
+const localeKey = (locale) => String(locale || '').toLowerCase().replace(/_/g, '-');
 
 /**
  * @param {string} locale
@@ -19,7 +19,17 @@ const isZh = (locale) => String(locale || '').toLowerCase().startsWith('zh');
  * }}
  */
 export const alertWizardCopy = (locale) => {
-  if (isZh(locale)) {
+  const key = localeKey(locale);
+  if (key === 'zh-tw' || key.startsWith('zh-tw') || key.includes('hant')) {
+    return {
+      alertWizardTitle: '側欄關閉後仍可提醒',
+      alertWizardStep1: '允許本擴充功能傳送系統通知',
+      alertWizardStep2: '關閉系統勿擾 / 專注模式時留意提醒',
+      alertWizardStep3: '側欄可關閉；背景鬧鐘會在結束時喚醒',
+      alertWizardStep4: '可選開啟雲端同步，便於多端恢復紀錄',
+    };
+  }
+  if (key.startsWith('zh')) {
     return {
       alertWizardTitle: '侧栏关闭后仍可提醒',
       alertWizardStep1: '允许本扩展发送系统通知',

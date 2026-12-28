@@ -1,0 +1,73 @@
+{
+  "extName": {
+    "message": "如廁計時器",
+    "description": "Chrome Web Store and toolbar display name"
+  },
+  "extShortName": {
+    "message": "如廁計時器",
+    "description": "Short name when space is limited"
+  },
+  "extDescription": {
+    "message": "端側習慣倒數。預設「如廁 · 5 分鐘」，支援場景、近 14 日紀錄與結束提醒。僅供習慣提醒。",
+    "description": "Store short description (≤132 characters)"
+  },
+  "extActionTitle": {
+    "message": "開啟如廁計時器",
+    "description": "Browser action tooltip"
+  },
+  "notifyFallbackTitle": {
+    "message": "計時結束，請起身活動"
+  },
+  "notifyFallbackBody": {
+    "message": "倒數計時已結束。僅供習慣提醒。"
+  },
+  "warnFallbackTitle": {
+    "message": "還剩約 1 分鐘"
+  },
+  "warnFallbackBody": {
+    "message": "即將結束，請留意時間。"
+  },
+  "notifyAgain": {
+    "message": "再來"
+  },
+  "cmdStartToilet": {
+    "message": "開始如廁 · 5 分鐘",
+    "description": "Keyboard command and action context menu"
+  },
+  "cmdStartCurrent": {
+    "message": "開始目前場景",
+    "description": "Keyboard command and action context menu"
+  },
+  "footerWeekly": {
+    "message": "週報"
+  },
+  "ntpEnabledLabel": {
+    "message": "新分頁小組件"
+  },
+  "ntpEnabledHint": {
+    "message": "預設關閉。開啟後，新建分頁可顯示今日次數與快速開始；關閉後仍會短暫開啟擴充功能頁並立刻回到 Chrome 新分頁。"
+  },
+  "ntpTitle": {
+    "message": "如廁計時器"
+  },
+  "ntpToday": {
+    "message": "今日 $N$ 次",
+    "placeholders": {
+      "N": {
+        "content": "$1"
+      }
+    }
+  },
+  "ntpStartToilet": {
+    "message": "開始如廁"
+  },
+  "ntpOpenPanel": {
+    "message": "開啟側欄"
+  },
+  "ntpDisabledHint": {
+    "message": "新分頁小組件已關閉。可在側欄設定中開啟。"
+  },
+  "ntpWeekly": {
+    "message": "查看週報"
+  }
+}

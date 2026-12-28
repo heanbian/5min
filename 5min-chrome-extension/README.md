@@ -14,7 +14,7 @@
 | 近 14 日记录 | 本机 `localStorage`；支持筛选、导出 CSV、分享小结 |
 | 留存习惯 | 连续打卡、超时画像、结束后仪式、每日小知识（链到官网） |
 | 环境音 | 雨声 / 海浪 / 钟声（Web Audio，无外链音源） |
-| 多语言 | 与 Web 同源 13 种语言包 |
+| 多语言 | 简体中文、繁体中文、English |
 | 云存储 | 可选；`https://5min.chat/api/v1/storage`（中国境内）；设备凭证鉴权 |
 | 隐私门禁 | 首次同意；政策 / 协议打开官网页面 |
 
@@ -36,7 +36,7 @@
 ├── offscreen/                 # 面板关闭时的提示音
 ├── js/ · css/ · fonts/ · img/ # 与 5min-web 对齐的计时壳（含 OFL 字体许可证）
 ├── icons/                     # 16 / 32 / 48 / 128
-├── _locales/                  # 商店 / 工具栏文案（zh_CN · en）
+├── _locales/                  # 商店 / 工具栏文案（zh_CN · zh_TW · en）
 ├── scripts/
 │   ├── sync-from-web.mjs      # 从 5min-web 刷新并打补丁
 │   ├── verify.mjs
@@ -65,7 +65,7 @@ npm run verify
 npm run icons     # 可选：从 img/logo.png 重生成 icons/
 ```
 
-Chrome 专有文件（`manifest.json`、`background/`、`offscreen/`、`js/extConfig.js`、`js/boot.js`、`css/extension.css`、`_locales/`）不会被 Web 覆盖。
+Chrome 专有文件（`manifest.json`、`background/`、`offscreen/`、`js/extConfig.js`、`js/boot.js`、`js/i18n/locales.js`、`css/extension.css`、`_locales/`）不会被 Web 覆盖。同步后仅保留 `zh-CN` / `zh-TW` / `en` 语言包。
 
 ## 打包上架
 

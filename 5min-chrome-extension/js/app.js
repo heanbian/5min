@@ -1223,9 +1223,8 @@ const syncBrandTitle = () => {
 const applyStaticI18n = () => {
   const pack = LOCALES[locale] || LOCALES['zh-CN'];
   document.documentElement.lang = pack.htmlLang;
-  // Keep document LTR so chrome matches other locales; Arabic text uses CSS islands.
   document.documentElement.dir = 'ltr';
-  document.documentElement.dataset.script = pack.dir === 'rtl' ? 'rtl' : 'ltr';
+  document.documentElement.dataset.script = 'ltr';
   syncBrandTitle();
   syncLangSelect();
   stageSection.setAttribute('aria-label', pack.stageLabel);

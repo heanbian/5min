@@ -16,7 +16,7 @@
 | 名称 | 如厕计时器（须与 `manifest` / `_locales` 一致） |
 | 英文名 | Toilet Timer (5min) |
 | 类别 | Productivity |
-| 语言 | 中文（简体）；界面另含多语言 |
+| 语言 | 简体中文、繁体中文、English |
 | 官网 | https://5min.chat/ |
 | 版本 | 见 `manifest.json` → `version` |
 

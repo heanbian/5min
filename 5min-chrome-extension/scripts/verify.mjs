@@ -36,7 +36,12 @@ const mustExist = [
   'icons/icon-48.png',
   'icons/icon-128.png',
   '_locales/zh_CN/messages.json',
+  '_locales/zh_TW/messages.json',
   '_locales/en/messages.json',
+  'js/i18n/locales.js',
+  'js/i18n/packs/zh-CN.js',
+  'js/i18n/packs/zh-TW.js',
+  'js/i18n/packs/en.js',
   'store/listing.md',
   'store/privacy-practices.md',
   'store/artwork/screenshots/README.txt',
@@ -137,11 +142,38 @@ if (!extConfig.includes('UNINSTALL_URL')) errors.push('extConfig missing UNINSTA
 if (!extConfig.includes('CLOUD_ORIGIN_PATTERN')) errors.push('extConfig missing CLOUD_ORIGIN_PATTERN');
 
 const zh = JSON.parse(readFileSync(join(root, '_locales', 'zh_CN', 'messages.json'), 'utf8'));
+const zhTw = JSON.parse(readFileSync(join(root, '_locales', 'zh_TW', 'messages.json'), 'utf8'));
 const en = JSON.parse(readFileSync(join(root, '_locales', 'en', 'messages.json'), 'utf8'));
-for (const [label, bag] of [['zh_CN', zh], ['en', en]]) {
+for (const [label, bag] of [['zh_CN', zh], ['zh_TW', zhTw], ['en', en]]) {
   const desc = bag.extDescription?.message || '';
   if (!desc) errors.push(`${label} missing extDescription`);
   else if ([...desc].length > 132) errors.push(`${label} extDescription exceeds 132 chars`);
+}
+const localeDirs = readdirSync(join(root, '_locales')).filter((name) =>
+  statSync(join(root, '_locales', name)).isDirectory(),
+);
+for (const name of localeDirs) {
+  if (!['zh_CN', 'zh_TW', 'en'].includes(name)) errors.push(`remove unused _locales/${name}`);
+}
+const packDir = join(root, 'js', 'i18n', 'packs');
+for (const name of readdirSync(packDir)) {
+  if (!['zh-CN.js', 'zh-TW.js', 'en.js'].includes(name)) {
+    errors.push(`remove unused locale pack js/i18n/packs/${name}`);
+  }
+}
+const localesJs = readFileSync(join(root, 'js', 'i18n', 'locales.js'), 'utf8');
+if (!localesJs.includes("'zh-CN'") || !localesJs.includes("'zh-TW'") || !localesJs.includes("'en'")) {
+  errors.push('locales.js must keep zh-CN, zh-TW, and en');
+}
+for (const retired of ['fr', 'ru', 'es', 'ar', 'de', 'bo', 'ja', 'ko', 'pt', 'id']) {
+  const loaderHit = new RegExp(`(?:^|\\n)\\s*(?:'${retired}'|${retired}):\\s*\\(\\)\\s*=>\\s*import\\(`);
+  if (loaderHit.test(localesJs)) errors.push(`locales.js still loads retired pack ${retired}`);
+}
+const sceneProfiles = readFileSync(join(root, 'js', 'scene-profiles-data.js'), 'utf8');
+for (const retired of ['fr', 'ru', 'es', 'ar', 'de', 'bo', 'ja', 'ko', 'pt', 'id']) {
+  if (sceneProfiles.includes(`"${retired}"`)) {
+    errors.push(`scene-profiles-data.js still includes ${retired}`);
+  }
 }
 
 const appJs = readFileSync(join(root, 'js', 'app.js'), 'utf8');
