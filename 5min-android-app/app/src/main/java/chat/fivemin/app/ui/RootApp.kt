@@ -34,7 +34,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,12 +44,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,8 +70,6 @@ fun RootApp(
     var privacyChecked by remember { mutableStateOf(false) }
     var pendingShortcutScene by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-    val layoutDirection =
-        if (state.locale.startsWith("ar")) LayoutDirection.Rtl else LayoutDirection.Ltr
 
     LaunchedEffect(Unit) {
         val intent = (context as? Activity)?.intent
@@ -99,59 +94,57 @@ fun RootApp(
         vm.startFromShortcut(scene, ensureStartPermissions)
     }
 
-    CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-        if (!state.privacyAccepted) {
-            // Full-page consent — aligned with Harmony / iOS / MP (no tabs behind).
-            PrivacyConsentPane(
-                vm = vm,
-                checked = privacyChecked,
-                onCheckedChange = { privacyChecked = it },
-                onAgree = { vm.acceptPrivacy() },
-                onOpenPrivacy = { openHttps(context, "https://5min.chat/privacy.html") },
-                onOpenTerms = { openHttps(context, "https://5min.chat/terms.html") },
-            )
-        } else {
-            Scaffold(
-                containerColor = FiveMinColors.bg,
-                bottomBar = {
-                    NavigationBar(
-                        containerColor = FiveMinColors.surface,
-                        tonalElevation = 3.dp,
-                    ) {
-                        NavigationBarItem(
-                            selected = state.selectedTab == 0,
-                            onClick = { vm.setSelectedTab(0) },
-                            icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
-                            label = { Text(vm.t("tabRecords")) },
-                            colors = navColors(),
-                        )
-                        NavigationBarItem(
-                            selected = state.selectedTab == 1,
-                            onClick = { vm.setSelectedTab(1) },
-                            icon = { Icon(Icons.Filled.Home, contentDescription = null) },
-                            label = { Text(vm.t("tabHome")) },
-                            colors = navColors(),
-                        )
-                        NavigationBarItem(
-                            selected = state.selectedTab == 2,
-                            onClick = { vm.setSelectedTab(2) },
-                            icon = { Icon(Icons.Filled.Person, contentDescription = null) },
-                            label = { Text(vm.t("tabMine")) },
-                            colors = navColors(),
-                        )
-                    }
-                },
-            ) { padding ->
-                Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-                    when (state.selectedTab) {
-                        0 -> RecordsScreen(vm)
-                        2 -> MineScreen(vm)
-                        else -> TimerHome(
-                            vm = vm,
-                            ensureStartPermissions = ensureStartPermissions,
-                            onOpenMine = { vm.setSelectedTab(2) },
-                        )
-                    }
+    if (!state.privacyAccepted) {
+        // Full-page consent — aligned with Harmony / iOS / MP (no tabs behind).
+        PrivacyConsentPane(
+            vm = vm,
+            checked = privacyChecked,
+            onCheckedChange = { privacyChecked = it },
+            onAgree = { vm.acceptPrivacy() },
+            onOpenPrivacy = { openHttps(context, "https://5min.chat/privacy.html") },
+            onOpenTerms = { openHttps(context, "https://5min.chat/terms.html") },
+        )
+    } else {
+        Scaffold(
+            containerColor = FiveMinColors.bg,
+            bottomBar = {
+                NavigationBar(
+                    containerColor = FiveMinColors.surface,
+                    tonalElevation = 3.dp,
+                ) {
+                    NavigationBarItem(
+                        selected = state.selectedTab == 0,
+                        onClick = { vm.setSelectedTab(0) },
+                        icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
+                        label = { Text(vm.t("tabRecords")) },
+                        colors = navColors(),
+                    )
+                    NavigationBarItem(
+                        selected = state.selectedTab == 1,
+                        onClick = { vm.setSelectedTab(1) },
+                        icon = { Icon(Icons.Filled.Home, contentDescription = null) },
+                        label = { Text(vm.t("tabHome")) },
+                        colors = navColors(),
+                    )
+                    NavigationBarItem(
+                        selected = state.selectedTab == 2,
+                        onClick = { vm.setSelectedTab(2) },
+                        icon = { Icon(Icons.Filled.Person, contentDescription = null) },
+                        label = { Text(vm.t("tabMine")) },
+                        colors = navColors(),
+                    )
+                }
+            },
+        ) { padding ->
+            Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+                when (state.selectedTab) {
+                    0 -> RecordsScreen(vm)
+                    2 -> MineScreen(vm)
+                    else -> TimerHome(
+                        vm = vm,
+                        ensureStartPermissions = ensureStartPermissions,
+                        onOpenMine = { vm.setSelectedTab(2) },
+                    )
                 }
             }
         }

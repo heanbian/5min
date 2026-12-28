@@ -189,7 +189,7 @@ class CloudSync(
 
     private fun applyRemotePrefs(remote: JSONObject?) {
         if (remote == null) return
-        remote.optString("locale").takeIf { it.isNotBlank() }?.let { prefs.locale = it }
+        remote.optString("locale").takeIf { it.isNotBlank() }?.let { prefs.locale = AppLocales.normalize(it) }
         remote.optString("ambient").takeIf { it.isNotBlank() }?.let { prefs.ambient = it }
         if (remote.has("finishTone")) prefs.finishTone = remote.optBoolean("finishTone", true)
         if (remote.has("finishVibrate")) prefs.finishVibrate = remote.optBoolean("finishVibrate", true)

@@ -40,6 +40,7 @@ class I18n(
         }
         if (base == "en") return "en"
         if (codes.contains(base)) return base
+        if (AppLocales.isRetired(base)) return "en"
         return null
     }
 

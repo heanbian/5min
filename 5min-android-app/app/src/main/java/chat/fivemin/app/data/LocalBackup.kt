@@ -123,7 +123,7 @@ object LocalBackup {
     fun applyBackup(snapshot: Any?, prefs: PrefsStore, history: HistoryStore): Boolean {
         val parsed = parseBackup(snapshot) ?: return false
         val remote = parsed.optJSONObject("prefs") ?: JSONObject()
-        remote.optString("locale").takeIf { it.isNotBlank() }?.let { prefs.locale = it }
+        remote.optString("locale").takeIf { it.isNotBlank() }?.let { prefs.locale = AppLocales.normalize(it) }
         remote.optString("ambient").takeIf { it.isNotBlank() }?.let { prefs.ambient = it }
         if (remote.has("finishTone")) prefs.finishTone = remote.optBoolean("finishTone", true)
         if (remote.has("finishVibrate")) prefs.finishVibrate = remote.optBoolean("finishVibrate", true)

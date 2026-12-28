@@ -88,7 +88,7 @@ class SharedCatalog(
                 List(arr.length()) { arr.getString(it) }
             }
             val codes = AppLocales.filter(rawCodes)
-            // Load packs for app locales; keep other JSON files for export parity.
+            // Load packs for the three app locales.
             val localeMaps = codes.associateWith { code ->
                 val raw = context.assets.open("shared/locales/$code.json").bufferedReader().use { it.readText() }
                 val obj = JSONObject(raw)
