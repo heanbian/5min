@@ -4,6 +4,10 @@
     <string name="channel_timer">Countdown</string>
     <string name="channel_finish">Timer finished</string>
     <string name="notif_running">Countdown</string>
+    <string name="notif_paused">Paused</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_reset">Reset</string>
     <string name="shortcut_toilet_short">Start toilet</string>
     <string name="shortcut_toilet_long">Start toilet · 5 min</string>
     <string name="shortcut_brush_short">Start brushing</string>
@@ -11,9 +15,16 @@
     <string name="shortcut_wash_hands_short">Start wash hands</string>
     <string name="shortcut_wash_hands_long">Start wash hands · 3 min</string>
     <string name="widget_description">Today\'s sessions, streak, and quick start</string>
+    <string name="widget_compact_description">Start or pause the timer</string>
+    <string name="widget_lock_description">See remaining time and pause on the lock screen</string>
     <string name="widget_today_count">Today · %1$d</string>
     <string name="widget_streak">%1$d-day streak</string>
     <string name="widget_start_toilet">Start toilet</string>
     <string name="widget_start_brush">Start brushing</string>
     <string name="widget_start_wash_hands">Start wash hands</string>
+    <string name="widget_start_timer">Start timer</string>
+    <string name="tile_label">Toilet timer</string>
+    <string name="tile_idle">Start 5 min</string>
+    <string name="tile_running">Countdown %1$s</string>
+    <string name="tile_paused">Paused %1$s</string>
 </resources>

@@ -36,6 +36,9 @@ class TimerAlarmReceiver : BroadcastReceiver() {
         }
         FinishAlerter.play(context, alerts.withTone, alerts.withVibrate)
         TimerForegroundService.stop(context)
+        TimerSessionStore.clear(context)
+        TimerController.cancelPausedNotification(context)
+        TimerSurfaces.requestUpdate(context)
         TimerBus.publishFinished(sessionId)
     }
 }

@@ -1,9 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">如廁計時器</string>
+    <string name="channel_timer">倒數中</string>
+    <string name="channel_finish">計時已結束</string>
+    <string name="notif_running">倒數中</string>
+    <string name="notif_paused">已暫停</string>
+    <string name="action_pause">暫停</string>
+    <string name="action_resume">繼續</string>
+    <string name="action_reset">重置</string>
+    <string name="shortcut_toilet_short">開始如廁</string>
+    <string name="shortcut_toilet_long">開始如廁 · 5 分鐘</string>
+    <string name="shortcut_brush_short">開始刷牙</string>
+    <string name="shortcut_brush_long">開始刷牙 · 3 分鐘</string>
+    <string name="shortcut_wash_hands_short">開始洗手</string>
+    <string name="shortcut_wash_hands_long">開始洗手 · 3 分鐘</string>
     <string name="widget_description">今日次數與快速開始如廁</string>
+    <string name="widget_compact_description">一鍵開始或暫停計時</string>
+    <string name="widget_lock_description">鎖定畫面查看剩餘時間並暫停</string>
     <string name="widget_today_count">今日 %1$d 次</string>
-    <string name="widget_start_toilet">開始如廁</string>
     <string name="widget_streak">連續 %1$d 天</string>
+    <string name="widget_start_toilet">開始如廁</string>
     <string name="widget_start_brush">開始刷牙</string>
     <string name="widget_start_wash_hands">開始洗手</string>
+    <string name="widget_start_timer">開始計時</string>
+    <string name="tile_label">如廁計時</string>
+    <string name="tile_idle">開始 5 分鐘</string>
+    <string name="tile_running">倒數 %1$s</string>
+    <string name="tile_paused">已暫停 %1$s</string>
 </resources>

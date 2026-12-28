@@ -4,6 +4,10 @@
     <string name="channel_timer">倒计时中</string>
     <string name="channel_finish">计时已结束</string>
     <string name="notif_running">倒计时中</string>
+    <string name="notif_paused">已暂停</string>
+    <string name="action_pause">暂停</string>
+    <string name="action_resume">继续</string>
+    <string name="action_reset">重置</string>
     <string name="shortcut_toilet_short">开始如厕</string>
     <string name="shortcut_toilet_long">开始如厕 · 5 分钟</string>
     <string name="shortcut_brush_short">开始刷牙</string>
@@ -11,9 +15,16 @@
     <string name="shortcut_wash_hands_short">开始洗手</string>
     <string name="shortcut_wash_hands_long">开始洗手 · 3 分钟</string>
     <string name="widget_description">今日次数、连续天数与快速开始</string>
+    <string name="widget_compact_description">一键开始或暂停计时</string>
+    <string name="widget_lock_description">锁屏查看剩余时间并暂停</string>
     <string name="widget_today_count">今日 %1$d 次</string>
     <string name="widget_streak">连续 %1$d 天</string>
     <string name="widget_start_toilet">开始如厕</string>
     <string name="widget_start_brush">开始刷牙</string>
     <string name="widget_start_wash_hands">开始洗手</string>
+    <string name="widget_start_timer">开始计时</string>
+    <string name="tile_label">如厕计时</string>
+    <string name="tile_idle">开始 5 分钟</string>
+    <string name="tile_running">倒计时 %1$s</string>
+    <string name="tile_paused">已暂停 %1$s</string>
 </resources>

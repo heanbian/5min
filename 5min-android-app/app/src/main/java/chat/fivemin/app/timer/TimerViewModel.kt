@@ -113,8 +113,12 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         if (prefs.ambient != "off") {
             AmbientPlayer.setMode(prefs.ambient)
         }
+        restoreSession()
         viewModelScope.launch {
             TimerBus.finished.collect { onExternalFinish(it.sessionId) }
+        }
+        viewModelScope.launch {
+            TimerBus.commands.collect { onExternalCommand(it) }
         }
         if (prefs.storageMode == PrefsStore.MODE_CLOUD) {
             cloud.scheduleSync { ok ->
@@ -717,7 +721,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
                 showNudgeBanner = prefs.retention.shouldShowNudgeBanner(count),
             )
         }
-        TimerAppWidgetProvider.requestUpdate(getApplication())
+        TimerSurfaces.requestUpdate(getApplication())
     }
 
     fun bumpRecordsEpoch() {
@@ -742,6 +746,9 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setPresetMinutes(min: Int, sceneId: String? = null) {
         if (_state.value.running) return
+        if (_state.value.phase == TimerPhase.Paused) {
+            TimerController.reset(getApplication())
+        }
         commitOvertimeToHistoryIfNeeded()
         val total = min.coerceAtLeast(1) * 60_000L
         stopOvertimeTicker()
@@ -797,8 +804,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         stopTicker()
         stopOvertimeTicker()
         FinishAlerter.stop()
-        TimerScheduler.cancel(getApplication())
-        TimerForegroundService.stop(getApplication())
+        TimerController.reset(getApplication())
         finishedHandled = false
         lastRecordedId = -1L
         _state.update {
@@ -813,7 +819,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
                 milestoneToastDays = 0,
             )
         }
-        TimerAppWidgetProvider.requestUpdate(getApplication())
+        TimerSurfaces.requestUpdate(getApplication())
     }
 
     fun ignoreFinish() {
@@ -866,18 +872,16 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         runCatching {
-            TimerScheduler.scheduleExact(
+            TimerController.startCurrent(
                 getApplication(),
-                endAt,
+                s.remainMs,
                 s.totalMs,
-                notifySceneName(),
                 s.activeSceneId.orEmpty(),
+                notifySceneName(),
             )
         }
-        runCatching {
-            TimerForegroundService.start(getApplication(), endAt, format(s.remainMs), s.totalMs)
-        }
-        TimerAppWidgetProvider.requestUpdate(getApplication())
+        val session = TimerSessionStore.read(getApplication())
+        if (session.endAt > 0L) endAt = session.endAt
         startTicker()
     }
 
@@ -886,9 +890,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         if (!s.running) return
         val remain = max(0L, endAt - System.currentTimeMillis())
         stopTicker()
-        TimerScheduler.cancel(getApplication())
-        TimerForegroundService.stop(getApplication())
-        TimerAppWidgetProvider.requestUpdate(getApplication())
+        TimerController.pause(getApplication())
         _state.update {
             it.copy(
                 remainMs = remain,
@@ -948,7 +950,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
                         totalMs = _state.value.totalMs,
                     )
                     // Keep home-widget remain in sync with the dial (~1 Hz).
-                    TimerAppWidgetProvider.requestUpdate(getApplication())
+                    TimerSurfaces.requestUpdate(getApplication())
                 }
                 delay(250)
             }
@@ -989,12 +991,96 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { handleFinish(fromTicker = false, alarmSessionId = alarmSessionId) }
     }
 
+    private fun restoreSession() {
+        val session = TimerSessionStore.read(getApplication())
+        val remain = session.remainNow()
+        if (session.running && remain > 0L) {
+            applyRunningSession(session, remain)
+        } else if (session.paused && session.remainMs > 0L) {
+            applyPausedSession(session)
+        } else if (session.active) {
+            TimerSessionStore.clear(getApplication())
+        }
+    }
+
+    private fun onExternalCommand(command: TimerBus.Command) {
+        val session = TimerSessionStore.read(getApplication())
+        when (command) {
+            TimerBus.Command.STARTED, TimerBus.Command.RESUMED -> {
+                val remain = session.remainNow()
+                if (session.running && remain > 0L) applyRunningSession(session, remain)
+            }
+            TimerBus.Command.PAUSED -> {
+                if (session.paused) applyPausedSession(session)
+            }
+            TimerBus.Command.RESET -> applyResetFromSurface()
+        }
+    }
+
+    private fun applyRunningSession(session: TimerSession, remain: Long) {
+        finishedHandled = false
+        endAt = session.endAt
+        _state.update {
+            it.copy(
+                totalMs = session.totalMs.takeIf { ms -> ms > 0L } ?: it.totalMs,
+                remainMs = remain,
+                running = true,
+                finished = false,
+                activeSceneId = session.sceneId.ifBlank { it.activeSceneId },
+                phase = phaseFor(remain, true, false),
+                overtimeMs = 0L,
+                sessionLogged = false,
+                showStandRitual = false,
+            )
+        }
+        startTicker()
+    }
+
+    private fun applyPausedSession(session: TimerSession) {
+        stopTicker()
+        endAt = 0L
+        _state.update {
+            it.copy(
+                totalMs = session.totalMs.takeIf { ms -> ms > 0L } ?: it.totalMs,
+                remainMs = session.remainMs,
+                running = false,
+                finished = false,
+                activeSceneId = session.sceneId.ifBlank { it.activeSceneId },
+                phase = TimerPhase.Paused,
+            )
+        }
+        TimerSurfaces.requestUpdate(getApplication())
+    }
+
+    private fun applyResetFromSurface() {
+        stopTicker()
+        stopOvertimeTicker()
+        FinishAlerter.stop()
+        finishedHandled = false
+        lastRecordedId = -1L
+        _state.update {
+            it.copy(
+                remainMs = it.totalMs,
+                running = false,
+                finished = false,
+                phase = TimerPhase.Idle,
+                overtimeMs = 0L,
+                sessionLogged = false,
+                showStandRitual = false,
+                milestoneToastDays = 0,
+            )
+        }
+        TimerSurfaces.requestUpdate(getApplication())
+    }
+
     private fun handleFinish(fromTicker: Boolean, alarmSessionId: Long = -1L) {
         if (finishedHandled) return
         finishedHandled = true
         stopTicker()
         TimerScheduler.cancel(getApplication())
         TimerForegroundService.stop(getApplication())
+        TimerSessionStore.clear(getApplication())
+        TimerController.cancelPausedNotification(getApplication())
         val s = _state.value
         val total = s.totalMs
         val sceneId = s.activeSceneId.orEmpty()
@@ -1045,7 +1131,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
                 Toast.LENGTH_SHORT,
             ).show()
         }
-        TimerAppWidgetProvider.requestUpdate(getApplication())
+        TimerSurfaces.requestUpdate(getApplication())
         startOvertimeTicker()
     }
 
