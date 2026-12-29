@@ -63,7 +63,7 @@ struct TimerLockWidgetView: View {
 
     private var rectangularBody: some View {
         HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(WidgetCopy.brandSafe)
                     .font(.headline)
                     .lineLimit(1)

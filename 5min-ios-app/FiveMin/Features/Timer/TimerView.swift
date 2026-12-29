@@ -75,7 +75,7 @@ struct TimerView: View {
             model.milestoneToastN.map { model.t("milestoneToast", ["n": "\($0)"]) } ?? "",
             isPresented: milestoneAlertBinding
         ) {
-            Button(model.t("nudgeBannerDismiss"), role: .cancel) {
+            Button(model.t("confirmLabel"), role: .cancel) {
                 model.dismissMilestoneToast()
             }
         }
@@ -100,7 +100,7 @@ struct TimerView: View {
                 .font(FiveMinFont.ui(13))
                 .foregroundStyle(FiveMinColor.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: FiveMinDimens.padBody) {
+            HStack(spacing: FiveMinDimens.spaceSm) {
                 Button {
                     model.dismissInAppNudge()
                     if !model.running {
@@ -121,7 +121,7 @@ struct TimerView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.top, FiveMinDimens.spaceTiny / 2)
+            .padding(.top, FiveMinDimens.spaceTiny)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, FiveMinDimens.padBody)
@@ -163,16 +163,44 @@ struct TimerView: View {
     }
 
     private func outerCompactContent(size: CGSize) -> some View {
-        VStack(spacing: FiveMinDimens.spaceMd) {
+        let dial = min(size.width * 0.618, size.height * 0.42, 220)
+        let stroke = dial * FiveMinDimens.dialStrokeRatio
+        let ringColor: Color = {
+            switch model.phase {
+            case .warn: return FiveMinColor.warn
+            case .done: return FiveMinColor.danger
+            default: return FiveMinColor.brand
+            }
+        }()
+        let timeColor: Color = {
+            switch model.phase {
+            case .warn: return FiveMinColor.warn
+            case .done: return FiveMinColor.danger
+            default: return FiveMinColor.ink
+            }
+        }()
+        return VStack(spacing: FiveMinDimens.spaceMd) {
             Text(model.t("liveViewBrandSafe"))
                 .font(FiveMinFont.ui(15, weight: .semibold))
                 .foregroundStyle(FiveMinColor.muted)
-            Text(model.format(model.remainMs))
-                .font(FiveMinFont.ui(min(64, size.width * 0.22), weight: .bold))
-                .foregroundStyle(FiveMinColor.ink)
-                .monospacedDigit()
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
+            ZStack {
+                Circle()
+                    .stroke(FiveMinColor.ring, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
+                Circle()
+                    .trim(from: 0, to: model.inOvertime ? 1 : model.progress)
+                    .stroke(ringColor, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                DigitalWatchTime(
+                    text: model.dialTimeText,
+                    color: timeColor,
+                    blinking: model.running
+                )
+                .frame(width: dial * 0.64)
+            }
+            .frame(width: dial, height: dial)
+            Text(model.statusText)
+                .font(FiveMinFont.ui(14, weight: .medium))
+                .foregroundStyle(model.phase == .done || model.phase == .warn ? timeColor : FiveMinColor.muted)
             Button(model.startLabel) { model.toggleStart() }
                 .buttonStyle(PrimaryButtonStyle())
                 .frame(maxWidth: min(280, size.width - FiveMinDimens.padX * 2))
@@ -276,8 +304,8 @@ struct TimerView: View {
                     .resizable()
                     .renderingMode(.original)
                     .scaledToFit()
-                    .frame(width: 28, height: 28)
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .frame(width: FiveMinDimens.logoSize, height: FiveMinDimens.logoSize)
+                    .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusLogo, style: .continuous))
                     .accessibilityHidden(true)
                 Text(model.brandTitle)
                     .font(FiveMinFont.ui(17, weight: .semibold))
@@ -427,7 +455,7 @@ private struct TimerStageView: View {
     }
 
     var body: some View {
-        let stroke = dial * (8.5 / 120)
+        let stroke = dial * FiveMinDimens.dialStrokeRatio
         let dialGlow: Color = {
             switch model.phase {
             case .warn: return FiveMinColor.warnSoft
@@ -452,7 +480,7 @@ private struct TimerStageView: View {
                 Circle()
                     .stroke(FiveMinColor.ring, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
                 Circle()
-                    .trim(from: 0, to: model.progress)
+                    .trim(from: 0, to: model.inOvertime ? 1 : model.progress)
                     .stroke(ringColor, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(reduceMotion ? nil : .linear(duration: 0.2), value: model.progress)
@@ -513,7 +541,7 @@ private struct TimerStageView: View {
                     .font(FiveMinFont.ui(12, weight: .medium))
                     .foregroundStyle(FiveMinColor.muted)
             } else {
-                HStack(spacing: 6) {
+                HStack(spacing: FiveMinDimens.spaceXs) {
                     Text(model.t("dailyStatsLabel"))
                         .font(FiveMinFont.ui(12, weight: .medium))
                         .foregroundStyle(FiveMinColor.muted)
@@ -640,7 +668,7 @@ private struct TimerActionsView: View {
                     .accessibilityAddTraits(active ? .isSelected : [])
                 }
             }
-            .padding(.vertical, FiveMinDimens.spaceTiny / 2)
+            .padding(.vertical, FiveMinDimens.spaceTiny)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(model.t(SceneRanker.labelKey))
@@ -665,29 +693,27 @@ private struct RitualSheetView: View {
                             .foregroundStyle(FiveMinColor.ink)
                     }
                     .tint(FiveMinColor.brand)
+                    .frame(minHeight: FiveMinDimens.rowH)
                     Toggle(isOn: $model.ritualStretch) {
                         Text(model.t(steps.count > 1 ? steps[1] : "standRitualStepStretch"))
                             .font(FiveMinFont.ui(15))
                             .foregroundStyle(FiveMinColor.ink)
                     }
                     .tint(FiveMinColor.brand)
+                    .frame(minHeight: FiveMinDimens.rowH)
                     Toggle(isOn: $model.ritualLeave) {
                         Text(model.t(steps.count > 2 ? steps[2] : "standRitualStepLeave"))
                             .font(FiveMinFont.ui(15))
                             .foregroundStyle(FiveMinColor.ink)
                     }
                     .tint(FiveMinColor.brand)
-                } header: {
-                    Text(model.t(pack.titleKey))
-                        .font(FiveMinFont.ui(13, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
-                        .textCase(nil)
+                    .frame(minHeight: FiveMinDimens.rowH)
                 }
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(FiveMinColor.bg2)
-            .navigationTitle(model.t("standRitualLabel"))
+            .navigationTitle(model.t(pack.titleKey))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -742,7 +768,7 @@ struct ScenePickerView: View {
                                         Text(model.sceneLabel(for: scene.id) ?? scene.id)
                                             .font(FiveMinFont.ui(15))
                                             .foregroundStyle(FiveMinColor.ink)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .frame(maxWidth: .infinity, minHeight: FiveMinDimens.rowH, alignment: .leading)
                                         if active {
                                             Image(systemName: "checkmark")
                                                 .font(FiveMinFont.ui(15, weight: .semibold))
@@ -756,7 +782,7 @@ struct ScenePickerView: View {
                             }
                         } header: {
                             Text(model.t(group.labelKey))
-                                .font(FiveMinFont.ui(13, weight: .medium))
+                                .font(FiveMinFont.ui(13, weight: .semibold))
                                 .foregroundStyle(FiveMinColor.muted)
                                 .textCase(nil)
                         }

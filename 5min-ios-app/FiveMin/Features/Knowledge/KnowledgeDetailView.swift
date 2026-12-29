@@ -59,7 +59,7 @@ struct KnowledgeDetailView: View {
     private func articleCard(_ article: KnowledgeArticleDTO) -> some View {
         VStack(alignment: .leading, spacing: FiveMinDimens.spaceMd) {
             Text(model.t(article.titleKey))
-                .font(FiveMinFont.ui(22, weight: .semibold))
+                .font(FiveMinFont.ui(21, weight: .semibold))
                 .foregroundStyle(FiveMinColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -127,7 +127,7 @@ struct KnowledgeDetailView: View {
     private var relatedBlock: some View {
         VStack(alignment: .leading, spacing: FiveMinDimens.spaceXs) {
             Text(model.t("knowledgeRelated"))
-                .font(FiveMinFont.ui(13, weight: .medium))
+                .font(FiveMinFont.ui(13, weight: .semibold))
                 .foregroundStyle(FiveMinColor.muted)
                 .padding(.horizontal, FiveMinDimens.spaceTiny)
 
@@ -148,6 +148,7 @@ struct KnowledgeDetailView: View {
                         }
                         .padding(.horizontal, FiveMinDimens.padBody)
                         .padding(.vertical, FiveMinDimens.spaceXs)
+                        .frame(minHeight: FiveMinDimens.rowH)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)

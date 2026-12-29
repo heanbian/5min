@@ -230,6 +230,20 @@ def check_timer_surfaces() -> None:
     en = (ROOT / "FiveMin/Resources/shared/locales/en.json").read_text()
     if '"liveViewBrandSafe": "Toilet Timer"' not in en:
         fail("en default surface copy must be Toilet Timer")
+    if '"statusIdle": "待开始"' not in zh:
+        fail("zh-CN idle status copy must be 待开始")
+    if '"again": "再来一次"' not in zh:
+        fail("zh-CN again copy must be 再来一次")
+    ja = (ROOT / "FiveMin/Resources/shared/locales/ja.json").read_text()
+    if '"knowledgeTitle": "Toilet tips"' in ja or '"nudgeBannerTitle": "No session yet today"' in ja:
+        fail("ja locale still has leftover English UI copy")
+    if '"widgetOvertime": "已逾時"' not in zh_tw:
+        fail("zh-TW overtime copy must be 已逾時")
+    theme = (ROOT / "FiveMin/UI/FiveMinTheme.swift").read_text()
+    if "static let padX: CGFloat = 21" not in theme or "static let radiusCard: CGFloat = 13" not in theme:
+        fail("theme tokens must keep the Fibonacci page grid")
+    if "dialStrokeRatio" not in theme:
+        fail("dial stroke must use the geometric ratio token")
 
 
 def main() -> int:

@@ -385,12 +385,13 @@ struct RecordsView: View {
                     .foregroundStyle(FiveMinColor.muted)
             }
             Spacer(minLength: FiveMinDimens.spaceXs)
-            Text(model.t("historyDurationLine", ["n": "\(item.minutes)"]))
+            Text(model.t("minutes", ["n": "\(item.minutes)"]))
                 .font(FiveMinFont.ui(15, weight: .semibold))
                 .foregroundStyle(FiveMinColor.recordsFigure)
                 .monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(minHeight: FiveMinDimens.rowH)
         .padding(.vertical, FiveMinDimens.spaceTiny)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
@@ -415,7 +416,7 @@ struct RecordsView: View {
         f.locale = Locale(identifier: model.locale)
         f.timeZone = .current
         f.dateStyle = .medium
-        f.timeStyle = .medium
+        f.timeStyle = .short
         return f.string(from: date)
     }
 

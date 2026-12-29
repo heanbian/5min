@@ -8,8 +8,10 @@ struct WatchTimerView: View {
             Text(model.brandSafe)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             Text(format(model.remainMs))
-                .font(.system(size: 36, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
             Button(model.startLabel) {
@@ -18,7 +20,7 @@ struct WatchTimerView: View {
             .buttonStyle(.borderedProminent)
             .tint(Color(red: 0.18, green: 0.60, blue: 0.41))
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 8)
     }
 
     private func format(_ ms: Int64) -> String {

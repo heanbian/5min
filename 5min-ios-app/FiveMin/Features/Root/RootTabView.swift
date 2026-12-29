@@ -71,10 +71,11 @@ struct RootTabView: View {
                             .resizable()
                             .renderingMode(.original)
                             .scaledToFit()
-                            .frame(width: 32, height: 32)
+                            .frame(width: FiveMinDimens.logoSize, height: FiveMinDimens.logoSize)
+                            .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusLogo, style: .continuous))
                             .accessibilityHidden(true)
                         Text(model.t("brandTitle"))
-                            .font(FiveMinFont.ui(20, weight: .semibold))
+                            .font(FiveMinFont.ui(21, weight: .semibold))
                             .foregroundStyle(FiveMinColor.ink)
                             .lineLimit(1)
                     }
@@ -108,7 +109,7 @@ struct RootTabView: View {
                             }
                         }
                         .buttonStyle(.plain)
-                        .padding(.vertical, FiveMinDimens.spaceTiny)
+                        .frame(minHeight: FiveMinDimens.rowH)
                         .accessibilityAddTraits(privacyChecked ? [.isButton, .isSelected] : .isButton)
 
                         HStack(spacing: FiveMinDimens.spaceXs) {
@@ -126,7 +127,7 @@ struct RootTabView: View {
                             .font(FiveMinFont.ui(14, weight: .medium))
                             .foregroundStyle(FiveMinColor.brandStrong)
                         }
-                        .padding(.top, FiveMinDimens.spaceTiny / 2)
+                        .padding(.top, FiveMinDimens.spaceTiny)
 
                         Button {
                             guard privacyChecked else { return }
@@ -140,15 +141,23 @@ struct RootTabView: View {
                         .padding(.top, FiveMinDimens.spaceTiny)
                         .accessibilityHint(privacyChecked ? "" : model.t("privacyCheckLabel"))
 
+                        Button(model.t("privacyDisagree")) {
+                            exit(0)
+                        }
+                        .buttonStyle(.plain)
+                        .font(FiveMinFont.ui(14, weight: .medium))
+                        .foregroundStyle(FiveMinColor.muted)
+                        .frame(maxWidth: .infinity, minHeight: FiveMinDimens.rowH)
+
                         Text(model.t("privacyFooter"))
                             .font(FiveMinFont.ui(12))
                             .foregroundStyle(FiveMinColor.muted)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
-                            .padding(.top, FiveMinDimens.spaceTiny / 2)
+                            .padding(.top, FiveMinDimens.spaceTiny)
                     }
                     .padding(.horizontal, FiveMinDimens.padX)
-                    .padding(.vertical, FiveMinDimens.padBody)
+                    .padding(.vertical, FiveMinDimens.spaceMd)
                     .frame(maxWidth: 360)
                     .background(FiveMinColor.surface)
                     .clipShape(

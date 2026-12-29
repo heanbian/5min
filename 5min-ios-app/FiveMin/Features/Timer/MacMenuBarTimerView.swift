@@ -6,11 +6,11 @@ struct MacMenuBarTimerView: View {
     @Environment(TimerViewModel.self) private var model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 13) {
             Text(model.t("liveViewBrandSafe"))
                 .font(.headline)
             Text(model.menuBarTimeText)
-                .font(.system(size: 36, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
             HStack(spacing: 8) {
                 Button(model.startLabel) { model.toggleStart() }
                     .keyboardShortcut(.defaultAction)
@@ -18,7 +18,7 @@ struct MacMenuBarTimerView: View {
                     .disabled(!model.canReset)
             }
         }
-        .padding(16)
+        .padding(21)
         .frame(width: 220)
     }
 }

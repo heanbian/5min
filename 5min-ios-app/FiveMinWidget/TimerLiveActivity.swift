@@ -22,7 +22,7 @@ struct TimerLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 8) {
                         Text(statusCaption(context.state))
-                            .font(.caption)
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(context.state.inOvertime ? WidgetPalette.brandStrong : .secondary)
                         if canControl(context.state) {
                             controlButtons(running: context.state.running)
@@ -45,9 +45,9 @@ struct TimerLiveActivity: Widget {
     private func lockScreenView(context: ActivityViewContext<TimerActivityAttributes>) -> some View {
         let brand = WidgetPalette.brand
         let state = context.state
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 13) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text(WidgetShared.surfaceSceneTitle(context.attributes.sceneTitle))
                         .font(.headline)
                         .foregroundStyle(WidgetPalette.ink)
@@ -78,15 +78,15 @@ struct TimerLiveActivity: Widget {
                 }
                 Spacer()
                 if state.todayCount != nil, !state.inOvertime {
-                    VStack(alignment: .trailing, spacing: 6) {
+                    VStack(alignment: .trailing, spacing: 8) {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.title2)
                             .foregroundStyle(brand)
                         Link(destination: WidgetShared.startURL(scene: context.attributes.sceneId)) {
                             Text(WidgetCopy.again)
                                 .font(.caption.weight(.semibold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
+                                .padding(.horizontal, 13)
+                                .padding(.vertical, 8)
                                 .background(brand.opacity(0.15))
                                 .foregroundStyle(brand)
                                 .clipShape(Capsule())
@@ -110,8 +110,8 @@ struct TimerLiveActivity: Widget {
                 controlButtons(running: state.running)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 13)
+        .padding(.vertical, 13)
         .environment(\.layoutDirection, WidgetShared.isRTL ? .rightToLeft : .leftToRight)
         .activityBackgroundTint(state.inOvertime ? WidgetPalette.soft.opacity(0.95) : WidgetPalette.soft)
         .activitySystemActionForegroundColor(WidgetPalette.brandStrong)

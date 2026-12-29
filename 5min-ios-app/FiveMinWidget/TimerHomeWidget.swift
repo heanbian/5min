@@ -216,14 +216,14 @@ struct TimerHomeWidgetView: View {
     }
 
     private var smallBody: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(WidgetCopy.brand)
                 .font(.headline.weight(.semibold))
                 .foregroundStyle(WidgetBrand.greenStrong)
                 .lineLimit(1)
             remainBlock
             Text(WidgetCopy.todayCount(entry.todayCount))
-                .font(.title3.weight(.bold))
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(WidgetBrand.ink)
                 .monospacedDigit()
             if entry.streakDays > 0 {
@@ -241,19 +241,19 @@ struct TimerHomeWidgetView: View {
                     .foregroundStyle(WidgetBrand.green)
             }
         }
-        .padding(16)
+        .padding(13)
     }
 
     private var mediumBody: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
+        HStack(alignment: .center, spacing: 13) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(WidgetCopy.brand)
                     .font(.headline.weight(.semibold))
                     .foregroundStyle(WidgetBrand.greenStrong)
                     .lineLimit(1)
                 remainBlock
                 Text(WidgetCopy.todayCount(entry.todayCount))
-                    .font(.title3.weight(.bold))
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(WidgetBrand.ink)
                     .monospacedDigit()
                 if entry.streakDays > 0 {
@@ -276,7 +276,7 @@ struct TimerHomeWidgetView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(WidgetBrand.soft)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 } else {
@@ -287,7 +287,7 @@ struct TimerHomeWidgetView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(WidgetBrand.green)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     }
                     Link(destination: WidgetShared.startURL(scene: "brush")) {
                         Text(WidgetCopy.startBrush)
@@ -296,7 +296,7 @@ struct TimerHomeWidgetView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(WidgetBrand.soft)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     }
                     Link(destination: WidgetShared.startURL(scene: "washHands")) {
                         Text(WidgetCopy.startWashHands)
@@ -305,18 +305,18 @@ struct TimerHomeWidgetView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(WidgetBrand.soft)
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     }
                 }
             }
             .frame(width: 132)
         }
-        .padding(16)
+        .padding(13)
     }
 
     /// StandBy / large Home Screen face: remaining time first, brand-safe copy.
     private var largeBody: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 21) {
             Text(WidgetCopy.brandSafe)
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(WidgetBrand.greenStrong)
@@ -336,15 +336,15 @@ struct TimerHomeWidgetView: View {
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: 220)
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 13)
                         .background(WidgetBrand.green)
-                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(24)
+        .padding(21)
     }
 
     @ViewBuilder
@@ -378,7 +378,7 @@ struct TimerHomeWidgetView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .background(WidgetBrand.green)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             }
             .buttonStyle(.plain)
         } else {
@@ -389,7 +389,7 @@ struct TimerHomeWidgetView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .background(WidgetBrand.green)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             }
             .buttonStyle(.plain)
         }

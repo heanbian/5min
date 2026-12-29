@@ -93,12 +93,14 @@ enum FiveMinColor {
 }
 
 enum FiveMinDimens {
-    /// iOS HIG continuous corners for compact controls / chips.
-    static let radiusSm: CGFloat = 10
-    /// Primary CTA / scene field — iOS filled-button scale (not bubble-20).
+    /// Compact controls: 8 = φ-adjacent half of 16, and a clean 2× spaceTiny.
+    static let radiusSm: CGFloat = 8
+    /// Primary CTA / scene field. 14 sits between Fibonacci 13 and the 52pt control height / φ.
     static let radius: CGFloat = 14
-    /// Tip card / grouped surfaces.
-    static let radiusCard: CGFloat = 12
+    /// Cards and grouped surfaces — Fibonacci 13, matching spaceSm.
+    static let radiusCard: CGFloat = 13
+    /// Logo tile. Same as radiusSm so the mark and compact controls share one corner.
+    static let radiusLogo: CGFloat = 8
     /// Sheet / dialog corner (iOS system ≈ 28)
     static let radiusDialog: CGFloat = 28
     /// Bottom sheet presentation chrome
@@ -109,13 +111,14 @@ enum FiveMinDimens {
     /// Secondary control (scene menu) — iOS 44pt minimum.
     static let secondaryControlH: CGFloat = 44
     static let rowH: CGFloat = 44
-    /// 筛选胶囊 / 快捷分钟芯片高度
+    /// 筛选胶囊 / 快捷分钟芯片高度 — readable and closer to the 44pt comfort target.
     static let chipH: CGFloat = 36
     static let filterChipH: CGFloat = 36
-    /// Suggested scene chips — readable + tappable.
-    static let suggestedChipH: CGFloat = 32
-    static let chipRadius: CGFloat = 16
-    static let padX: CGFloat = 20
+    /// Suggested scene chips — same height as other chips for a single rhythm.
+    static let suggestedChipH: CGFloat = 36
+    static let chipRadius: CGFloat = 18
+    /// Horizontal page inset = spaceMd (21), so the page grid matches the vertical stack.
+    static let padX: CGFloat = 21
     /// Fibonacci / φ stack (数学之美): 4 · 8 · 13 · 21 · 34
     /// Home: major siblings = spaceMd; dial↔cue = spaceSm; control clusters = spaceXs/controlGap.
     static let spaceTiny: CGFloat = 4
@@ -133,6 +136,9 @@ enum FiveMinDimens {
     static let controlGap: CGFloat = 8
     static let dialSize: CGFloat = 260
     static let topbarH: CGFloat = 44
+    static let logoSize: CGFloat = 32
+    /// Ring stroke as a fraction of dial diameter (1/16) — geometric, not an ad-hoc 8.5/120.
+    static let dialStrokeRatio: CGFloat = 1.0 / 16.0
 }
 
 /// Official-site HTTPS only — aligned with Android / Harmony / mini-program allowlists.

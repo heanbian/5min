@@ -34,12 +34,13 @@ struct KnowledgeListView: View {
                                 Text(model.t(article.titleKey))
                                     .font(FiveMinFont.ui(15))
                                     .foregroundStyle(FiveMinColor.ink)
+                                    .frame(minHeight: FiveMinDimens.rowH, alignment: .leading)
                             }
                         }
                     } header: {
                         HStack(spacing: FiveMinDimens.spaceTiny) {
                             Text(model.t(entry.group.titleKey))
-                                .font(FiveMinFont.ui(13, weight: .medium))
+                                .font(FiveMinFont.ui(13, weight: .semibold))
                                 .foregroundStyle(FiveMinColor.muted)
                             Text("\(entry.articles.count)")
                                 .font(FiveMinFont.ui(12, weight: .regular))

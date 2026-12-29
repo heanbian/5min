@@ -452,7 +452,7 @@ struct MineView: View {
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .font(FiveMinFont.ui(13, weight: .medium))
+            .font(FiveMinFont.ui(13, weight: .semibold))
             .foregroundStyle(FiveMinColor.muted)
             .textCase(nil)
     }
@@ -499,7 +499,7 @@ struct MineView: View {
             Text(versionTitle)
                 .font(FiveMinFont.ui(15))
                 .foregroundStyle(FiveMinColor.ink)
-            Spacer(minLength: 8)
+            Spacer(minLength: FiveMinDimens.spaceXs)
             Text(appVersion)
                 .font(FiveMinFont.ui(13))
                 .foregroundStyle(FiveMinColor.muted)
@@ -588,6 +588,7 @@ struct MineView: View {
                     .foregroundStyle(FiveMinColor.brandStrong)
             }
         }
+        .frame(minHeight: FiveMinDimens.rowH)
     }
 
     private func themedPickerList<Content: View>(
@@ -788,7 +789,7 @@ struct MineView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(model.t("cancelLabel")) { sheet = nil }
+                        Button(model.t("closeLabel")) { sheet = nil }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(model.t("copyEmailLabel")) { copyFeedbackEmail() }
@@ -913,7 +914,7 @@ struct MineView: View {
                         nudgeEditor(-1)
                     } label: {
                         Image(systemName: "minus")
-                            .frame(width: 36, height: 36)
+                            .frame(width: FiveMinDimens.rowH, height: FiveMinDimens.rowH)
                     }
                     .buttonStyle(CompactBrandButtonStyle())
                     .accessibilityLabel("\(model.t("customMinutesLabel")) − 1 \(model.t("customUnit"))")
@@ -930,13 +931,13 @@ struct MineView: View {
                         nudgeEditor(1)
                     } label: {
                         Image(systemName: "plus")
-                            .frame(width: 36, height: 36)
+                            .frame(width: FiveMinDimens.rowH, height: FiveMinDimens.rowH)
                     }
                     .buttonStyle(CompactBrandButtonStyle())
                     .accessibilityLabel("\(model.t("customMinutesLabel")) + 1 \(model.t("customUnit"))")
                 }
 
-                HStack(spacing: 8) {
+                HStack(spacing: FiveMinDimens.controlGap) {
                     ForEach(quickMins, id: \.self) { m in
                         let selected = (Int(editorMinutes) ?? -1) == m
                         Button("\(m)") {
