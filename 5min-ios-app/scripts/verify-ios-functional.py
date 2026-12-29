@@ -198,6 +198,12 @@ def check_timer_surfaces() -> None:
         fail("Apple Watch app missing")
     if not (ROOT / "FiveMinWatchWidget/TimerWatchComplication.swift").exists():
         fail("Watch complication missing")
+    watch_model = (ROOT / "FiveMinWatch/WatchTimerModel.swift").read_text()
+    if "applyLocal(cmd)" not in watch_model or "reconcile(cmd, reply)" not in watch_model:
+        fail("Watch timer controls must update locally before waiting on the phone")
+    watch_bridge = (ROOT / "FiveMin/Services/WatchSessionBridge.swift").read_text()
+    if "resume(remainMs:" not in watch_bridge or "NSNumber(value: snap.remainMs)" not in watch_bridge:
+        fail("Watch resume must carry remain time and a property-list snapshot")
     focus = (ROOT / "FiveMin/LiveActivity/TimerFocusFilterIntent.swift").read_text()
     if "default: false" not in focus:
         fail("Focus filter default must stay off so leaving Focus clears vibrate-only")

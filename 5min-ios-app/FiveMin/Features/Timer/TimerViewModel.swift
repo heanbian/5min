@@ -1410,6 +1410,15 @@ final class TimerViewModel {
             running = false
             finished = false
             endAt = nil
+            WidgetShared.saveSession(
+                running: false,
+                endAt: nil,
+                remainMs: remainMs,
+                totalMs: totalMs,
+                sceneId: activeSceneId,
+                sceneTitle: notifySceneName(),
+                updatedAt: snap.updatedAt
+            )
             refreshPhase()
             publishHomeWidget(reload: true)
         }

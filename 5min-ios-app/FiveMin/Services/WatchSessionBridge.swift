@@ -32,7 +32,7 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
         let payload = Self.snapshotPayload()
         try? session.updateApplicationContext(payload)
         if session.isReachable {
-            session.sendMessage(payload, replyHandler: nil, errorHandler: nil)
+            session.sendMessage(payload, replyHandler: nil, errorHandler: { _ in })
         }
     }
 
@@ -61,18 +61,27 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
         didReceiveMessage message: [String: Any],
         replyHandler: @escaping ([String: Any]) -> Void
     ) {
-        Task {
+        Task { @MainActor in
             await handle(message)
             replyHandler(Self.snapshotPayload())
         }
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-        Task { await handle(applicationContext) }
+        Task { @MainActor in
+            await handle(applicationContext)
+        }
+    }
+
+    func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        Task { @MainActor in
+            await handle(userInfo)
+        }
     }
 
     private func handle(_ message: [String: Any]) async {
         let cmd = (message["cmd"] as? String)?.lowercased() ?? ""
+        let remainHint = Self.int64Value(message["remainMs"])
         switch cmd {
         case "toggle":
             if WidgetShared.privacyAccepted {
@@ -83,9 +92,9 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
                 _ = await TimerSurfaceController.startScene("toilet")
             }
         case "pause":
-            await TimerSurfaceController.pause()
+            await TimerSurfaceController.pause(remainMs: remainHint)
         case "resume":
-            await TimerSurfaceController.resume()
+            await TimerSurfaceController.resume(remainMs: remainHint)
         case "reset":
             await TimerSurfaceController.reset()
         case "snapshot", "":
@@ -98,11 +107,12 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
 
     static func snapshotPayload() -> [String: Any] {
         let snap = TimerSurfaceController.currentSnapshot()
+        let paused = snap.paused || (snap.active && !snap.running && snap.remainMs > 0)
         var payload: [String: Any] = [
             "running": snap.running,
-            "paused": snap.paused,
-            "active": snap.active,
-            "remainMs": snap.remainMs,
+            "paused": paused,
+            "active": snap.active || paused,
+            "remainMs": NSNumber(value: snap.remainMs),
             "privacyAccepted": WidgetShared.privacyAccepted,
             "showSceneNames": WidgetShared.showSceneNames,
             "brandSafe": WidgetShared.localeText("liveViewBrandSafe", fallback: "Toilet Timer"),
@@ -114,6 +124,14 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
             payload["sceneTitle"] = snap.sceneTitle
         }
         return payload
+    }
+
+    private static func int64Value(_ raw: Any?) -> Int64? {
+        if let n = raw as? NSNumber { return n.int64Value }
+        if let n = raw as? Int64 { return n }
+        if let n = raw as? Int { return Int64(n) }
+        if let n = raw as? Double { return Int64(n) }
+        return nil
     }
 }
 

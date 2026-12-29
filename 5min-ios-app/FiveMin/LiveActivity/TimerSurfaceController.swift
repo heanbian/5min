@@ -76,8 +76,17 @@ enum TimerSurfaceController {
         return true
     }
 
-    static func pause() async {
-        let snap = currentSnapshot()
+    static func pause(remainMs hint: Int64? = nil) async {
+        adoptPausedAppSessionIfNeeded()
+        var snap = currentSnapshot()
+        if !snap.running {
+            if let hint, hint > 0, !snap.active {
+                seedPausedSession(remainMs: hint, from: snap)
+                reloadSurfaces()
+            }
+            return
+        }
+        snap = currentSnapshot()
         guard snap.running, snap.remainMs > 0 else { return }
         let remain = snap.remainMs
         WidgetShared.saveSession(
@@ -105,9 +114,14 @@ enum TimerSurfaceController {
         reloadSurfaces()
     }
 
-    static func resume() async {
-        let snap = currentSnapshot()
-        guard snap.active, !snap.running, snap.remainMs > 0 else { return }
+    static func resume(remainMs hint: Int64? = nil) async {
+        adoptPausedAppSessionIfNeeded()
+        var snap = currentSnapshot()
+        if !snap.running, snap.remainMs <= 0 || !snap.active, let hint, hint > 0 {
+            seedPausedSession(remainMs: hint, from: snap)
+            snap = currentSnapshot()
+        }
+        guard !snap.running, snap.remainMs > 0, snap.active || snap.paused else { return }
         let remain = snap.remainMs
         let endAt = Date().addingTimeInterval(Double(remain) / 1000.0)
         let sceneId = snap.sceneId ?? "toilet"
@@ -166,6 +180,50 @@ enum TimerSurfaceController {
             }
         }
         return snap
+    }
+
+    /// Phone UI can be paused while App Group flags drifted back to idle.
+    private static func adoptPausedAppSessionIfNeeded() {
+        guard isAppProcess else { return }
+        let snap = WidgetShared.loadSession()
+        if snap.running || ((snap.active || snap.paused) && snap.remainMs > 0) { return }
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: "5min.session.running") != nil else { return }
+        let running = defaults.bool(forKey: "5min.session.running")
+        let remain = (defaults.object(forKey: "5min.session.remainMs") as? NSNumber)?.int64Value ?? 0
+        let total = (defaults.object(forKey: "5min.session.totalMs") as? NSNumber)?.int64Value ?? 0
+        guard !running, remain > 0, total > 0 else { return }
+        let sceneId = defaults.string(forKey: "5min.session.sceneId")
+        WidgetShared.saveSession(
+            running: false,
+            endAt: nil,
+            remainMs: remain,
+            totalMs: total,
+            sceneId: sceneId,
+            sceneTitle: sceneTitle(for: sceneId ?? "toilet")
+        )
+    }
+
+    private static func seedPausedSession(remainMs: Int64, from snap: WidgetShared.SessionSnapshot) {
+        let remain = max(0, remainMs)
+        guard remain > 0 else { return }
+        let sceneId = snap.sceneId ?? "toilet"
+        let total = max(snap.totalMs, remain)
+        WidgetShared.saveSession(
+            running: false,
+            endAt: nil,
+            remainMs: remain,
+            totalMs: total,
+            sceneId: sceneId,
+            sceneTitle: snap.sceneTitle.isEmpty ? sceneTitle(for: sceneId) : snap.sceneTitle
+        )
+        persistAppSessionIfNeeded(
+            running: false,
+            endAt: nil,
+            totalMs: total,
+            remainMs: remain,
+            sceneId: sceneId
+        )
     }
 
     static func sceneMinutes(_ sceneId: String) -> Int {
