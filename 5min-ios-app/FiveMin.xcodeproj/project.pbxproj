@@ -40,42 +40,17 @@
 		B20000000000000000000005 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* WidgetShared.swift */; };
 		B20000000000000000000006 /* TimerSurfaceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* TimerSurfaceController.swift */; };
 		B20000000000000000000007 /* TimerControlIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* TimerControlIntents.swift */; };
-		C295C549153E4AABBA0F67CE /* AlertService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5DD556C779942718E800FF8 /* AlertService.swift */; };
-		E8F9A0B1C2D34E5F6A7B8C9D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E8F9A0B1C24D3E4F5A6B7C /* AppDelegate.swift */; };
-		F1053CCDA8E841519E0597E6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FB77B6B53FAC42049DFAC164 /* Assets.xcassets */; };
-		F2A3B4C5D6E7489A0B1C2D3E /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D64789A0B1C2D3 /* Fonts */; };
-		FE95D03A6EA74FCBA58FE238 /* FiveMinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1758CC71E743D88B154AB4 /* FiveMinApp.swift */; };
-		IPB000000000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000001 /* InfoPlist.strings */; };
-		IPB000000000000000000002 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000002 /* Localizable.strings */; };
-		IPB000000000000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000003 /* InfoPlist.strings */; };
-		IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000004 /* Localizable.strings */; };
-		PRB000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000001 /* PrivacyInfo.xcprivacy */; };
-		PRB000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000002 /* PrivacyInfo.xcprivacy */; };
-		TBF000000000000000000001 /* CoreLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TFR000000000000000000001 /* CoreLogicTests.swift */; };
-		TBF000000000000000000002 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = TFR000000000000000000003 /* XCTest.framework */; };
-		W20000000000000000000001 /* FiveMinWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000001 /* FiveMinWidgetBundle.swift */; };
-		W20000000000000000000002 /* TimerLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000002 /* TimerLiveActivity.swift */; };
-		W20000000000000000000003 /* TimerHomeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000003 /* TimerHomeWidget.swift */; };
-		W20000000000000000000004 /* StartToiletIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000004 /* StartToiletIntent.swift */; };
-		W20000000000000000000014 /* TimerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* TimerActivityAttributes.swift */; };
-		W20000000000000000000015 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* WidgetShared.swift */; };
-		W20000000000000000000016 /* TimerSurfaceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* TimerSurfaceController.swift */; };
-		W20000000000000000000017 /* TimerControlIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* TimerControlIntents.swift */; };
-		W20000000000000000000018 /* TimerLockWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000011 /* TimerLockWidget.swift */; };
-		W20000000000000000000019 /* TimerControlWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000012 /* TimerControlWidget.swift */; };
-		W20000000000000000000020 /* shared in Resources */ = {isa = PBXBuildFile; fileRef = CBB26D8D4A3F4970A417872E /* shared */; };
-		W30000000000000000000011 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000001 /* WidgetKit.framework */; };
-		W30000000000000000000012 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000002 /* SwiftUI.framework */; };
-		W30000000000000000000013 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000003 /* ActivityKit.framework */; };
-		W30000000000000000000014 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000003 /* ActivityKit.framework */; platformFilter = ios; };
-		W30000000000000000000015 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000001 /* WidgetKit.framework */; platformFilter = ios; };
-		W40000000000000000000009 /* FiveMinWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = W10000000000000000000007 /* FiveMinWidgetExtension.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-
 		B20000000000000000000008 /* StartToiletIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000004 /* StartToiletIntent.swift */; };
 		B20000000000000000000009 /* TimerFocusFilterIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* TimerFocusFilterIntent.swift */; };
 		B2000000000000000000000A /* WatchSessionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* WatchSessionBridge.swift */; };
 		B2000000000000000000000B /* MacMenuBarTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* MacMenuBarTimerView.swift */; platformFilter = maccatalyst; };
 		B2000000000000000000000C /* MacStatusItem.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* MacStatusItem.m */; platformFilter = maccatalyst; };
+		B2000000000000000000000D /* PlatformCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* PlatformCapabilities.swift */; };
+		C295C549153E4AABBA0F67CE /* AlertService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5DD556C779942718E800FF8 /* AlertService.swift */; };
+		E8F9A0B1C2D34E5F6A7B8C9D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E8F9A0B1C24D3E4F5A6B7C /* AppDelegate.swift */; };
+		F1053CCDA8E841519E0597E6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FB77B6B53FAC42049DFAC164 /* Assets.xcassets */; };
+		F2A3B4C5D6E7489A0B1C2D3E /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D64789A0B1C2D3 /* Fonts */; };
+		FE95D03A6EA74FCBA58FE238 /* FiveMinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1758CC71E743D88B154AB4 /* FiveMinApp.swift */; };
 		H20000000000000000000001 /* FiveMinWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = H10000000000000000000001 /* FiveMinWatch.app */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		H20000000000000000000002 /* FiveMinWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = H10000000000000000000002 /* FiveMinWatchApp.swift */; };
 		H20000000000000000000003 /* WatchTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = H10000000000000000000003 /* WatchTimerView.swift */; };
@@ -89,7 +64,14 @@
 		H20000000000000000000013 /* TimerWatchComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = H10000000000000000000013 /* TimerWatchComplication.swift */; };
 		H20000000000000000000014 /* WatchTimerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = H10000000000000000000005 /* WatchTimerStore.swift */; };
 		H20000000000000000000015 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = H10000000000000000000015 /* PrivacyInfo.xcprivacy */; };
-		B2000000000000000000000D /* PlatformCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* PlatformCapabilities.swift */; };
+		IPB000000000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000001 /* InfoPlist.strings */; };
+		IPB000000000000000000002 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000002 /* Localizable.strings */; };
+		IPB000000000000000000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000003 /* InfoPlist.strings */; };
+		IPB000000000000000000004 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000004 /* Localizable.strings */; };
+		PRB000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000001 /* PrivacyInfo.xcprivacy */; };
+		PRB000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000002 /* PrivacyInfo.xcprivacy */; };
+		TBF000000000000000000001 /* CoreLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TFR000000000000000000001 /* CoreLogicTests.swift */; };
+		TBF000000000000000000002 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = TFR000000000000000000003 /* XCTest.framework */; };
 		V20000000000000000000001 /* FiveMinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1758CC71E743D88B154AB4 /* FiveMinApp.swift */; };
 		V20000000000000000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E8F9A0B1C24D3E4F5A6B7C /* AppDelegate.swift */; };
 		V20000000000000000000003 /* SharedCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB465B7139E4F758C77DB68 /* SharedCatalog.swift */; };
@@ -135,6 +117,23 @@
 		V21000000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000001 /* PrivacyInfo.xcprivacy */; };
 		V21000000000000000000005 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000001 /* InfoPlist.strings */; };
 		V21000000000000000000006 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000002 /* Localizable.strings */; };
+		W20000000000000000000001 /* FiveMinWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000001 /* FiveMinWidgetBundle.swift */; };
+		W20000000000000000000002 /* TimerLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000002 /* TimerLiveActivity.swift */; };
+		W20000000000000000000003 /* TimerHomeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000003 /* TimerHomeWidget.swift */; };
+		W20000000000000000000004 /* StartToiletIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000004 /* StartToiletIntent.swift */; };
+		W20000000000000000000014 /* TimerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* TimerActivityAttributes.swift */; };
+		W20000000000000000000015 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* WidgetShared.swift */; };
+		W20000000000000000000016 /* TimerSurfaceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* TimerSurfaceController.swift */; };
+		W20000000000000000000017 /* TimerControlIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* TimerControlIntents.swift */; };
+		W20000000000000000000018 /* TimerLockWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000011 /* TimerLockWidget.swift */; };
+		W20000000000000000000019 /* TimerControlWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000012 /* TimerControlWidget.swift */; };
+		W20000000000000000000020 /* shared in Resources */ = {isa = PBXBuildFile; fileRef = CBB26D8D4A3F4970A417872E /* shared */; };
+		W30000000000000000000011 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000001 /* WidgetKit.framework */; };
+		W30000000000000000000012 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000002 /* SwiftUI.framework */; };
+		W30000000000000000000013 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000003 /* ActivityKit.framework */; };
+		W30000000000000000000014 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000003 /* ActivityKit.framework */; platformFilter = ios; };
+		W30000000000000000000015 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = W30000000000000000000001 /* WidgetKit.framework */; platformFilter = ios; };
+		W40000000000000000000009 /* FiveMinWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = W10000000000000000000007 /* FiveMinWidgetExtension.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		Y20000000000000000000001 /* FiveMinTVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = Y10000000000000000000004 /* FiveMinTVApp.swift */; };
 		Y20000000000000000000002 /* TVTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = Y10000000000000000000005 /* TVTimerView.swift */; };
 		Y20000000000000000000003 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E8F9A0B1C24D3E4F5A6B7C /* AppDelegate.swift */; };
@@ -177,21 +176,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		TDP000000000000000000001 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 34D67B042A6140898FAD179F /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 222A1951B93744FABF19DD06;
-			remoteInfo = FiveMin;
-		};
-		W4000000000000000000000A /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 34D67B042A6140898FAD179F /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = W40000000000000000000001;
-			remoteInfo = FiveMinWidgetExtension;
-		};
-
 		H4000000000000000000000C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 34D67B042A6140898FAD179F /* Project object */;
@@ -206,21 +190,23 @@
 			remoteGlobalIDString = H40000000000000000000011;
 			remoteInfo = FiveMinWatchWidgetExtension;
 		};
+		TDP000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 34D67B042A6140898FAD179F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 222A1951B93744FABF19DD06;
+			remoteInfo = FiveMin;
+		};
+		W4000000000000000000000A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 34D67B042A6140898FAD179F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = W40000000000000000000001;
+			remoteInfo = FiveMinWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		W40000000000000000000008 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				W40000000000000000000009 /* FiveMinWidgetExtension.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-
 		H40000000000000000000008 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -241,6 +227,17 @@
 				H20000000000000000000001 /* FiveMinWatch.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		W40000000000000000000008 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				W40000000000000000000009 /* FiveMinWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -279,6 +276,11 @@
 		A20000000000000000000006 /* FiveMin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMin.entitlements; sourceTree = "<group>"; };
 		A20000000000000000000007 /* TimerSurfaceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerSurfaceController.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* TimerControlIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerControlIntents.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* TimerFocusFilterIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerFocusFilterIntent.swift; sourceTree = "<group>"; };
+		A2000000000000000000000A /* WatchSessionBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionBridge.swift; sourceTree = "<group>"; };
+		A2000000000000000000000B /* MacMenuBarTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMenuBarTimerView.swift; sourceTree = "<group>"; };
+		A2000000000000000000000C /* MacStatusItem.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MacStatusItem.m; sourceTree = "<group>"; };
+		A2000000000000000000000D /* PlatformCapabilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformCapabilities.swift; sourceTree = "<group>"; };
 		B2C3D4E5F6A7489B0C1D2E3F /* DigitalWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigitalWatch.swift; sourceTree = "<group>"; };
 		C5DD556C779942718E800FF8 /* AlertService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertService.swift; sourceTree = "<group>"; };
 		CBB26D8D4A3F4970A417872E /* shared */ = {isa = PBXFileReference; lastKnownFileType = folder; name = shared; path = Resources/shared; sourceTree = "<group>"; };
@@ -287,6 +289,21 @@
 		E1F2A3B4C5D64789A0B1C2D3 /* Fonts */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Fonts; path = Resources/Fonts; sourceTree = "<group>"; };
 		E92E9B8A4DDB45B9895F7698 /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
 		FB77B6B53FAC42049DFAC164 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		H10000000000000000000001 /* FiveMinWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FiveMinWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		H10000000000000000000002 /* FiveMinWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinWatchApp.swift; sourceTree = "<group>"; };
+		H10000000000000000000003 /* WatchTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTimerView.swift; sourceTree = "<group>"; };
+		H10000000000000000000004 /* WatchTimerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTimerModel.swift; sourceTree = "<group>"; };
+		H10000000000000000000005 /* WatchTimerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTimerStore.swift; sourceTree = "<group>"; };
+		H10000000000000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		H10000000000000000000007 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		H10000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		H10000000000000000000009 /* FiveMinWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinWatch.entitlements; sourceTree = "<group>"; };
+		H10000000000000000000011 /* FiveMinWatchWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FiveMinWatchWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		H10000000000000000000012 /* FiveMinWatchWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinWatchWidgetBundle.swift; sourceTree = "<group>"; };
+		H10000000000000000000013 /* TimerWatchComplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerWatchComplication.swift; sourceTree = "<group>"; };
+		H10000000000000000000015 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		H10000000000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		H10000000000000000000017 /* FiveMinWatchWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinWatchWidget.entitlements; sourceTree = "<group>"; };
 		IPA001A /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		IPA001B /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		IPA002A /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
@@ -344,44 +361,22 @@
 		TFR000000000000000000001 /* CoreLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreLogicTests.swift; sourceTree = "<group>"; };
 		TFR000000000000000000002 /* FiveMinTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FiveMinTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		TFR000000000000000000003 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
-		W10000000000000000000001 /* FiveMinWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinWidgetBundle.swift; sourceTree = "<group>"; };
-		W10000000000000000000002 /* TimerLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivity.swift; sourceTree = "<group>"; };
-		W10000000000000000000003 /* TimerHomeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerHomeWidget.swift; sourceTree = "<group>"; };
-		W10000000000000000000004 /* StartToiletIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartToiletIntent.swift; sourceTree = "<group>"; };
-		W10000000000000000000011 /* TimerLockWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLockWidget.swift; sourceTree = "<group>"; };
-		W10000000000000000000012 /* TimerControlWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerControlWidget.swift; sourceTree = "<group>"; };
-		W10000000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		W10000000000000000000006 /* FiveMinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinWidget.entitlements; sourceTree = "<group>"; };
-		W10000000000000000000007 /* FiveMinWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FiveMinWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		W30000000000000000000001 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
-		W30000000000000000000002 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
-		W30000000000000000000003 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
-
-		A20000000000000000000009 /* TimerFocusFilterIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerFocusFilterIntent.swift; sourceTree = "<group>"; };
-		A2000000000000000000000A /* WatchSessionBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionBridge.swift; sourceTree = "<group>"; };
-		A2000000000000000000000B /* MacMenuBarTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMenuBarTimerView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000C /* MacStatusItem.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MacStatusItem.m; sourceTree = "<group>"; };
-		H10000000000000000000001 /* FiveMinWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FiveMinWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		H10000000000000000000002 /* FiveMinWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinWatchApp.swift; sourceTree = "<group>"; };
-		H10000000000000000000003 /* WatchTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTimerView.swift; sourceTree = "<group>"; };
-		H10000000000000000000004 /* WatchTimerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTimerModel.swift; sourceTree = "<group>"; };
-		H10000000000000000000005 /* WatchTimerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTimerStore.swift; sourceTree = "<group>"; };
-		H10000000000000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		H10000000000000000000007 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		H10000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		H10000000000000000000009 /* FiveMinWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinWatch.entitlements; sourceTree = "<group>"; };
-		H10000000000000000000011 /* FiveMinWatchWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FiveMinWatchWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		H10000000000000000000012 /* FiveMinWatchWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinWatchWidgetBundle.swift; sourceTree = "<group>"; };
-		H10000000000000000000013 /* TimerWatchComplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerWatchComplication.swift; sourceTree = "<group>"; };
-		H10000000000000000000015 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		H10000000000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		H10000000000000000000017 /* FiveMinWatchWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinWatchWidget.entitlements; sourceTree = "<group>"; };
-
-		A2000000000000000000000D /* PlatformCapabilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformCapabilities.swift; sourceTree = "<group>"; };
 		V10000000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		V10000000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		V10000000000000000000003 /* FiveMinVision.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinVision.entitlements; sourceTree = "<group>"; };
 		V10000000000000000000004 /* FiveMinVision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FiveMinVision.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		W10000000000000000000001 /* FiveMinWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinWidgetBundle.swift; sourceTree = "<group>"; };
+		W10000000000000000000002 /* TimerLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivity.swift; sourceTree = "<group>"; };
+		W10000000000000000000003 /* TimerHomeWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerHomeWidget.swift; sourceTree = "<group>"; };
+		W10000000000000000000004 /* StartToiletIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartToiletIntent.swift; sourceTree = "<group>"; };
+		W10000000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		W10000000000000000000006 /* FiveMinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinWidget.entitlements; sourceTree = "<group>"; };
+		W10000000000000000000007 /* FiveMinWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FiveMinWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		W10000000000000000000011 /* TimerLockWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLockWidget.swift; sourceTree = "<group>"; };
+		W10000000000000000000012 /* TimerControlWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerControlWidget.swift; sourceTree = "<group>"; };
+		W30000000000000000000001 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		W30000000000000000000002 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		W30000000000000000000003 /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
 		Y10000000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		Y10000000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		Y10000000000000000000003 /* FiveMinTV.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinTV.entitlements; sourceTree = "<group>"; };
@@ -400,25 +395,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		TFW000000000000000000001 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				TBF000000000000000000002 /* XCTest.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		W40000000000000000000003 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				W30000000000000000000011 /* WidgetKit.framework in Frameworks */,
-				W30000000000000000000012 /* SwiftUI.framework in Frameworks */,
-				W30000000000000000000013 /* ActivityKit.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-
 		H40000000000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -433,11 +409,28 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-
+		TFW000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				TBF000000000000000000002 /* XCTest.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		V40000000000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		W40000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				W30000000000000000000011 /* WidgetKit.framework in Frameworks */,
+				W30000000000000000000012 /* SwiftUI.framework in Frameworks */,
+				W30000000000000000000013 /* ActivityKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -624,12 +617,49 @@
 			path = FiveMin;
 			sourceTree = "<group>";
 		};
+		H1000000000000000000000A /* FiveMinWatch */ = {
+			isa = PBXGroup;
+			children = (
+				H10000000000000000000002 /* FiveMinWatchApp.swift */,
+				H10000000000000000000003 /* WatchTimerView.swift */,
+				H10000000000000000000004 /* WatchTimerModel.swift */,
+				H10000000000000000000005 /* WatchTimerStore.swift */,
+				H10000000000000000000006 /* Assets.xcassets */,
+				H10000000000000000000007 /* PrivacyInfo.xcprivacy */,
+				H10000000000000000000008 /* Info.plist */,
+				H10000000000000000000009 /* FiveMinWatch.entitlements */,
+			);
+			path = FiveMinWatch;
+			sourceTree = "<group>";
+		};
+		H1000000000000000000001A /* FiveMinWatchWidget */ = {
+			isa = PBXGroup;
+			children = (
+				H10000000000000000000012 /* FiveMinWatchWidgetBundle.swift */,
+				H10000000000000000000013 /* TimerWatchComplication.swift */,
+				H10000000000000000000015 /* PrivacyInfo.xcprivacy */,
+				H10000000000000000000016 /* Info.plist */,
+				H10000000000000000000017 /* FiveMinWatchWidget.entitlements */,
+			);
+			path = FiveMinWatchWidget;
+			sourceTree = "<group>";
+		};
 		TGR000000000000000000001 /* FiveMinTests */ = {
 			isa = PBXGroup;
 			children = (
 				TFR000000000000000000001 /* CoreLogicTests.swift */,
 			);
 			path = FiveMinTests;
+			sourceTree = "<group>";
+		};
+		V10000000000000000000010 /* FiveMinVision */ = {
+			isa = PBXGroup;
+			children = (
+				V10000000000000000000002 /* Assets.xcassets */,
+				V10000000000000000000003 /* FiveMinVision.entitlements */,
+				V10000000000000000000001 /* Info.plist */,
+			);
+			path = FiveMinVision;
 			sourceTree = "<group>";
 		};
 		W10000000000000000000008 /* FiveMinWidget */ = {
@@ -658,45 +688,6 @@
 				W30000000000000000000003 /* ActivityKit.framework */,
 			);
 			name = Frameworks;
-			sourceTree = "<group>";
-		};
-
-		H1000000000000000000000A /* FiveMinWatch */ = {
-			isa = PBXGroup;
-			children = (
-				H10000000000000000000002 /* FiveMinWatchApp.swift */,
-				H10000000000000000000003 /* WatchTimerView.swift */,
-				H10000000000000000000004 /* WatchTimerModel.swift */,
-				H10000000000000000000005 /* WatchTimerStore.swift */,
-				H10000000000000000000006 /* Assets.xcassets */,
-				H10000000000000000000007 /* PrivacyInfo.xcprivacy */,
-				H10000000000000000000008 /* Info.plist */,
-				H10000000000000000000009 /* FiveMinWatch.entitlements */,
-			);
-			path = FiveMinWatch;
-			sourceTree = "<group>";
-		};
-		H1000000000000000000001A /* FiveMinWatchWidget */ = {
-			isa = PBXGroup;
-			children = (
-				H10000000000000000000012 /* FiveMinWatchWidgetBundle.swift */,
-				H10000000000000000000013 /* TimerWatchComplication.swift */,
-				H10000000000000000000015 /* PrivacyInfo.xcprivacy */,
-				H10000000000000000000016 /* Info.plist */,
-				H10000000000000000000017 /* FiveMinWatchWidget.entitlements */,
-			);
-			path = FiveMinWatchWidget;
-			sourceTree = "<group>";
-		};
-
-		V10000000000000000000010 /* FiveMinVision */ = {
-			isa = PBXGroup;
-			children = (
-				V10000000000000000000002 /* Assets.xcassets */,
-				V10000000000000000000003 /* FiveMinVision.entitlements */,
-				V10000000000000000000001 /* Info.plist */,
-			);
-			path = FiveMinVision;
 			sourceTree = "<group>";
 		};
 		Y10000000000000000000010 /* FiveMinTV */ = {
@@ -735,41 +726,6 @@
 			productReference = 4CCA38C137CC41B7AC2668FF /* FiveMin.app */;
 			productType = "com.apple.product-type.application";
 		};
-		TNT000000000000000000001 /* FiveMinTests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = TCL000000000000000000001 /* Build configuration list for PBXNativeTarget "FiveMinTests" */;
-			buildPhases = (
-				TSC000000000000000000001 /* Sources */,
-				TFW000000000000000000001 /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				TTD000000000000000000001 /* PBXTargetDependency */,
-			);
-			name = FiveMinTests;
-			productName = FiveMinTests;
-			productReference = TFR000000000000000000002 /* FiveMinTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		W40000000000000000000001 /* FiveMinWidgetExtension */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = W40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinWidgetExtension" */;
-			buildPhases = (
-				W40000000000000000000002 /* Sources */,
-				W40000000000000000000003 /* Frameworks */,
-				W40000000000000000000004 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = FiveMinWidgetExtension;
-			productName = FiveMinWidgetExtension;
-			productReference = W10000000000000000000007 /* FiveMinWidgetExtension.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
-
 		H40000000000000000000001 /* FiveMinWatch */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = H40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinWatch" */;
@@ -806,7 +762,23 @@
 			productReference = H10000000000000000000011 /* FiveMinWatchWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
-
+		TNT000000000000000000001 /* FiveMinTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = TCL000000000000000000001 /* Build configuration list for PBXNativeTarget "FiveMinTests" */;
+			buildPhases = (
+				TSC000000000000000000001 /* Sources */,
+				TFW000000000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				TTD000000000000000000001 /* PBXTargetDependency */,
+			);
+			name = FiveMinTests;
+			productName = FiveMinTests;
+			productReference = TFR000000000000000000002 /* FiveMinTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		V40000000000000000000001 /* FiveMinVision */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = V40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinVision" */;
@@ -823,6 +795,23 @@
 			productName = FiveMinVision;
 			productReference = V10000000000000000000004 /* FiveMinVision.app */;
 			productType = "com.apple.product-type.application";
+		};
+		W40000000000000000000001 /* FiveMinWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = W40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinWidgetExtension" */;
+			buildPhases = (
+				W40000000000000000000002 /* Sources */,
+				W40000000000000000000003 /* Frameworks */,
+				W40000000000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FiveMinWidgetExtension;
+			productName = FiveMinWidgetExtension;
+			productReference = W10000000000000000000007 /* FiveMinWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		Y40000000000000000000001 /* FiveMinTV */ = {
 			isa = PBXNativeTarget;
@@ -849,16 +838,9 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1600;
-				LastUpgradeCheck = 2720;
+				LastUpgradeCheck = 2730;
 				TargetAttributes = {
 					222A1951B93744FABF19DD06 = {
-						CreatedOnToolsVersion = 16.0;
-					};
-					TNT000000000000000000001 = {
-						CreatedOnToolsVersion = 16.0;
-						TestTargetID = 222A1951B93744FABF19DD06;
-					};
-					W40000000000000000000001 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 					H40000000000000000000001 = {
@@ -867,7 +849,14 @@
 					H40000000000000000000011 = {
 						CreatedOnToolsVersion = 16.0;
 					};
+					TNT000000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = 222A1951B93744FABF19DD06;
+					};
 					V40000000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					W40000000000000000000001 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 					Y40000000000000000000001 = {
@@ -925,18 +914,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		W40000000000000000000004 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				W20000000000000000000020 /* shared in Resources */,
-				PRB000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
-				IPB000000000000000000003 /* InfoPlist.strings in Resources */,
-				IPB000000000000000000004 /* Localizable.strings in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-
 		H40000000000000000000004 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -955,7 +932,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-
 		V40000000000000000000004 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -966,6 +942,17 @@
 				V21000000000000000000004 /* PrivacyInfo.xcprivacy in Resources */,
 				V21000000000000000000005 /* InfoPlist.strings in Resources */,
 				V21000000000000000000006 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		W40000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				W20000000000000000000020 /* shared in Resources */,
+				PRB000000000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
+				IPB000000000000000000003 /* InfoPlist.strings in Resources */,
+				IPB000000000000000000004 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1033,32 +1020,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		TSC000000000000000000001 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				TBF000000000000000000001 /* CoreLogicTests.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		W40000000000000000000002 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				W20000000000000000000001 /* FiveMinWidgetBundle.swift in Sources */,
-				W20000000000000000000002 /* TimerLiveActivity.swift in Sources */,
-				W20000000000000000000003 /* TimerHomeWidget.swift in Sources */,
-				W20000000000000000000004 /* StartToiletIntent.swift in Sources */,
-				W20000000000000000000014 /* TimerActivityAttributes.swift in Sources */,
-				W20000000000000000000015 /* WidgetShared.swift in Sources */,
-				W20000000000000000000016 /* TimerSurfaceController.swift in Sources */,
-				W20000000000000000000017 /* TimerControlIntents.swift in Sources */,
-				W20000000000000000000018 /* TimerLockWidget.swift in Sources */,
-				W20000000000000000000019 /* TimerControlWidget.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-
 		H40000000000000000000002 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1080,7 +1041,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-
+		TSC000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				TBF000000000000000000001 /* CoreLogicTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		V40000000000000000000002 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1127,6 +1095,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		W40000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				W20000000000000000000001 /* FiveMinWidgetBundle.swift in Sources */,
+				W20000000000000000000002 /* TimerLiveActivity.swift in Sources */,
+				W20000000000000000000003 /* TimerHomeWidget.swift in Sources */,
+				W20000000000000000000004 /* StartToiletIntent.swift in Sources */,
+				W20000000000000000000014 /* TimerActivityAttributes.swift in Sources */,
+				W20000000000000000000015 /* WidgetShared.swift in Sources */,
+				W20000000000000000000016 /* TimerSurfaceController.swift in Sources */,
+				W20000000000000000000017 /* TimerControlIntents.swift in Sources */,
+				W20000000000000000000018 /* TimerLockWidget.swift in Sources */,
+				W20000000000000000000019 /* TimerControlWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		Y40000000000000000000002 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1170,18 +1155,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		TTD000000000000000000001 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 222A1951B93744FABF19DD06 /* FiveMin */;
-			targetProxy = TDP000000000000000000001 /* PBXContainerItemProxy */;
-		};
-		W4000000000000000000000B /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			platformFilter = ios;
-			target = W40000000000000000000001 /* FiveMinWidgetExtension */;
-			targetProxy = W4000000000000000000000A /* PBXContainerItemProxy */;
-		};
-
 		H4000000000000000000000A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			platformFilter = ios;
@@ -1192,6 +1165,17 @@
 			isa = PBXTargetDependency;
 			target = H40000000000000000000011 /* FiveMinWatchWidgetExtension */;
 			targetProxy = H4000000000000000000000D /* PBXContainerItemProxy */;
+		};
+		TTD000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 222A1951B93744FABF19DD06 /* FiveMin */;
+			targetProxy = TDP000000000000000000001 /* PBXContainerItemProxy */;
+		};
+		W4000000000000000000000B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = W40000000000000000000001 /* FiveMinWidgetExtension */;
+			targetProxy = W4000000000000000000000A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1319,12 +1303,12 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				SDKROOT = iphoneos;
-				WATCHOS_DEPLOYMENT_TARGET = 26.0;
-				TVOS_DEPLOYMENT_TARGET = 26.0;
-				XROS_DEPLOYMENT_TARGET = 26.0;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
 				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+				XROS_DEPLOYMENT_TARGET = 26.0;
 			};
 			name = Release;
 		};
@@ -1431,122 +1415,15 @@
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
-				WATCHOS_DEPLOYMENT_TARGET = 26.0;
-				TVOS_DEPLOYMENT_TARGET = 26.0;
-				XROS_DEPLOYMENT_TARGET = 26.0;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+				XROS_DEPLOYMENT_TARGET = 26.0;
 			};
 			name = Debug;
 		};
-		TBC000000000000000000001 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0.24;
-				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FiveMin.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FiveMin";
-			};
-			name = Debug;
-		};
-		TBC000000000000000000002 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@loader_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0.24;
-				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FiveMin.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FiveMin";
-			};
-			name = Release;
-		};
-		W40000000000000000000005 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CODE_SIGN_ENTITLEMENTS = FiveMinWidget/FiveMinWidget.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = FiveMinWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.24;
-				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.widget;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		W40000000000000000000006 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CODE_SIGN_ENTITLEMENTS = FiveMinWidget/FiveMinWidget.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 24;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = FiveMinWidget/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.24;
-				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.widget;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-
 		H50000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1655,12 +1532,64 @@
 			};
 			name = Release;
 		};
-
+		TBC000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.24;
+				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FiveMin.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FiveMin";
+			};
+			name = Debug;
+		};
+		TBC000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.24;
+				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FiveMin.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FiveMin";
+			};
+			name = Release;
+		};
 		V50000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinVision/FiveMinVision.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
@@ -1683,12 +1612,12 @@
 			};
 			name = Debug;
 		};
-
 		V50000000000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinVision/FiveMinVision.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
@@ -1711,12 +1640,66 @@
 			};
 			name = Release;
 		};
-
+		W40000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_ENTITLEMENTS = FiveMinWidget/FiveMinWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FiveMinWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.24;
+				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		W40000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CODE_SIGN_ENTITLEMENTS = FiveMinWidget/FiveMinWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FiveMinWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.24;
+				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		Y50000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinTV/FiveMinTV.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
@@ -1739,12 +1722,12 @@
 			};
 			name = Debug;
 		};
-
 		Y50000000000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinTV/FiveMinTV.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 24;
@@ -1788,25 +1771,6 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		TCL000000000000000000001 /* Build configuration list for PBXNativeTarget "FiveMinTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				TBC000000000000000000001 /* Debug */,
-				TBC000000000000000000002 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		W40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinWidgetExtension" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				W40000000000000000000005 /* Debug */,
-				W40000000000000000000006 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-
 		H40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinWatch" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1825,12 +1789,29 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-
+		TCL000000000000000000001 /* Build configuration list for PBXNativeTarget "FiveMinTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				TBC000000000000000000001 /* Debug */,
+				TBC000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		V40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinVision" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				V50000000000000000000001 /* Debug */,
 				V50000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		W40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				W40000000000000000000005 /* Debug */,
+				W40000000000000000000006 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
