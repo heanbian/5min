@@ -6,6 +6,8 @@ Thumbs.db
 *.swp
 *~
 *.cache
+# Accidental macOS UserDefaults dump (Simulator/Mac writes ~/Library; a relative HOME can land it in the repo)
+/Library/
 
 # IDE / editor / AI tooling (all platforms)
 .idea/
