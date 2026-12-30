@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Generate App Store Connect product-page Header / Search creative assets.
 
-Sizes (Apple creative-assets specs):
-  - Universal (header + search): 5244 × 2950 PNG only
-  - Header 21:9 only:            3840 × 1646 JPEG/PNG
-  - Search 3:2:                  3840 × 2560 (max) JPEG/PNG
+Latest specs (App Store Connect creative assets):
+  - Product page header 21:9: 3840 × 1646 PNG
+      Art safe area 1646 × 661 at (1097, 493)
+  - Search results 3:2:       3840 × 2560 PNG (max)
+      Art safe area 2168 × 1030 at (836, 765)
+  - Universal 16:9:           5244 × 2950 PNG
+      Art safe area 1402 × 962 at (1921, 660)
 
+Key artwork stays inside the art safe area. Background fills the canvas.
 No alpha channel.
 """
 
@@ -21,7 +25,6 @@ ART = ROOT / "store" / "artwork"
 SHOTS = ART / "screenshots"
 OUT = ART / "creative"
 
-# Brand (FiveMinTheme)
 BRAND = (0x2F, 0x9A, 0x68)
 BRAND_STRONG = (0x24, 0x85, 0x56)
 INK = (0x1A, 0x2E, 0x24)
@@ -29,18 +32,28 @@ MUTED = (0x5A, 0x6B, 0x62)
 BG_TOP = (0xF4, 0xFB, 0xF7)
 BG_MID = (0xE8, 0xF5, 0xEE)
 BG_BOT = (0xD8, 0xEC, 0xE2)
+CARD = (0xF7, 0xFC, 0xF9)
 
 PINGFANG = (
     "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/"
     "86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc"
 )
 FALLBACK = "/Library/Fonts/Arial Unicode.ttf"
+# PingFang.ttc: SC Regular=3, Medium=7, Semibold=11
+FONT_REG = 3
+FONT_MED = 7
+FONT_SEMI = 11
+
+TITLE = "如厕计时器"
+SUB = "端侧倒计时 · 习惯提醒 · 本机保存"
+BRAND_MARK = "5min"
 
 
-def font(size: int, index: int = 0) -> ImageFont.FreeTypeFont:
-    for path in (PINGFANG, FALLBACK):
+def font(size: int, weight: str = "regular") -> ImageFont.FreeTypeFont:
+    index = {"regular": FONT_REG, "medium": FONT_MED, "semibold": FONT_SEMI}[weight]
+    for path, idx in ((PINGFANG, index), (FALLBACK, 0)):
         try:
-            return ImageFont.truetype(path, size=size, index=index)
+            return ImageFont.truetype(path, size=size, index=idx)
         except OSError:
             continue
     return ImageFont.load_default()
@@ -63,11 +76,9 @@ def gradient(size: tuple[int, int]) -> Image.Image:
             g = int(BG_MID[1] + (BG_BOT[1] - BG_MID[1]) * u)
             b = int(BG_MID[2] + (BG_BOT[2] - BG_MID[2]) * u)
         for x in range(w):
-            # Subtle radial lift toward center-top.
             dx = (x - w * 0.5) / (w * 0.5)
-            dy = (y - h * 0.28) / (h * 0.55)
-            glow = max(0.0, 1.0 - math.sqrt(dx * dx + dy * dy))
-            glow *= 0.12
+            dy = (y - h * 0.32) / (h * 0.55)
+            glow = max(0.0, 1.0 - math.sqrt(dx * dx + dy * dy)) * 0.10
             px[x, y] = (
                 min(255, int(r + (255 - r) * glow)),
                 min(255, int(g + (255 - g) * glow)),
@@ -76,165 +87,190 @@ def gradient(size: tuple[int, int]) -> Image.Image:
     return img
 
 
-def rounded_shadow(
-    shot: Image.Image, radius: int, pad: int = 28
-) -> Image.Image:
-    """Phone-like rounded frame with soft drop shadow (opaque)."""
-    shot = shot.convert("RGB")
-    w, h = shot.size
-    canvas = Image.new("RGB", (w + pad * 2, h + pad * 2 + 18), BG_MID)
-    # Shadow
-    shadow = Image.new("L", (w + 20, h + 20), 0)
-    sd = ImageDraw.Draw(shadow)
-    sd.rounded_rectangle((10, 16, w + 10, h + 16), radius=radius + 4, fill=90)
-    shadow = shadow.filter(ImageFilter.GaussianBlur(18))
-    canvas.paste(
-        tuple(max(0, c - 28) for c in BG_MID),
-        (pad - 10, pad - 4),
-        shadow,
-    )
-    # Frame
-    frame = Image.new("RGB", (w, h), (255, 255, 255))
+def text_width(draw: ImageDraw.ImageDraw, text: str, fnt: ImageFont.ImageFont) -> int:
+    box = draw.textbbox((0, 0), text, font=fnt)
+    return int(box[2] - box[0])
+
+
+def ring_hero(shot_name: str, side: int) -> Image.Image:
+    """Square crop of the latest timer ring. Never stretch a non-square crop."""
+    shot = Image.open(SHOTS / shot_name).convert("RGB")
+    if shot.size != (1206, 2622):
+        raise SystemExit(f"{shot_name}: expected 1206×2622, got {shot.size}")
+    # Measured on the 1206×2622 idle/running captures.
+    # Ring outer ≈ x 208–997, y 360–1149. Status line ends by y 1224.
+    # Header badge ends near y 328; subtitle starts near y 1264.
+    box = (157, 336, 1049, 1228)
+    if box[2] - box[0] != box[3] - box[1]:
+        raise SystemExit(f"ring crop is not square: {box}")
+    crop = shot.crop(box)
+    return crop.resize((side, side), Image.Resampling.LANCZOS)
+
+
+def paste_card(base: Image.Image, art: Image.Image, xy: tuple[int, int], radius: int) -> None:
+    w, h = art.size
+    shadow = Image.new("L", (w + 36, h + 36), 0)
+    ImageDraw.Draw(shadow).rounded_rectangle((8, 14, w + 20, h + 26), radius=radius + 6, fill=70)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(16))
+    shade = Image.new("RGB", shadow.size, (196, 214, 204))
+    base.paste(shade, (xy[0] - 10, xy[1] - 6), shadow)
+
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, fill=255)
-    frame.paste(shot, (0, 0))
-    # Soft border
+    base.paste(art, xy, mask)
+
     border = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ImageDraw.Draw(border).rounded_rectangle(
-        (0, 0, w - 1, h - 1), radius=radius, outline=(36, 70, 52, 40), width=3
+        (1, 1, w - 2, h - 2), radius=radius, outline=(36, 70, 52, 36), width=3
     )
-    frame = Image.alpha_composite(frame.convert("RGBA"), border).convert("RGB")
-    canvas.paste(frame, (pad, pad), mask)
-    return canvas
+    layered = Image.alpha_composite(base.crop((xy[0], xy[1], xy[0] + w, xy[1] + h)).convert("RGBA"), border)
+    base.paste(layered.convert("RGB"), xy, mask)
 
 
-def paste_center(base: Image.Image, overlay: Image.Image, box: tuple[int, int, int, int]) -> None:
-    """Scale overlay to fit inside box, centered."""
-    x0, y0, x1, y1 = box
-    bw, bh = x1 - x0, y1 - y0
-    ow, oh = overlay.size
-    scale = min(bw / ow, bh / oh)
-    nw, nh = max(1, int(ow * scale)), max(1, int(oh * scale))
-    resized = overlay.resize((nw, nh), Image.Resampling.LANCZOS)
-    x = x0 + (bw - nw) // 2
-    y = y0 + (bh - nh) // 2
-    base.paste(resized, (x, y))
-
-
-def draw_copy(
+def draw_stack(
     draw: ImageDraw.ImageDraw,
-    cx: int,
-    top: int,
+    x: int,
+    y: int,
     title_size: int,
     sub_size: int,
-    gap: int,
+    brand_size: int,
+    align: str = "left",
+    max_width: int | None = None,
 ) -> int:
-    title = "如厕计时器"
-    sub = "端侧倒计时 · 习惯提醒 · 数据原则上保存在本机"
-    brand = "5min"
-    tf = font(title_size, index=2)  # Semibold-ish if available
-    sf = font(sub_size, index=0)
-    bf = font(int(title_size * 0.72), index=2)
+    brand_f = font(brand_size, "semibold")
+    title_f = font(title_size, "semibold")
+    sub_f = font(sub_size, "regular")
 
-    # Measure
-    def w(text: str, f: ImageFont.ImageFont) -> int:
-        return int(draw.textbbox((0, 0), text, font=f)[2])
+    def place(text: str, fnt: ImageFont.ImageFont, fill: tuple[int, int, int], top: int) -> None:
+        tw = text_width(draw, text, fnt)
+        left = x if align == "left" else x - tw // 2
+        if align == "left" and max_width is not None:
+            left = x
+        draw.text((left, top), text, fill=fill, font=fnt)
 
-    y = top
-    draw.text((cx - w(brand, bf) // 2, y), brand, fill=BRAND_STRONG, font=bf)
-    y += int(title_size * 0.85) + gap // 2
-    draw.text((cx - w(title, tf) // 2, y), title, fill=INK, font=tf)
-    y += title_size + gap
-    draw.text((cx - w(sub, sf) // 2, y), sub, fill=MUTED, font=sf)
+    place(BRAND_MARK, brand_f, BRAND_STRONG, y)
+    y += int(brand_size * 1.15) + 13
+    place(TITLE, title_f, INK, y)
+    y += title_size + 21
+    place(SUB, sub_f, MUTED, y)
     return y + sub_size
 
 
-def build_universal() -> Image.Image:
-    """5244×2950 — safe zone ~1402×962, centered, above midline."""
-    W, H = 5244, 2950
-    img = gradient((W, H))
-    draw = ImageDraw.Draw(img)
-
-    # Safe zone (Apple guidance)
-    sw, sh = 1402, 962
-    sx = (W - sw) // 2
-    sy = H // 2 - sh  # sits just above midline
-    # Optional: light card behind safe content
-    card = Image.new("RGB", (sw + 80, sh + 100), (255, 255, 255))
-    # Don't draw opaque card full — keep airy; soft ellipse glow instead
-    glow = Image.new("L", (sw + 200, sh + 160), 0)
-    ImageDraw.Draw(glow).ellipse((0, 0, sw + 199, sh + 159), fill=55)
-    glow = glow.filter(ImageFilter.GaussianBlur(40))
-    tint = Image.new("RGB", glow.size, (255, 255, 255))
-    img.paste(tint, (sx - 100, sy - 40), glow)
-
-    shot = Image.open(SHOTS / "iphone-medium-home.png")
-    phone = rounded_shadow(shot, radius=72, pad=24)
-
-    # Layout inside safe zone: text top, phone below
-    text_bottom = draw_copy(draw, W // 2, sy + 12, title_size=96, sub_size=42, gap=28)
-    phone_box = (sx + 40, text_bottom + 20, sx + sw - 40, sy + sh - 10)
-    paste_center(img, phone, phone_box)
-    return img
-
-
-def build_header_219() -> Image.Image:
-    """3840×1646 — safe zone ~1646×661 centered."""
+def build_header() -> Image.Image:
+    """3840×1646. Safe area 1646×661 at (1097, 493)."""
     W, H = 3840, 1646
     img = gradient((W, H))
     draw = ImageDraw.Draw(img)
 
-    sw, sh = 1646, 661
-    sx = (W - sw) // 2
-    sy = (H - sh) // 2
+    sx, sy, sw, sh = 1097, 493, 1646, 661
+    inset = 34
+    card = 543  # fills the 661 safe height with a 59 px margin
+    card_x = sx + sw - inset - card
+    card_y = sy + (sh - card) // 2
+    paste_card(img, ring_hero("iphone-medium-01_idle_start.png", card), (card_x, card_y), radius=55)
 
-    glow = Image.new("L", (sw + 240, sh + 180), 0)
-    ImageDraw.Draw(glow).ellipse((0, 0, sw + 239, sh + 179), fill=50)
-    glow = glow.filter(ImageFilter.GaussianBlur(36))
-    img.paste(Image.new("RGB", glow.size, (255, 255, 255)), (sx - 120, sy - 60), glow)
-
-    # Split: copy left, phone right inside safe zone
-    left_cx = sx + int(sw * 0.28)
-    draw_copy(draw, left_cx, sy + 80, title_size=88, sub_size=36, gap=22)
-
-    shot = Image.open(SHOTS / "iphone-medium-running.png")
-    phone = rounded_shadow(shot, radius=64, pad=20)
-    # Scale phone to fit right half of safe zone
-    paste_center(img, phone, (sx + int(sw * 0.42), sy + 20, sx + sw - 20, sy + sh - 20))
+    text_x = sx + inset
+    # Vertically center the three-line stack in the safe area.
+    stack_h = 34 + 13 + 89 + 21 + 34
+    text_y = sy + (sh - stack_h) // 2
+    draw_stack(draw, text_x, text_y, title_size=89, sub_size=34, brand_size=34, align="left")
     return img
 
 
-def build_search_32() -> Image.Image:
-    """3840×2560 (3:2 max) for Search Results."""
+def build_search() -> Image.Image:
+    """3840×2560. Safe area 2168×1030 at (836, 765)."""
     W, H = 3840, 2560
     img = gradient((W, H))
     draw = ImageDraw.Draw(img)
 
-    # Safe-ish center band
-    text_bottom = draw_copy(draw, W // 2, int(H * 0.12), title_size=110, sub_size=46, gap=30)
-    shot = Image.open(SHOTS / "iphone-medium-home.png")
-    phone = rounded_shadow(shot, radius=70, pad=24)
-    paste_center(img, phone, (int(W * 0.22), text_bottom + 40, int(W * 0.78), int(H * 0.92)))
+    sx, sy, sw, sh = 836, 765, 2168, 1030
+    inset = 55
+    card = 843
+    card_x = sx + sw - inset - card
+    card_y = sy + (sh - card) // 2
+    paste_card(img, ring_hero("iphone-medium-02_running.png", card), (card_x, card_y), radius=89)
+
+    text_x = sx + inset
+    stack_h = 42 + 13 + 110 + 21 + 40
+    text_y = sy + (sh - stack_h) // 2 - 21
+    bottom = draw_stack(draw, text_x, text_y, title_size=110, sub_size=40, brand_size=42, align="left")
+
+    chips = ("默认 5 分钟", "结束提醒", "本机保存")
+    chip_f = font(32, "medium")
+    chip_y = bottom + 55
+    chip_x = text_x
+    for label in chips:
+        tw = text_width(draw, label, chip_f)
+        pad_x, pad_y = 28, 16
+        box = (chip_x, chip_y, chip_x + tw + pad_x * 2, chip_y + 32 + pad_y * 2)
+        draw.rounded_rectangle(box, radius=21, fill=(255, 255, 255), outline=(196, 220, 206), width=2)
+        draw.text((chip_x + pad_x, chip_y + pad_y - 2), label, fill=BRAND_STRONG, font=chip_f)
+        chip_x = box[2] + 21
+    return img
+
+
+def build_universal() -> Image.Image:
+    """5244×2950. Safe area 1402×962 at (1921, 660), above the midline."""
+    W, H = 5244, 2950
+    img = gradient((W, H))
+    draw = ImageDraw.Draw(img)
+
+    sx, sy, sw, sh = 1921, 660, 1402, 962
+    card = 521
+    text_bottom = draw_stack(
+        draw, W // 2, sy + 34, title_size=72, sub_size=32, brand_size=32, align="center"
+    )
+    card_x = sx + (sw - card) // 2
+    card_y = min(text_bottom + 34, sy + sh - card - 21)
+    paste_card(img, ring_hero("iphone-medium-01_idle_start.png", card), (card_x, card_y), radius=55)
     return img
 
 
 def save_rgb_png(img: Image.Image, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     rgb = img.convert("RGB")
+    if rgb.mode != "RGB":
+        raise SystemExit(f"{path.name}: expected RGB, got {rgb.mode}")
     rgb.save(path, format="PNG", optimize=True)
-    w, h = rgb.size
-    print(f"wrote {path.name}  {w}x{h}  no-alpha")
+    print(f"wrote {path.name}  {rgb.size[0]}x{rgb.size[1]}  mode={rgb.mode}")
+
+
+def assert_inside(img: Image.Image, box: tuple[int, int, int, int], label: str) -> None:
+    """Fail if title ink or the timer ring leaks outside the art safe area.
+
+    Background and card shadows stay pale. Ink digits and the brand-green ring
+    are the key artwork that must survive App Store cropping.
+    """
+    x0, y0, x1, y1 = box
+    px = img.load()
+    w, h = img.size
+    leaks = 0
+    for y in range(0, h, 2):
+        for x in range(0, w, 2):
+            if x0 <= x < x1 and y0 <= y < y1:
+                continue
+            r, g, b = px[x, y]
+            ink = r < 70 and g < 90 and b < 80
+            ring = g > 130 and r < 90 and b < 140 and g - r > 60
+            if ink or ring:
+                leaks += 1
+    if leaks:
+        raise SystemExit(f"{label}: {leaks} key pixels outside safe area")
 
 
 def main() -> None:
-    save_rgb_png(build_universal(), OUT / "header-universal-5244x2950.png")
-    save_rgb_png(build_header_219(), OUT / "header-21x9-3840x1646.png")
-    save_rgb_png(build_search_32(), OUT / "search-3x2-3840x2560.png")
-    print(f"\nUpload ASC → 产品页面信息 → 标题:")
-    print(f"  preferred: {OUT / 'header-universal-5244x2950.png'}")
-    print(f"  or:        {OUT / 'header-21x9-3840x1646.png'}")
-    print(f"Search tab:  {OUT / 'search-3x2-3840x2560.png'}")
-    print("  (or reuse universal + check「在搜索结果中使用标题素材」)")
+    header = build_header()
+    search = build_search()
+    universal = build_universal()
+    assert_inside(header, (1097, 493, 1097 + 1646, 493 + 661), "header")
+    assert_inside(search, (836, 765, 836 + 2168, 765 + 1030), "search")
+    assert_inside(universal, (1921, 660, 1921 + 1402, 660 + 962), "universal")
+    save_rgb_png(header, OUT / "header-21x9-3840x1646.png")
+    save_rgb_png(search, OUT / "search-3x2-3840x2560.png")
+    save_rgb_png(universal, OUT / "header-universal-5244x2950.png")
+    print("\nUpload ASC → 产品页面信息 → 标题和搜索结果")
+    print(f"  标题:     {OUT / 'header-21x9-3840x1646.png'}")
+    print(f"  搜索结果: {OUT / 'search-3x2-3840x2560.png'}")
 
 
 if __name__ == "__main__":
