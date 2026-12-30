@@ -1,7 +1,7 @@
 import AppIntents
 import Foundation
 
-#if !targetEnvironment(macCatalyst)
+#if os(iOS) && !targetEnvironment(macCatalyst)
 
 struct PauseTimerIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "intent.pauseTimer.title"

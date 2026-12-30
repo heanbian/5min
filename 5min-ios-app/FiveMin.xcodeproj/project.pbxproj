@@ -89,6 +89,91 @@
 		H20000000000000000000013 /* TimerWatchComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = H10000000000000000000013 /* TimerWatchComplication.swift */; };
 		H20000000000000000000014 /* WatchTimerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = H10000000000000000000005 /* WatchTimerStore.swift */; };
 		H20000000000000000000015 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = H10000000000000000000015 /* PrivacyInfo.xcprivacy */; };
+		B2000000000000000000000D /* PlatformCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* PlatformCapabilities.swift */; };
+		V20000000000000000000001 /* FiveMinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D1758CC71E743D88B154AB4 /* FiveMinApp.swift */; };
+		V20000000000000000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E8F9A0B1C24D3E4F5A6B7C /* AppDelegate.swift */; };
+		V20000000000000000000003 /* SharedCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB465B7139E4F758C77DB68 /* SharedCatalog.swift */; };
+		V20000000000000000000004 /* PrefsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC1599ED8C6463BAFDB37F9 /* PrefsStore.swift */; };
+		V20000000000000000000005 /* P0Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008 /* P0Features.swift */; };
+		V20000000000000000000006 /* RetentionFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000B /* RetentionFeatures.swift */; };
+		V20000000000000000000007 /* ScenePacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000010 /* ScenePacks.swift */; };
+		V20000000000000000000008 /* WeeklyShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* WeeklyShareCard.swift */; };
+		V20000000000000000000009 /* I18n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335D646AD96E42DDBDB9959B /* I18n.swift */; };
+		V20000000000000000000010 /* AlertService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5DD556C779942718E800FF8 /* AlertService.swift */; };
+		V20000000000000000000011 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB3123630D7407CA4D6CE8D /* NotificationService.swift */; };
+		V20000000000000000000012 /* AmbientPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* AmbientPlayer.swift */; };
+		V20000000000000000000013 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* LiveActivityController.swift */; };
+		V20000000000000000000014 /* ShortcutPending.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* ShortcutPending.swift */; };
+		V20000000000000000000015 /* TimerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* TimerActivityAttributes.swift */; };
+		V20000000000000000000016 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* WidgetShared.swift */; };
+		V20000000000000000000017 /* TimerSurfaceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* TimerSurfaceController.swift */; };
+		V20000000000000000000018 /* TimerControlIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* TimerControlIntents.swift */; };
+		V20000000000000000000019 /* StartToiletIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000004 /* StartToiletIntent.swift */; };
+		V20000000000000000000020 /* TimerFocusFilterIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* TimerFocusFilterIntent.swift */; };
+		V20000000000000000000021 /* WatchSessionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* WatchSessionBridge.swift */; };
+		V20000000000000000000022 /* TimerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD1ABAC3CEFC45B7956958F5 /* TimerViewModel.swift */; };
+		V20000000000000000000023 /* TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E92E9B8A4DDB45B9895F7698 /* TimerView.swift */; };
+		V20000000000000000000024 /* FiveMinTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F64789A0B1C2D3 /* FiveMinTheme.swift */; };
+		V20000000000000000000025 /* DigitalWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6A7489B0C1D2E3F /* DigitalWatch.swift */; };
+		V20000000000000000000026 /* AppLocales.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* AppLocales.swift */; };
+		V20000000000000000000027 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* HistoryStore.swift */; };
+		V20000000000000000000028 /* LocalBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F /* LocalBackup.swift */; };
+		V20000000000000000000029 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* CloudSync.swift */; };
+		V20000000000000000000030 /* SceneRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* SceneRanker.swift */; };
+		V20000000000000000000031 /* LocaleSceneProfiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009 /* LocaleSceneProfiles.swift */; };
+		V20000000000000000000032 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A /* KeychainStore.swift */; };
+		V20000000000000000000033 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000003 /* RootTabView.swift */; };
+		V20000000000000000000034 /* RecordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* RecordsView.swift */; };
+		V20000000000000000000035 /* MineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* MineView.swift */; };
+		V20000000000000000000036 /* KnowledgeCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C /* KnowledgeCatalog.swift */; };
+		V20000000000000000000037 /* KnowledgeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000D /* KnowledgeListView.swift */; };
+		V20000000000000000000038 /* KnowledgeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000E /* KnowledgeDetailView.swift */; };
+		V20000000000000000000039 /* PlatformCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* PlatformCapabilities.swift */; };
+		V21000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = V10000000000000000000002 /* Assets.xcassets */; };
+		V21000000000000000000002 /* shared in Resources */ = {isa = PBXBuildFile; fileRef = CBB26D8D4A3F4970A417872E /* shared */; };
+		V21000000000000000000003 /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D64789A0B1C2D3 /* Fonts */; };
+		V21000000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000001 /* PrivacyInfo.xcprivacy */; };
+		V21000000000000000000005 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000001 /* InfoPlist.strings */; };
+		V21000000000000000000006 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000002 /* Localizable.strings */; };
+		Y20000000000000000000001 /* FiveMinTVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = Y10000000000000000000004 /* FiveMinTVApp.swift */; };
+		Y20000000000000000000002 /* TVTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = Y10000000000000000000005 /* TVTimerView.swift */; };
+		Y20000000000000000000003 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7E8F9A0B1C24D3E4F5A6B7C /* AppDelegate.swift */; };
+		Y20000000000000000000004 /* SharedCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AB465B7139E4F758C77DB68 /* SharedCatalog.swift */; };
+		Y20000000000000000000005 /* PrefsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC1599ED8C6463BAFDB37F9 /* PrefsStore.swift */; };
+		Y20000000000000000000006 /* P0Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000008 /* P0Features.swift */; };
+		Y20000000000000000000007 /* RetentionFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000B /* RetentionFeatures.swift */; };
+		Y20000000000000000000008 /* ScenePacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000010 /* ScenePacks.swift */; };
+		Y20000000000000000000009 /* I18n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335D646AD96E42DDBDB9959B /* I18n.swift */; };
+		Y20000000000000000000010 /* AlertService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5DD556C779942718E800FF8 /* AlertService.swift */; };
+		Y20000000000000000000011 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB3123630D7407CA4D6CE8D /* NotificationService.swift */; };
+		Y20000000000000000000012 /* AmbientPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* AmbientPlayer.swift */; };
+		Y20000000000000000000013 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* LiveActivityController.swift */; };
+		Y20000000000000000000014 /* ShortcutPending.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* ShortcutPending.swift */; };
+		Y20000000000000000000015 /* TimerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* TimerActivityAttributes.swift */; };
+		Y20000000000000000000016 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* WidgetShared.swift */; };
+		Y20000000000000000000017 /* TimerSurfaceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* TimerSurfaceController.swift */; };
+		Y20000000000000000000018 /* TimerControlIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* TimerControlIntents.swift */; };
+		Y20000000000000000000019 /* StartToiletIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = W10000000000000000000004 /* StartToiletIntent.swift */; };
+		Y20000000000000000000020 /* TimerFocusFilterIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* TimerFocusFilterIntent.swift */; };
+		Y20000000000000000000021 /* WatchSessionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* WatchSessionBridge.swift */; };
+		Y20000000000000000000022 /* TimerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD1ABAC3CEFC45B7956958F5 /* TimerViewModel.swift */; };
+		Y20000000000000000000023 /* FiveMinTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F64789A0B1C2D3 /* FiveMinTheme.swift */; };
+		Y20000000000000000000024 /* DigitalWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6A7489B0C1D2E3F /* DigitalWatch.swift */; };
+		Y20000000000000000000025 /* AppLocales.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000001 /* AppLocales.swift */; };
+		Y20000000000000000000026 /* HistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000002 /* HistoryStore.swift */; };
+		Y20000000000000000000027 /* LocalBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000F /* LocalBackup.swift */; };
+		Y20000000000000000000028 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* CloudSync.swift */; };
+		Y20000000000000000000029 /* SceneRanker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* SceneRanker.swift */; };
+		Y20000000000000000000030 /* LocaleSceneProfiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009 /* LocaleSceneProfiles.swift */; };
+		Y20000000000000000000031 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A /* KeychainStore.swift */; };
+		Y20000000000000000000032 /* KnowledgeCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000C /* KnowledgeCatalog.swift */; };
+		Y20000000000000000000033 /* PlatformCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* PlatformCapabilities.swift */; };
+		Y21000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = Y10000000000000000000002 /* Assets.xcassets */; };
+		Y21000000000000000000002 /* shared in Resources */ = {isa = PBXBuildFile; fileRef = CBB26D8D4A3F4970A417872E /* shared */; };
+		Y21000000000000000000003 /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = E1F2A3B4C5D64789A0B1C2D3 /* Fonts */; };
+		Y21000000000000000000004 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = PRF000000000000000000001 /* PrivacyInfo.xcprivacy */; };
+		Y21000000000000000000005 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000001 /* InfoPlist.strings */; };
+		Y21000000000000000000006 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = IPV000000000000000000002 /* Localizable.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -291,6 +376,18 @@
 		H10000000000000000000015 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		H10000000000000000000016 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		H10000000000000000000017 /* FiveMinWatchWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinWatchWidget.entitlements; sourceTree = "<group>"; };
+
+		A2000000000000000000000D /* PlatformCapabilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformCapabilities.swift; sourceTree = "<group>"; };
+		V10000000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		V10000000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		V10000000000000000000003 /* FiveMinVision.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinVision.entitlements; sourceTree = "<group>"; };
+		V10000000000000000000004 /* FiveMinVision.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FiveMinVision.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		Y10000000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		Y10000000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		Y10000000000000000000003 /* FiveMinTV.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FiveMinTV.entitlements; sourceTree = "<group>"; };
+		Y10000000000000000000004 /* FiveMinTVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FiveMinTVApp.swift; sourceTree = "<group>"; };
+		Y10000000000000000000005 /* TVTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVTimerView.swift; sourceTree = "<group>"; };
+		Y10000000000000000000006 /* FiveMinTV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FiveMinTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -336,6 +433,21 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+
+		V40000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		Y40000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -360,6 +472,8 @@
 				W10000000000000000000008 /* FiveMinWidget */,
 				H1000000000000000000000A /* FiveMinWatch */,
 				H1000000000000000000001A /* FiveMinWatchWidget */,
+				V10000000000000000000010 /* FiveMinVision */,
+				Y10000000000000000000010 /* FiveMinTV */,
 				W30000000000000000000010 /* Frameworks */,
 				31BDDBFA53FE4CDE820B283C /* Products */,
 				CBF4A07530CF03C800652B11 /* Recovered References */,
@@ -386,6 +500,8 @@
 				W10000000000000000000007 /* FiveMinWidgetExtension.appex */,
 				H10000000000000000000001 /* FiveMinWatch.app */,
 				H10000000000000000000011 /* FiveMinWatchWidgetExtension.appex */,
+				V10000000000000000000004 /* FiveMinVision.app */,
+				Y10000000000000000000006 /* FiveMinTV.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -481,6 +597,7 @@
 			children = (
 				A1B2C3D4E5F64789A0B1C2D3 /* FiveMinTheme.swift */,
 				B2C3D4E5F6A7489B0C1D2E3F /* DigitalWatch.swift */,
+				A2000000000000000000000D /* PlatformCapabilities.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -569,6 +686,29 @@
 				H10000000000000000000017 /* FiveMinWatchWidget.entitlements */,
 			);
 			path = FiveMinWatchWidget;
+			sourceTree = "<group>";
+		};
+
+		V10000000000000000000010 /* FiveMinVision */ = {
+			isa = PBXGroup;
+			children = (
+				V10000000000000000000002 /* Assets.xcassets */,
+				V10000000000000000000003 /* FiveMinVision.entitlements */,
+				V10000000000000000000001 /* Info.plist */,
+			);
+			path = FiveMinVision;
+			sourceTree = "<group>";
+		};
+		Y10000000000000000000010 /* FiveMinTV */ = {
+			isa = PBXGroup;
+			children = (
+				Y10000000000000000000004 /* FiveMinTVApp.swift */,
+				Y10000000000000000000005 /* TVTimerView.swift */,
+				Y10000000000000000000002 /* Assets.xcassets */,
+				Y10000000000000000000003 /* FiveMinTV.entitlements */,
+				Y10000000000000000000001 /* Info.plist */,
+			);
+			path = FiveMinTV;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -666,6 +806,41 @@
 			productReference = H10000000000000000000011 /* FiveMinWatchWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+
+		V40000000000000000000001 /* FiveMinVision */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = V40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinVision" */;
+			buildPhases = (
+				V40000000000000000000002 /* Sources */,
+				V40000000000000000000003 /* Frameworks */,
+				V40000000000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FiveMinVision;
+			productName = FiveMinVision;
+			productReference = V10000000000000000000004 /* FiveMinVision.app */;
+			productType = "com.apple.product-type.application";
+		};
+		Y40000000000000000000001 /* FiveMinTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = Y40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinTV" */;
+			buildPhases = (
+				Y40000000000000000000002 /* Sources */,
+				Y40000000000000000000003 /* Frameworks */,
+				Y40000000000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FiveMinTV;
+			productName = FiveMinTV;
+			productReference = Y10000000000000000000006 /* FiveMinTV.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -690,6 +865,12 @@
 						CreatedOnToolsVersion = 16.0;
 					};
 					H40000000000000000000011 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					V40000000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					Y40000000000000000000001 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -724,6 +905,8 @@
 				H40000000000000000000001 /* FiveMinWatch */,
 				H40000000000000000000011 /* FiveMinWatchWidgetExtension */,
 				TNT000000000000000000001 /* FiveMinTests */,
+				V40000000000000000000001 /* FiveMinVision */,
+				Y40000000000000000000001 /* FiveMinTV */,
 			);
 		};
 /* End PBXProject section */
@@ -769,6 +952,33 @@
 			buildActionMask = 2147483647;
 			files = (
 				H20000000000000000000015 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		V40000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				V21000000000000000000001 /* Assets.xcassets in Resources */,
+				V21000000000000000000002 /* shared in Resources */,
+				V21000000000000000000003 /* Fonts in Resources */,
+				V21000000000000000000004 /* PrivacyInfo.xcprivacy in Resources */,
+				V21000000000000000000005 /* InfoPlist.strings in Resources */,
+				V21000000000000000000006 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		Y40000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				Y21000000000000000000001 /* Assets.xcassets in Resources */,
+				Y21000000000000000000002 /* shared in Resources */,
+				Y21000000000000000000003 /* Fonts in Resources */,
+				Y21000000000000000000004 /* PrivacyInfo.xcprivacy in Resources */,
+				Y21000000000000000000005 /* InfoPlist.strings in Resources */,
+				Y21000000000000000000006 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -819,6 +1029,7 @@
 				B1000000000000000000000C /* KnowledgeCatalog.swift in Sources */,
 				B1000000000000000000000D /* KnowledgeListView.swift in Sources */,
 				B1000000000000000000000E /* KnowledgeDetailView.swift in Sources */,
+				B2000000000000000000000D /* PlatformCapabilities.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -866,6 +1077,93 @@
 				H20000000000000000000012 /* FiveMinWatchWidgetBundle.swift in Sources */,
 				H20000000000000000000013 /* TimerWatchComplication.swift in Sources */,
 				H20000000000000000000014 /* WatchTimerStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		V40000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				V20000000000000000000001 /* FiveMinApp.swift in Sources */,
+				V20000000000000000000002 /* AppDelegate.swift in Sources */,
+				V20000000000000000000003 /* SharedCatalog.swift in Sources */,
+				V20000000000000000000004 /* PrefsStore.swift in Sources */,
+				V20000000000000000000005 /* P0Features.swift in Sources */,
+				V20000000000000000000006 /* RetentionFeatures.swift in Sources */,
+				V20000000000000000000007 /* ScenePacks.swift in Sources */,
+				V20000000000000000000008 /* WeeklyShareCard.swift in Sources */,
+				V20000000000000000000009 /* I18n.swift in Sources */,
+				V20000000000000000000010 /* AlertService.swift in Sources */,
+				V20000000000000000000011 /* NotificationService.swift in Sources */,
+				V20000000000000000000012 /* AmbientPlayer.swift in Sources */,
+				V20000000000000000000013 /* LiveActivityController.swift in Sources */,
+				V20000000000000000000014 /* ShortcutPending.swift in Sources */,
+				V20000000000000000000015 /* TimerActivityAttributes.swift in Sources */,
+				V20000000000000000000016 /* WidgetShared.swift in Sources */,
+				V20000000000000000000017 /* TimerSurfaceController.swift in Sources */,
+				V20000000000000000000018 /* TimerControlIntents.swift in Sources */,
+				V20000000000000000000019 /* StartToiletIntent.swift in Sources */,
+				V20000000000000000000020 /* TimerFocusFilterIntent.swift in Sources */,
+				V20000000000000000000021 /* WatchSessionBridge.swift in Sources */,
+				V20000000000000000000022 /* TimerViewModel.swift in Sources */,
+				V20000000000000000000023 /* TimerView.swift in Sources */,
+				V20000000000000000000024 /* FiveMinTheme.swift in Sources */,
+				V20000000000000000000025 /* DigitalWatch.swift in Sources */,
+				V20000000000000000000026 /* AppLocales.swift in Sources */,
+				V20000000000000000000027 /* HistoryStore.swift in Sources */,
+				V20000000000000000000028 /* LocalBackup.swift in Sources */,
+				V20000000000000000000029 /* CloudSync.swift in Sources */,
+				V20000000000000000000030 /* SceneRanker.swift in Sources */,
+				V20000000000000000000031 /* LocaleSceneProfiles.swift in Sources */,
+				V20000000000000000000032 /* KeychainStore.swift in Sources */,
+				V20000000000000000000033 /* RootTabView.swift in Sources */,
+				V20000000000000000000034 /* RecordsView.swift in Sources */,
+				V20000000000000000000035 /* MineView.swift in Sources */,
+				V20000000000000000000036 /* KnowledgeCatalog.swift in Sources */,
+				V20000000000000000000037 /* KnowledgeListView.swift in Sources */,
+				V20000000000000000000038 /* KnowledgeDetailView.swift in Sources */,
+				V20000000000000000000039 /* PlatformCapabilities.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		Y40000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				Y20000000000000000000001 /* FiveMinTVApp.swift in Sources */,
+				Y20000000000000000000002 /* TVTimerView.swift in Sources */,
+				Y20000000000000000000003 /* AppDelegate.swift in Sources */,
+				Y20000000000000000000004 /* SharedCatalog.swift in Sources */,
+				Y20000000000000000000005 /* PrefsStore.swift in Sources */,
+				Y20000000000000000000006 /* P0Features.swift in Sources */,
+				Y20000000000000000000007 /* RetentionFeatures.swift in Sources */,
+				Y20000000000000000000008 /* ScenePacks.swift in Sources */,
+				Y20000000000000000000009 /* I18n.swift in Sources */,
+				Y20000000000000000000010 /* AlertService.swift in Sources */,
+				Y20000000000000000000011 /* NotificationService.swift in Sources */,
+				Y20000000000000000000012 /* AmbientPlayer.swift in Sources */,
+				Y20000000000000000000013 /* LiveActivityController.swift in Sources */,
+				Y20000000000000000000014 /* ShortcutPending.swift in Sources */,
+				Y20000000000000000000015 /* TimerActivityAttributes.swift in Sources */,
+				Y20000000000000000000016 /* WidgetShared.swift in Sources */,
+				Y20000000000000000000017 /* TimerSurfaceController.swift in Sources */,
+				Y20000000000000000000018 /* TimerControlIntents.swift in Sources */,
+				Y20000000000000000000019 /* StartToiletIntent.swift in Sources */,
+				Y20000000000000000000020 /* TimerFocusFilterIntent.swift in Sources */,
+				Y20000000000000000000021 /* WatchSessionBridge.swift in Sources */,
+				Y20000000000000000000022 /* TimerViewModel.swift in Sources */,
+				Y20000000000000000000023 /* FiveMinTheme.swift in Sources */,
+				Y20000000000000000000024 /* DigitalWatch.swift in Sources */,
+				Y20000000000000000000025 /* AppLocales.swift in Sources */,
+				Y20000000000000000000026 /* HistoryStore.swift in Sources */,
+				Y20000000000000000000027 /* LocalBackup.swift in Sources */,
+				Y20000000000000000000028 /* CloudSync.swift in Sources */,
+				Y20000000000000000000029 /* SceneRanker.swift in Sources */,
+				Y20000000000000000000030 /* LocaleSceneProfiles.swift in Sources */,
+				Y20000000000000000000031 /* KeychainStore.swift in Sources */,
+				Y20000000000000000000032 /* KnowledgeCatalog.swift in Sources */,
+				Y20000000000000000000033 /* PlatformCapabilities.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1022,6 +1320,8 @@
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				SDKROOT = iphoneos;
 				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+				XROS_DEPLOYMENT_TARGET = 26.0;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
@@ -1036,7 +1336,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMin/FiveMin.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMin/Info.plist;
@@ -1046,7 +1346,7 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.22;
+				MARKETING_VERSION = 1.0.24;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1066,7 +1366,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMin/FiveMin.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMin/Info.plist;
@@ -1076,7 +1376,7 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.22;
+				MARKETING_VERSION = 1.0.24;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1132,6 +1432,8 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+				XROS_DEPLOYMENT_TARGET = 26.0;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1144,7 +1446,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1152,7 +1454,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.22;
+				MARKETING_VERSION = 1.0.24;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1170,7 +1472,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1178,7 +1480,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.22;
+				MARKETING_VERSION = 1.0.24;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1196,7 +1498,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinWidget/FiveMinWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMinWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
@@ -1205,7 +1507,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.22;
+				MARKETING_VERSION = 1.0.24;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1223,7 +1525,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinWidget/FiveMinWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMinWidget/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
@@ -1232,7 +1534,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.22;
+				MARKETING_VERSION = 1.0.24;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -1252,14 +1554,14 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinWatch/FiveMinWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMinWatch/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.22;
+				MARKETING_VERSION = 1.0.24;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1279,14 +1581,14 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinWatch/FiveMinWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMinWatch/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.22;
+				MARKETING_VERSION = 1.0.24;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1305,7 +1607,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinWatchWidget/FiveMinWatchWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMinWatchWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1313,7 +1615,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.22;
+				MARKETING_VERSION = 1.0.24;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.watchkitapp.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1332,7 +1634,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = FiveMinWatchWidget/FiveMinWatchWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 23;
+				CURRENT_PROJECT_VERSION = 24;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = FiveMinWatchWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1340,7 +1642,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.22;
+				MARKETING_VERSION = 1.0.24;
 				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.watchkitapp.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1350,6 +1652,118 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 4;
 				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+
+		V50000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = FiveMinVision/FiveMinVision.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FiveMinVision/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.24;
+				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.vision;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SUPPORTED_PLATFORMS = "xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+
+		V50000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = FiveMinVision/FiveMinVision.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FiveMinVision/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.24;
+				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.vision;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SUPPORTED_PLATFORMS = "xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
+
+		Y50000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = FiveMinTV/FiveMinTV.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FiveMinTV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.24;
+				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tv;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+
+		Y50000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = FiveMinTV/FiveMinTV.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 24;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = FiveMinTV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.24;
+				PRODUCT_BUNDLE_IDENTIFIER = chat.5min.app.tv;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = appletvos;
+				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 26.0;
 			};
 			name = Release;
 		};
@@ -1407,6 +1821,25 @@
 			buildConfigurations = (
 				H50000000000000000000011 /* Debug */,
 				H50000000000000000000012 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		V40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinVision" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				V50000000000000000000001 /* Debug */,
+				V50000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		Y40000000000000000000007 /* Build configuration list for PBXNativeTarget "FiveMinTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				Y50000000000000000000001 /* Debug */,
+				Y50000000000000000000002 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

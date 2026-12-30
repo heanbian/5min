@@ -1,5 +1,7 @@
 import AVFoundation
+#if os(iOS)
 import UIKit
+#endif
 
 /// Finish cue: optional tone pulses + haptic pulses.
 @MainActor
@@ -90,8 +92,10 @@ final class AlertService {
         let end = Date().addingTimeInterval(Double(durationMs) / 1000.0)
         hapticTask = Task {
             while !Task.isCancelled, Date() < end {
+                #if os(iOS)
                 let gen = UINotificationFeedbackGenerator()
                 gen.notificationOccurred(.warning)
+                #endif
                 try? await Task.sleep(for: .milliseconds(650))
             }
         }

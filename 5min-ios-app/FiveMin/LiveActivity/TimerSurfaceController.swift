@@ -1,8 +1,10 @@
 import Foundation
 import UserNotifications
+#if canImport(WidgetKit)
 import WidgetKit
+#endif
 
-#if !targetEnvironment(macCatalyst)
+#if os(iOS) && !targetEnvironment(macCatalyst)
 import ActivityKit
 #endif
 
@@ -162,8 +164,10 @@ enum TimerSurfaceController {
     }
 
     static func reloadSurfaces() {
+        #if canImport(WidgetKit)
         WidgetCenter.shared.reloadAllTimelines()
-        #if !targetEnvironment(macCatalyst)
+        #endif
+        #if os(iOS) && !targetEnvironment(macCatalyst)
         ControlCenter.shared.reloadAllControls()
         #endif
         WidgetShared.postSurfaceDidChange()
@@ -287,6 +291,10 @@ enum TimerSurfaceController {
         minutes: Int,
         sceneTitle: String
     ) {
+        #if os(tvOS)
+        _ = (endAt, sceneId, minutes, sceneTitle)
+        return
+        #else
         cancelFinish()
         guard WidgetShared.finishNotify else { return }
         let scene = WidgetShared.surfaceSceneTitle(sceneTitle)
@@ -322,12 +330,17 @@ enum TimerSurfaceController {
             }
         }
         _ = sceneId
+        #endif
     }
 
     private static func cancelFinish() {
+        #if os(tvOS)
+        return
+        #else
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [finishId])
         center.removeDeliveredNotifications(withIdentifiers: [finishId])
+        #endif
     }
 
     private static func upsertLiveActivity(
@@ -337,7 +350,7 @@ enum TimerSurfaceController {
         remainMs: Int64,
         running: Bool
     ) async {
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         return
         #else
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
@@ -374,7 +387,7 @@ enum TimerSurfaceController {
         running: Bool,
         sceneTitle: String
     ) async {
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         return
         #else
         let state = TimerActivityAttributes.ContentState(
@@ -390,7 +403,7 @@ enum TimerSurfaceController {
     }
 
     private static func endLiveActivities() async {
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         return
         #else
         for activity in Activity<TimerActivityAttributes>.activities {

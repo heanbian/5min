@@ -969,6 +969,7 @@ struct MineView: View {
                     .foregroundStyle(FiveMinColor.brandStrong)
                     .disabled(CustomScene.normalizedName(editorName).isEmpty)
             }
+            #if os(iOS)
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button(model.t("confirmLabel")) {
@@ -980,6 +981,7 @@ struct MineView: View {
                     )
                 }
             }
+            #endif
         }
     }
 

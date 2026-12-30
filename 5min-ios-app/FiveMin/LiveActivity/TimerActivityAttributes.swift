@@ -1,6 +1,6 @@
 import Foundation
 
-#if !targetEnvironment(macCatalyst)
+#if os(iOS) && !targetEnvironment(macCatalyst)
 import ActivityKit
 
 public struct TimerActivityAttributes: ActivityAttributes {

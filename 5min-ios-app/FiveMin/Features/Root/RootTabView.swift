@@ -71,11 +71,11 @@ struct RootTabView: View {
                             .resizable()
                             .renderingMode(.original)
                             .scaledToFit()
-                            .frame(width: FiveMinDimens.logoSize, height: FiveMinDimens.logoSize)
+                            .frame(width: privacyLogo, height: privacyLogo)
                             .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusLogo, style: .continuous))
                             .accessibilityHidden(true)
                         Text(model.t("brandTitle"))
-                            .font(FiveMinFont.ui(21, weight: .semibold))
+                            .font(FiveMinFont.ui(privacyTitleSize, weight: .semibold))
                             .foregroundStyle(FiveMinColor.ink)
                             .lineLimit(1)
                     }
@@ -84,11 +84,11 @@ struct RootTabView: View {
 
                     VStack(alignment: .leading, spacing: FiveMinDimens.spaceSm) {
                         Text(model.t("privacyTitle"))
-                            .font(FiveMinFont.ui(18, weight: .semibold))
+                            .font(FiveMinFont.ui(privacyHeadingSize, weight: .semibold))
                             .foregroundStyle(FiveMinColor.ink)
 
                         Text(model.t("privacyMessage"))
-                            .font(FiveMinFont.ui(14))
+                            .font(FiveMinFont.ui(privacyBodySize))
                             .foregroundStyle(FiveMinColor.muted)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -97,7 +97,7 @@ struct RootTabView: View {
                         } label: {
                             Label {
                                 Text(model.t("privacyCheckLabel"))
-                                    .font(FiveMinFont.ui(14))
+                                    .font(FiveMinFont.ui(privacyBodySize))
                                     .foregroundStyle(FiveMinColor.ink)
                                     .multilineTextAlignment(.leading)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -117,14 +117,14 @@ struct RootTabView: View {
                                 openTrusted("https://5min.chat/privacy.html")
                             }
                             .buttonStyle(.borderless)
-                            .font(FiveMinFont.ui(14, weight: .medium))
+                            .font(FiveMinFont.ui(privacyBodySize, weight: .medium))
                             .foregroundStyle(FiveMinColor.brandStrong)
 
                             Button(model.t("termsLink")) {
                                 openTrusted("https://5min.chat/terms.html")
                             }
                             .buttonStyle(.borderless)
-                            .font(FiveMinFont.ui(14, weight: .medium))
+                            .font(FiveMinFont.ui(privacyBodySize, weight: .medium))
                             .foregroundStyle(FiveMinColor.brandStrong)
                         }
                         .padding(.top, FiveMinDimens.spaceTiny)
@@ -141,16 +141,18 @@ struct RootTabView: View {
                         .padding(.top, FiveMinDimens.spaceTiny)
                         .accessibilityHint(privacyChecked ? "" : model.t("privacyCheckLabel"))
 
+                        #if !os(visionOS)
                         Button(model.t("privacyDisagree")) {
                             exit(0)
                         }
                         .buttonStyle(.plain)
-                        .font(FiveMinFont.ui(14, weight: .medium))
+                        .font(FiveMinFont.ui(privacyBodySize, weight: .medium))
                         .foregroundStyle(FiveMinColor.muted)
                         .frame(maxWidth: .infinity, minHeight: FiveMinDimens.rowH)
+                        #endif
 
                         Text(model.t("privacyFooter"))
-                            .font(FiveMinFont.ui(12))
+                            .font(FiveMinFont.ui(privacyFooterSize))
                             .foregroundStyle(FiveMinColor.muted)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
@@ -158,7 +160,11 @@ struct RootTabView: View {
                     }
                     .padding(.horizontal, FiveMinDimens.padX)
                     .padding(.vertical, FiveMinDimens.spaceMd)
+                    #if os(visionOS)
+                    .frame(maxWidth: 420)
+                    #else
                     .frame(maxWidth: 360)
+                    #endif
                     .background(FiveMinColor.surface)
                     .clipShape(
                         RoundedRectangle(cornerRadius: FiveMinDimens.radiusDialog, style: .continuous)
@@ -174,6 +180,46 @@ struct RootTabView: View {
                 .frame(maxWidth: .infinity)
             }
         }
+    }
+
+    private var privacyLogo: CGFloat {
+        #if os(visionOS)
+        34
+        #else
+        FiveMinDimens.logoSize
+        #endif
+    }
+
+    private var privacyTitleSize: CGFloat {
+        #if os(visionOS)
+        34
+        #else
+        21
+        #endif
+    }
+
+    private var privacyHeadingSize: CGFloat {
+        #if os(visionOS)
+        21
+        #else
+        18
+        #endif
+    }
+
+    private var privacyBodySize: CGFloat {
+        #if os(visionOS)
+        17
+        #else
+        14
+        #endif
+    }
+
+    private var privacyFooterSize: CGFloat {
+        #if os(visionOS)
+        14
+        #else
+        12
+        #endif
     }
 
     private func openTrusted(_ string: String) {

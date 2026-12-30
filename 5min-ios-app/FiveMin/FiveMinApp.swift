@@ -21,8 +21,13 @@ struct FiveMinApp: App {
                     model.handleDeepLink(url)
                 }
         }
-        // Resizable windows for Mac Catalyst / Designed for iPad on Mac / Duo poses.
+        // Resizable windows for Mac Catalyst / Designed for iPad on Mac / Duo / Vision Pro.
+        #if os(visionOS)
+        // φ window: 960 × 593 keeps the two-column timer readable without crowding the room.
+        .defaultSize(width: 960, height: 593)
+        #else
         .defaultSize(width: 420, height: 780)
+        #endif
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:

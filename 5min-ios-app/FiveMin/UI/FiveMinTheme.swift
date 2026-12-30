@@ -179,7 +179,11 @@ enum PlatformDisplay {
 extension View {
     /// Prefer system adaptive tabs on iPad / large Duo / Mac windows.
     func fiveMinAdaptiveTabs() -> some View {
+        #if os(tvOS)
+        self
+        #else
         self.tabViewStyle(.sidebarAdaptable)
+        #endif
     }
 }
 

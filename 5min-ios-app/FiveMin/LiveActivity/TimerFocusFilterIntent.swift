@@ -1,7 +1,7 @@
 import AppIntents
 import Foundation
 
-#if !targetEnvironment(macCatalyst)
+#if os(iOS) && !targetEnvironment(macCatalyst)
 /// Sleep / Do Not Disturb: finish alerts become vibrate-only.
 struct TimerFocusFilterIntent: SetFocusFilterIntent {
     static var title: LocalizedStringResource = "intent.focusFilter.title"

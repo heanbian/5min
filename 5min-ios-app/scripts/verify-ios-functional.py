@@ -104,6 +104,32 @@ def check_deployment_and_platforms() -> None:
         fail("SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD must be YES")
     if 'TARGETED_DEVICE_FAMILY = "1,2"' not in pbx:
         fail('TARGETED_DEVICE_FAMILY must include iPhone+iPad ("1,2")')
+    if "SDKROOT = xros" not in pbx or "FiveMinVision.app" not in pbx:
+        fail("native visionOS target FiveMinVision missing")
+    if "XROS_DEPLOYMENT_TARGET = 26.0" not in pbx:
+        fail("XROS_DEPLOYMENT_TARGET must be 26.0")
+    if "SDKROOT = appletvos" not in pbx or "FiveMinTV.app" not in pbx:
+        fail("native tvOS target FiveMinTV missing")
+    if "TVOS_DEPLOYMENT_TARGET = 26.0" not in pbx:
+        fail("TVOS_DEPLOYMENT_TARGET must be 26.0")
+    vision_plist = (ROOT / "FiveMinVision/Info.plist").read_text()
+    tv_plist = (ROOT / "FiveMinTV/Info.plist").read_text()
+    if "LSRequiresIPhoneOS" in vision_plist or "LSRequiresIPhoneOS" in tv_plist:
+        fail("visionOS / tvOS Info.plist must not set LSRequiresIPhoneOS")
+    if not (ROOT / "FiveMinVision/Assets.xcassets/AppIcon.solidimagestack/Contents.json").exists():
+        fail("visionOS layered app icon missing")
+    if not (ROOT / "FiveMinTV/Assets.xcassets/App Icon & Top Shelf Image.brandassets/Contents.json").exists():
+        fail("tvOS brand assets missing")
+    tv_ui = (ROOT / "FiveMinTV/TVTimerView.swift").read_text()
+    if "toggleStart()" not in tv_ui or "setPreset(" not in tv_ui:
+        fail("tvOS timer must start, pause, and change duration")
+    if "privacyLink" not in tv_ui or "termsLink" not in tv_ui or "TrustedURL.parse" not in tv_ui:
+        fail("tvOS privacy gate must open official privacy and terms links")
+    if "TVDimens.padX" not in tv_ui or "89" not in tv_ui:
+        fail("tvOS layout must keep the 10-foot Fibonacci page inset")
+    caps = (ROOT / "FiveMin/UI/PlatformCapabilities.swift").read_text()
+    if "os(visionOS)" not in caps or "setIdleTimerDisabled" not in caps:
+        fail("shared idle-timer helper must cover visionOS")
 
 
 def check_duo_layout_hygiene() -> None:
@@ -222,6 +248,10 @@ def check_timer_surfaces() -> None:
         "MacMenuBarTimerView.swift",
         "FiveMinWatch.app",
         "TimerWatchComplication.swift",
+        "FiveMinVision.app",
+        "FiveMinTV.app",
+        "TVTimerView.swift",
+        "PlatformCapabilities.swift",
     ):
         if name not in pbx:
             fail(f"{name} not registered in Xcode project")

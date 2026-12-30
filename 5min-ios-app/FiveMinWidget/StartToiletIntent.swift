@@ -1,7 +1,7 @@
 import AppIntents
 import Foundation
 
-#if !targetEnvironment(macCatalyst)
+#if os(iOS) && !targetEnvironment(macCatalyst)
 
 /// Background start: no app open. Privacy must already be accepted.
 struct StartToiletIntent: LiveActivityIntent {

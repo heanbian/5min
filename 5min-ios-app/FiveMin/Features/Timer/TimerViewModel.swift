@@ -1,7 +1,9 @@
 import Foundation
 import SwiftUI
 import Observation
+#if canImport(WidgetKit)
 import WidgetKit
+#endif
 
 enum TimerPhase {
     case idle, running, paused, warn, done
@@ -470,7 +472,7 @@ final class TimerViewModel {
         locale = value
         prefs.locale = value
         WidgetShared.setLocale(value)
-        WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
+        PlatformCapabilities.reloadHomeWidget()
         invalidatePickerCache()
         refreshSuggested()
         refreshDailyNudgeSchedule()
@@ -516,7 +518,7 @@ final class TimerViewModel {
         showSceneOnSurfaces = on
         prefs.showSceneOnSurfaces = on
         WidgetShared.showSceneNames = on
-        WidgetCenter.shared.reloadAllTimelines()
+        PlatformCapabilities.reloadAllWidgets()
         if running || (!finished && remainMs > 0 && remainMs <= totalMs) {
             LiveActivityController.shared.update(
                 endAt: endAt ?? Date().addingTimeInterval(Double(remainMs) / 1000.0),
@@ -624,7 +626,7 @@ final class TimerViewModel {
     private func reloadFromPrefsAfterProfileSwitch() {
         locale = I18n.resolve(catalog: catalog, saved: prefs.locale, preferredLanguages: Locale.preferredLanguages)
         WidgetShared.setLocale(locale)
-        WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
+        PlatformCapabilities.reloadHomeWidget()
         ambient = prefs.ambient
         AmbientPlayer.shared.setMode(ambient)
         finishTone = prefs.finishTone
@@ -755,7 +757,7 @@ final class TimerViewModel {
             )
         }
         WidgetShared.setLocale(locale)
-        WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
+        PlatformCapabilities.reloadHomeWidget()
         ambient = prefs.ambient
         AmbientPlayer.shared.setMode(ambient)
         finishTone = prefs.finishTone
@@ -824,7 +826,7 @@ final class TimerViewModel {
         running = false
         finished = false
         dismissRitual()
-        UIApplication.shared.isIdleTimerDisabled = false
+        PlatformCapabilities.setIdleTimerDisabled(false)
         publishHomeWidget(reload: true)
         refreshPhase()
         resumeAmbientAfterAlertIfNeeded()
@@ -1012,7 +1014,7 @@ final class TimerViewModel {
             WidgetShared.clearTimerState()
         }
         if reload {
-            WidgetCenter.shared.reloadTimelines(ofKind: "TimerHomeWidget")
+            PlatformCapabilities.reloadHomeWidget()
         }
         WatchSessionBridge.shared.pushSnapshot()
     }
@@ -1101,7 +1103,7 @@ final class TimerViewModel {
         endAt = nil
         prefs.clearRunningSession()
         WidgetShared.clearSession()
-        UIApplication.shared.isIdleTimerDisabled = false
+        PlatformCapabilities.setIdleTimerDisabled(false)
         refreshPhase()
         publishHomeWidget(reload: true)
         resumeAmbientAfterAlertIfNeeded()
@@ -1184,7 +1186,7 @@ final class TimerViewModel {
         prefs.clearRunningSession()
         overtimeLAStreak = history.streakDays()
         overtimeLARitualHint = ritualLockScreenHint()
-        UIApplication.shared.isIdleTimerDisabled = true
+        PlatformCapabilities.setIdleTimerDisabled(true)
         LiveActivityController.shared.ensureOvertime(
             sceneId: activeSceneId ?? "toilet",
             sceneTitle: notifySceneName(),
@@ -1205,7 +1207,7 @@ final class TimerViewModel {
         endAt = end
         running = true
         finished = false
-        UIApplication.shared.isIdleTimerDisabled = true
+        PlatformCapabilities.setIdleTimerDisabled(true)
         persistRunningSession()
         let vars = notifyVars()
         let alerts = resolvedFinishAlerts()
@@ -1237,7 +1239,7 @@ final class TimerViewModel {
         self.endAt = nil
         stopTicker()
         NotificationService.cancelFinish()
-        UIApplication.shared.isIdleTimerDisabled = false
+        PlatformCapabilities.setIdleTimerDisabled(false)
         persistRunningSession()
         refreshPhase()
         LiveActivityController.shared.update(
@@ -1323,7 +1325,7 @@ final class TimerViewModel {
                 remainMs = totalMs
                 prefs.clearRunningSession()
                 prefs.markSessionUpdatedAt(group.updatedAt)
-                UIApplication.shared.isIdleTimerDisabled = false
+                PlatformCapabilities.setIdleTimerDisabled(false)
                 refreshPhase()
                 publishHomeWidget(reload: true)
             } else {
@@ -1348,7 +1350,7 @@ final class TimerViewModel {
                 sceneId: activeSceneId,
                 updatedAt: group.updatedAt
             )
-            UIApplication.shared.isIdleTimerDisabled = remainMs > 0
+            PlatformCapabilities.setIdleTimerDisabled(remainMs > 0)
             if remainMs <= 0 {
                 handleFinish(fromTicker: false)
                 return
@@ -1376,7 +1378,7 @@ final class TimerViewModel {
             sceneId: activeSceneId,
             updatedAt: group.updatedAt
         )
-        UIApplication.shared.isIdleTimerDisabled = false
+        PlatformCapabilities.setIdleTimerDisabled(false)
         refreshPhase()
         LiveActivityController.shared.update(
             endAt: Date().addingTimeInterval(Double(remainMs) / 1000.0),
@@ -1402,7 +1404,7 @@ final class TimerViewModel {
             finished = false
             finishedHandled = false
             remainMs = max(0, Int64(end.timeIntervalSinceNow * 1000))
-            UIApplication.shared.isIdleTimerDisabled = remainMs > 0
+            PlatformCapabilities.setIdleTimerDisabled(remainMs > 0)
             refreshPhase()
             publishHomeWidget(reload: true)
         } else if !snap.running, snap.remainMs > 0 {
@@ -1485,7 +1487,7 @@ final class TimerViewModel {
         endAt = nil
         prefs.clearRunningSession()
         WidgetShared.clearSession()
-        UIApplication.shared.isIdleTimerDisabled = false
+        PlatformCapabilities.setIdleTimerDisabled(false)
         let recordedId = history.recordSession(elapsedMs: totalMs, sceneId: activeSceneId ?? "")
         // SQLite failure returns 0 — do not expose a fake "ignore" affordance.
         lastRecordedSessionId = recordedId > 0 ? recordedId : nil
@@ -1527,7 +1529,7 @@ final class TimerViewModel {
         overtimeStart = Date()
         overtimeMs = 0
         persistOvertimeSession()
-        UIApplication.shared.isIdleTimerDisabled = true
+        PlatformCapabilities.setIdleTimerDisabled(true)
         startTicker()
         refreshPhase()
         maybeShowRitual()

@@ -6,10 +6,10 @@
 |------|------|
 | Bundle ID | `chat.5min.app` |
 | 显示名 | 如厕计时器（`CFBundleDisplayName`） |
-| 版本 | `FiveMin/Info.plist` → `CFBundleShortVersionString` / `CFBundleVersion`（与工程 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` 保持一致；当前 `1.0.22` / `23`） |
+| 版本 | `FiveMin/Info.plist` → `CFBundleShortVersionString` / `CFBundleVersion`（与工程 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` 保持一致；当前 `1.0.24` / `24`） |
 | 技术 | SwiftUI · UserNotifications · AVAudioEngine · Core Haptics |
-| 最低系统 | **iOS / iPadOS / macOS 26+**（建议用 **Xcode 27.1+ / iOS 27.1 SDK** 构建以完整适配 iPhone Duo） |
-| 设备 | iPhone（含 **iPhone Duo**）/ iPad / Mac（Mac Catalyst + Designed for iPad） |
+| 最低系统 | **iOS / iPadOS / macOS / tvOS / visionOS / watchOS 26+**（建议用 **Xcode 27.1+ / iOS 27.1 SDK** 构建以完整适配 iPhone Duo） |
+| 设备 | iPhone（含 **iPhone Duo**）/ iPad / Mac（Mac Catalyst + Designed for iPad）/ Apple TV / Apple Vision Pro / Apple Watch |
 | 工程 | `FiveMin.xcodeproj` |
 | 许可 | [LICENSE](./LICENSE)（Apache-2.0） |
 
@@ -26,6 +26,8 @@
 - **macOS**：Mac Catalyst + Designed for iPad；沙盒 + 网络客户端权限；Live Activity 在 Mac 上自动停用；菜单栏倒计时
 - **系统表面**：Live Activity / 主屏幕（含 StandBy 大号）/ 锁屏 / 控制中心；Siri 与快捷指令可后台开始、暂停、继续
 - **Apple Watch**：手腕开始/暂停，结束震动；表盘复杂功能只显示剩余时间，默认不显示场景名
+- **visionOS**：原生窗口应用，沿用主页 / 记录 / 我的；Live Activity 与 Apple Watch 同步仅在 iPhone 上启用
+- **tvOS**：遥控器焦点计时页，开始 / 暂停 / 继续 / 重置，以及 3 / 5 / 10 分钟与场景
 - **专注过滤**：睡眠 / 勿扰时结束提醒仅震动
 
 ### iPhone Duo / 多窗口说明
@@ -57,7 +59,7 @@ python3 scripts/verify-ios-functional.py
 
 1. 用 Xcode 打开 `FiveMin.xcodeproj`。
 2. **Signing & Capabilities** → 选择 **Team**。
-3. 顶部目标选 **iPhone / iPad 模拟器**、**iPhone Duo**（Device Hub）、**My Mac (Mac Catalyst)** 或已连接真机。
+3. 顶部目标选 **FiveMin**（iPhone / iPad / Mac）、**FiveMinVision**（Apple Vision Pro）或 **FiveMinTV**（Apple TV），也可选已连接真机。
 4. `⌘R` 运行。
 
 通知 / 声触 / 触觉建议真机验收。
@@ -118,7 +120,7 @@ cp ExportOptions.plist.example ExportOptions.plist
 2. Xcode Target → General → Version / Build
  （或 `project.pbxproj` 的 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`）
 
-当前：`1.0.22`（Build `23`）。每次上架递增 Build；对外版本变了再改 Version。
+当前：`1.0.24`（Build `24`）。每次上架递增 Build；对外版本变了再改 Version。iPhone、Vision Pro、Apple TV 与 Watch 的 Version / Build 保持一致。
 
 ---
 
@@ -131,7 +133,7 @@ chmod +x scripts/release.sh
 cp ExportOptions.plist.example ExportOptions.plist # 首次
 # 编辑 teamID
 ./scripts/release.sh
-# → store/release/5min-ios-app-1.0.22.ipa
+# → store/release/5min-ios-app-1.0.24.ipa
 ```
 
 ### 方式 B：Xcode
@@ -186,6 +188,8 @@ cp ExportOptions.plist.example ExportOptions.plist # 首次
 ```text
 5min-ios-app/
 ├── FiveMin.xcodeproj
+├── FiveMinVision/ # visionOS 目标
+├── FiveMinTV/     # tvOS 目标
 ├── FiveMin/
 │ ├── Info.plist
 │ ├── Assets.xcassets/ # AppIcon · Logo · AccentColor

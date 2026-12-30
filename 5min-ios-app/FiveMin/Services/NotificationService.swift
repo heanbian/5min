@@ -6,15 +6,23 @@ enum NotificationService {
 
     /// Install delegate so banners also appear while the app is in the foreground.
     static func configure() {
+        #if os(tvOS)
+        // tvOS cannot present local notification title, body, or sound.
+        return
+        #else
         let center = UNUserNotificationCenter.current()
         if center.delegate == nil {
             center.delegate = NotificationCenterDelegate.shared
         }
+        #endif
     }
 
     @MainActor
     @discardableResult
     static func requestPermission() async -> Bool {
+        #if os(tvOS)
+        return false
+        #else
         configure()
         do {
             return try await UNUserNotificationCenter.current()
@@ -22,11 +30,15 @@ enum NotificationService {
         } catch {
             return false
         }
+        #endif
     }
 
     /// Request authorization if needed, then return on the main actor.
     @MainActor
     static func ensureAuthorized() async {
+        #if os(tvOS)
+        return
+        #else
         configure()
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         switch settings.authorizationStatus {
@@ -39,9 +51,14 @@ enum NotificationService {
         @unknown default:
             return
         }
+        #endif
     }
 
     static func scheduleFinish(at endAt: Date, title: String, body: String, withSound: Bool = true) {
+        #if os(tvOS)
+        _ = (endAt, title, body, withSound)
+        return
+        #else
         cancelFinish()
         configure()
         let content = UNMutableNotificationContent()
@@ -69,9 +86,14 @@ enum NotificationService {
                 UNUserNotificationCenter.current().add(fallback)
             }
         }
+        #endif
     }
 
     static func presentNow(title: String, body: String, withSound: Bool = true) {
+        #if os(tvOS)
+        _ = (title, body, withSound)
+        return
+        #else
         configure()
         let content = UNMutableNotificationContent()
         content.title = title
@@ -86,12 +108,17 @@ enum NotificationService {
             trigger: trigger
         )
         UNUserNotificationCenter.current().add(req)
+        #endif
     }
 
     static func cancelFinish() {
+        #if os(tvOS)
+        return
+        #else
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [finishId])
         center.removeDeliveredNotifications(withIdentifiers: [finishId])
+        #endif
     }
 
     // MARK: - Daily revisit nudge
@@ -101,6 +128,10 @@ enum NotificationService {
     /// Schedule weekly-repeating nudges for matching weekdays at `nudgeHour`.
     /// Skips today's weekday when a session was already recorded today.
     static func scheduleDailyNudge(title: String, body: String) {
+        #if os(tvOS)
+        _ = (title, body)
+        return
+        #else
         cancelDailyNudge()
         guard RetentionFeatures.getNudgeEnabled() else { return }
         configure()
@@ -128,13 +159,18 @@ enum NotificationService {
             let req = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
             UNUserNotificationCenter.current().add(req)
         }
+        #endif
     }
 
     static func cancelDailyNudge() {
+        #if os(tvOS)
+        return
+        #else
         let center = UNUserNotificationCenter.current()
         let ids = (1...7).map { "\(nudgeIdPrefix).\($0)" }
         center.removePendingNotificationRequests(withIdentifiers: ids)
         center.removeDeliveredNotifications(withIdentifiers: ids)
+        #endif
     }
 
     /// Refresh nudge schedule from current prefs + locale strings.

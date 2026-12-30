@@ -1,6 +1,6 @@
 import Foundation
 
-#if canImport(WatchConnectivity) && !targetEnvironment(macCatalyst)
+#if canImport(WatchConnectivity) && os(iOS) && !targetEnvironment(macCatalyst)
 import WatchConnectivity
 
 /// iPhone is the timer source of truth. Watch sends commands; this bridge applies them.

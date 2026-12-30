@@ -1,6 +1,6 @@
 import Foundation
 
-#if !targetEnvironment(macCatalyst)
+#if os(iOS) && !targetEnvironment(macCatalyst)
 import ActivityKit
 #endif
 
@@ -10,7 +10,7 @@ import ActivityKit
 final class LiveActivityController {
     static let shared = LiveActivityController()
 
-    #if !targetEnvironment(macCatalyst)
+    #if os(iOS) && !targetEnvironment(macCatalyst)
     private var activity: Activity<TimerActivityAttributes>?
     private var overtimeUpdateTask: Task<Void, Never>?
     private var lastOvertimePushAt: Date?
@@ -27,14 +27,14 @@ final class LiveActivityController {
     func setAppActive(_ active: Bool) {
         overtimeUpdateMinInterval = active ? 1 : 10
         if active {
-            #if !targetEnvironment(macCatalyst)
+            #if os(iOS) && !targetEnvironment(macCatalyst)
             lastOvertimePushAt = nil
             #endif
         }
     }
 
     func start(sceneId: String, sceneTitle: String, endAt: Date, remainMs: Int64) {
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         return
         #else
         generation += 1
@@ -54,7 +54,7 @@ final class LiveActivityController {
     }
 
     func update(endAt: Date, remainMs: Int64, running: Bool, sceneTitle: String) {
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         return
         #else
         guard let current = usableActivity() else {
@@ -82,7 +82,7 @@ final class LiveActivityController {
         streakDays: Int?,
         ritualHint: String?
     ) {
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         return
         #else
         guard let current = usableActivity() else {
@@ -118,7 +118,7 @@ final class LiveActivityController {
         ritualHint: String?,
         force: Bool = false
     ) {
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         return
         #else
         guard let current = usableActivity() else {
@@ -163,7 +163,7 @@ final class LiveActivityController {
 
     /// After process death or a user-dismissed Live Activity, recreate if still counting down.
     func ensureRunning(sceneId: String, sceneTitle: String, endAt: Date, remainMs: Int64) {
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         return
         #else
         guard remainMs > 0 else { return }
@@ -186,7 +186,7 @@ final class LiveActivityController {
         streakDays: Int?,
         ritualHint: String?
     ) {
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         return
         #else
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
@@ -236,7 +236,7 @@ final class LiveActivityController {
     }
 
     func end(todayCount: Int? = nil, streakDays: Int? = nil, ritualHint: String? = nil) {
-        #if targetEnvironment(macCatalyst)
+        #if !os(iOS) || targetEnvironment(macCatalyst)
         return
         #else
         generation += 1
@@ -274,7 +274,7 @@ final class LiveActivityController {
         #endif
     }
 
-    #if !targetEnvironment(macCatalyst)
+    #if os(iOS) && !targetEnvironment(macCatalyst)
     private func usableActivity() -> Activity<TimerActivityAttributes>? {
         let items = Activity<TimerActivityAttributes>.activities.filter(Self.isUsable)
         if let activity, items.contains(where: { $0.id == activity.id }) {
