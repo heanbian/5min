@@ -31,6 +31,27 @@ let master = null;
 let nodes = [];
 /** @type {number[]} */
 let timerIds = [];
+const AMBIENT_KEY = '5min.ambient';
+
+const readPreferred = () => {
+  try {
+    const saved = localStorage.getItem(AMBIENT_KEY);
+    return AMBIENT_MODES.includes(saved) ? saved : 'off';
+  } catch {
+    return 'off';
+  }
+};
+
+const writePreferred = (next) => {
+  try {
+    localStorage.setItem(AMBIENT_KEY, next);
+  } catch {
+    /* private mode / quota */
+  }
+};
+
+/** @type {'off' | 'rain' | 'waves' | 'clock'} */
+let preferred = readPreferred();
 /** @type {'off' | 'rain' | 'waves' | 'clock'} */
 let mode = 'off';
 
@@ -148,7 +169,12 @@ const startClock = (_audioCtx) => {
 
 export const getAmbientMode = () => mode;
 
+/** Last user choice. Survives reload; playback still waits for a gesture. */
+export const getPreferredAmbient = () => preferred;
+
 export const stopAmbient = () => {
+  preferred = 'off';
+  writePreferred('off');
   mode = 'off';
   clearGraph();
 };
@@ -179,6 +205,8 @@ export const resumeAmbient = async () => {
  */
 export const setAmbientMode = async (next) => {
   if (!AMBIENT_MODES.includes(next)) return mode;
+  preferred = next;
+  writePreferred(next);
   clearGraph();
   mode = next;
   if (next === 'off') return mode;

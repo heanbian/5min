@@ -54,15 +54,24 @@ export const isFreshSnapshot = (data, now = Date.now()) => {
   return Number.isFinite(totalMs) && totalMs >= 1000 && totalMs <= 3_600_000;
 };
 
+const savedAtOf = (data) => {
+  const savedAt = Number(data && data.savedAt);
+  return Number.isFinite(savedAt) ? savedAt : 0;
+};
+
 /**
- * Prefer same-tab sessionStorage, then localStorage (survives Safari tab discard).
+ * Prefer the newer of this tab's sessionStorage and shared localStorage,
+ * so another tab's running timer is not hidden by a stale same-tab copy.
  * @returns {Record<string, unknown> | null}
  */
 export const readTimerSession = () => {
   const session = readJson(globalThis.sessionStorage);
-  if (isFreshSnapshot(session)) return session;
   const local = readJson(globalThis.localStorage);
-  if (isFreshSnapshot(local)) return local;
+  const sessionOk = isFreshSnapshot(session);
+  const localOk = isFreshSnapshot(local);
+  if (sessionOk && localOk) return savedAtOf(local) > savedAtOf(session) ? local : session;
+  if (sessionOk) return session;
+  if (localOk) return local;
   return null;
 };
 

@@ -69,11 +69,24 @@ import {
 import { shareSummary } from './share.js';
 import {
   getAmbientMode,
+  getPreferredAmbient,
   setAmbientMode,
   stopAmbient,
   suspendAmbient,
   resumeAmbient,
 } from './ambient.js';
+import {
+  claimFinish,
+  clearFinishSchedule,
+  dayKey,
+  finishAlreadyNotified,
+  markFinishNotified,
+  publishTimerState,
+  requestNudgeSync,
+  subscribeTimerState,
+  writeFinishSchedule,
+  writeNudgeSchedule,
+} from './timerBridge.js';
 import {
   resolveSceneProfile,
   orderSceneGroups,
@@ -287,7 +300,22 @@ const storageBackupShowLabel = document.querySelector('#storageBackupShowLabel')
 const storageBackupBody = document.querySelector('#storageBackupBody');
 const storageBackupCode = document.querySelector('#storageBackupCode');
 const storageBackupCopyBtn = document.querySelector('#storageBackupCopyBtn');
+const storageBackupDownloadBtn = document.querySelector('#storageBackupDownloadBtn');
+const storageBackupNeedSave = document.querySelector('#storageBackupNeedSave');
 const storageBackupStatus = document.querySelector('#storageBackupStatus');
+const recoveryGate = document.querySelector('#recoveryGate');
+const recoveryTitle = document.querySelector('#recoveryTitle');
+const recoveryBody = document.querySelector('#recoveryBody');
+const recoveryCode = document.querySelector('#recoveryCode');
+const recoveryCopyBtn = document.querySelector('#recoveryCopyBtn');
+const recoveryDownloadBtn = document.querySelector('#recoveryDownloadBtn');
+const recoveryCheck = document.querySelector('#recoveryCheck');
+const recoveryCheckLabel = document.querySelector('#recoveryCheckLabel');
+const recoveryStatus = document.querySelector('#recoveryStatus');
+const recoveryConfirm = document.querySelector('#recoveryConfirm');
+const leaveBanner = document.querySelector('#leaveBanner');
+const leaveBannerBody = document.querySelector('#leaveBannerBody');
+const leaveBannerDismiss = document.querySelector('#leaveBannerDismiss');
 const storageRestoreToggle = document.querySelector('#storageRestoreToggle');
 const storageRestoreLabel = document.querySelector('#storageRestoreLabel');
 const storageRestoreBody = document.querySelector('#storageRestoreBody');
@@ -471,9 +499,13 @@ let wakeLock = null;
 let notifyAsked = false;
 let needAlertOnVisible = false;
 
-const persistTimerSession = () => {
+let applyingRemoteTimer = false;
+const RECOVERY_ACK_KEY = '5min.recovery_ack';
+const LEAVE_HINT_KEY = '5min.leave_hint_dismissed';
+
+const currentTimerSnapshot = () => {
   const liveRemain = running ? Math.max(0, endAt - Date.now()) : remainMs;
-  writeTimerSession({
+  return {
     totalMs,
     remainMs: liveRemain,
     endAt: running ? endAt : 0,
@@ -485,7 +517,34 @@ const persistTimerSession = () => {
     overtimeAt,
     warnMinuteFired,
     lastRecordedSessionId,
-  });
+  };
+};
+
+const syncFinishSchedule = () => {
+  if (running && endAt > Date.now()) {
+    const vars = { n: String(sessionMinutes()), scene: notifySceneName() };
+    void writeFinishSchedule({
+      endAt,
+      title: tr('notifyTitle', vars),
+      body: notifyBodyText(vars),
+      fired: false,
+    });
+    refreshLeaveBanner();
+    return;
+  }
+  if (finished) {
+    refreshLeaveBanner();
+    return;
+  }
+  void clearFinishSchedule();
+  refreshLeaveBanner();
+};
+
+const persistTimerSession = () => {
+  const snapshot = currentTimerSnapshot();
+  writeTimerSession(snapshot);
+  if (!applyingRemoteTimer) publishTimerState({ ...snapshot, savedAt: Date.now() });
+  syncFinishSchedule();
 };
 
 const clearTimerSession = () => {
@@ -514,6 +573,131 @@ const restoreTimerSession = () => {
   lastRecordedSessionId = interpreted.lastRecordedSessionId;
   restoreShouldFinish = interpreted.shouldFinish;
   return true;
+};
+
+const applyRemoteTimer = (snapshot) => {
+  if (!snapshot || typeof snapshot !== 'object') return;
+  const incomingAt = Number(snapshot.savedAt) || 0;
+  const local = readTimerSession();
+  const localAt = Number(local && local.savedAt) || 0;
+  if (incomingAt && localAt && incomingAt < localAt) return;
+  const sceneId = snapshot.activeScene == null || snapshot.activeScene === ''
+    ? null
+    : String(snapshot.activeScene);
+  if (sceneId && !findBuiltInScene(sceneId) && !getCustomScene(sceneId)) return;
+  const interpreted = interpretRestore(snapshot);
+  if (!interpreted) return;
+
+  applyingRemoteTimer = true;
+  try {
+    stopTitleBlink();
+    clearTick();
+    totalMs = interpreted.totalMs;
+    activeScene = sceneId;
+    remainMs = interpreted.remainMs;
+    endAt = interpreted.endAt;
+    running = interpreted.running;
+    finished = interpreted.finished;
+    inOvertime = interpreted.inOvertime;
+    overtimeAt = interpreted.overtimeAt;
+    overtimeMs = inOvertime && overtimeAt ? Math.max(0, Date.now() - overtimeAt) : 0;
+    warnMinuteFired = interpreted.warnMinuteFired;
+    lastRecordedSessionId = interpreted.lastRecordedSessionId;
+    restoreShouldFinish = interpreted.shouldFinish;
+    writeTimerSession(currentTimerSnapshot());
+    syncSceneUi();
+    resetBtn.disabled = !(running || finished || remainMs < totalMs || inOvertime || restoreShouldFinish);
+    setSetupEnabled(!running);
+    startBtn.disabled = false;
+    if (restoreShouldFinish) {
+      remainMs = 0;
+      finish();
+      return;
+    }
+    if (running) {
+      scheduleTick();
+      acquireWakeLock();
+      startAudioKeepAlive();
+    } else {
+      stopAudioKeepAlive();
+      releaseWakeLock();
+      if (finished || inOvertime) {
+        startTitleBlink();
+        if (inOvertime) scheduleTick();
+      }
+    }
+    render();
+    refreshLeaveBanner();
+  } finally {
+    applyingRemoteTimer = false;
+  }
+};
+
+const recoveryAcked = () => {
+  const code = prefs.formatRecoveryCode();
+  if (!code) return false;
+  try {
+    return localStorage.getItem(RECOVERY_ACK_KEY) === code;
+  } catch {
+    return false;
+  }
+};
+
+const markRecoveryAcked = () => {
+  const code = prefs.formatRecoveryCode();
+  if (!code) return;
+  try {
+    localStorage.setItem(RECOVERY_ACK_KEY, code);
+  } catch {
+    /* ignore */
+  }
+};
+
+const downloadRecoveryCode = (code) => {
+  const blob = new Blob([`${code}\n`], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '5min-data-code.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+const syncRecoveryGateI18n = () => {
+  if (recoveryTitle) recoveryTitle.textContent = tr('storageBackupAckTitle');
+  if (recoveryBody) recoveryBody.textContent = tr('storageBackupAckBody');
+  if (recoveryCopyBtn) recoveryCopyBtn.textContent = tr('storageBackupCopy');
+  if (recoveryDownloadBtn) recoveryDownloadBtn.textContent = tr('storageBackupDownload');
+  if (recoveryCheckLabel) recoveryCheckLabel.textContent = tr('storageBackupAckCheck');
+  if (recoveryConfirm) recoveryConfirm.textContent = tr('storageBackupAckConfirm');
+};
+
+const showRecoveryAck = () => {
+  cloudSync.ensureDeviceCredentials();
+  const code = prefs.formatRecoveryCode();
+  if (!recoveryGate || !code) return;
+  syncRecoveryGateI18n();
+  if (recoveryCode) recoveryCode.textContent = code;
+  if (recoveryCheck instanceof HTMLInputElement) recoveryCheck.checked = false;
+  if (recoveryConfirm) recoveryConfirm.disabled = true;
+  if (recoveryStatus) {
+    recoveryStatus.hidden = true;
+    recoveryStatus.textContent = '';
+  }
+  recoveryGate.hidden = false;
+  document.body.classList.add('sheet-open');
+};
+
+const maybeRequireRecoveryAck = () => {
+  if (prefs.getStorageMode() !== 'cloud') return;
+  if (recoveryAcked()) return;
+  showRecoveryAck();
+};
+
+const setRecoveryStatus = (msg) => {
+  if (!recoveryStatus) return;
+  recoveryStatus.hidden = !msg;
+  recoveryStatus.textContent = msg || '';
 };
 
 progress.style.strokeDasharray = String(CIRC);
@@ -722,6 +906,37 @@ const dayKeyNow = () => {
   return `${y}-${m}-${day}`;
 };
 
+const syncNudgeSchedule = () => {
+  const stats = getTodayStats();
+  void writeNudgeSchedule({
+    enabled: retention.getNudgeEnabled(),
+    hour: retention.getNudgeHour(),
+    days: retention.getNudgeDays(),
+    quietEnabled: retention.getFocusQuietEnabled(),
+    quietStart: retention.getFocusQuietStart(),
+    quietEnd: retention.getFocusQuietEnd(),
+    todayKey: dayKey(),
+    todayCount: stats.count,
+    title: tr('nudgeNotifyTitle'),
+    body: tr('nudgeNotifyBody'),
+  });
+};
+
+const refreshLeaveBanner = () => {
+  if (!leaveBanner) return;
+  let dismissed = false;
+  try {
+    dismissed = sessionStorage.getItem(LEAVE_HINT_KEY) === '1';
+  } catch {
+    dismissed = false;
+  }
+  const show = running && !dismissed;
+  leaveBanner.hidden = !show;
+  if (!show) return;
+  if (leaveBannerBody) leaveBannerBody.textContent = tr('leavePageHint');
+  if (leaveBannerDismiss) leaveBannerDismiss.textContent = tr('leavePageHintDismiss');
+};
+
 const renderNudgeBanner = () => {
   if (!nudgeBanner) return;
   let dismissed = '';
@@ -759,6 +974,7 @@ const refreshRetentionUi = () => {
   renderWeekInsight();
   renderDailyTip();
   renderNudgeBanner();
+  syncNudgeSchedule();
 };
 
 const renderDailyStats = () => {
@@ -1291,7 +1507,10 @@ const syncSettingsI18n = () => {
   if (storageBackupShowLabel) storageBackupShowLabel.textContent = tr('storageBackupShow');
   else if (storageBackupShowBtn) storageBackupShowBtn.textContent = tr('storageBackupShow');
   if (storageBackupCopyBtn) storageBackupCopyBtn.textContent = tr('storageBackupCopy');
+  if (storageBackupDownloadBtn) storageBackupDownloadBtn.textContent = tr('storageBackupDownload');
   if (storageRestoreLabel) storageRestoreLabel.textContent = tr('storageRestoreLabel');
+  syncRecoveryGateI18n();
+  refreshLeaveBanner();
   if (storageRestoreInput) {
     storageRestoreInput.placeholder = tr('storageRestorePlaceholder');
   }
@@ -1324,6 +1543,11 @@ const syncStorageBackupUi = () => {
   } else if (storageSyncStatus && storageSyncStatus.dataset.degraded === '1') {
     setStorageStatus('', false);
     delete storageSyncStatus.dataset.degraded;
+  }
+  if (storageBackupNeedSave) {
+    const need = !recoveryAcked();
+    storageBackupNeedSave.hidden = !need;
+    if (need) storageBackupNeedSave.textContent = tr('storageBackupNeedSave');
   }
 };
 
@@ -1957,25 +2181,30 @@ const notifySceneName = () => {
 const maybeNotify = () => {
   if (!('Notification' in globalThis)) return;
   if (Notification.permission !== 'granted') return;
-  try {
-    const vars = { n: String(sessionMinutes()), scene: notifySceneName() };
-    const n = new Notification(tr('notifyTitle', vars), {
-      body: notifyBodyText(vars),
-      icon: 'img/logo.png',
-      tag: '5min-timer',
-      renotify: true,
-      silent: false,
-      vibrate: getVibratePattern(),
-    });
-    n.addEventListener('click', () => {
-      globalThis.focus();
-      void realertFromGesture();
-      n.close();
-    });
-    window.setTimeout(() => n.close(), 10_000);
-  } catch {
-    /* ignore */
-  }
+  const scheduledEnd = endAt || Date.now();
+  void (async () => {
+    if (await finishAlreadyNotified(scheduledEnd)) return;
+    await markFinishNotified(scheduledEnd);
+    try {
+      const vars = { n: String(sessionMinutes()), scene: notifySceneName() };
+      const n = new Notification(tr('notifyTitle', vars), {
+        body: notifyBodyText(vars),
+        icon: 'img/logo.png',
+        tag: '5min-timer',
+        renotify: true,
+        silent: false,
+        vibrate: getVibratePattern(),
+      });
+      n.addEventListener('click', () => {
+        globalThis.focus();
+        void realertFromGesture();
+        n.close();
+      });
+      window.setTimeout(() => n.close(), 10_000);
+    } catch {
+      /* ignore */
+    }
+  })();
 };
 
 const requestNotifyOnce = async () => {
@@ -2126,9 +2355,26 @@ const tick = () => {
 };
 
 const finish = () => {
+  const finishEnd = endAt || Date.now();
+  const ownsFinish = claimFinish(finishEnd);
   running = false;
   finished = true;
   clearTick();
+  if (!ownsFinish) {
+    renderDailyStats();
+    inOvertime = true;
+    overtimeAt = overtimeAt || Date.now();
+    render();
+    startBtn.disabled = false;
+    resetBtn.disabled = false;
+    setSetupEnabled(true);
+    stopAudioKeepAlive();
+    releaseWakeLock();
+    startTitleBlink();
+    scheduleTick();
+    persistTimerSession();
+    return;
+  }
   const rec = recordCompletedSession(totalMs, activeScene || '');
   lastRecordedSessionId = rec.sessionId || '';
   renderDailyStats();
@@ -2196,6 +2442,10 @@ const start = () => {
   render();
   scheduleTick();
   acquireWakeLock();
+  const preferredAmbient = getPreferredAmbient();
+  if (preferredAmbient && preferredAmbient !== 'off' && getAmbientMode() === 'off') {
+    void setAmbientMode(preferredAmbient).then(() => syncAmbientUi());
+  }
   persistTimerSession();
 };
 
@@ -2219,6 +2469,7 @@ const reset = () => {
   setSetupEnabled(true);
   render();
   clearTimerSession();
+  persistTimerSession();
 };
 
 const setPreset = (min, sceneId = null) => {
@@ -2239,12 +2490,15 @@ const setAmbientPanelOpen = (open) => {
 
 const syncAmbientUi = () => {
   if (!ambientBtn || !ambientPanel) return;
-  const current = getAmbientMode();
-  const on = current !== 'off';
+  const playing = getAmbientMode();
+  const preferred = getPreferredAmbient();
+  const shown = playing !== 'off' ? playing : preferred;
+  const on = playing !== 'off';
   ambientBtn.classList.toggle('is-on', on);
+  ambientBtn.classList.toggle('is-armed', !on && preferred !== 'off');
   ambientBtn.classList.toggle('is-muted', !on);
   for (const btn of ambientPanel.querySelectorAll('button[data-ambient]')) {
-    btn.classList.toggle('active', btn.dataset.ambient === current);
+    btn.classList.toggle('active', btn.dataset.ambient === shown);
   }
 };
 
@@ -2277,6 +2531,7 @@ void (async () => {
       scheduleTick();
       acquireWakeLock();
       startAudioKeepAlive();
+      persistTimerSession();
     } else if (finished || inOvertime) {
       startTitleBlink();
       if (inOvertime) scheduleTick();
@@ -2287,6 +2542,11 @@ void (async () => {
   syncAmbientUi();
   renderDailyStats();
   render();
+  refreshLeaveBanner();
+  subscribeTimerState((snapshot) => {
+    applyRemoteTimer(snapshot);
+  });
+  void requestNudgeSync();
   if (bootStart && !running && !finished && !inOvertime) {
     start();
   }
@@ -2300,6 +2560,7 @@ void (async () => {
       renderDailyStats();
       if (!recordsSheet?.hidden) renderRecordsPanel();
     }).catch(() => {});
+    maybeRequireRecoveryAck();
   }
 })();
 
@@ -2463,6 +2724,9 @@ nudgeEnabledToggle?.addEventListener('change', () => {
   retention.setNudgeEnabled(nudgeEnabledToggle.checked);
   schedulePrefsPush();
   renderNudgeBanner();
+  if (nudgeEnabledToggle.checked) {
+    void requestNotifyOnce().then(() => requestNudgeSync());
+  }
 });
 
 nudgeHourSelect?.addEventListener('change', () => {
@@ -2523,7 +2787,7 @@ profileAddBtn?.addEventListener('click', async () => {
   if (!created) return;
   renderProfileList();
   schedulePrefsPush();
-  applyI18n();
+  applyStaticI18n();
 });
 
 profileList?.addEventListener('click', (ev) => {
@@ -2533,7 +2797,7 @@ profileList?.addEventListener('click', (ev) => {
   if (!id || !prefs.switchProfile(id)) return;
   renderProfileList();
   schedulePrefsPush();
-  applyI18n();
+  applyStaticI18n();
   renderCustomScenesPanel();
   renderNudgeBanner();
 });
@@ -2688,6 +2952,7 @@ storageModeSelect?.addEventListener('change', () => {
           storageBackupCode.textContent = code;
           setDrawerOpen(storageBackupShowBtn, storageBackupBody, true);
         }
+        showRecoveryAck();
         renderDailyStats();
       } catch (err) {
         storageModeSelect.value = 'local';
@@ -2736,6 +3001,63 @@ storageBackupCopyBtn?.addEventListener('click', () => {
       setBackupStatus(tr('exportFailed'));
     }
   })();
+});
+
+storageBackupDownloadBtn?.addEventListener('click', () => {
+  const code = prefs.formatRecoveryCode();
+  if (!code) return;
+  try {
+    downloadRecoveryCode(code);
+    setBackupStatus(tr('storageBackupSaved'));
+  } catch {
+    setBackupStatus(tr('exportFailed'));
+  }
+});
+
+leaveBannerDismiss?.addEventListener('click', () => {
+  try {
+    sessionStorage.setItem(LEAVE_HINT_KEY, '1');
+  } catch {
+    /* ignore */
+  }
+  refreshLeaveBanner();
+});
+
+recoveryCheck?.addEventListener('change', () => {
+  if (!(recoveryCheck instanceof HTMLInputElement) || !recoveryConfirm) return;
+  recoveryConfirm.disabled = !recoveryCheck.checked;
+});
+
+recoveryCopyBtn?.addEventListener('click', () => {
+  void (async () => {
+    const code = prefs.formatRecoveryCode();
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setRecoveryStatus(tr('storageBackupCopied'));
+    } catch {
+      setRecoveryStatus(tr('exportFailed'));
+    }
+  })();
+});
+
+recoveryDownloadBtn?.addEventListener('click', () => {
+  const code = prefs.formatRecoveryCode();
+  if (!code) return;
+  try {
+    downloadRecoveryCode(code);
+    setRecoveryStatus(tr('storageBackupSaved'));
+  } catch {
+    setRecoveryStatus(tr('exportFailed'));
+  }
+});
+
+recoveryConfirm?.addEventListener('click', () => {
+  if (!(recoveryCheck instanceof HTMLInputElement) || !recoveryCheck.checked) return;
+  markRecoveryAcked();
+  if (recoveryGate) recoveryGate.hidden = true;
+  document.body.classList.toggle('sheet-open', anySheetOpen());
+  syncStorageBackupUi();
 });
 
 storageRestoreToggle?.addEventListener('click', () => {

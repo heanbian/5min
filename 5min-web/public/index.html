@@ -203,6 +203,12 @@
  </div>
  </div>
  <div class="stage-banners">
+ <aside class="inline-banner leave-banner" id="leaveBanner" hidden>
+ <p class="inline-banner-body" id="leaveBannerBody"></p>
+ <div class="inline-banner-actions">
+ <button type="button" class="inline-banner-dismiss" id="leaveBannerDismiss"></button>
+ </div>
+ </aside>
  <aside class="inline-banner nudge-banner" id="nudgeBanner" hidden>
  <p class="inline-banner-title" id="nudgeBannerTitle"></p>
  <p class="inline-banner-body" id="nudgeBannerBody"></p>
@@ -455,6 +461,8 @@
  <div class="settings-drawer-body" id="storageBackupBody" hidden>
  <p class="sheet-hint mono" id="storageBackupCode"></p>
  <button type="button" class="primary sheet-btn" id="storageBackupCopyBtn"></button>
+ <button type="button" class="ghost sheet-btn" id="storageBackupDownloadBtn"></button>
+ <p class="sheet-hint" id="storageBackupNeedSave" hidden></p>
  <p class="sheet-hint" id="storageBackupStatus" hidden role="status" aria-live="polite"></p>
  </div>
  </div>
@@ -568,6 +576,28 @@
  <div class="confirm-actions">
  <button type="button" class="confirm-btn confirm-btn-ghost" id="promptCancel"></button>
  <button type="button" class="confirm-btn confirm-btn-primary" id="promptOk"></button>
+ </div>
+ </div>
+</div>
+
+<div class="privacy-gate" id="recoveryGate" hidden>
+ <div class="privacy-card" role="dialog" aria-modal="true" aria-labelledby="recoveryTitle" aria-describedby="recoveryBody">
+ <h2 class="privacy-title" id="recoveryTitle"></h2>
+ <p class="privacy-message" id="recoveryBody"></p>
+ <p class="sheet-hint mono" id="recoveryCode"></p>
+ <div class="recovery-actions">
+ <button type="button" class="primary sheet-btn" id="recoveryCopyBtn"></button>
+ <button type="button" class="ghost sheet-btn" id="recoveryDownloadBtn"></button>
+ </div>
+ <p class="privacy-check">
+ <label class="privacy-check-label">
+ <input type="checkbox" id="recoveryCheck" />
+ <span id="recoveryCheckLabel"></span>
+ </label>
+ </p>
+ <p class="sheet-hint" id="recoveryStatus" hidden role="status" aria-live="polite"></p>
+ <div class="privacy-actions">
+ <button type="button" class="confirm-btn confirm-btn-primary" id="recoveryConfirm" disabled></button>
  </div>
  </div>
 </div>

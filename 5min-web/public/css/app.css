@@ -233,6 +233,10 @@
     opacity:0.45;
     color:var(--muted);
   }
+  #ambientBtn.is-armed{
+    opacity:0.78;
+    color:var(--brand-strong);
+  }
   .menu-panel{
     position:absolute;
     top:calc(100% + 6px);
@@ -838,7 +842,8 @@
     animation:banner-in .35s ease both;
   }
   .inline-banner.nudge-banner,
-  .inline-banner.milestone-banner{
+  .inline-banner.milestone-banner,
+  .inline-banner.leave-banner{
     position:relative;
     overflow:hidden;
     isolation:isolate;
@@ -856,7 +861,8 @@
       0 10px 22px color-mix(in srgb, var(--brand) 14%, transparent);
   }
   .inline-banner.nudge-banner::before,
-  .inline-banner.milestone-banner::before{
+  .inline-banner.milestone-banner::before,
+  .inline-banner.leave-banner::before{
     content:"";
     position:absolute;
     inset:0 auto 0 0;
@@ -871,7 +877,8 @@
     z-index:2;
   }
   .inline-banner.nudge-banner::after,
-  .inline-banner.milestone-banner::after{
+  .inline-banner.milestone-banner::after,
+  .inline-banner.leave-banner::after{
     content:"";
     position:absolute;
     inset:0;
@@ -890,7 +897,8 @@
     z-index:0;
   }
   .inline-banner.nudge-banner > *,
-  .inline-banner.milestone-banner > *{
+  .inline-banner.milestone-banner > *,
+  .inline-banner.leave-banner > *{
     position:relative;
     z-index:1;
   }
@@ -2623,6 +2631,21 @@
     backdrop-filter:blur(4px);
   }
   .privacy-gate[hidden]{display:none}
+  #recoveryCode.mono{
+    margin:0 0 12px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:var(--radius-sm);
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.45;
+  }
+  .recovery-actions{
+    display:flex;
+    gap:8px;
+    margin:0 0 12px;
+  }
+  .recovery-actions .sheet-btn{flex:1}
   .privacy-card{
     width:min(100%, 360px);
     background:

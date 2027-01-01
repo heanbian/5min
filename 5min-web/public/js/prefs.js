@@ -5,7 +5,7 @@
  * App settings (localStorage). Session history lives in history.js.
  */
 
-import { getAmbientMode, setAmbientMode } from './ambient.js';
+import { getPreferredAmbient, setAmbientMode } from './ambient.js';
 import {
   listCustomScenes,
   setCustomScenes as writeCustomScenes,
@@ -61,7 +61,7 @@ export const setLocale = (code) => {
   lsSet(LOCALE_KEY, String(code || ''));
 };
 
-export const getAmbient = () => getAmbientMode() || 'off';
+export const getAmbient = () => getPreferredAmbient() || 'off';
 
 export const getCustomMin = (fallback = 5) => {
   const n = Number(lsGet(CUSTOM_MIN_KEY));

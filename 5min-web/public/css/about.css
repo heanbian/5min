@@ -53,8 +53,28 @@ body{
 .brand-row{
   display:flex;
   align-items:center;
+  justify-content:space-between;
   gap:var(--space-2);
   margin:0 0 var(--space-5);
+}
+.site-lang{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-inline-start:auto;
+  color:var(--muted);
+  font-size:var(--fs-sm);
+  font-weight:var(--fw-semibold);
+}
+.site-lang select{
+  min-height:36px;
+  padding:4px 10px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--ink);
+  font:inherit;
+  font-size:var(--fs-sm);
 }
 .brand-row a{
   display:inline-flex;
