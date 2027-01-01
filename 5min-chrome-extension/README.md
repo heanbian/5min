@@ -1,120 +1,118 @@
 # 5min-chrome-extension · 如厕计时器
 
-端侧倒计时工具的 **Chrome 扩展**子项目（Manifest V3 · Side Panel · 原生 ES modules）。与 [`5min-web`](../5min-web) 功能对齐，面向 [Chrome Web Store](https://chromewebstore.google.com/) 上架。运营方：MA HONG。官网：[https://5min.chat](https://5min.chat/)。
+Chrome 扩展子项目。主界面在侧栏，计时壳与 [`5min-web`](../5min-web) 对齐。运营方 MA HONG。官网：[https://5min.chat](https://5min.chat/)。
 
-**定名**：如厕计时器。默认「如厕 · 5 分钟」。仅供习惯提醒，不构成医疗或健康建议。
+默认场景为「如厕 · 5 分钟」。仅供习惯提醒。
 
-## 功能（对齐 5min-web）
+## 项目信息
+
+| 项 | 值 |
+|----|----|
+| 版本 | `1.0.9`（`manifest.json`、`package.json`） |
+| 规范 | Manifest V3 |
+| 最低 Chrome | 116 |
+| 工具链 | Node.js ≥ 20，仅用于同步、校验和打包 |
+| 界面语言 | `zh-CN`、`zh-TW`、`en` |
+| 许可 | [Apache-2.0](./LICENSE)，第三方声明见 [NOTICE](./NOTICE) |
+
+## 功能
 
 | 功能 | 说明 |
 |------|------|
-| 场景预设 | 分组场景 + 搜索 / 常用推荐；可添加自定义场景（1–90 分钟） |
-| 计时控制 | 开始 / 暂停 / 重置；绝对时间戳结算；侧栏关闭后由 `chrome.alarms` 续航 |
-| 到期提醒 | 提示音、系统通知；面板关闭时走离屏文档（offscreen）播报 |
-| 近 14 日记录 | 本机 `localStorage`；支持筛选、导出 CSV、分享小结 |
-| 留存习惯 | 连续打卡、超时画像、结束后仪式、每日小知识（链到官网） |
-| 环境音 | 雨声 / 海浪 / 钟声（Web Audio，无外链音源） |
-| 多语言 | 简体中文、繁体中文、English |
-| 云存储 | 可选；`https://5min.chat/api/v1/storage`（中国境内）；设备凭证鉴权 |
-| 隐私门禁 | 首次同意；政策 / 协议打开官网页面 |
-
-## 技术栈
-
-- Manifest V3：`side_panel` + `background` service worker（module）
-- UI：自 `5min-web/public` 同步的计时壳（HTML / CSS / ES modules），无框架、无打包器
-- 后台：`chrome.alarms` / `chrome.notifications` / `chrome.offscreen` / `chrome.storage`
-- 权限最小化：无 `<all_urls>`、无远程可执行代码
-
-## 目录
-
-```
-5min-chrome-extension/
-├── LICENSE · NOTICE           # Apache-2.0 + 字体 / 商标声明（对齐 5min-web）
-├── manifest.json
-├── index.html                 # Side Panel 主界面
-├── background/service-worker.js
-├── offscreen/                 # 面板关闭时的提示音
-├── js/ · css/ · fonts/ · img/ # 与 5min-web 对齐的计时壳（含 OFL 字体许可证）
-├── icons/                     # 16 / 32 / 48 / 128
-├── _locales/                  # 商店 / 工具栏文案（zh_CN · zh_TW · en）
-├── scripts/
-│   ├── sync-from-web.mjs      # 从 5min-web 刷新并打补丁
-│   ├── verify.mjs
-│   ├── package.mjs            # 生成 store/release/*.zip
-│   └── gen-icons.py
-├── store/listing.md           # 上架文案与隐私披露草稿
-└── README.md
-```
+| 侧栏计时 | 开始、暂停、重置；按绝对时间戳结算 |
+| 场景 | 分组场景、搜索、自定义场景 |
+| 结束提醒 | 提示音和系统通知。侧栏关闭后由 `chrome.alarms` 续航，提示音走 offscreen 文档 |
+| 记录 | 本机保存近 14 日明细，可导出和分享 |
+| 快捷操作 | `Alt+Shift+5` 开始如厕计时，`Alt+Shift+S` 开始当前场景；工具栏右键菜单可执行同样操作 |
+| 新标签页 | `ntp.html`。默认关闭，开启后显示计时入口 |
+| 云存储 | 可选。仅在用户开启同步时请求 `https://5min.chat/api/v1/storage/*` |
+| 隐私 | 首次使用需同意。政策与协议打开官网页面 |
 
 ## 本地加载
 
-1. Chrome 打开 `chrome://extensions`
+1. 打开 `chrome://extensions`
 2. 开启「开发者模式」
-3. 「加载已解压的扩展程序」→ 选择本目录
-4. 点击工具栏图标打开侧边栏；首次使用需同意隐私提示
+3. 选择「加载已解压的扩展程序」，目录指向本文件夹
+4. 点击工具栏图标打开侧栏
 
-## 从 Web 同步
+## 同步与打包
+
+网页端场景或文案有变更时：
 
 ```bash
-# 先在 5min-web 导出共享文案（如有场景 / i18n 变更）
 cd ../5min-web && npm run export-shared
-
 cd ../5min-chrome-extension
-npm run sync      # 拉取 public 计时壳并重新打 Chrome 补丁
+npm run sync
 npm run verify
-npm run icons     # 可选：从 img/logo.png 重生成 icons/
 ```
 
-Chrome 专有文件（`manifest.json`、`background/`、`offscreen/`、`js/extConfig.js`、`js/boot.js`、`js/i18n/locales.js`、`css/extension.css`、`_locales/`）不会被 Web 覆盖。同步后仅保留 `zh-CN` / `zh-TW` / `en` 语言包。
+`npm run sync` 从 `5min-web/public` 刷新计时壳，并只保留 `zh-CN`、`zh-TW`、`en`。下列文件由扩展自己维护，不会被网页覆盖：`manifest.json`、`background/`、`offscreen/`、`ntp.html`、`js/extConfig.js`、`js/boot.js`、`js/i18n/locales.js`、`css/extension.css`、`_locales/`。
 
-## 打包上架
+图标可按需重出：
+
+```bash
+npm run icons
+```
+
+上架包：
 
 ```bash
 npm run verify
-npm run package   # → store/release/5min-chrome-extension-<version>.zip
+npm run package
 ```
 
-上架清单见 [`store/listing.md`](./store/listing.md)；Privacy practices 表单对照见 [`store/privacy-practices.md`](./store/privacy-practices.md)。隐私政策 URL：`https://5min.chat/privacy.html`（已覆盖 Chrome 扩展）。
+产物：`store/release/5min-chrome-extension-1.0.9.zip`。该目录已被忽略。
 
-### Chrome Web Store 要点
+上架文案见 [`store/listing.md`](./store/listing.md)，隐私表单对照见 [`store/privacy-practices.md`](./store/privacy-practices.md)。隐私政策：`https://5min.chat/privacy.html`。
 
-- Manifest V3；无远程可执行代码；最小权限 + 可选主机权限（仅云同步）
-- 关闭云同步时撤销 `optional_host_permissions`
-- 卸载回访：`chrome.runtime.setUninstallURL` → 官网 FAQ
-- 提交前：`npm run verify && npm run package`
+发版后更新官网 `5min-web/public/app/chrome-latest.json`。`storeUrl` 留空时，下载页使用压缩包地址；填写商店链接后，页面优先显示商店入口。
 
-官网下载页（`5min-web/public/download.html`）读取 `app/chrome-latest.json`。发版后请将 zip 上传至 CDN（与 `zipUrl` 一致）；Chrome Web Store 上架后把 `storeUrl` 填为商店链接，页面会优先显示「应用商店」。
+## 权限
 
-### 商店截图
+| 权限 | 用途 |
+|------|------|
+| `sidePanel` | 侧栏主界面 |
+| `alarms` | 侧栏关闭后在结束时刻提醒 |
+| `notifications` | 计时结束或剩余不足 1 分钟时通知 |
+| `offscreen` | 侧栏关闭时播放结束提示音 |
+| `storage` | 保存进行中的会话，供 service worker 读取 |
+| `contextMenus` | 工具栏右键开始计时 |
+| 可选主机权限 `https://5min.chat/api/v1/storage/*` | 用户开启云端同步后再请求；关闭同步后撤销 |
 
-尺寸与镜头说明见 [`store/artwork/screenshots/README.txt`](./store/artwork/screenshots/README.txt)。扩展内置截图态：
+扩展不加载远程可执行代码，也不申请 `<all_urls>`。卸载回访地址为 `https://5min.chat/faq.html`。
+
+## 商店截图
+
+尺寸和镜头见 [`store/artwork/screenshots/README.txt`](./store/artwork/screenshots/README.txt)。截图态：
 
 ```text
-chrome-extension://<ID>/index.html?shot=idle|running|warn|done|scenes|records|settings
+chrome-extension://<扩展 ID>/index.html?shot=idle
 ```
 
-侧栏截屏合成 1280×800：
+可用值：`idle`、`running`、`warn`、`done`、`scenes`、`records`、`settings`。
+
+合成 1280×800：
 
 ```bash
 npm run compose-shot -- --panel /tmp/panel.png --out store/artwork/screenshots/01_idle_start.png
 ```
 
-### 权限说明（商店审核用）
+## 目录
 
-| 权限 | 用途 |
-|------|------|
-| `sidePanel` | 主界面 |
-| `alarms` | 侧栏关闭后仍能在结束时刻提醒 |
-| `notifications` | 计时结束 / 剩 1 分钟系统通知 |
-| `offscreen` | 面板关闭时播放结束提示音 |
-| `storage` | 镜像进行中的计时会话与提醒偏好（供 service worker 读取） |
-| 可选主机权限 `https://5min.chat/api/v1/storage/*` | 用户开启云端同步时再请求 |
+```text
+5min-chrome-extension/
+├── manifest.json
+├── index.html · ntp.html
+├── background/service-worker.js
+├── offscreen/
+├── js/ · css/ · fonts/ · img/ · icons/
+├── _locales/
+├── scripts/
+├── store/
+├── LICENSE · NOTICE
+└── README.md
+```
 
 ## 许可
 
-- 软件许可证：[Apache License 2.0](./LICENSE)
-- 归属与第三方声明：[NOTICE](./NOTICE)（含商标说明、字体 SIL OFL）
-- 字体：`fonts/OFL.txt`（Noto Sans SC）、`fonts/OFL-PlusJakartaSans.txt`（Plus Jakarta Sans）
-- 产品用户协议 / 隐私政策（非本软件许可证）：https://5min.chat/terms.html · https://5min.chat/privacy.html
-
-运营方：MA HONG。再分发请保留 `LICENSE` 与 `NOTICE`；Apache-2.0 不授予「如厕计时器」等品牌标识的商标使用权。
+再分发时请保留 `LICENSE` 与 `NOTICE`。用户协议和隐私政策不是本软件许可证，见 [https://5min.chat/terms.html](https://5min.chat/terms.html) 与 [https://5min.chat/privacy.html](https://5min.chat/privacy.html)。

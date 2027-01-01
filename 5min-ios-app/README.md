@@ -1,68 +1,63 @@
-# 5min-ios-app
+# 5min-ios-app · 如厕计时器
 
-**如厕计时器** — iOS 原生客户端。运营方：MA HONG。官网：https://5min.chat。
+Apple 平台原生客户端。运营方 MA HONG。官网：[https://5min.chat](https://5min.chat/)。
+
+默认场景为「如厕 · 5 分钟」。仅供习惯提醒。
+
+## 项目信息
 
 | 项 | 值 |
-|------|------|
+|----|----|
 | Bundle ID | `chat.5min.app` |
-| 显示名 | 如厕计时器（`CFBundleDisplayName`） |
-| 版本 | `FiveMin/Info.plist` → `CFBundleShortVersionString` / `CFBundleVersion`（与工程 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` 保持一致；当前 `1.0.24` / `24`） |
-| 技术 | SwiftUI · UserNotifications · AVAudioEngine · Core Haptics |
-| 最低系统 | **iOS / iPadOS / macOS / tvOS / visionOS / watchOS 26+**（建议用 **Xcode 27.1+ / iOS 27.1 SDK** 构建以完整适配 iPhone Duo） |
-| 设备 | iPhone（含 **iPhone Duo**）/ iPad / Mac（Mac Catalyst + Designed for iPad）/ Apple TV / Apple Vision Pro / Apple Watch |
+| 显示名 | 如厕计时器 |
+| 版本 | `1.0.24`，Build `24` |
+| 最低系统 | iOS、iPadOS、macOS、tvOS、visionOS、watchOS 26 |
+| 技术 | SwiftUI、UserNotifications、AVAudioEngine、Core Haptics、WidgetKit、ActivityKit |
 | 工程 | `FiveMin.xcodeproj` |
-| 许可 | [LICENSE](./LICENSE)（Apache-2.0） |
+| 界面语言 | `zh-CN`、`zh-TW`、`en`、`fr`、`ru`、`es`、`ar`、`de`、`bo`、`ja`、`ko`、`pt`、`id` |
+| 许可 | [Apache-2.0](./LICENSE) |
+
+版本号同时写在 `FiveMin/Info.plist` 和工程的 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`。iPhone、Vision Pro、Apple TV 与 Apple Watch 保持同一 Version 和 Build。上架时递增 Build；对外版本变化时再改 Version。
+
+扩展 Bundle ID：`chat.5min.app.widget`、`chat.5min.app.watchkitapp`、`chat.5min.app.watchkitapp.widget`、`chat.5min.app.vision`、`chat.5min.app.tv`。
 
 ## 功能
 
-- 底部三栏：记录 / 主页 / 我的（与鸿蒙客户端对齐）
-- 时长预设 3 / 5 / 10 分钟与分组场景；「我的」支持自定义 1–90 分钟
-- 绝对时间戳倒计时；到期系统本地通知 + 提示音与触觉（提示音可关闭，仍保留振动）
-- 首次启动隐私政策同意；语言：联合国六种工作语文（简体/繁体中文、English、Français、Русский、Español、العربية）及 Deutsch、བོད་ཡིག、日本語、한국어、Português、Bahasa Indonesia
-- 记录页：近 14 日统计与明细（SQLite：`Application Support/5min-chat/5min_chat_history.db`）
-- 今日累计；计时中常亮（`isIdleTimerDisabled`）；结束后轻触表盘可再次提醒
-- **iPhone Duo**：按窗口尺寸自适应；外屏竖排，内屏/横屏/分屏双栏；Tab 使用 `sidebarAdaptable`
-- **iPadOS**：`TARGETED_DEVICE_FAMILY = 1,2`；自适应侧栏 Tab；全方向
-- **macOS**：Mac Catalyst + Designed for iPad；沙盒 + 网络客户端权限；Live Activity 在 Mac 上自动停用；菜单栏倒计时
-- **系统表面**：Live Activity / 主屏幕（含 StandBy 大号）/ 锁屏 / 控制中心；Siri 与快捷指令可后台开始、暂停、继续
-- **Apple Watch**：手腕开始/暂停，结束震动；表盘复杂功能只显示剩余时间，默认不显示场景名
-- **visionOS**：原生窗口应用，沿用主页 / 记录 / 我的；Live Activity 与 Apple Watch 同步仅在 iPhone 上启用
-- **tvOS**：遥控器焦点计时页，开始 / 暂停 / 继续 / 重置，以及 3 / 5 / 10 分钟与场景
-- **专注过滤**：睡眠 / 勿扰时结束提醒仅震动
+| 功能 | 说明 |
+|------|------|
+| 三栏 | 记录 / 主页 / 我的 |
+| 计时 | 预设 3 / 5 / 10 分钟，分组场景，自定义 1–90 分钟；按绝对时间戳结算 |
+| 结束提醒 | 本地通知、提示音和触觉。提示音可关闭，振动仍保留 |
+| 记录 | 近 14 日 SQLite：`Application Support/5min-chat/5min_chat_history.db` |
+| 习惯 | 连续里程碑、小知识、本地备份、周报分享卡 |
+| 数据 | 默认本机保存；可选云端同步，数据存放于中国境内 |
+| 系统表面 | Live Activity、主屏幕与 StandBy 小组件、锁屏、控制中心 |
+| 快捷指令 | Siri 与快捷指令可开始、暂停、继续 |
+| 专注过滤 | 睡眠或勿扰时，结束提醒仅振动 |
+| 其他 | 首次隐私同意、计时中保持屏幕常亮 |
 
-### iPhone Duo / 多窗口说明
+平台差异：
 
-依据 [Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)：
+- iPhone：含 iPhone Duo。布局按窗口尺寸和 size class 自适应，外屏使用紧凑布局，内屏、横屏和分屏使用较宽布局。完整适配建议使用较新的 Xcode 与对应 SDK 构建。
+- iPad：`TARGETED_DEVICE_FAMILY = 1,2`，支持全方向和自适应侧栏。
+- Mac：Mac Catalyst，并支持 Designed for iPad。提供菜单栏倒计时。Live Activity 在 Mac 上停用。
+- Apple Watch：可在手腕上开始、暂停；结束时振动。复杂功能只显示剩余时间。
+- Apple Vision Pro：独立窗口应用，沿用主页、记录、我的。
+- Apple TV：遥控器焦点计时页，支持开始、暂停、继续、重置，以及常用时长和场景。
 
-- 布局依据 `GeometryReader` / size class，**不**用 `UIScreen.main` 或固定机型尺寸
-- 展开内屏或横屏时自动切到宽布局；折叠回外屏恢复紧凑布局
-- 正式优化建议使用 **Xcode 27.1+** 构建；本工程最低系统为 **26+**
-
-本地静态校验：
-
-```bash
-python3 scripts/verify-ios-functional.py
-```
-
----
-
-## 开发工具
+## 开发
 
 | 工具 | 用途 |
 |------|------|
-| macOS + **Xcode 27.1+**（iOS / macOS 27 SDK） | 编译、模拟器（含 iPhone Duo）、真机、Archive、Mac Catalyst |
-| Apple ID / Developer Program | 真机与上架 |
-| **Node.js 18+** | 导出共享文案 |
-| **Python3 + Pillow** | 重出图标（可复用 Android `.tools-venv`） |
-
-### 打开并运行
+| macOS 与 Xcode | 编译、模拟器、真机、Archive |
+| Apple Developer 账号 | 真机与上架 |
+| Node.js | 导出共享文案 |
+| Python 3 与 Pillow | 重出图标和商店创意图 |
 
 1. 用 Xcode 打开 `FiveMin.xcodeproj`。
-2. **Signing & Capabilities** → 选择 **Team**。
-3. 顶部目标选 **FiveMin**（iPhone / iPad / Mac）、**FiveMinVision**（Apple Vision Pro）或 **FiveMinTV**（Apple TV），也可选已连接真机。
-4. `⌘R` 运行。
-
-通知 / 声触 / 触觉建议真机验收。
+2. 在 Signing & Capabilities 中选择 Team。
+3. Scheme 选择 `FiveMin`、`FiveMinVision` 或 `FiveMinTV`。
+4. 运行。通知、声音和触觉建议在真机上验收。
 
 共享文案：
 
@@ -70,145 +65,87 @@ python3 scripts/verify-ios-functional.py
 cd ../5min-web && npm run export-shared
 ```
 
-同步到 `FiveMin/Resources/shared/`。
+结果写入 `FiveMin/Resources/shared/`。本端保留 13 种语言。不要把该目录当作长期编辑源。
 
-图标重出（与 Android / 鸿蒙同品牌）：
+静态检查：
 
 ```bash
-# 需 Pillow；可复用 Android 工程虚拟环境
+python3 scripts/verify-ios-functional.py
+```
+
+图标：
+
+```bash
 ../5min-android-app/.tools-venv/bin/python scripts/generate_icons.py
 ```
 
-写入：
-
-- `FiveMin/Assets.xcassets/AppIcon.appiconset/AppIcon.png`（1024，无透明）
-- `FiveMin/Assets.xcassets/Logo.imageset/`（页眉圆形品牌标：timer ring + 5，1x/2x/3x）
-- `store/artwork/ic_launcher_*.png`、`logo.png`
-
----
-
 ## 签名
 
-### 调试（推荐）
+调试时使用 Automatic manage signing，并选择 Team。
 
-Xcode → **Signing & Capabilities** → 勾选 **Automatically manage signing** → 选择 Team。
-
-### 正式发布（App Store）
-
-1. 在 [App Store Connect](https://appstoreconnect.apple.com/) 创建应用（Bundle ID `chat.5min.app`）。
-2. Xcode 同一 Team，确认 Release 使用 Distribution 证书（Automatic 即可）。
-3. 复制导出配置（CLI 打包用）：
+命令行打包前：
 
 ```bash
 cp ExportOptions.plist.example ExportOptions.plist
-# 将 YOUR_TEAM_ID 换成 Membership 中的 Team ID
 ```
 
-4. 可选：复制 `signing.properties.example` → `signing.properties` 作本地备忘；证书 / Profile / API Key 放 `signing/material/`（已 gitignore）。
+把 `YOUR_TEAM_ID` 换成 Team ID。证书、描述文件和 API Key 放在 `signing/material/`。说明见 [`signing/README.md`](./signing/README.md)。
 
-> `ExportOptions.plist`、`signing.properties`、`signing/material/`、`store/release/` **勿提交 Git**。
+不要提交 `ExportOptions.plist`、`signing.properties`、`signing/material/` 和 `store/release/`。
 
----
-
-## 版本号
-
-每次上架递增 **Build**（`CFBundleVersion`）；对外版本变了再改 **Version**（`CFBundleShortVersionString`）。
-
-两处保持一致：
-
-1. `FiveMin/Info.plist` → `CFBundleShortVersionString` / `CFBundleVersion`
-2. Xcode Target → General → Version / Build
- （或 `project.pbxproj` 的 `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`）
-
-当前：`1.0.24`（Build `24`）。每次上架递增 Build；对外版本变了再改 Version。iPhone、Vision Pro、Apple TV 与 Watch 的 Version / Build 保持一致。
-
----
-
-## 打包正式版（IPA）
-
-### 方式 A：脚本（与 Android / 鸿蒙 `scripts/release.sh` 对应）
+## 打包与上架
 
 ```bash
 chmod +x scripts/release.sh
-cp ExportOptions.plist.example ExportOptions.plist # 首次
-# 编辑 teamID
 ./scripts/release.sh
-# → store/release/5min-ios-app-1.0.24.ipa
 ```
 
-### 方式 B：Xcode
+产物：`store/release/5min-ios-app-1.0.24.ipa`。
 
-1. 目标选 **Any iOS Device (arm64)**
-2. **Product → Archive**
-3. Organizer → **Distribute App** → App Store Connect
+也可以在 Xcode 中选择 Any iOS Device，执行 Product → Archive，再分发到 App Store Connect。图标可用 `store/artwork/ic_launcher_1024.png`。隐私政策：`https://5min.chat/privacy.html`。类别使用工具。
 
-上传也可用 Transporter。图标可用 `store/artwork/ic_launcher_1024.png`；截图本地生成到 `store/artwork/screenshots/`（已 gitignore，勿提交）。
+商店截图：
 
-### 上架文案要点
+```bash
+./scripts/capture_store_screenshots.sh
+```
 
-- 名称：如厕计时器；类别：**工具（Utilities）**
-- 描述：端侧倒计时工具；习惯提醒；数据默认保存在本机；可选云端同步存放于中国境内；不要求注册账户
-- 隐私政策：`https://5min.chat/privacy.html`
-- 通知用途：倒计时结束后本机提醒起身（见 `NSUserNotificationsUsageDescription`）
+默认模拟器为 `iPhone 17` 和 `iPad Pro 13-inch (M5)`，可用环境变量 `IPHONE_NAME`、`IPAD_NAME` 覆盖。截图写入 `store/artwork/screenshots/`。
 
----
+产品页标题和搜索结果创意图：
 
-## 文案修改
+```bash
+python3 scripts/generate_creative_assets.py
+```
 
-| 类型 | 位置 |
-|------|------|
-| 界面多语言 / 场景 | `5min-web/public/js/i18n/locales.js` → `export-shared` |
-| 显示名 / 通知权限 | `FiveMin/Info.plist` |
-| 商店元数据 | App Store Connect |
+产物在 `store/artwork/creative/`：
 
-书面语与合规约定见 `5min-web/README.md`「术语与文案约定」。**勿**把 `Resources/shared/**` 当长期源。
+| 用途 | 文件 | 尺寸 |
+|------|------|------|
+| 标题 | `header-21x9-3840x1646.png` | 3840×1646 PNG |
+| 搜索结果 | `search-3x2-3840x2560.png` | 3840×2560 PNG |
+| 通用 | `header-universal-5244x2950.png` | 5244×2950 PNG |
 
----
+截图和创意图目录已被忽略。
 
-## Git 应提交 / 勿提交
-
-**应提交**
-
-- 源码、`FiveMin.xcodeproj`、`Info.plist`、`Assets.xcassets`（含 AppIcon / Logo）
-- `scripts/`、`store/artwork/` 下图标（`ic_launcher_*.png`、`logo.png`）
-- `ExportOptions.plist.example`、`signing.properties.example`、`signing/README.md`
-- `LICENSE`、`README.md`、`.gitignore`
-
-**勿提交**（已在 `.gitignore`）
-
-- `ExportOptions.plist`、`signing.properties`、`signing/material/`
-- `build/`、`DerivedData/`、`*.ipa`、`*.xcarchive`、`store/release/`
-- `store/artwork/screenshots/`、`store/artwork/creative/`（本地生成的商店截图 / 创意图）
-- 本地测试目录与 `*.xcresult`
-- `xcuserdata/`、证书与描述文件、本地虚拟环境
----
-
-## 目录速查
+## 目录
 
 ```text
 5min-ios-app/
 ├── FiveMin.xcodeproj
-├── FiveMinVision/ # visionOS 目标
-├── FiveMinTV/     # tvOS 目标
-├── FiveMin/
-│ ├── Info.plist
-│ ├── Assets.xcassets/ # AppIcon · Logo · AccentColor
-│ ├── Resources/shared/ # ← export-shared
-│ ├── Features/Root|Timer|Records|Mine/
-│ ├── Data/          # Prefs · HistoryStore(SQLite) · I18n
-│ └── Services/
+├── FiveMin/                 # iPhone、iPad、Mac Catalyst
+├── FiveMinWidget/
+├── FiveMinWatch/ · FiveMinWatchWidget/
+├── FiveMinVision/
+├── FiveMinTV/
 ├── scripts/
-│ ├── generate_icons.py
-│ ├── capture_store_screenshots.sh
-│ └── release.sh
-├── store/artwork/ # 图标可入库；screenshots/ · creative/ 已忽略
-├── signing/ # 本地签名说明；material/ 不入库
+├── store/artwork/
+├── signing/
 ├── ExportOptions.plist.example
-├── signing.properties.example
 ├── LICENSE
 └── README.md
 ```
 
-## 说明
+## 相关项目
 
-本工具仅供习惯提醒；数据默认存本机；可选云端同步存放于中国境内。
+[仓库总览](../README.md) · [网页端](../5min-web) · [Android](../5min-android-app) · [鸿蒙](../5min-harmony-app)
