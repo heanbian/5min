@@ -166,9 +166,15 @@ struct TimerView: View {
             .environment(model)
     }
 
+    /// GeometryReader reports 0×0 on the first pass; treat that as unusable.
+    private func hasUsableSize(_ size: CGSize) -> Bool {
+        size.width.isFinite && size.height.isFinite && size.width > 1 && size.height > 1
+    }
+
     /// Prefer scene / window bounds over device idiom — required for iPhone Duo resize.
     private func shouldUseWideLayout(size: CGSize) -> Bool {
         if horizontalSizeClass == .regular { return true }
+        guard hasUsableSize(size) else { return false }
         // Unfolded / landscape / Split View: wider than tall with enough room for two columns.
         return size.width > size.height && size.width >= 560
     }
@@ -177,19 +183,28 @@ struct TimerView: View {
     /// Navigation and tab chrome already shrink the GeometryReader, so keep the cap below a
     /// standard iPhone portrait content height (~680pt) or the full home stack disappears.
     private func shouldUseOuterCompact(size: CGSize) -> Bool {
-        !shouldUseWideLayout(size: size) && size.width <= 560 && size.height <= 560
+        hasUsableSize(size)
+            && !shouldUseWideLayout(size: size)
+            && size.width <= 560
+            && size.height <= 560
     }
 
     /// Duo cover is taller than the one-tap compact cap, but its portrait ratio is
     /// squarer than a standard iPhone, so the full home stack needs a tighter dial.
     private func shouldUseCoverLayout(size: CGSize) -> Bool {
-        guard !shouldUseWideLayout(size: size), !shouldUseOuterCompact(size: size) else { return false }
+        guard hasUsableSize(size),
+              !shouldUseWideLayout(size: size),
+              !shouldUseOuterCompact(size: size) else { return false }
         let ratio = size.height / max(size.width, 1)
         return size.width <= 520 && ratio < 1.72
     }
 
+    private func compactControlMaxWidth(for size: CGSize) -> CGFloat {
+        max(0, min(280, size.width - pageInset * 2))
+    }
+
     private func outerCompactContent(size: CGSize) -> some View {
-        let dial = min(size.width * 0.618, size.height * 0.42, 220)
+        let dial = max(0, min(size.width * 0.618, size.height * 0.42, 220))
         let stroke = dial * FiveMinDimens.dialStrokeRatio
         let ringColor: Color = {
             switch model.phase {
@@ -234,7 +249,7 @@ struct TimerView: View {
                     .frame(maxWidth: .infinity)
             }
             .fiveMinProminentButton()
-            .frame(maxWidth: min(280, size.width - pageInset * 2))
+            .frame(maxWidth: compactControlMaxWidth(for: size))
             if model.canReset {
                 Button {
                     model.reset()
@@ -243,7 +258,7 @@ struct TimerView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(SecondaryButtonStyle(enabled: true))
-                .frame(maxWidth: min(280, size.width - pageInset * 2))
+                .frame(maxWidth: compactControlMaxWidth(for: size))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -251,6 +266,7 @@ struct TimerView: View {
     }
 
     private func dialSize(for size: CGSize, wide: Bool, cover: Bool = false) -> CGFloat {
+        guard hasUsableSize(size) else { return 160 }
         if wide {
             #if os(visionOS)
             let side = min(size.height * 0.52, size.width * 0.34, 300)
@@ -265,7 +281,8 @@ struct TimerView: View {
             return max(148, side)
         }
         let phiDial = min(size.width * 0.618, FiveMinDimens.dialSize)
-        let side = min(phiDial, size.width - FiveMinDimens.pageInset(horizontalSizeClass) * 2, size.height * 0.42)
+        let insetWidth = max(0, size.width - FiveMinDimens.pageInset(horizontalSizeClass) * 2)
+        let side = min(phiDial, insetWidth, size.height * 0.42)
         return max(160, side)
     }
 
@@ -273,7 +290,7 @@ struct TimerView: View {
 
     private func compactContent(dial: CGFloat, size: CGSize, cover: Bool) -> some View {
         /// φ panel ≈ width × 0.618 × φ, matching MP `--action-max` rhythm.
-        let panelWidth = min(size.width * 0.618 * 1.618, 560)
+        let panelWidth = max(0, min(size.width * 0.618 * 1.618, 560))
         let topReserve: CGFloat = model.showInAppNudge ? topChromeNudge : FiveMinDimens.spaceLg
         let stackGap = cover ? FiveMinDimens.spaceSm : FiveMinDimens.spaceMd
         return VStack(spacing: 0) {
@@ -364,10 +381,11 @@ struct TimerView: View {
     }
 
     private func wideActionsMax(_ width: CGFloat) -> CGFloat {
+        let usable = width.isFinite ? max(0, width) : 0
         #if os(visionOS)
-        min(500, width * 0.44)
+        return min(500, usable * 0.44)
         #else
-        min(420, width * 0.46)
+        return min(420, usable * 0.46)
         #endif
     }
 

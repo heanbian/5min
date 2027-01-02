@@ -254,6 +254,8 @@ def check_timer_surfaces() -> None:
         fail("home scene chips must not wrap onto extra rows")
     if "ScrollView(.horizontal" not in timer_view or "ViewThatFits" not in timer_view:
         fail("home scene chips must stay on one row and scroll horizontally when they overflow")
+    if "hasUsableSize" not in timer_view or "compactControlMaxWidth" not in timer_view:
+        fail("TimerView must ignore zero GeometryReader sizes and clamp compact control widths")
     tv_home = (ROOT / "FiveMinTV/TVTimerView.swift").read_text()
     if "LazyVGrid" in tv_home or "prefix(6)" in tv_home:
         fail("tvOS home chips must stay on one row")
