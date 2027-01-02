@@ -242,6 +242,8 @@ export default Object.freeze({
     "prefFinishTone": "終了音",
     "prefFinishVibrate": "バイブレーション",
     "prefFinishNotify": "システム通知",
+    "prefFinishAlarm": "終了時の強い通知",
+    "prefFinishAlarmHint": "オンにすると、カウントダウン終了時にシステムアラームで知らせます。許可がない場合は通常の通知に戻します。",
     "historyFilterAll": "すべてのシーン",
     "historyFilterLabel": "シーンで絞り込み",
     "historyDelete": "削除",

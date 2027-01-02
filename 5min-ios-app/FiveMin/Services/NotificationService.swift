@@ -3,6 +3,8 @@ import UserNotifications
 
 enum NotificationService {
     static let finishId = "chat.5min.app.timer.finish"
+    static let finishCategoryId = "chat.5min.app.timer.finish.category"
+    static let againActionId = "again"
 
     /// Install delegate so banners also appear while the app is in the foreground.
     static func configure() {
@@ -14,6 +16,26 @@ enum NotificationService {
         if center.delegate == nil {
             center.delegate = NotificationCenterDelegate.shared
         }
+        registerFinishCategory()
+        #endif
+    }
+
+    static func registerFinishCategory() {
+        #if os(tvOS)
+        return
+        #else
+        let again = UNNotificationAction(
+            identifier: againActionId,
+            title: WidgetShared.localeText("again", fallback: "Again"),
+            options: []
+        )
+        let category = UNNotificationCategory(
+            identifier: finishCategoryId,
+            actions: [again],
+            intentIdentifiers: [],
+            options: []
+        )
+        UNUserNotificationCenter.current().setNotificationCategories([category])
         #endif
     }
 
@@ -54,20 +76,20 @@ enum NotificationService {
         #endif
     }
 
-    static func scheduleFinish(at endAt: Date, title: String, body: String, withSound: Bool = true) {
+    static func scheduleFinish(
+        at endAt: Date,
+        title: String,
+        body: String,
+        withSound: Bool = true,
+        sceneId: String? = nil
+    ) {
         #if os(tvOS)
-        _ = (endAt, title, body, withSound)
+        _ = (endAt, title, body, withSound, sceneId)
         return
         #else
         cancelFinish()
         configure()
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
-        let vibrateOnly = WidgetShared.focusVibrateOnly
-        content.sound = (withSound && !vibrateOnly) ? .default : nil
-        content.interruptionLevel = vibrateOnly ? .passive : .timeSensitive
-        content.relevanceScore = 1.0
+        let content = finishContent(title: title, body: body, withSound: withSound, sceneId: sceneId)
 
         let comps = Calendar.current.dateComponents(
             [.year, .month, .day, .hour, .minute, .second],
@@ -89,18 +111,13 @@ enum NotificationService {
         #endif
     }
 
-    static func presentNow(title: String, body: String, withSound: Bool = true) {
+    static func presentNow(title: String, body: String, withSound: Bool = true, sceneId: String? = nil) {
         #if os(tvOS)
-        _ = (title, body, withSound)
+        _ = (title, body, withSound, sceneId)
         return
         #else
         configure()
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
-        let vibrateOnly = WidgetShared.focusVibrateOnly
-        content.sound = (withSound && !vibrateOnly) ? .default : nil
-        content.interruptionLevel = vibrateOnly ? .passive : .timeSensitive
+        let content = finishContent(title: title, body: body, withSound: withSound, sceneId: sceneId)
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 0.15, repeats: false)
         let req = UNNotificationRequest(
             identifier: "\(finishId).now.\(Int(Date().timeIntervalSince1970 * 1000))",
@@ -119,6 +136,42 @@ enum NotificationService {
         center.removePendingNotificationRequests(withIdentifiers: [finishId])
         center.removeDeliveredNotifications(withIdentifiers: [finishId])
         #endif
+    }
+
+    static func finishContent(
+        title: String,
+        body: String,
+        withSound: Bool,
+        sceneId: String?
+    ) -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        let vibrateOnly = WidgetShared.focusVibrateOnly
+        content.sound = (withSound && !vibrateOnly) ? .default : nil
+        content.interruptionLevel = vibrateOnly ? .passive : .timeSensitive
+        content.relevanceScore = 1.0
+        content.categoryIdentifier = finishCategoryId
+        let resolved = (sceneId?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap {
+            $0.isEmpty ? nil : $0
+        } ?? WidgetShared.lastSceneId ?? WidgetShared.sessionSceneId ?? "toilet"
+        content.userInfo = ["sceneId": resolved]
+        return content
+    }
+
+    /// Restart the last scene after the finish banner action. Requires privacy consent.
+    static func handleAgainAction(sceneId: String?) async {
+        guard WidgetShared.privacyAccepted else { return }
+        let raw = sceneId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let id: String
+        if WidgetShared.isPlausibleSceneId(raw) {
+            id = raw
+        } else if let last = WidgetShared.lastSceneId, WidgetShared.isPlausibleSceneId(last) {
+            id = last
+        } else {
+            id = "toilet"
+        }
+        _ = await TimerSurfaceController.startScene(id)
     }
 
     // MARK: - Daily revisit nudge
@@ -195,5 +248,14 @@ private final class NotificationCenterDelegate: NSObject, UNUserNotificationCent
         } else {
             [.banner, .sound, .list]
         }
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        guard response.actionIdentifier == NotificationService.againActionId else { return }
+        let sceneId = response.notification.request.content.userInfo["sceneId"] as? String
+        await NotificationService.handleAgainAction(sceneId: sceneId)
     }
 }

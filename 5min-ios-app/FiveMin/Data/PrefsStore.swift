@@ -38,6 +38,7 @@ final class PrefsStore {
     private let finishToneKey = "5min.finish_tone"
     private let finishVibrateKey = "5min.finish_vibrate"
     private let finishNotifyKey = "5min.finish_notify"
+    private let finishAlarmKitKey = "5min.finish_alarmkit"
     private let storageModeKey = "5min.storage_mode"
     private let deviceIdKey = "5min.device_id"
     private let deviceSecretKey = "5min.device_secret"
@@ -255,6 +256,12 @@ final class PrefsStore {
         set { defaults.set(newValue, forKey: finishNotifyKey) }
     }
 
+    /// Optional AlarmKit finish alert. Default off.
+    var finishAlarmKit: Bool {
+        get { defaults.bool(forKey: finishAlarmKitKey) }
+        set { defaults.set(newValue, forKey: finishAlarmKitKey) }
+    }
+
     /// Snapshot of an in-flight countdown so background / kill can reconcile on resume.
     struct RunningSessionSnapshot {
         var endAt: Date?
@@ -469,6 +476,7 @@ final class PrefsStore {
             "finishTone": .bool(finishTone),
             "finishVibrate": .bool(finishVibrate),
             "finishNotify": .bool(finishNotify),
+            "finishAlarmKit": .bool(finishAlarmKit),
             "customMin": .int(customMin(fallback: 5)),
             "standRitual": .string(P0Features.getStandRitual()),
             "alertProfile": .string(P0Features.getAlertProfile()),
@@ -497,6 +505,7 @@ final class PrefsStore {
         if let v = snap["finishTone"]?.boolValue { finishTone = v }
         if let v = snap["finishVibrate"]?.boolValue { finishVibrate = v }
         if let v = snap["finishNotify"]?.boolValue { finishNotify = v }
+        if let v = snap["finishAlarmKit"]?.boolValue { finishAlarmKit = v }
         if let v = snap["customMin"]?.intValue { setCustomMin(v) }
         if let v = snap["standRitual"]?.stringValue { P0Features.setStandRitual(v) }
         if let v = snap["alertProfile"]?.stringValue { P0Features.setAlertProfile(v) }

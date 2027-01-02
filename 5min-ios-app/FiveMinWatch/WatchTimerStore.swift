@@ -9,6 +9,7 @@ enum WatchTimerStore {
     static let endAtKey = "watch.timerEndAt"
     static let brandKey = "watch.brandSafe"
     static let finishedKey = "watch.timerFinished"
+    static let sceneIdKey = "watch.sceneId"
 
     static var defaults: UserDefaults {
         UserDefaults(suiteName: appGroupId) ?? .standard
@@ -21,6 +22,7 @@ enum WatchTimerStore {
         var endAt: Date?
         var brandSafe: String
         var finished: Bool
+        var sceneId: String
     }
 
     static func save(_ snap: Snapshot) {
@@ -29,6 +31,7 @@ enum WatchTimerStore {
         defaults.set(max(0, snap.remainMs), forKey: remainMsKey)
         defaults.set(snap.brandSafe, forKey: brandKey)
         defaults.set(snap.finished, forKey: finishedKey)
+        defaults.set(snap.sceneId, forKey: sceneIdKey)
         if let endAt = snap.endAt {
             defaults.set(endAt.timeIntervalSince1970, forKey: endAtKey)
         } else {
@@ -46,13 +49,15 @@ enum WatchTimerStore {
             remain = max(0, Int64(endAt.timeIntervalSinceNow * 1000))
         }
         let brand = defaults.string(forKey: brandKey)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let scene = defaults.string(forKey: sceneIdKey)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return Snapshot(
             running: running && remain > 0,
             paused: defaults.bool(forKey: pausedKey) && remain > 0,
             remainMs: max(0, remain),
             endAt: endAt,
             brandSafe: brand.isEmpty ? "Toilet Timer" : brand,
-            finished: defaults.bool(forKey: finishedKey)
+            finished: defaults.bool(forKey: finishedKey),
+            sceneId: scene.isEmpty ? "toilet" : scene
         )
     }
 }

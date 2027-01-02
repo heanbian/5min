@@ -238,6 +238,8 @@
   "prefFinishTone": "종료음",
   "prefFinishVibrate": "진동",
   "prefFinishNotify": "시스템 알림",
+  "prefFinishAlarm": "종료 강력 알림",
+  "prefFinishAlarmHint": "켜면 카운트다운이 끝날 때 시스템 알람으로 알립니다. 권한이 없으면 시스템 알림으로 대신합니다.",
   "historyFilterAll": "모든 장면",
   "historyFilterLabel": "장면으로 필터",
   "historyDelete": "삭제",

@@ -242,6 +242,8 @@ export default Object.freeze({
     "prefFinishTone": "Endton",
     "prefFinishVibrate": "Vibration",
     "prefFinishNotify": "Systembenachrichtigung",
+    "prefFinishAlarm": "Starker Endalarm",
+    "prefFinishAlarmHint": "Wenn aktiv, endet der Countdown mit einem Systemalarm. Ohne Berechtigung wird die Systembenachrichtigung verwendet.",
     "historyFilterAll": "Alle Szenen",
     "historyFilterLabel": "Nach Szene filtern",
     "historyDelete": "Löschen",

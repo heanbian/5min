@@ -56,6 +56,9 @@ enum WidgetShared {
     static let showSceneNamesKey = "widget.showSceneNames"
     static let finishNotifyKey = "widget.finishNotify"
     static let finishToneKey = "widget.finishTone"
+    static let finishAlarmKitKey = "widget.finishAlarmKit"
+    static let finishAlarmIdKey = "widget.finishAlarmId"
+    static let lastSceneIdKey = "widget.lastSceneId"
     static let focusVibrateOnlyKey = "widget.focusVibrateOnly"
     static let urlScheme = "fiveMin"
     static let surfaceDidChange = Notification.Name("chat.5min.app.timerSurface")
@@ -295,6 +298,7 @@ enum WidgetShared {
         defaults.set(updatedAt, forKey: sessionUpdatedAtKey)
         if let sceneId, !sceneId.isEmpty {
             defaults.set(sceneId, forKey: sessionSceneIdKey)
+            lastSceneId = sceneId
         } else {
             defaults.removeObject(forKey: sessionSceneIdKey)
         }
@@ -342,6 +346,42 @@ enum WidgetShared {
             return defaults.bool(forKey: finishToneKey)
         }
         set { defaults.set(newValue, forKey: finishToneKey) }
+    }
+
+    /// Optional AlarmKit finish alert. Default off.
+    static var finishAlarmKit: Bool {
+        get { defaults.bool(forKey: finishAlarmKitKey) }
+        set { defaults.set(newValue, forKey: finishAlarmKitKey) }
+    }
+
+    static var finishAlarmId: String? {
+        get {
+            let value = defaults.string(forKey: finishAlarmIdKey)?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return value.isEmpty ? nil : value
+        }
+        set {
+            if let newValue, !newValue.isEmpty {
+                defaults.set(newValue, forKey: finishAlarmIdKey)
+            } else {
+                defaults.removeObject(forKey: finishAlarmIdKey)
+            }
+        }
+    }
+
+    static var lastSceneId: String? {
+        get {
+            let value = defaults.string(forKey: lastSceneIdKey)?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return value.isEmpty ? nil : value
+        }
+        set {
+            if let newValue, !newValue.isEmpty {
+                defaults.set(newValue, forKey: lastSceneIdKey)
+            } else {
+                defaults.removeObject(forKey: lastSceneIdKey)
+            }
+        }
     }
 
     /// Focus filter: Sleep / Do Not Disturb finish as vibrate-only.

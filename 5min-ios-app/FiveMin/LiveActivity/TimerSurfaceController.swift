@@ -67,6 +67,9 @@ enum TimerSurfaceController {
             sceneId: id
         )
         scheduleFinishIfNeeded(endAt: endAt, sceneId: id, minutes: minutes, sceneTitle: title)
+        if isAppProcess {
+            FinishAlarmService.syncWithCurrentSession()
+        }
         await upsertLiveActivity(
             sceneId: id,
             sceneTitle: title,
@@ -145,6 +148,9 @@ enum TimerSurfaceController {
         )
         let minutes = max(1, Int((Double(max(snap.totalMs, remain)) / 60_000.0).rounded()))
         scheduleFinishIfNeeded(endAt: endAt, sceneId: sceneId, minutes: minutes, sceneTitle: title)
+        if isAppProcess {
+            FinishAlarmService.syncWithCurrentSession()
+        }
         await upsertLiveActivity(
             sceneId: sceneId,
             sceneTitle: title,
@@ -296,7 +302,9 @@ enum TimerSurfaceController {
         return
         #else
         cancelFinish()
-        guard WidgetShared.finishNotify else { return }
+        // Widget / killed-app starts cannot own AlarmKit, so keep a notification fallback.
+        let allowNotify = WidgetShared.finishNotify || (WidgetShared.finishAlarmKit && !isAppProcess)
+        guard allowNotify else { return }
         let scene = WidgetShared.surfaceSceneTitle(sceneTitle)
         let vars = ["n": "\(minutes)", "scene": scene]
         var body = WidgetShared.localeText("notifyBody", fallback: "{scene} · {n} min")
@@ -312,6 +320,8 @@ enum TimerSurfaceController {
         content.sound = (WidgetShared.finishTone && !vibrateOnly) ? .default : nil
         content.interruptionLevel = vibrateOnly ? .passive : .timeSensitive
         content.relevanceScore = 1.0
+        content.categoryIdentifier = "chat.5min.app.timer.finish.category"
+        content.userInfo = ["sceneId": sceneId]
         let comps = Calendar.current.dateComponents(
             [.year, .month, .day, .hour, .minute, .second],
             from: endAt
@@ -329,7 +339,6 @@ enum TimerSurfaceController {
                 UNUserNotificationCenter.current().add(fallback)
             }
         }
-        _ = sceneId
         #endif
     }
 
@@ -341,6 +350,9 @@ enum TimerSurfaceController {
         center.removePendingNotificationRequests(withIdentifiers: [finishId])
         center.removeDeliveredNotifications(withIdentifiers: [finishId])
         #endif
+        if isAppProcess {
+            FinishAlarmService.cancel()
+        }
     }
 
     private static func upsertLiveActivity(

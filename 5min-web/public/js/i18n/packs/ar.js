@@ -243,6 +243,8 @@ export default Object.freeze({
     "prefFinishTone": "نغمة الانتهاء",
     "prefFinishVibrate": "اهتزاز",
     "prefFinishNotify": "إشعار النظام",
+    "prefFinishAlarm": "تنبيه انتهاء قوي",
+    "prefFinishAlarmHint": "عند التفعيل، يستخدم انتهاء العدّ التنازلي منبّه النظام. إذا لم يُمنح الإذن، يُستخدم إشعار النظام.",
     "historyFilterAll": "كل المشاهد",
     "historyFilterLabel": "تصفية حسب المشهد",
     "historyDelete": "حذف",

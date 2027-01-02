@@ -242,6 +242,8 @@ export default Object.freeze({
     "prefFinishTone": "Nada akhir",
     "prefFinishVibrate": "Getaran",
     "prefFinishNotify": "Notifikasi sistem",
+    "prefFinishAlarm": "Peringatan selesai yang kuat",
+    "prefFinishAlarmHint": "Jika aktif, akhir hitung mundur memakai alarm sistem. Jika izin ditolak, notifikasi sistem yang dipakai.",
     "historyFilterAll": "Semua adegan",
     "historyFilterLabel": "Filter menurut adegan",
     "historyDelete": "Hapus",

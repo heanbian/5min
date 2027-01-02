@@ -238,6 +238,8 @@
   "prefFinishTone": "Sound",
   "prefFinishVibrate": "Haptics",
   "prefFinishNotify": "Notifications",
+  "prefFinishAlarm": "Strong finish alert",
+  "prefFinishAlarmHint": "When on, a countdown end uses a system alarm. If permission is off, the system notification is used instead.",
   "historyFilterAll": "All scenes",
   "historyFilterLabel": "Filter by scene",
   "historyDelete": "Delete",

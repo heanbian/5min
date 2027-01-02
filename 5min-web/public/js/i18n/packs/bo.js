@@ -242,6 +242,8 @@ export default Object.freeze({
     "prefFinishTone": "མཇུག་སྒྲ།",
     "prefFinishVibrate": "འདར་བརྡ།",
     "prefFinishNotify": "རྒྱུད་ཁོངས་བརྡ་ཐོ།",
+    "prefFinishAlarm": "མཇུག་གི་དྲག་པོའི་བརྡ།",
+    "prefFinishAlarmHint": "ཁ་ཕྱེ་ན། བརྩི་མཚམས་མཇུག་སྒྲིལ་དུས་རྒྱུད་ཁོངས་ཆུ་ཚོད་ཀྱིས་དྲན་སྐུལ་བྱེད། དབང་ཆ་མེད་ན་རྒྱུད་ཁོངས་བརྡ་ཐོར་ལོག",
     "historyFilterAll": "བརྙན་རིས་ཚང་མ།",
     "historyFilterLabel": "བརྙན་རིས་ཀྱིས་འདེམས།",
     "historyDelete": "སུབ་པ།",

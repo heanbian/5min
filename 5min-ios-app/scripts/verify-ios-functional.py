@@ -34,7 +34,7 @@ def check_locale_packs() -> None:
     zh = json.loads((loc / "zh-CN.json").read_text())
     en = json.loads((loc / "en.json").read_text())
     # Key parity only — full translation audit is owned by 5min-web export-shared.
-    required_extra = ("focusQuietSame",)
+    required_extra = ("focusQuietSame", "prefFinishAlarm")
     for path in sorted(loc.glob("*.json")):
         if path.name == "index.json":
             continue
@@ -236,6 +236,24 @@ def check_timer_surfaces() -> None:
     notify = (ROOT / "FiveMin/Services/NotificationService.swift").read_text()
     if "focusVibrateOnly" not in notify:
         fail("in-app finish notifications must honor Focus vibrate-only")
+    if "againActionId" not in notify or "didReceive" not in notify:
+        fail("finish notifications must expose a 再来一次 action")
+    watch_view = (ROOT / "FiveMinWatch/WatchTimerView.swift").read_text()
+    if "handGestureShortcut" not in watch_view or "model.reset()" not in watch_view:
+        fail("Watch timer must support reset and Double Tap")
+    if "commonScenes" not in watch_view:
+        fail("Watch timer must offer common scenes")
+    if "startScene(sceneId)" not in watch_bridge:
+        fail("Watch start must honor the selected scene")
+    alarm = (ROOT / "FiveMin/Services/FinishAlarmService.swift").read_text()
+    if "scheduleIfEnabled" not in alarm or "AlarmManager" not in alarm:
+        fail("optional AlarmKit finish alert missing")
+    info = (ROOT / "FiveMin/Info.plist").read_text()
+    if "NSAlarmKitUsageDescription" not in info:
+        fail("Info.plist missing AlarmKit usage description")
+    mine_alarm = (ROOT / "FiveMin/Features/Mine/MineView.swift").read_text()
+    if "prefFinishAlarm" not in mine_alarm:
+        fail("Mine missing optional AlarmKit toggle")
     pbx = (ROOT / "FiveMin.xcodeproj/project.pbxproj").read_text()
     for name in (
         "TimerSurfaceController.swift",
@@ -245,6 +263,7 @@ def check_timer_surfaces() -> None:
         "StartToiletIntent.swift",
         "TimerFocusFilterIntent.swift",
         "WatchSessionBridge.swift",
+        "FinishAlarmService.swift",
         "MacMenuBarTimerView.swift",
         "FiveMinWatch.app",
         "TimerWatchComplication.swift",

@@ -242,6 +242,8 @@ export default Object.freeze({
     "prefFinishTone": "结束提示音",
     "prefFinishVibrate": "振动提醒",
     "prefFinishNotify": "系统通知",
+    "prefFinishAlarm": "到点强提醒",
+    "prefFinishAlarmHint": "开启后，倒计时结束会用系统闹钟强提醒。未授权时回退到系统通知。",
     "historyFilterAll": "全部场景",
     "historyFilterLabel": "按场景筛选",
     "historyDelete": "删除",

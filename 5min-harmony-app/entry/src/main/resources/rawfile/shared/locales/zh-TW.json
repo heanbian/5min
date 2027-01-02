@@ -239,6 +239,8 @@
   "prefFinishTone": "結束提示音",
   "prefFinishVibrate": "振動提醒",
   "prefFinishNotify": "系統通知",
+  "prefFinishAlarm": "到點強提醒",
+  "prefFinishAlarmHint": "開啟後，倒數結束會用系統鬧鐘強提醒。未授權時改回系統通知。",
   "historyFilterAll": "全部場景",
   "historyFilterLabel": "依場景篩選",
   "historyDelete": "刪除",

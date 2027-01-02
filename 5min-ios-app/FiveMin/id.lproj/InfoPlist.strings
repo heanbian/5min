@@ -2,3 +2,4 @@
 "CFBundleDisplayName" = "Pengatur Waktu Toilet";
 "CFBundleName" = "Pengatur Waktu Toilet";
 "NSUserNotificationsUsageDescription" = "Mengirim notifikasi lokal saat hitungan selesai agar Anda ingat berdiri dan bergerak. Hanya untuk pengingat kebiasaan.";
+"NSAlarmKitUsageDescription" = "Memberi tahu dengan alarm sistem saat hitung mundur selesai agar Anda berdiri dan bergerak. Hanya pengingat kebiasaan.";

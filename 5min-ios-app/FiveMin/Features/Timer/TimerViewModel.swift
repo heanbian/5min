@@ -49,6 +49,7 @@ final class TimerViewModel {
     var finishTone = true
     var finishVibrate = true
     var finishNotify = true
+    var finishAlarmKit = false
     var showSceneOnSurfaces = false
     var inOvertime = false
     var overtimeMs: Int64 = 0
@@ -198,6 +199,7 @@ final class TimerViewModel {
         finishTone = prefs.finishTone
         finishVibrate = prefs.finishVibrate
         finishNotify = prefs.finishNotify
+        finishAlarmKit = prefs.finishAlarmKit
         showSceneOnSurfaces = prefs.showSceneOnSurfaces
         standRitual = P0Features.getStandRitual()
         alertProfile = P0Features.getAlertProfile()
@@ -404,6 +406,7 @@ final class TimerViewModel {
                 self.finishedHandled = true
                 self.stopTicker()
                 NotificationService.cancelFinish()
+                FinishAlarmService.cancel()
                 self.running = false
                 self.finished = true
                 self.remainMs = 0
@@ -472,6 +475,7 @@ final class TimerViewModel {
         locale = value
         prefs.locale = value
         WidgetShared.setLocale(value)
+        NotificationService.registerFinishCategory()
         PlatformCapabilities.reloadHomeWidget()
         invalidatePickerCache()
         refreshSuggested()
@@ -512,6 +516,29 @@ final class TimerViewModel {
         prefs.finishNotify = on
         WidgetShared.finishNotify = on
         cloud.schedulePushPrefs()
+    }
+
+    func setFinishAlarmKit(_ on: Bool) {
+        Task { @MainActor in
+            if on {
+                let allowed = await FinishAlarmService.requestAuthorization()
+                guard allowed else {
+                    finishAlarmKit = false
+                    prefs.finishAlarmKit = false
+                    WidgetShared.finishAlarmKit = false
+                    return
+                }
+            } else {
+                FinishAlarmService.cancel()
+            }
+            finishAlarmKit = on
+            prefs.finishAlarmKit = on
+            WidgetShared.finishAlarmKit = on
+            if on, running {
+                FinishAlarmService.syncWithCurrentSession()
+            }
+            cloud.schedulePushPrefs()
+        }
     }
 
     func setShowSceneOnSurfaces(_ on: Bool) {
@@ -632,6 +659,7 @@ final class TimerViewModel {
         finishTone = prefs.finishTone
         finishVibrate = prefs.finishVibrate
         finishNotify = prefs.finishNotify
+        finishAlarmKit = prefs.finishAlarmKit
         showSceneOnSurfaces = prefs.showSceneOnSurfaces
         customScenes = prefs.customScenes()
         standRitual = P0Features.getStandRitual()
@@ -763,6 +791,7 @@ final class TimerViewModel {
         finishTone = prefs.finishTone
         finishVibrate = prefs.finishVibrate
         finishNotify = prefs.finishNotify
+        finishAlarmKit = prefs.finishAlarmKit
         showSceneOnSurfaces = prefs.showSceneOnSurfaces
         standRitual = P0Features.getStandRitual()
         alertProfile = P0Features.getAlertProfile()
@@ -818,6 +847,7 @@ final class TimerViewModel {
     private func resetToIdleAfterFinish() {
         stopTicker()
         NotificationService.cancelFinish()
+        FinishAlarmService.cancel()
         AlertService.shared.stop()
         LiveActivityController.shared.end()
         finishedHandled = false
@@ -1092,6 +1122,7 @@ final class TimerViewModel {
         commitOvertimeToHistoryIfNeeded()
         stopTicker()
         NotificationService.cancelFinish()
+        FinishAlarmService.cancel()
         AlertService.shared.stop()
         LiveActivityController.shared.end()
         finishedHandled = false
@@ -1216,9 +1247,11 @@ final class TimerViewModel {
                 at: end,
                 title: t("notifyTitle", vars),
                 body: notifyBodyText(vars),
-                withSound: alerts.withTone
+                withSound: alerts.withTone,
+                sceneId: activeSceneId
             )
         }
+        FinishAlarmService.syncWithCurrentSession()
         startTicker()
         refreshPhase()
         let title = notifySceneName()
@@ -1239,6 +1272,7 @@ final class TimerViewModel {
         self.endAt = nil
         stopTicker()
         NotificationService.cancelFinish()
+        FinishAlarmService.cancel()
         PlatformCapabilities.setIdleTimerDisabled(false)
         persistRunningSession()
         refreshPhase()
@@ -1279,6 +1313,7 @@ final class TimerViewModel {
         WidgetShared.showSceneNames = showSceneOnSurfaces
         WidgetShared.finishNotify = finishNotify
         WidgetShared.finishTone = finishTone
+        WidgetShared.finishAlarmKit = finishAlarmKit
     }
 
     private func observeSurfaceChanges() {
@@ -1318,6 +1353,7 @@ final class TimerViewModel {
             if running || remainMs < totalMs {
                 stopTicker()
                 NotificationService.cancelFinish()
+                FinishAlarmService.cancel()
                 LiveActivityController.shared.end()
                 running = false
                 finished = false
@@ -1357,6 +1393,7 @@ final class TimerViewModel {
             }
             if tickTask == nil { startTicker() }
             refreshPhase()
+            FinishAlarmService.syncWithCurrentSession()
             LiveActivityController.shared.ensureRunning(
                 sceneId: activeSceneId ?? "toilet",
                 sceneTitle: notifySceneName(),
@@ -1370,6 +1407,7 @@ final class TimerViewModel {
         finished = false
         endAt = nil
         stopTicker()
+        FinishAlarmService.cancel()
         prefs.saveRunningSession(
             running: false,
             endAt: nil,
@@ -1503,12 +1541,13 @@ final class TimerViewModel {
         // Always play tone/haptic so background expiry still feels finished when the user returns.
         // Skip presentNow on reconcile to avoid a duplicate banner if the scheduled notification already fired.
         playFinishAlert(alerts: alerts)
-        if fromTicker, alerts.withNotify {
+        if fromTicker, alerts.withNotify, !finishAlarmKit {
             let vars = notifyVars()
             NotificationService.presentNow(
                 title: t("notifyTitle", vars),
                 body: notifyBodyText(vars),
-                withSound: alerts.withTone
+                withSound: alerts.withTone,
+                sceneId: activeSceneId
             )
         }
         let ritualHint = ritualLockScreenHint()

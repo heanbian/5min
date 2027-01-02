@@ -89,7 +89,10 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
             }
         case "start":
             if WidgetShared.privacyAccepted {
-                _ = await TimerSurfaceController.startScene("toilet")
+                let raw = (message["sceneId"] as? String)?
+                    .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let sceneId = WidgetShared.isPlausibleSceneId(raw) ? raw : "toilet"
+                _ = await TimerSurfaceController.startScene(sceneId)
             }
         case "pause":
             await TimerSurfaceController.pause(remainMs: remainHint)
@@ -119,6 +122,9 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
         ]
         if let endAt = snap.endAt {
             payload["endAt"] = endAt.timeIntervalSince1970
+        }
+        if let sceneId = snap.sceneId, WidgetShared.isPlausibleSceneId(sceneId) {
+            payload["sceneId"] = sceneId
         }
         if WidgetShared.showSceneNames {
             payload["sceneTitle"] = snap.sceneTitle

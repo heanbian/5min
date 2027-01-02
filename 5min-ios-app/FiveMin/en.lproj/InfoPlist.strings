@@ -2,3 +2,4 @@
 "CFBundleDisplayName" = "Toilet Timer";
 "CFBundleName" = "Toilet Timer";
 "NSUserNotificationsUsageDescription" = "Sends a local notification when the countdown ends to remind you to get up and move. Habit reminders only.";
+"NSAlarmKitUsageDescription" = "Alerts you with a system alarm when a countdown ends so you can get up and move. Habit reminders only.";

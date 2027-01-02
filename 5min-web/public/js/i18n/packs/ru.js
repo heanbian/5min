@@ -242,6 +242,8 @@ export default Object.freeze({
     "prefFinishTone": "Сигнал окончания",
     "prefFinishVibrate": "Вибрация",
     "prefFinishNotify": "Системное уведомление",
+    "prefFinishAlarm": "Сильный сигнал окончания",
+    "prefFinishAlarmHint": "Если включено, окончание отсчёта сопровождается системным будильником. Без разрешения используется системное уведомление.",
     "historyFilterAll": "Все сцены",
     "historyFilterLabel": "Фильтр по сцене",
     "historyDelete": "Удалить",

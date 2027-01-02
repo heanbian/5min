@@ -5,12 +5,15 @@ import WidgetKit
 
 @MainActor
 final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
+    static let commonScenes = ["toilet", "brush", "washHands"]
+
     @Published var remainMs: Int64 = 5 * 60 * 1000
     @Published var running = false
     @Published var paused = false
-    @Published var brandSafe = "Toilet Timer"
+    @Published var brandSafe = "如厕计时器"
     @Published var phoneReachable = false
     @Published var privacyAccepted = true
+    @Published var selectedSceneId = "toilet"
 
     private var endAt: Date?
     private var tickTask: Task<Void, Never>?
@@ -26,13 +29,41 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
         return locale("start", fallback: "Start")
     }
 
+    var resetLabel: String {
+        locale("reset", fallback: "Reset")
+    }
+
+    var canReset: Bool {
+        running || (paused && remainMs > 0)
+    }
+
+    func sceneLabel(_ sceneId: String) -> String {
+        switch sceneId {
+        case "brush": return locale("sceneBrushTitle", fallback: "Brush")
+        case "washHands": return locale("sceneWashHandsTitle", fallback: "Wash")
+        default: return locale("sceneToiletTitle", fallback: "Toilet")
+        }
+    }
+
     func activate() {
+        brandSafe = locale("liveViewBrandSafe", fallback: locale("brandTitle", fallback: "Toilet Timer"))
         apply(WatchTimerStore.load())
+        if brandSafe == "Toilet Timer" || brandSafe.isEmpty {
+            brandSafe = locale("liveViewBrandSafe", fallback: locale("brandTitle", fallback: "Toilet Timer"))
+        }
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         session.delegate = self
         session.activate()
         requestSnapshot()
+    }
+
+    func selectScene(_ sceneId: String) {
+        guard !running, !paused else { return }
+        guard Self.commonScenes.contains(sceneId) else { return }
+        selectedSceneId = sceneId
+        remainMs = Int64(sceneMinutes(sceneId)) * 60_000
+        persist()
     }
 
     func toggle() {
@@ -41,8 +72,13 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
         } else if paused, remainMs > 0 {
             sendOrLocal("resume")
         } else {
+            guard privacyAccepted else { return }
             sendOrLocal("start")
         }
+    }
+
+    func reset() {
+        sendOrLocal("reset")
     }
 
     nonisolated func session(
@@ -133,6 +169,7 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
             "remainMs": NSNumber(value: remainMs),
             "running": running,
             "paused": paused,
+            "sceneId": selectedSceneId,
         ]
     }
 
@@ -155,6 +192,8 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
             matched = remoteRunning && remoteRemain > 0
         case "pause":
             matched = !remoteRunning && remotePaused && remoteRemain > 0
+        case "reset":
+            matched = !remoteRunning && !remotePaused
         default:
             matched = true
         }
@@ -188,6 +227,9 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
         if let n = Self.int64Value(payload["remainMs"]) {
             remainMs = max(0, n)
         }
+        if let sceneId = payload["sceneId"] as? String, Self.commonScenes.contains(sceneId) {
+            selectedSceneId = sceneId
+        }
         if paused, remainMs <= 0 {
             paused = false
         }
@@ -203,6 +245,12 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
         } else {
             endAt = nil
         }
+        if !running, !paused {
+            remainMs = remainMs > 0 ? remainMs : Int64(sceneMinutes(selectedSceneId)) * 60_000
+            if remainMs <= 0 {
+                remainMs = Int64(sceneMinutes(selectedSceneId)) * 60_000
+            }
+        }
         persistAndTick()
     }
 
@@ -210,8 +258,10 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
         localOnly = true
         switch cmd {
         case "start":
-            remainMs = 5 * 60 * 1000
-            endAt = Date().addingTimeInterval(5 * 60)
+            guard privacyAccepted else { return }
+            let minutes = sceneMinutes(selectedSceneId)
+            remainMs = Int64(minutes) * 60_000
+            endAt = Date().addingTimeInterval(TimeInterval(minutes * 60))
             running = true
             paused = false
             hapticPlayed = false
@@ -227,6 +277,12 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
             endAt = Date().addingTimeInterval(Double(remainMs) / 1000.0)
             running = true
             paused = false
+        case "reset":
+            running = false
+            paused = false
+            endAt = nil
+            remainMs = Int64(sceneMinutes(selectedSceneId)) * 60_000
+            hapticPlayed = false
         default:
             break
         }
@@ -278,7 +334,8 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
                 remainMs: remainMs,
                 endAt: running ? endAt : nil,
                 brandSafe: brandSafe,
-                finished: finished
+                finished: finished,
+                sceneId: selectedSceneId
             )
         )
         WidgetCenter.shared.reloadAllTimelines()
@@ -287,7 +344,8 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
     private func apply(_ snap: WatchTimerStore.Snapshot) {
         running = snap.running
         paused = snap.paused
-        remainMs = snap.remainMs > 0 ? snap.remainMs : 5 * 60 * 1000
+        selectedSceneId = Self.commonScenes.contains(snap.sceneId) ? snap.sceneId : "toilet"
+        remainMs = snap.remainMs > 0 ? snap.remainMs : Int64(sceneMinutes(selectedSceneId)) * 60_000
         endAt = snap.endAt
         brandSafe = snap.brandSafe
         persistAndTick()
@@ -303,6 +361,23 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
     private func stopRuntime() {
         runtimeSession?.invalidate()
         runtimeSession = nil
+    }
+
+    private func sceneMinutes(_ sceneId: String) -> Int {
+        let fallback = sceneId == "toilet" ? 5 : 3
+        let url = Bundle.main.url(forResource: "scenes", withExtension: "json", subdirectory: "shared")
+            ?? Bundle.main.url(forResource: "scenes", withExtension: "json")
+        guard let url,
+              let data = try? Data(contentsOf: url),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let scenes = obj["scenes"] as? [[String: Any]] else {
+            return fallback
+        }
+        for scene in scenes where (scene["id"] as? String) == sceneId {
+            if let min = scene["min"] as? Int { return max(1, min) }
+            if let min = scene["min"] as? NSNumber { return max(1, min.intValue) }
+        }
+        return fallback
     }
 
     private func locale(_ key: String, fallback: String) -> String {
