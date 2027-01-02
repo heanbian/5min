@@ -134,11 +134,12 @@ struct RecordsView: View {
                             showClearConfirm = true
                         } label: {
                             Text(model.t("historyClear"))
-                                .font(FiveMinFont.ui(15, weight: .medium))
+                                .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                                 .foregroundStyle(FiveMinColor.danger)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                                 .frame(maxWidth: .infinity)
+                                .fiveMinListRow()
                         }
                         .tint(FiveMinColor.danger)
                     }
@@ -146,7 +147,7 @@ struct RecordsView: View {
                     Text(model.t("historyLabel"))
                 }
             }
-            .listStyle(.insetGrouped)
+            .fiveMinGroupedList()
             .navigationTitle(model.t("tabRecords"))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -354,9 +355,8 @@ struct RecordsView: View {
                 .foregroundStyle(FiveMinColor.recordsFigure)
                 .monospacedDigit()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: FiveMinDimens.tap)
-        .padding(.vertical, FiveMinDimens.spaceXs)
+        .fiveMinListRow()
+        .padding(.vertical, FiveMinDimens.spaceTiny)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             "\(model.t("historySceneLine", ["scene": scene])), \(model.t("historyDurationLine", ["n": "\(item.minutes)"])), \(model.t("historyTimeLine", ["time": formatDateTime(item.at)]))"

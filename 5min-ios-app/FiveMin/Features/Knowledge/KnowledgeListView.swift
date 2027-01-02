@@ -33,6 +33,7 @@ struct KnowledgeListView: View {
                                 Text(model.t(article.titleKey))
                                     .font(FiveMinFont.ui(FiveMinDimens.fsBody))
                                     .foregroundStyle(FiveMinColor.ink)
+                                    .fiveMinListRow()
                             }
                         }
                     } header: {
@@ -51,7 +52,7 @@ struct KnowledgeListView: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
-        .listStyle(.insetGrouped)
+        .fiveMinGroupedList()
         .navigationTitle(model.t("knowledgeTitle"))
         .navigationBarTitleDisplayMode(.large)
     }

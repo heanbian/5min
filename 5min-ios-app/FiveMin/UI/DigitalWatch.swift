@@ -52,7 +52,10 @@ struct DigitalWatchTime: View {
         color: Color,
         colonOpacity: Double
     ) {
-        let digits = text.filter(\.isNumber).map { Int(String($0)) ?? 0 }
+        // Four-digit face: MM:SS normally; HH:MM once overtime passes 59:59.
+        let parts = text.split(separator: ":")
+        let face = parts.count >= 3 ? "\(parts[0]):\(parts[1])" : text
+        let digits = face.filter(\.isNumber).map { Int(String($0)) ?? 0 }
         let padded = Array(repeating: 0, count: max(0, 4 - digits.count)) + digits.suffix(4)
         // Slots: d0 d1 · colon · d2 d3 — segment paths cached per digit slot.
         for (di, segs) in Self.slotSegMaps.enumerated() {

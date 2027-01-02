@@ -34,7 +34,17 @@ final class WatchTimerModel: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     var canReset: Bool {
-        running || (paused && remainMs > 0)
+        running || (paused && remainMs > 0) || (!running && !paused && remainMs <= 0)
+    }
+
+    var statusText: String {
+        if running, remainMs > 0, remainMs <= 60_000 {
+            return locale("statusWarn", fallback: "Under 1 min")
+        }
+        if running { return locale("statusRunning", fallback: "Running") }
+        if paused { return locale("statusPaused", fallback: "Paused") }
+        if remainMs <= 0 { return locale("statusDone", fallback: "Done") }
+        return locale("statusIdle", fallback: "Ready")
     }
 
     func sceneLabel(_ sceneId: String) -> String {

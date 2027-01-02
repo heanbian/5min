@@ -7,12 +7,16 @@ struct MacMenuBarTimerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: FiveMinDimens.spaceSm) {
-            Text(model.t("liveViewBrandSafe"))
+            Text(model.brandTitle)
                 .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .semibold))
                 .foregroundStyle(FiveMinColor.brandStrong)
+                .lineLimit(1)
             Text(model.menuBarTimeText)
                 .font(.largeTitle.weight(.semibold).monospacedDigit())
                 .foregroundStyle(FiveMinColor.ink)
+            Text(model.statusText)
+                .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
+                .foregroundStyle(FiveMinColor.muted)
             HStack(spacing: FiveMinDimens.controlGap) {
                 Button {
                     model.toggleStart()

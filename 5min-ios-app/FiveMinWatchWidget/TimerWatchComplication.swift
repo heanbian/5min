@@ -43,8 +43,8 @@ struct TimerWatchComplication: Widget {
         StaticConfiguration(kind: kind, provider: TimerWatchProvider()) { entry in
             TimerWatchComplicationView(entry: entry)
         }
-        .configurationDisplayName(Text("Toilet Timer"))
-        .description(Text("Remaining time"))
+        .configurationDisplayName(Text(WatchComplicationCopy.brand))
+        .description(Text(WatchComplicationCopy.remainHint))
         .supportedFamilies([
             .accessoryCircular,
             .accessoryRectangular,
@@ -89,11 +89,25 @@ struct TimerWatchComplicationView: View {
         if entry.remainMs > 0 {
             return format(entry.remainMs)
         }
-        return "5:00"
+        return "05:00"
     }
 
     private func format(_ ms: Int64) -> String {
         let total = max(0, ms / 1000)
-        return String(format: "%d:%02d", total / 60, total % 60)
+        return String(format: "%02d:%02d", total / 60, total % 60)
+    }
+}
+
+private enum WatchComplicationCopy {
+    static var brand: String {
+        let snap = WatchTimerStore.load()
+        return snap.brandSafe.isEmpty ? "Toilet Timer" : snap.brandSafe
+    }
+
+    static var remainHint: String {
+        let code = Locale.preferredLanguages.first?.lowercased() ?? "en"
+        if code.hasPrefix("zh-hant") || code.contains("zh-tw") { return "剩餘時間" }
+        if code.hasPrefix("zh") { return "剩余时间" }
+        return "Remaining time"
     }
 }

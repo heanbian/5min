@@ -82,6 +82,7 @@ struct KnowledgeDetailView: View {
                             Text(model.t(related.titleKey))
                                 .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                                 .foregroundStyle(FiveMinColor.ink)
+                                .fiveMinListRow()
                         }
                     }
                 } header: {
@@ -89,6 +90,6 @@ struct KnowledgeDetailView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
+        .fiveMinGroupedList()
     }
 }

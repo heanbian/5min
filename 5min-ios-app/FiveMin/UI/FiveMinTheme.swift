@@ -66,7 +66,13 @@ enum FiveMinColor {
     static let recordsBgBottom = Color(uiColor: groupedBackground)
     static let recordsStatWash = Color(uiColor: groupedSurface)
     static let recordsInsightWash = Color(uiColor: groupedSurface)
-    static let recordsFigure = Color(uiColor: .systemGreen)
+    static var recordsFigure: Color {
+        #if os(visionOS)
+        Color.primary
+        #else
+        Color(uiColor: .systemGreen)
+        #endif
+    }
     static let recordsAccent = Color(uiColor: .systemGreen)
     static let recordsWarnWash = Color(uiColor: UIColor.systemOrange.withAlphaComponent(0.14))
     static let recordsWarnAccent = Color(uiColor: .systemOrange)
@@ -207,6 +213,22 @@ enum PlatformDisplay {
 }
 
 extension View {
+    /// Shared inset-grouped list row: system height, full-width hit area.
+    func fiveMinListRow() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+    }
+
+    /// Inset grouped lists: system chrome plus a little room above the floating tab bar.
+    func fiveMinGroupedList() -> some View {
+        #if os(tvOS)
+        self
+        #else
+        listStyle(.insetGrouped)
+            .contentMargins(.bottom, FiveMinDimens.spaceLg, for: .scrollContent)
+        #endif
+    }
+
     /// Prefer system adaptive tabs on iPad / large Duo / Mac windows.
     func fiveMinAdaptiveTabs() -> some View {
         #if os(tvOS)
@@ -227,5 +249,6 @@ extension View {
     func fiveMinBorderedButton() -> some View {
         buttonStyle(.bordered)
             .controlSize(.large)
+            .tint(FiveMinColor.muted)
     }
 }

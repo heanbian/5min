@@ -20,11 +20,11 @@ struct TimerView: View {
         GeometryReader { geo in
             let wide = shouldUseWideLayout(size: geo.size)
             let outer = shouldUseOuterCompact(size: geo.size)
-            let dial = dialSize(for: geo.size, wide: wide)
+            let cover = shouldUseCoverLayout(size: geo.size)
+            let dial = dialSize(for: geo.size, wide: wide, cover: cover)
 
             ZStack {
-                // Phase-only background — isolated from dial tick invalidation.
-                TimerPhaseBackground()
+                FiveMinColor.bg
 
                 Group {
                     if wide {
@@ -32,12 +32,13 @@ struct TimerView: View {
                     } else if outer {
                         outerCompactContent(size: geo.size)
                     } else {
-                        compactContent(dial: dial, size: geo.size)
+                        compactContent(dial: dial, size: geo.size, cover: cover)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .background(FiveMinColor.bg.ignoresSafeArea())
         .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
         .navigationTitle(model.brandTitle)
         .navigationBarTitleDisplayMode(.inline)
@@ -173,6 +174,14 @@ struct TimerView: View {
         !shouldUseWideLayout(size: size) && size.width <= 560 && size.height <= 560
     }
 
+    /// Duo cover is taller than the one-tap compact cap, but its portrait ratio is
+    /// squarer than a standard iPhone, so the full home stack needs a tighter dial.
+    private func shouldUseCoverLayout(size: CGSize) -> Bool {
+        guard !shouldUseWideLayout(size: size), !shouldUseOuterCompact(size: size) else { return false }
+        let ratio = size.height / max(size.width, 1)
+        return size.width <= 520 && ratio < 1.72
+    }
+
     private func outerCompactContent(size: CGSize) -> some View {
         let dial = min(size.width * 0.618, size.height * 0.42, 220)
         let stroke = dial * FiveMinDimens.dialStrokeRatio
@@ -227,7 +236,7 @@ struct TimerView: View {
                     Text(model.t("reset"))
                         .frame(maxWidth: .infinity)
                 }
-                .fiveMinBorderedButton()
+                .buttonStyle(SecondaryButtonStyle(enabled: true))
                 .frame(maxWidth: min(280, size.width - pageInset * 2))
             }
         }
@@ -235,10 +244,14 @@ struct TimerView: View {
         .padding(.horizontal, pageInset)
     }
 
-    private func dialSize(for size: CGSize, wide: Bool) -> CGFloat {
+    private func dialSize(for size: CGSize, wide: Bool, cover: Bool = false) -> CGFloat {
         if wide {
-            let side = min(size.height * 0.62, size.width * 0.42, 320)
-            return max(180, side)
+            let side = min(size.height * 0.68, size.width * 0.46, 360)
+            return max(200, side)
+        }
+        if cover {
+            let side = min(size.width * 0.52, size.height * 0.34, 220)
+            return max(148, side)
         }
         let phiDial = min(size.width * 0.618, FiveMinDimens.dialSize)
         let side = min(phiDial, size.width - FiveMinDimens.pageInset(horizontalSizeClass) * 2, size.height * 0.42)
@@ -247,10 +260,11 @@ struct TimerView: View {
 
     // MARK: - Compact (outer display / portrait phone)
 
-    private func compactContent(dial: CGFloat, size: CGSize) -> some View {
+    private func compactContent(dial: CGFloat, size: CGSize, cover: Bool) -> some View {
         /// φ panel ≈ width × 0.618 × φ, matching MP `--action-max` rhythm.
         let panelWidth = min(size.width * 0.618 * 1.618, 560)
         let topReserve: CGFloat = model.showInAppNudge ? topChromeNudge : FiveMinDimens.spaceLg
+        let stackGap = cover ? FiveMinDimens.spaceSm : FiveMinDimens.spaceMd
         return VStack(spacing: 0) {
             if model.showInAppNudge {
                 inAppNudgeBanner
@@ -258,23 +272,21 @@ struct TimerView: View {
                     .padding(.top, FiveMinDimens.spaceSm)
             }
 
-            // 数学之美: top-weighted φ stack — major siblings share spaceMd (21);
-            // leftover height settles below chips (not as a void under the dial).
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
                     TimerStageView(dial: dial)
                     TimerActionsView(showScenes: $showScenes)
-                        .padding(.top, FiveMinDimens.spaceMd)
+                        .padding(.top, stackGap)
                     dailyTipRow
-                        .padding(.top, FiveMinDimens.spaceMd)
-                    Spacer(minLength: FiveMinDimens.spaceLg)
+                        .padding(.top, stackGap)
+                    Spacer(minLength: cover ? FiveMinDimens.spaceMd : FiveMinDimens.spaceLg)
                 }
                 .frame(maxWidth: panelWidth)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: max(0, size.height - topReserve), alignment: .top)
                 .padding(.horizontal, pageInset)
-                .padding(.top, FiveMinDimens.spaceSm)
-                .padding(.bottom, FiveMinDimens.spaceMd)
+                .padding(.top, cover ? FiveMinDimens.spaceXs : FiveMinDimens.spaceSm)
+                .padding(.bottom, cover ? FiveMinDimens.spaceLg : FiveMinDimens.spaceMd)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -303,6 +315,7 @@ struct TimerView: View {
             }
             .padding(.horizontal, pageInset)
             .padding(.bottom, FiveMinDimens.padY)
+            .frame(maxWidth: 960)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -353,15 +366,6 @@ struct TimerView: View {
     }
 
     /// 统计行分隔点：加粗、品牌色更醒目（· 字重几乎无效，用实心圆点）
-}
-
-// MARK: - Phase background (isolated from dial ticks)
-
-private struct TimerPhaseBackground: View {
-    var body: some View {
-        FiveMinColor.bg
-            .ignoresSafeArea()
-    }
 }
 
 // MARK: - Dial stage (owns remainMs / overtime tick invalidation)
@@ -516,7 +520,7 @@ private struct TimerActionsView: View {
                         Text(model.t("reset"))
                             .frame(maxWidth: .infinity)
                     }
-                    .fiveMinBorderedButton()
+                    .buttonStyle(SecondaryButtonStyle(enabled: model.canReset))
                     .disabled(!model.canReset)
                 }
 
@@ -564,41 +568,43 @@ private struct TimerActionsView: View {
         }
         .buttonStyle(.plain)
         .disabled(!setupEnabled)
-        .opacity(setupEnabled ? 1 : 0.55)
+        .opacity(setupEnabled ? 1 : 0.72)
         .accessibilityLabel(model.t("scenesLabel"))
         .accessibilityValue(sceneLabel)
     }
 
     private var suggestedChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: FiveMinDimens.spaceXs) {
-                ForEach(model.chipSceneIds, id: \.self) { id in
-                    let active = id == model.activeSceneId
-                    Button {
-                        guard setupEnabled else { return }
-                        model.selectScene(id)
-                    } label: {
-                        Text(model.sceneTitle(for: id) ?? id)
-                            .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: active ? .semibold : .medium))
-                            .foregroundStyle(active ? FiveMinColor.brandStrong : FiveMinColor.ink)
-                            .lineLimit(1)
-                            .padding(.horizontal, FiveMinDimens.spaceSm)
-                            .frame(minHeight: FiveMinDimens.chipH)
-                            .background(active ? FiveMinColor.brandSoft : FiveMinColor.surface)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .frame(minHeight: FiveMinDimens.tap)
-                    .disabled(!setupEnabled)
-                    .opacity(setupEnabled ? 1 : 0.55)
-                    .accessibilityLabel(model.sceneTitle(for: id) ?? id)
-                    .accessibilityAddTraits(active ? .isSelected : [])
-                }
-            }
-            .padding(.vertical, FiveMinDimens.spaceTiny)
+        ChipFlowLayout(spacing: FiveMinDimens.spaceXs) {
+            chipButtons
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(model.t(SceneRanker.labelKey))
+    }
+
+    @ViewBuilder
+    private var chipButtons: some View {
+        ForEach(model.chipSceneIds, id: \.self) { id in
+            let active = id == model.activeSceneId
+            Button {
+                guard setupEnabled else { return }
+                model.selectScene(id)
+            } label: {
+                Text(model.sceneTitle(for: id) ?? id)
+                    .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: active ? .semibold : .medium))
+                    .foregroundStyle(active ? FiveMinColor.brandStrong : FiveMinColor.ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, FiveMinDimens.spaceSm)
+                    .frame(minHeight: FiveMinDimens.chipH)
+                    .background(active ? FiveMinColor.brandSoft : FiveMinColor.surface)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .frame(minHeight: FiveMinDimens.tap)
+            .disabled(!setupEnabled)
+            .opacity(setupEnabled ? 1 : 0.72)
+            .accessibilityLabel(model.sceneTitle(for: id) ?? id)
+            .accessibilityAddTraits(active ? .isSelected : [])
+        }
     }
 }
 
@@ -620,24 +626,24 @@ private struct RitualSheetView: View {
                             .foregroundStyle(FiveMinColor.ink)
                     }
                     .tint(FiveMinColor.brand)
-                    .frame(minHeight: FiveMinDimens.rowH)
+                    .fiveMinListRow()
                     Toggle(isOn: $model.ritualStretch) {
                         Text(model.t(steps.count > 1 ? steps[1] : "standRitualStepStretch"))
                             .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                             .foregroundStyle(FiveMinColor.ink)
                     }
                     .tint(FiveMinColor.brand)
-                    .frame(minHeight: FiveMinDimens.rowH)
+                    .fiveMinListRow()
                     Toggle(isOn: $model.ritualLeave) {
                         Text(model.t(steps.count > 2 ? steps[2] : "standRitualStepLeave"))
                             .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                             .foregroundStyle(FiveMinColor.ink)
                     }
                     .tint(FiveMinColor.brand)
-                    .frame(minHeight: FiveMinDimens.rowH)
+                    .fiveMinListRow()
                 }
             }
-            .listStyle(.insetGrouped)
+            .fiveMinGroupedList()
             .navigationTitle(model.t(pack.titleKey))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -693,13 +699,14 @@ struct ScenePickerView: View {
                                         Text(model.sceneLabel(for: scene.id) ?? scene.id)
                                             .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                                             .foregroundStyle(FiveMinColor.ink)
-                                            .frame(maxWidth: .infinity, minHeight: FiveMinDimens.tap, alignment: .leading)
+                                        Spacer(minLength: 0)
                                         if active {
                                             Image(systemName: "checkmark")
                                                 .font(FiveMinFont.ui(15, weight: .semibold))
                                                 .foregroundStyle(FiveMinColor.brandStrong)
                                         }
                                     }
+                                    .fiveMinListRow()
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
@@ -710,7 +717,7 @@ struct ScenePickerView: View {
                     }
                 }
             }
-            .listStyle(.insetGrouped)
+            .fiveMinGroupedList()
             .task { model.refreshSuggested() }
             .navigationTitle(model.t("scenesLabel"))
             .navigationBarTitleDisplayMode(.inline)
@@ -746,8 +753,8 @@ struct SecondaryButtonStyle: ButtonStyle {
             .font(.body.weight(.semibold))
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: FiveMinDimens.controlH)
-            .foregroundStyle(enabled ? FiveMinColor.brand : FiveMinColor.muted.opacity(0.55))
-            .background(FiveMinColor.ghostBg)
+            .foregroundStyle(enabled ? FiveMinColor.ink : FiveMinColor.muted)
+            .background(enabled ? FiveMinColor.ghostBg : FiveMinColor.ghostBg.opacity(0.72))
             .clipShape(Capsule())
             .opacity(configuration.isPressed ? 0.82 : 1)
     }
@@ -807,5 +814,66 @@ struct ChipToggleButtonStyle: ButtonStyle {
                     )
             )
             .opacity(configuration.isPressed ? 0.9 : 1)
+    }
+}
+
+/// Wraps suggested scene chips when a single row would clip on Duo cover / Split View.
+private struct ChipFlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(in: proposal.width ?? .infinity, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let placed = arrange(in: bounds.width, subviews: subviews)
+        for (index, origin) in placed.origins.enumerated() {
+            subviews[index].place(
+                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+                proposal: ProposedViewSize(placed.sizes[index])
+            )
+        }
+    }
+
+    private func arrange(in maxWidth: CGFloat, subviews: Subviews) -> (size: CGSize, origins: [CGPoint], sizes: [CGSize]) {
+        var origins: [CGPoint] = []
+        var sizes: [CGSize] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowH: CGFloat = 0
+        var width: CGFloat = 0
+        for sub in subviews {
+            let size = sub.sizeThatFits(.unspecified)
+            sizes.append(size)
+            if x > 0, x + size.width > maxWidth {
+                x = 0
+                y += rowH + spacing
+                rowH = 0
+            }
+            origins.append(CGPoint(x: x, y: y))
+            rowH = max(rowH, size.height)
+            x += size.width + spacing
+            width = max(width, min(maxWidth, x - spacing))
+        }
+        if maxWidth.isFinite, maxWidth > 0 {
+            var rowStart = 0
+            while rowStart < origins.count {
+                var rowEnd = rowStart + 1
+                while rowEnd < origins.count, origins[rowEnd].y == origins[rowStart].y {
+                    rowEnd += 1
+                }
+                let last = rowEnd - 1
+                let rowWidth = origins[last].x + sizes[last].width
+                let inset = max(0, (maxWidth - rowWidth) / 2)
+                if inset > 0 {
+                    for i in rowStart..<rowEnd {
+                        origins[i].x += inset
+                    }
+                }
+                rowStart = rowEnd
+            }
+        }
+        let height = subviews.isEmpty ? 0 : y + rowH
+        return (CGSize(width: maxWidth.isFinite ? maxWidth : width, height: height), origins, sizes)
     }
 }

@@ -141,7 +141,7 @@ private struct TVTimerView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let watchW = min(geo.size.width * 0.42, 618)
+            let watchW = min(geo.size.width * 0.40, 640)
             let watchH = watchW / 3
             ZStack {
                 FiveMinColor.bg
@@ -153,6 +153,7 @@ private struct TVTimerView: View {
                 }
                 .padding(.horizontal, TVDimens.padX)
                 .padding(.vertical, TVDimens.padY)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .onAppear { focus = .start }
@@ -175,24 +176,29 @@ private struct TVTimerView: View {
 
             DigitalWatchTime(
                 text: model.dialTimeText,
-                color: model.phase == .warn || model.inOvertime ? FiveMinColor.warn : FiveMinColor.brandStrong,
+                color: tvTimeColor,
                 blinking: model.running
             )
             .frame(width: watchW, height: watchH)
             .accessibilityLabel(model.dialTimeText)
 
             Text(model.statusText)
-                .font(.headline)
-                .foregroundStyle(model.phase == .warn || model.inOvertime ? FiveMinColor.warn : FiveMinColor.muted)
+                .font(.title2.weight(.medium))
+                .foregroundStyle(tvStatusColor)
         }
         .frame(maxWidth: .infinity)
     }
 
     private var controls: some View {
         let presetMin = Int(model.totalMs / 60_000)
+        let sceneColumns = [
+            GridItem(.flexible(), spacing: TVDimens.gapXs),
+            GridItem(.flexible(), spacing: TVDimens.gapXs),
+            GridItem(.flexible(), spacing: TVDimens.gapXs),
+        ]
         return VStack(alignment: .leading, spacing: TVDimens.gapSm) {
             Text(model.t("presetsLabel"))
-                .font(.subheadline.weight(.medium))
+                .font(.headline.weight(.medium))
                 .foregroundStyle(FiveMinColor.muted)
 
             HStack(spacing: TVDimens.gapXs) {
@@ -202,7 +208,8 @@ private struct TVTimerView: View {
                         model.setPreset(minutes: minutes, sceneId: model.activeSceneId)
                     }
                     .buttonStyle(.bordered)
-                    .tint(active ? FiveMinColor.brand : Color.secondary)
+                    .controlSize(.large)
+                    .tint(active ? FiveMinColor.brand : FiveMinColor.ink)
                     .disabled(!model.canEditSetup)
                     .focused($focus, equals: .preset(minutes))
                     .accessibilityAddTraits(active ? .isSelected : [])
@@ -214,6 +221,7 @@ private struct TVTimerView: View {
                     model.toggleStart()
                 }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .tint(FiveMinColor.brand)
                 .focused($focus, equals: .start)
 
@@ -221,24 +229,45 @@ private struct TVTimerView: View {
                     model.reset()
                 }
                 .buttonStyle(.bordered)
+                .controlSize(.large)
+                .tint(FiveMinColor.muted)
                 .disabled(!model.canReset)
+                .opacity(model.canReset ? 1 : 0.7)
                 .focused($focus, equals: .reset)
             }
 
-            HStack(spacing: TVDimens.gapXs) {
-                ForEach(model.chipSceneIds, id: \.self) { id in
+            LazyVGrid(columns: sceneColumns, alignment: .leading, spacing: TVDimens.gapXs) {
+                ForEach(Array(model.chipSceneIds.prefix(6)), id: \.self) { id in
                     let active = id == model.activeSceneId
                     Button(model.sceneTitle(for: id) ?? id) {
                         model.selectScene(id)
                     }
                     .buttonStyle(.bordered)
-                    .tint(active ? FiveMinColor.brand : Color.secondary)
+                    .controlSize(.large)
+                    .tint(active ? FiveMinColor.brand : FiveMinColor.ink)
                     .disabled(!model.canEditSetup)
                     .focused($focus, equals: .scene(id))
                     .accessibilityAddTraits(active ? .isSelected : [])
+                    .frame(maxWidth: .infinity)
                 }
             }
         }
         .frame(maxWidth: 34 * 21, alignment: .leading)
+    }
+
+    private var tvTimeColor: Color {
+        switch model.phase {
+        case .warn: return FiveMinColor.warn
+        case .done: return FiveMinColor.danger
+        default: return FiveMinColor.ink
+        }
+    }
+
+    private var tvStatusColor: Color {
+        switch model.phase {
+        case .warn: return FiveMinColor.warn
+        case .done: return FiveMinColor.danger
+        default: return FiveMinColor.muted
+        }
     }
 }

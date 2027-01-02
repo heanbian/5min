@@ -212,17 +212,20 @@ struct TimerHomeWidgetView: View {
     }
 
     private var smallBody: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(WidgetCopy.brand)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(WidgetCopy.brandSafe)
                 .font(.headline.weight(.semibold))
                 .foregroundStyle(WidgetBrand.greenStrong)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             remainBlock
             Text(WidgetCopy.todayCount(entry.todayCount))
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(WidgetBrand.ink)
                 .monospacedDigit()
-            if entry.streakDays > 0 {
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            if entry.streakDays > 0, !entry.sessionActive {
                 Text(WidgetCopy.streak(entry.streakDays))
                     .font(.caption.weight(.medium))
                     .foregroundStyle(WidgetBrand.muted)
@@ -232,12 +235,13 @@ struct TimerHomeWidgetView: View {
             if entry.sessionActive {
                 pauseResumeButton
             } else {
-                Text(WidgetCopy.startToilet)
+                Text(WidgetCopy.startSafe)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(WidgetBrand.green)
+                    .lineLimit(1)
             }
         }
-        .padding(16)
+        .padding(14)
     }
 
     private var mediumBody: some View {

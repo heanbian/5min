@@ -239,7 +239,6 @@ final class TimerViewModel {
         } else {
             refreshDailyNudgeSchedule()
         }
-        applyStoreScreenshotSceneIfNeeded()
         scheduleCloudSyncIfNeeded()
         WidgetShared.setLocale(locale)
         publishSurfacePrefs()
@@ -248,6 +247,7 @@ final class TimerViewModel {
         restorePersistedOvertimeIfNeeded()
         LiveActivityController.shared.setAppActive(true)
         reconcileTimerAfterForeground()
+        applyStoreScreenshotSceneIfNeeded()
         if ambient != "off" {
             AmbientPlayer.shared.setMode(ambient)
         }
@@ -376,6 +376,9 @@ final class TimerViewModel {
         switch scene {
         case "home", "idle":
             selectedTab = 1
+            if running || finished || remainMs != totalMs {
+                reset()
+            }
             setPreset(minutes: 5, sceneId: "toilet")
         case "running":
             selectedTab = 1
@@ -819,8 +822,12 @@ final class TimerViewModel {
 
     func formatOvertime(_ ms: Int64) -> String {
         let totalSec = max(0, ms / 1000)
-        let m = totalSec / 60
+        let h = totalSec / 3600
+        let m = (totalSec % 3600) / 60
         let s = totalSec % 60
+        if h > 0 {
+            return String(format: "%d:%02d:%02d", h, m, s)
+        }
         if m > 0 {
             return String(format: "%d:%02d", m, s)
         }
