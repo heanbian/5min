@@ -10,7 +10,13 @@ struct TimerView: View {
     @Environment(TimerViewModel.self) private var model
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @ScaledMetric(relativeTo: .body) private var topChromeNudge: CGFloat = 148
-    private var pageInset: CGFloat { FiveMinDimens.pageInset(horizontalSizeClass) }
+    private var pageInset: CGFloat {
+        #if os(visionOS)
+        28
+        #else
+        FiveMinDimens.pageInset(horizontalSizeClass)
+        #endif
+    }
     @State private var showScenes = false
     @State private var dailyTipSlug: String?
 
@@ -246,8 +252,13 @@ struct TimerView: View {
 
     private func dialSize(for size: CGSize, wide: Bool, cover: Bool = false) -> CGFloat {
         if wide {
+            #if os(visionOS)
+            let side = min(size.height * 0.52, size.width * 0.34, 300)
+            return max(220, side)
+            #else
             let side = min(size.height * 0.68, size.width * 0.46, 360)
             return max(200, side)
+            #endif
         }
         if cover {
             let side = min(size.width * 0.52, size.height * 0.34, 220)
@@ -302,22 +313,62 @@ struct TimerView: View {
                     .padding(.bottom, FiveMinDimens.spaceSm)
             }
 
-            HStack(alignment: .center, spacing: FiveMinDimens.spaceMd) {
+            HStack(alignment: .center, spacing: wideColumnGap) {
                 TimerStageView(dial: dial)
                     .frame(maxWidth: .infinity)
 
                 VStack(spacing: 0) {
                     TimerActionsView(showScenes: $showScenes)
                     dailyTipRow
-                        .padding(.top, FiveMinDimens.spaceMd)
+                        .padding(.top, wideTipGap)
                 }
-                .frame(maxWidth: min(420, size.width * 0.46))
+                .frame(maxWidth: wideActionsMax(size.width))
             }
             .padding(.horizontal, pageInset)
-            .padding(.bottom, FiveMinDimens.padY)
-            .frame(maxWidth: 960)
+            .padding(.vertical, wideVerticalPad)
+            .frame(maxWidth: wideCanvasMax)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+
+    private var wideColumnGap: CGFloat {
+        #if os(visionOS)
+        36
+        #else
+        FiveMinDimens.spaceMd
+        #endif
+    }
+
+    private var wideTipGap: CGFloat {
+        #if os(visionOS)
+        32
+        #else
+        FiveMinDimens.spaceMd
+        #endif
+    }
+
+    private var wideVerticalPad: CGFloat {
+        #if os(visionOS)
+        20
+        #else
+        FiveMinDimens.padY
+        #endif
+    }
+
+    private var wideCanvasMax: CGFloat {
+        #if os(visionOS)
+        1120
+        #else
+        960
+        #endif
+    }
+
+    private func wideActionsMax(_ width: CGFloat) -> CGFloat {
+        #if os(visionOS)
+        min(500, width * 0.44)
+        #else
+        min(420, width * 0.46)
+        #endif
     }
 
     private var ambientAccessibilityValue: String {
@@ -375,6 +426,14 @@ private struct TimerStageView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let dial: CGFloat
 
+    private var stageSpacing: CGFloat {
+        #if os(visionOS)
+        FiveMinDimens.spaceMd
+        #else
+        FiveMinDimens.stageGap
+        #endif
+    }
+
     private var ringColor: Color {
         switch model.phase {
         case .warn: return FiveMinColor.warn
@@ -402,7 +461,7 @@ private struct TimerStageView: View {
     var body: some View {
         let stroke = dial * FiveMinDimens.dialStrokeRatio
         let pulse = !reduceMotion && (model.phase == .warn || model.phase == .done)
-        return VStack(spacing: FiveMinDimens.stageGap) {
+        return VStack(spacing: stageSpacing) {
             ZStack {
                 Circle()
                     .stroke(FiveMinColor.ring, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
@@ -504,7 +563,7 @@ private struct TimerActionsView: View {
     }
 
     var body: some View {
-        VStack(spacing: FiveMinDimens.sectionGap) {
+        VStack(spacing: actionsSectionGap) {
             VStack(spacing: FiveMinDimens.controlGap) {
                 HStack(spacing: FiveMinDimens.controlGap) {
                     Button {
@@ -537,13 +596,29 @@ private struct TimerActionsView: View {
                 }
             }
 
-            VStack(spacing: FiveMinDimens.spaceXs) {
+            VStack(spacing: actionsChipGap) {
                 sceneMenuButton
                 if !model.chipSceneIds.isEmpty {
                     suggestedChips
                 }
             }
         }
+    }
+
+    private var actionsSectionGap: CGFloat {
+        #if os(visionOS)
+        36
+        #else
+        FiveMinDimens.sectionGap
+        #endif
+    }
+
+    private var actionsChipGap: CGFloat {
+        #if os(visionOS)
+        20
+        #else
+        FiveMinDimens.spaceXs
+        #endif
     }
 
     private var sceneMenuButton: some View {
@@ -574,11 +649,41 @@ private struct TimerActionsView: View {
     }
 
     private var suggestedChips: some View {
-        ChipFlowLayout(spacing: FiveMinDimens.spaceXs) {
-            chipButtons
+        Group {
+            #if os(visionOS)
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: 78), spacing: FiveMinDimens.spaceSm)],
+                alignment: .center,
+                spacing: FiveMinDimens.spaceMd
+            ) {
+                chipButtons
+            }
+            #else
+            ChipFlowLayout(spacing: chipFlowSpacing) {
+                chipButtons
+            }
+            #endif
         }
+        .frame(maxWidth: .infinity)
+        .padding(.top, chipTopPad)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(model.t(SceneRanker.labelKey))
+    }
+
+    private var chipTopPad: CGFloat {
+        #if os(visionOS)
+        FiveMinDimens.spaceXs
+        #else
+        0
+        #endif
+    }
+
+    private var chipFlowSpacing: CGFloat {
+        #if os(visionOS)
+        FiveMinDimens.spaceSm
+        #else
+        FiveMinDimens.spaceXs
+        #endif
     }
 
     @ViewBuilder
@@ -599,6 +704,7 @@ private struct TimerActionsView: View {
                     .clipShape(Capsule())
             }
             .buttonStyle(.plain)
+            .fixedSize(horizontal: true, vertical: false)
             .frame(minHeight: FiveMinDimens.tap)
             .disabled(!setupEnabled)
             .opacity(setupEnabled ? 1 : 0.72)
@@ -754,9 +860,17 @@ struct SecondaryButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: FiveMinDimens.controlH)
             .foregroundStyle(enabled ? FiveMinColor.ink : FiveMinColor.muted)
-            .background(enabled ? FiveMinColor.ghostBg : FiveMinColor.ghostBg.opacity(0.72))
+            .background(resetFill(enabled: enabled))
             .clipShape(Capsule())
             .opacity(configuration.isPressed ? 0.82 : 1)
+    }
+
+    private func resetFill(enabled: Bool) -> Color {
+        #if os(visionOS)
+        Color.primary.opacity(enabled ? 0.16 : 0.08)
+        #else
+        enabled ? FiveMinColor.ghostBg : FiveMinColor.ghostBg.opacity(0.72)
+        #endif
     }
 }
 
@@ -822,7 +936,13 @@ private struct ChipFlowLayout: Layout {
     var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrange(in: proposal.width ?? .infinity, subviews: subviews).size
+        let maxWidth: CGFloat
+        if let width = proposal.width, width.isFinite, width > 0 {
+            maxWidth = width
+        } else {
+            maxWidth = .infinity
+        }
+        return arrange(in: maxWidth, subviews: subviews).size
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

@@ -238,11 +238,6 @@ struct MineView: View {
                     get: { model.finishAlarmKit },
                     set: { model.setFinishAlarmKit($0) }
                 ))
-                Text(model.t("prefFinishAlarmHint"))
-                    .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
-                    .foregroundStyle(FiveMinColor.muted)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, FiveMinDimens.spaceTiny)
             }
             alertToggleRow(model.t("liveViewShowScene"), isOn: alertBinding(
                 get: { model.showSceneOnSurfaces },

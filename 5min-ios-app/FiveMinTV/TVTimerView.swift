@@ -4,6 +4,7 @@ import SwiftUI
 private enum TVDimens {
     static let padX: CGFloat = 89
     static let padY: CGFloat = 55
+    static let gapMd: CGFloat = 34
     static let gapSm: CGFloat = 21
     static let gapXs: CGFloat = 13
     static let logo: CGFloat = 55
@@ -46,7 +47,7 @@ private struct TVPrivacyView: View {
             FiveMinColor.bg
             .ignoresSafeArea()
 
-            VStack(alignment: .leading, spacing: TVDimens.gapSm) {
+            VStack(alignment: .leading, spacing: TVDimens.gapMd) {
                 HStack(spacing: TVDimens.gapXs) {
                     Image("Logo")
                         .resizable()
@@ -141,13 +142,13 @@ private struct TVTimerView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let watchW = min(geo.size.width * 0.40, 640)
+            let watchW = min(geo.size.width * 0.38, 620)
             let watchH = watchW / 3
             ZStack {
                 FiveMinColor.bg
                 .ignoresSafeArea()
 
-                HStack(alignment: .center, spacing: TVDimens.padY) {
+                HStack(alignment: .center, spacing: TVDimens.padX) {
                     dial(watchW: watchW, watchH: watchH)
                     controls
                 }
@@ -160,7 +161,7 @@ private struct TVTimerView: View {
     }
 
     private func dial(watchW: CGFloat, watchH: CGFloat) -> some View {
-        VStack(spacing: TVDimens.gapSm) {
+        VStack(spacing: TVDimens.gapMd) {
             HStack(spacing: TVDimens.gapXs) {
                 Image("Logo")
                     .resizable()
@@ -192,16 +193,16 @@ private struct TVTimerView: View {
     private var controls: some View {
         let presetMin = Int(model.totalMs / 60_000)
         let sceneColumns = [
-            GridItem(.flexible(), spacing: TVDimens.gapXs),
-            GridItem(.flexible(), spacing: TVDimens.gapXs),
-            GridItem(.flexible(), spacing: TVDimens.gapXs),
+            GridItem(.flexible(), spacing: TVDimens.gapSm),
+            GridItem(.flexible(), spacing: TVDimens.gapSm),
+            GridItem(.flexible(), spacing: TVDimens.gapSm),
         ]
-        return VStack(alignment: .leading, spacing: TVDimens.gapSm) {
+        return VStack(alignment: .leading, spacing: TVDimens.padY) {
             Text(model.t("presetsLabel"))
                 .font(.headline.weight(.medium))
                 .foregroundStyle(FiveMinColor.muted)
 
-            HStack(spacing: TVDimens.gapXs) {
+            HStack(spacing: TVDimens.gapMd) {
                 ForEach(model.catalog.presetsMin, id: \.self) { minutes in
                     let active = minutes == presetMin
                     Button("\(minutes)") {
@@ -216,7 +217,7 @@ private struct TVTimerView: View {
                 }
             }
 
-            HStack(spacing: TVDimens.gapSm) {
+            HStack(spacing: TVDimens.gapMd) {
                 Button(model.startLabel) {
                     model.toggleStart()
                 }
@@ -236,11 +237,14 @@ private struct TVTimerView: View {
                 .focused($focus, equals: .reset)
             }
 
-            LazyVGrid(columns: sceneColumns, alignment: .leading, spacing: TVDimens.gapXs) {
+            LazyVGrid(columns: sceneColumns, alignment: .leading, spacing: TVDimens.gapSm) {
                 ForEach(Array(model.chipSceneIds.prefix(6)), id: \.self) { id in
                     let active = id == model.activeSceneId
-                    Button(model.sceneTitle(for: id) ?? id) {
+                    Button {
                         model.selectScene(id)
+                    } label: {
+                        Text(model.sceneTitle(for: id) ?? id)
+                            .frame(maxWidth: .infinity, minHeight: TVDimens.chipH)
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.large)
@@ -248,11 +252,11 @@ private struct TVTimerView: View {
                     .disabled(!model.canEditSetup)
                     .focused($focus, equals: .scene(id))
                     .accessibilityAddTraits(active ? .isSelected : [])
-                    .frame(maxWidth: .infinity)
                 }
             }
         }
         .frame(maxWidth: 34 * 21, alignment: .leading)
+        .padding(.leading, TVDimens.gapSm)
     }
 
     private var tvTimeColor: Color {

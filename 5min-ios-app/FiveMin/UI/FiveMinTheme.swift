@@ -223,6 +223,12 @@ extension View {
     func fiveMinGroupedList() -> some View {
         #if os(tvOS)
         self
+        #elseif os(visionOS)
+        listStyle(.insetGrouped)
+            .listSectionSpacing(FiveMinDimens.spaceLg)
+            .contentMargins(.horizontal, FiveMinDimens.spaceLg, for: .scrollContent)
+            .contentMargins(.vertical, FiveMinDimens.spaceMd, for: .scrollContent)
+            .contentMargins(.bottom, FiveMinDimens.spaceLg, for: .scrollContent)
         #else
         listStyle(.insetGrouped)
             .contentMargins(.bottom, FiveMinDimens.spaceLg, for: .scrollContent)

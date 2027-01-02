@@ -5,20 +5,22 @@ struct WatchTimerView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 8) {
-                Spacer(minLength: 0)
+            VStack(spacing: 0) {
+                Spacer(minLength: 8)
 
-                Text(format(model.remainMs))
-                    .font(.largeTitle.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(timeColor)
-                    .minimumScaleFactor(0.55)
-                    .lineLimit(1)
-                    .accessibilityLabel(format(model.remainMs))
+                VStack(spacing: 8) {
+                    Text(format(model.remainMs))
+                        .font(.largeTitle.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(timeColor)
+                        .minimumScaleFactor(0.55)
+                        .lineLimit(1)
+                        .accessibilityLabel(format(model.remainMs))
 
-                Text(model.statusText)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(timeColor == .primary ? Color.secondary : timeColor)
-                    .lineLimit(1)
+                    Text(model.statusText)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(timeColor == .primary ? Color.secondary : timeColor)
+                        .lineLimit(1)
+                }
 
                 Button(model.startLabel) {
                     model.toggle()
@@ -28,9 +30,11 @@ struct WatchTimerView: View {
                 .font(.headline)
                 .handGestureShortcut(.primaryAction)
                 .disabled(!model.privacyAccepted && !model.running && !model.paused)
+                .padding(.top, 18)
 
                 if !model.running && !model.paused {
                     sceneChips
+                        .padding(.top, 16)
                 }
 
                 if model.canReset {
@@ -39,13 +43,15 @@ struct WatchTimerView: View {
                     }
                     .buttonStyle(.bordered)
                     .font(.body.weight(.semibold))
+                    .padding(.top, 12)
                 }
 
-                Spacer(minLength: 0)
+                Spacer(minLength: 12)
             }
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle(model.sceneLabel(model.selectedSceneId))
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -58,18 +64,24 @@ struct WatchTimerView: View {
     }
 
     private var sceneChips: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 10) {
             ForEach(WatchTimerModel.commonScenes, id: \.self) { sceneId in
-                Button(model.sceneLabel(sceneId)) {
+                let selected = model.selectedSceneId == sceneId
+                Button {
                     model.selectScene(sceneId)
+                } label: {
+                    Text(model.sceneLabel(sceneId))
+                        .font(.caption2.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 8)
+                        .frame(maxWidth: .infinity, minHeight: 28)
+                        .foregroundStyle(selected ? Color.green : Color.primary)
+                        .background(selected ? Color.green.opacity(0.22) : Color.white.opacity(0.12))
+                        .clipShape(Capsule())
                 }
-                .font(.caption2.weight(.semibold))
-                .buttonStyle(.bordered)
-                .tint(model.selectedSceneId == sceneId ? Color.green : .secondary)
+                .buttonStyle(.plain)
                 .disabled(!model.privacyAccepted)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(minHeight: 32)
             }
         }
     }

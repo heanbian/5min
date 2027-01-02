@@ -24,8 +24,8 @@ struct FiveMinApp: App {
         }
         // Resizable windows for Mac Catalyst / Designed for iPad on Mac / Duo / Vision Pro.
         #if os(visionOS)
-        // φ window: 960 × 593 keeps the two-column timer readable without crowding the room.
-        .defaultSize(width: 1040, height: 642)
+        // Wider window so the two-column timer and lists keep room between regions.
+        .defaultSize(width: 1280, height: 800)
         #else
         .defaultSize(width: 420, height: 780)
         #endif
