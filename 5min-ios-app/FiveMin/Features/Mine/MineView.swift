@@ -21,6 +21,7 @@ struct MineView: View {
     @State private var pendingLocalBackup: [String: Any]?
     @State private var showLocalBackupConfirm = false
     @State private var localBackupStatus = ""
+    @State private var showFinishAlarmDenied = false
 
     private enum MineSheet: String, Identifiable {
         case lang, sound, storage, customScenes, feedback, standRitual, alertProfile, nudgeHour, nudgeDays
@@ -104,6 +105,25 @@ struct MineView: View {
             Button(model.t("confirmLabel"), role: .cancel) {
                 model.scenePackToast = ""
             }
+        }
+        .alert(model.t("prefFinishAlarmDeniedTitle"), isPresented: $showFinishAlarmDenied) {
+            Button(model.t("cancelLabel"), role: .cancel) {
+                model.finishAlarmPermissionDenied = false
+            }
+            Button(model.t("prefFinishAlarmOpenSettings")) {
+                model.finishAlarmPermissionDenied = false
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(url)
+                }
+            }
+        } message: {
+            Text(model.t("prefFinishAlarmDeniedBody"))
+        }
+        .onChange(of: model.finishAlarmPermissionDenied) { _, denied in
+            if denied { showFinishAlarmDenied = true }
+        }
+        .onAppear {
+            model.refreshFinishAlarmAuthorization()
         }
         .sheet(isPresented: $showLocalBackupShare, onDismiss: {
             if let url = localBackupShareURL {
@@ -272,6 +292,10 @@ struct MineView: View {
             }
         } header: {
             Text(model.t("mineSectionReminders"))
+        } footer: {
+            if FinishAlarmService.isSupported {
+                Text(model.t("prefFinishAlarmHint"))
+            }
         }
     }
 

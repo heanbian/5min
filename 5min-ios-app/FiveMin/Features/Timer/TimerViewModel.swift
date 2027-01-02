@@ -50,6 +50,8 @@ final class TimerViewModel {
     var finishVibrate = true
     var finishNotify = true
     var finishAlarmKit = false
+    /// Set when turning on 到点强提醒 fails because AlarmKit is not authorized.
+    var finishAlarmPermissionDenied = false
     var showSceneOnSurfaces = false
     var inOvertime = false
     var overtimeMs: Int64 = 0
@@ -200,6 +202,7 @@ final class TimerViewModel {
         finishVibrate = prefs.finishVibrate
         finishNotify = prefs.finishNotify
         finishAlarmKit = prefs.finishAlarmKit
+        refreshFinishAlarmAuthorization()
         showSceneOnSurfaces = prefs.showSceneOnSurfaces
         standRitual = P0Features.getStandRitual()
         alertProfile = P0Features.getAlertProfile()
@@ -280,6 +283,7 @@ final class TimerViewModel {
     /// Call when returning to foreground — catches finish while suspended / after relaunch.
     func reconcileTimerAfterForeground() {
         LiveActivityController.shared.setAppActive(true)
+        refreshFinishAlarmAuthorization()
         applySurfaceSessionIfNeeded()
         if running, let endAt {
             let remain = max(0, Int64(endAt.timeIntervalSinceNow * 1000))
@@ -529,10 +533,13 @@ final class TimerViewModel {
                     finishAlarmKit = false
                     prefs.finishAlarmKit = false
                     WidgetShared.finishAlarmKit = false
+                    finishAlarmPermissionDenied = true
                     return
                 }
+                finishAlarmPermissionDenied = false
             } else {
                 FinishAlarmService.cancel()
+                finishAlarmPermissionDenied = false
             }
             finishAlarmKit = on
             prefs.finishAlarmKit = on
@@ -542,6 +549,27 @@ final class TimerViewModel {
             }
             cloud.schedulePushPrefs()
         }
+    }
+
+    /// Alarm permission can change in Settings while the app is away.
+    func refreshFinishAlarmAuthorization() {
+        guard FinishAlarmService.isSupported, finishAlarmKit else { return }
+        guard !FinishAlarmService.isAuthorized else { return }
+        finishAlarmKit = false
+        prefs.finishAlarmKit = false
+        WidgetShared.finishAlarmKit = false
+        FinishAlarmService.cancel()
+        if running, let endAt, resolvedFinishAlerts().withNotify {
+            let vars = notifyVars()
+            NotificationService.scheduleFinish(
+                at: endAt,
+                title: t("notifyTitle", vars),
+                body: notifyBodyText(vars),
+                withSound: resolvedFinishAlerts().withTone,
+                sceneId: activeSceneId
+            )
+        }
+        cloud.schedulePushPrefs()
     }
 
     func setShowSceneOnSurfaces(_ on: Bool) {
@@ -1548,7 +1576,7 @@ final class TimerViewModel {
         // Always play tone/haptic so background expiry still feels finished when the user returns.
         // Skip presentNow on reconcile to avoid a duplicate banner if the scheduled notification already fired.
         playFinishAlert(alerts: alerts)
-        if fromTicker, alerts.withNotify, !finishAlarmKit {
+        if fromTicker, alerts.withNotify, WidgetShared.finishAlarmId == nil {
             let vars = notifyVars()
             NotificationService.presentNow(
                 title: t("notifyTitle", vars),

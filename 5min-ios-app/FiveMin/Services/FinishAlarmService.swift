@@ -17,8 +17,18 @@ enum FinishAlarmService {
     }
 
     @MainActor
+    static var isAuthorized: Bool {
+        #if canImport(AlarmKit) && os(iOS) && !targetEnvironment(macCatalyst)
+        AlarmManager.shared.authorizationState == .authorized
+        #else
+        false
+        #endif
+    }
+
+    @MainActor
     static func requestAuthorization() async -> Bool {
         #if canImport(AlarmKit) && os(iOS) && !targetEnvironment(macCatalyst)
+        if isAuthorized { return true }
         do {
             let state = try await AlarmManager.shared.requestAuthorization()
             return state == .authorized

@@ -28,7 +28,7 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
     func pushSnapshot() {
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
-        guard session.activationState == .activated else { return }
+        guard session.activationState == .activated, session.isPaired else { return }
         let payload = Self.snapshotPayload()
         try? session.updateApplicationContext(payload)
         if session.isReachable {

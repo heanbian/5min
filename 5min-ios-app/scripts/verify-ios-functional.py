@@ -34,7 +34,14 @@ def check_locale_packs() -> None:
     zh = json.loads((loc / "zh-CN.json").read_text())
     en = json.loads((loc / "en.json").read_text())
     # Key parity only — full translation audit is owned by 5min-web export-shared.
-    required_extra = ("focusQuietSame", "prefFinishAlarm")
+    required_extra = (
+        "focusQuietSame",
+        "prefFinishAlarm",
+        "prefFinishAlarmHint",
+        "prefFinishAlarmDeniedTitle",
+        "prefFinishAlarmDeniedBody",
+        "prefFinishAlarmOpenSettings",
+    )
     for path in sorted(loc.glob("*.json")):
         if path.name == "index.json":
             continue
@@ -272,6 +279,13 @@ def check_timer_surfaces() -> None:
     mine_alarm = (ROOT / "FiveMin/Features/Mine/MineView.swift").read_text()
     if "prefFinishAlarm" not in mine_alarm:
         fail("Mine missing optional AlarmKit toggle")
+    if "prefFinishAlarmDeniedTitle" not in mine_alarm or "openSettingsURLString" not in mine_alarm:
+        fail("Mine must explain AlarmKit denial and offer Settings")
+    vm = (ROOT / "FiveMin/Features/Timer/TimerViewModel.swift").read_text()
+    if "finishAlarmPermissionDenied" not in vm or "refreshFinishAlarmAuthorization" not in vm:
+        fail("finish alarm toggle must surface denied authorization")
+    if "session.isPaired" not in watch_bridge:
+        fail("Watch snapshot must skip unpaired sessions")
     pbx = (ROOT / "FiveMin.xcodeproj/project.pbxproj").read_text()
     for name in (
         "TimerSurfaceController.swift",
