@@ -200,7 +200,7 @@ struct MineView: View {
                 Text(model.t("knowledgeTitle"))
                     .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                     .foregroundStyle(FiveMinColor.ink)
-                    .frame(minHeight: FiveMinDimens.tap, alignment: .leading)
+                    .mineListRow()
             }
             prefRow(model.t("langLabel"), value: model.catalog.t(model.locale, "nativeName")) {
                 sheet = .lang
@@ -242,6 +242,7 @@ struct MineView: View {
                     .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                     .foregroundStyle(FiveMinColor.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, FiveMinDimens.spaceTiny)
             }
             alertToggleRow(model.t("liveViewShowScene"), isOn: alertBinding(
                 get: { model.showSceneOnSurfaces },
@@ -300,13 +301,14 @@ struct MineView: View {
                                 .foregroundStyle(FiveMinColor.muted)
                         }
                     }
-                    .frame(minHeight: FiveMinDimens.tap)
+                    .mineListRow()
                 }
             }
             if model.profiles.isEmpty {
                 Text(model.t("profileDefault"))
                     .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                     .foregroundStyle(FiveMinColor.muted)
+                    .mineListRow()
             }
             Button {
                 profileNameDraft = ""
@@ -314,6 +316,7 @@ struct MineView: View {
             } label: {
                 Text(model.t("profileAdd"))
                     .font(FiveMinFont.ui(FiveMinDimens.fsUi))
+                    .mineListRow()
             }
             .disabled(model.profiles.count >= PrefsStore.maxProfiles)
         } header: {
@@ -355,6 +358,7 @@ struct MineView: View {
                     Text(model.t("storageBackupShow"))
                         .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                         .foregroundStyle(FiveMinColor.ink)
+                        .mineListRow()
                 }
             }
 
@@ -386,6 +390,7 @@ struct MineView: View {
                     Text(model.t("storageRestoreLabel"))
                         .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                         .foregroundStyle(FiveMinColor.ink)
+                        .mineListRow()
                 }
             }
 
@@ -398,6 +403,7 @@ struct MineView: View {
                         .foregroundStyle(FiveMinColor.ink)
                     Spacer()
                 }
+                .mineListRow()
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -410,6 +416,7 @@ struct MineView: View {
                         .foregroundStyle(FiveMinColor.ink)
                     Spacer()
                 }
+                .mineListRow()
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -501,10 +508,11 @@ struct MineView: View {
                 .foregroundStyle(FiveMinColor.ink)
             Spacer(minLength: FiveMinDimens.spaceXs)
             Text(appVersion)
-                .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
+                .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                 .foregroundStyle(FiveMinColor.muted)
                 .lineLimit(1)
         }
+        .mineListRow()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(model.t("aboutVersion", ["n": appVersion]))
     }
@@ -528,7 +536,7 @@ struct MineView: View {
                 .foregroundStyle(FiveMinColor.ink)
         }
         .tint(FiveMinColor.brand)
-        .frame(minHeight: FiveMinDimens.tap)
+        .mineListRow()
     }
 
     private func prefRow(_ title: String, value: String, action: @escaping () -> Void) -> some View {
@@ -550,7 +558,7 @@ struct MineView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(FiveMinColor.faint)
             }
-            .frame(minHeight: FiveMinDimens.tap)
+            .mineListRow()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -567,7 +575,7 @@ struct MineView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(FiveMinColor.faint)
             }
-            .frame(minHeight: FiveMinDimens.tap)
+            .mineListRow()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1046,6 +1054,13 @@ struct MineView: View {
     private func openTrusted(_ string: String) {
         guard let url = TrustedURL.parse(string) else { return }
         openURL(url)
+    }
+}
+
+private extension View {
+    /// Shared Mine list row metrics: system inset-grouped height, full-width hit area.
+    func mineListRow() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
