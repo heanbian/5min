@@ -207,11 +207,7 @@ struct TimerHomeWidgetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .environment(\.layoutDirection, WidgetShared.isRTL ? .rightToLeft : .leftToRight)
         .containerBackground(for: .widget) {
-            LinearGradient(
-                colors: [WidgetBrand.soft, WidgetBrand.bg],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            WidgetBrand.bg
         }
     }
 

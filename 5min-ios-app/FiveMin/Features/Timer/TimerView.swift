@@ -9,16 +9,13 @@ private struct TipSlug: Identifiable, Hashable {
 struct TimerView: View {
     @Environment(TimerViewModel.self) private var model
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.displayScale) private var displayScale
-    @ScaledMetric(relativeTo: .body) private var topChromeIdle: CGFloat = 72
     @ScaledMetric(relativeTo: .body) private var topChromeNudge: CGFloat = 148
     @State private var showScenes = false
     @State private var dailyTipSlug: String?
 
-    private var hairline: CGFloat { PlatformDisplay.hairline(scale: displayScale) }
-
     var body: some View {
         let isRTL = PlatformDisplay.isRTL(locale: model.locale)
+        NavigationStack {
         GeometryReader { geo in
             let wide = shouldUseWideLayout(size: geo.size)
             let outer = shouldUseOuterCompact(size: geo.size)
@@ -26,7 +23,7 @@ struct TimerView: View {
 
             ZStack {
                 // Phase-only background — isolated from dial tick invalidation.
-                TimerPhaseBackground(size: geo.size)
+                TimerPhaseBackground()
 
                 Group {
                     if wide {
@@ -41,6 +38,19 @@ struct TimerView: View {
             }
         }
         .environment(\.layoutDirection, isRTL ? .rightToLeft : .leftToRight)
+        .navigationTitle(model.brandTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    model.cycleAmbient()
+                } label: {
+                    Image(systemName: model.ambient == "off" ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                }
+                .accessibilityLabel(model.t("ambientLabel"))
+                .accessibilityValue(ambientAccessibilityValue)
+            }
+        }
         .sheet(isPresented: $showScenes) {
             ScenePickerView()
                 .environment(model)
@@ -81,6 +91,7 @@ struct TimerView: View {
         }
         .onAppear {
             model.refreshInAppNudge()
+        }
         }
     }
 
@@ -132,10 +143,6 @@ struct TimerView: View {
             RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
                 .fill(FiveMinColor.brandSoft)
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
-                .strokeBorder(FiveMinColor.brand.opacity(0.18), lineWidth: hairline)
-        )
         .accessibilityElement(children: .combine)
     }
 
@@ -158,10 +165,11 @@ struct TimerView: View {
         return size.width > size.height && size.width >= 560
     }
 
-    /// iPhone Duo outer (~678pt) / very short compact window: one-tap start without the full home stack.
-    /// Keep the cap below a standard iPhone tab content height so the home dial still shows.
+    /// iPhone Duo outer / very short compact window: one-tap start without the full home stack.
+    /// Navigation and tab chrome already shrink the GeometryReader, so keep the cap below a
+    /// standard iPhone portrait content height (~680pt) or the full home stack disappears.
     private func shouldUseOuterCompact(size: CGSize) -> Bool {
-        !shouldUseWideLayout(size: size) && size.width <= 560 && size.height <= 700
+        !shouldUseWideLayout(size: size) && size.width <= 560 && size.height <= 560
     }
 
     private func outerCompactContent(size: CGSize) -> some View {
@@ -231,12 +239,8 @@ struct TimerView: View {
     private func compactContent(dial: CGFloat, size: CGSize) -> some View {
         /// φ panel ≈ width × 0.618 × φ, matching MP `--action-max` rhythm.
         let panelWidth = min(size.width * 0.618 * 1.618, 560)
-        let topReserve: CGFloat = model.showInAppNudge ? topChromeNudge : topChromeIdle
+        let topReserve: CGFloat = model.showInAppNudge ? topChromeNudge : FiveMinDimens.spaceLg
         return VStack(spacing: 0) {
-            topBar
-                .padding(.horizontal, FiveMinDimens.padX)
-                .padding(.top, FiveMinDimens.padY)
-
             if model.showInAppNudge {
                 inAppNudgeBanner
                     .padding(.horizontal, FiveMinDimens.padX)
@@ -269,11 +273,6 @@ struct TimerView: View {
 
     private func wideContent(dial: CGFloat, size: CGSize) -> some View {
         VStack(spacing: 0) {
-            topBar
-                .padding(.horizontal, FiveMinDimens.padX)
-                .padding(.top, FiveMinDimens.padY)
-                .padding(.bottom, FiveMinDimens.spaceSm)
-
             if model.showInAppNudge {
                 inAppNudgeBanner
                     .padding(.horizontal, FiveMinDimens.padX)
@@ -294,46 +293,6 @@ struct TimerView: View {
             .padding(.horizontal, FiveMinDimens.padX)
             .padding(.bottom, FiveMinDimens.padY)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-    }
-
-    // MARK: - Top bar
-
-    private var topBar: some View {
-        HStack(spacing: FiveMinDimens.spaceSm) {
-            HStack(spacing: FiveMinDimens.spaceXs) {
-                Image("Logo")
-                    .resizable()
-                    .renderingMode(.original)
-                    .scaledToFit()
-                    .frame(width: FiveMinDimens.logoSize, height: FiveMinDimens.logoSize)
-                    .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusLogo, style: .continuous))
-                    .accessibilityHidden(true)
-                Text(model.brandTitle)
-                    .font(FiveMinFont.ui(FiveMinDimens.fsTitle, weight: .semibold))
-                    .foregroundStyle(FiveMinColor.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(minHeight: FiveMinDimens.topbarH)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(model.t("brandTitle"))
-
-            Button {
-                model.cycleAmbient()
-            } label: {
-                Image(systemName: model.ambient == "off" ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(FiveMinFont.ui(FiveMinDimens.fsTitle, weight: .semibold))
-                    .foregroundStyle(model.ambient == "off" ? FiveMinColor.muted.opacity(0.62) : FiveMinColor.text)
-                    .frame(width: FiveMinDimens.topbarH, height: FiveMinDimens.topbarH)
-                    .background(FiveMinColor.ghostBg.opacity(0.72))
-                    .clipShape(Circle())
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(model.t("ambientLabel"))
-            .accessibilityValue(ambientAccessibilityValue)
         }
     }
 
@@ -375,12 +334,8 @@ struct TimerView: View {
             .padding(.horizontal, FiveMinDimens.padBody)
             .padding(.vertical, FiveMinDimens.spaceSm)
             .frame(minHeight: FiveMinDimens.tap)
-            .background(FiveMinColor.surface.opacity(0.96))
+            .background(FiveMinColor.surface)
             .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
-                    .strokeBorder(FiveMinColor.line.opacity(0.85), lineWidth: hairline)
-            )
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(model.t("dailyTipLabel")), \(model.t(tip.titleKey))")
@@ -393,34 +348,19 @@ struct TimerView: View {
 
 private struct TimerPhaseBackground: View {
     @Environment(TimerViewModel.self) private var model
-    let size: CGSize
 
-    private var bgColors: [Color] {
+    private var tint: Color {
         switch model.phase {
-        case .warn: return [FiveMinColor.warnSoft, FiveMinColor.warnBottom]
-        case .done: return [FiveMinColor.dangerSoft, FiveMinColor.dangerBottom]
-        default: return [FiveMinColor.bg, FiveMinColor.bg2, FiveMinColor.bgBottom]
-        }
-    }
-
-    private var glowColor: Color {
-        switch model.phase {
-        case .warn: return FiveMinColor.warnGlow
-        case .done: return FiveMinColor.dangerGlow
-        default: return FiveMinColor.glow
+        case .warn: return FiveMinColor.warnSoft
+        case .done: return FiveMinColor.dangerSoft
+        default: return Color.clear
         }
     }
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: bgColors, startPoint: .top, endPoint: .bottom)
-            RadialGradient(
-                colors: [glowColor.opacity(0.95), .clear],
-                center: UnitPoint(x: 0.5, y: -0.02),
-                startRadius: 0,
-                endRadius: min(size.width, size.height) * 0.95
-            )
-            .allowsHitTesting(false)
+            Color(.systemGroupedBackground)
+            tint
         }
         .ignoresSafeArea()
     }
@@ -459,27 +399,9 @@ private struct TimerStageView: View {
 
     var body: some View {
         let stroke = dial * FiveMinDimens.dialStrokeRatio
-        let dialGlow: Color = {
-            switch model.phase {
-            case .warn: return FiveMinColor.warnSoft
-            case .done: return FiveMinColor.dangerSoft
-            default: return FiveMinColor.brandSoft
-            }
-        }()
         let pulse = !reduceMotion && (model.phase == .warn || model.phase == .done)
         return VStack(spacing: FiveMinDimens.stageGap) {
             ZStack {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [dialGlow.opacity(0.95), dialGlow.opacity(0)],
-                            center: UnitPoint(x: 0.5, y: 0.42),
-                            startRadius: 0,
-                            endRadius: dial * 0.42
-                        )
-                    )
-                    .frame(width: dial * 0.84, height: dial * 0.84)
-                    .allowsHitTesting(false)
                 Circle()
                     .stroke(FiveMinColor.ring, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
                 Circle()
@@ -571,10 +493,8 @@ private struct TimerStageView: View {
 
 private struct TimerActionsView: View {
     @Environment(TimerViewModel.self) private var model
-    @Environment(\.displayScale) private var displayScale
     @Binding var showScenes: Bool
 
-    private var hairline: CGFloat { PlatformDisplay.hairline(scale: displayScale) }
     private var setupEnabled: Bool { model.canEditSetup }
     private var scenePlaceholder: Bool { model.activeSceneId == nil }
     private var sceneLabel: String {
@@ -625,12 +545,8 @@ private struct TimerActionsView: View {
             }
             .padding(.horizontal, FiveMinDimens.padBody)
             .frame(maxWidth: .infinity, minHeight: FiveMinDimens.tap)
-            .background(FiveMinColor.ghostBg.opacity(0.88))
+            .background(FiveMinColor.surface)
             .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
-                    .strokeBorder(FiveMinColor.line, lineWidth: hairline)
-            )
         }
         .buttonStyle(.plain)
         .disabled(!setupEnabled)
@@ -653,16 +569,9 @@ private struct TimerActionsView: View {
                             .foregroundStyle(active ? FiveMinColor.brandStrong : FiveMinColor.text)
                             .lineLimit(1)
                             .padding(.horizontal, FiveMinDimens.padBody)
-                            .frame(height: FiveMinDimens.suggestedChipH)
-                            .background(active ? FiveMinColor.brandSoft : FiveMinColor.surface.opacity(0.92))
+                            .frame(minHeight: FiveMinDimens.tap)
+                            .background(active ? FiveMinColor.brandSoft : FiveMinColor.surface)
                             .clipShape(Capsule())
-                            .overlay(
-                                Capsule()
-                                    .strokeBorder(
-                                        active ? FiveMinColor.brand.opacity(0.32) : FiveMinColor.line,
-                                        lineWidth: hairline
-                                    )
-                            )
                     }
                     .buttonStyle(.plain)
                     .disabled(!setupEnabled)
@@ -714,8 +623,6 @@ private struct RitualSheetView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(FiveMinColor.bg2)
             .navigationTitle(model.t(pack.titleKey))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -781,20 +688,14 @@ struct ScenePickerView: View {
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                .listRowBackground(active ? FiveMinColor.brandSoft.opacity(0.65) : FiveMinColor.surface)
                             }
                         } header: {
                             Text(model.t(group.labelKey))
-                                .font(FiveMinFont.ui(13, weight: .semibold))
-                                .foregroundStyle(FiveMinColor.muted)
-                                .textCase(nil)
                         }
                     }
                 }
             }
             .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(FiveMinColor.bg2)
             .task { model.refreshSuggested() }
             .navigationTitle(model.t("scenesLabel"))
             .navigationBarTitleDisplayMode(.inline)
@@ -810,76 +711,44 @@ struct ScenePickerView: View {
 // MARK: - Buttons
 
 struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(FiveMinFont.ui(17, weight: .semibold))
+            .font(.body.weight(.semibold))
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: FiveMinDimens.controlH)
             .foregroundStyle(.white)
             .background(FiveMinColor.brand)
-            .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous))
-            .opacity(configuration.isPressed ? 0.88 : 1)
-            .scaleEffect(!reduceMotion && configuration.isPressed ? 0.98 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+            .clipShape(Capsule())
+            .opacity(configuration.isPressed ? 0.82 : 1)
     }
 }
 
 struct SecondaryButtonStyle: ButtonStyle {
     var enabled: Bool = true
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.displayScale) private var displayScale
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(FiveMinFont.ui(17, weight: .semibold))
+            .font(.body.weight(.semibold))
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: FiveMinDimens.controlH)
-            .foregroundStyle(enabled ? FiveMinColor.ink : FiveMinColor.muted.opacity(0.55))
-            .background(
-                configuration.isPressed
-                    ? FiveMinColor.ghostBg
-                    : FiveMinColor.surface.opacity(0.92)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
-                    .strokeBorder(
-                        enabled ? FiveMinColor.line : FiveMinColor.line.opacity(0.5),
-                        lineWidth: PlatformDisplay.hairline(scale: displayScale)
-                    )
-            )
-            .opacity(configuration.isPressed ? 0.92 : 1)
-            .scaleEffect(!reduceMotion && configuration.isPressed ? 0.98 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+            .foregroundStyle(enabled ? FiveMinColor.brand : FiveMinColor.muted.opacity(0.55))
+            .background(FiveMinColor.ghostBg)
+            .clipShape(Capsule())
+            .opacity(configuration.isPressed ? 0.82 : 1)
     }
 }
 
 /// Tertiary undo — quieter than primary/secondary, solid danger border (aligned with Android/MP).
 struct IgnoreButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(FiveMinFont.ui(15, weight: .medium))
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: FiveMinDimens.controlH)
             .foregroundStyle(FiveMinColor.danger)
-            .background(
-                configuration.isPressed
-                    ? FiveMinColor.dangerSoft
-                    : FiveMinColor.surface.opacity(0.88)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
-                    .strokeBorder(
-                        FiveMinColor.danger.opacity(configuration.isPressed ? 0.5 : 0.32),
-                        lineWidth: 1
-                    )
-            )
-            .scaleEffect(!reduceMotion && configuration.isPressed ? 0.98 : 1)
+            .background(FiveMinColor.dangerSoft)
+            .clipShape(Capsule())
+            .opacity(configuration.isPressed ? 0.82 : 1)
     }
 }
 

@@ -2,36 +2,15 @@ import Foundation
 import SwiftUI
 import UIKit
 
-/// Shared brand palette for App + Widget Extension (hex aligned with `FiveMinColor`).
+/// Shared palette for App + Widget Extension — iOS semantic colors with system green accent.
 enum WidgetPalette {
-    static let brand = Color(hex: 0x2F9A68)
-    static let brandStrong = Color(hex: 0x248556)
-    static let soft = Color(light: 0xE5F5EC, dark: 0x1A2E24)
-    static let bg = Color(light: 0xEEF6F1, dark: 0x121816)
-    static let ink = Color(light: 0x1C2822, dark: 0xE8EEEA)
-    static let text = Color(light: 0x2A3831, dark: 0xDCE4DF)
-    static let muted = Color(light: 0x55645C, dark: 0x9AA89F)
-}
-
-private extension Color {
-    init(hex: UInt32, alpha: CGFloat = 1) {
-        let r = CGFloat((hex >> 16) & 0xFF) / 255
-        let g = CGFloat((hex >> 8) & 0xFF) / 255
-        let b = CGFloat(hex & 0xFF) / 255
-        self.init(.sRGB, red: r, green: g, blue: b, opacity: alpha)
-    }
-
-    init(light: UInt32, dark: UInt32) {
-        self.init(
-            uiColor: UIColor { traits in
-                let hex = traits.userInterfaceStyle == .dark ? dark : light
-                let r = CGFloat((hex >> 16) & 0xFF) / 255
-                let g = CGFloat((hex >> 8) & 0xFF) / 255
-                let b = CGFloat(hex & 0xFF) / 255
-                return UIColor(red: r, green: g, blue: b, alpha: 1)
-            }
-        )
-    }
+    static let brand = Color(uiColor: .systemGreen)
+    static let brandStrong = Color(uiColor: .systemGreen)
+    static let soft = Color(uiColor: UIColor.systemGreen.withAlphaComponent(0.16))
+    static let bg = Color(uiColor: .systemBackground)
+    static let ink = Color(uiColor: .label)
+    static let text = Color(uiColor: .label)
+    static let muted = Color(uiColor: .secondaryLabel)
 }
 
 /// App Group bridge for Home Widget today-count / streak / timer remain + optional pending scene.
@@ -223,7 +202,8 @@ enum WidgetShared {
             let rest = String(id.dropFirst("custom_".count))
             return rest.range(of: #"^[0-9a-fA-F-]{36}$"#, options: .regularExpression) != nil
         }
-        return id.range(of: #"^[a-z][a-z0-9_]{0,47}$"#, options: .regularExpression) != nil
+        // Catalog ids are camelCase (`washHands`, `queueWait`); still reject path junk.
+        return id.range(of: #"^[a-z][A-Za-z0-9_]{0,47}$"#, options: .regularExpression) != nil
     }
 
     struct SessionSnapshot {

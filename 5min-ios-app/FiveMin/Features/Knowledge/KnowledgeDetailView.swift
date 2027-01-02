@@ -28,14 +28,7 @@ struct KnowledgeDetailView: View {
                 }
             }
         }
-        .background(
-            LinearGradient(
-                colors: [FiveMinColor.bg, FiveMinColor.bg2, FiveMinColor.bgBottom],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-        )
+        .background(Color(.systemGroupedBackground))
         .navigationTitle(article.map { model.t($0.titleKey) } ?? model.t("knowledgeTitle"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -116,12 +109,8 @@ struct KnowledgeDetailView: View {
         .padding(.horizontal, FiveMinDimens.padX)
         .padding(.vertical, FiveMinDimens.spaceMd)
         .background(
-            RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
+            RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
                 .fill(FiveMinColor.surface)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
-                .stroke(FiveMinColor.line, lineWidth: PlatformDisplay.hairline(scale: 2))
         )
     }
 
@@ -161,7 +150,7 @@ struct KnowledgeDetailView: View {
                 }
             }
             .background(
-                RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
+                RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
                     .fill(FiveMinColor.surface)
             )
         }

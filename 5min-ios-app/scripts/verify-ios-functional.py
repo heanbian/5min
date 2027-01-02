@@ -218,8 +218,10 @@ def check_timer_surfaces() -> None:
     timer = (ROOT / "FiveMin/Features/Timer/TimerView.swift").read_text()
     if "shouldUseOuterCompact" not in timer or "outerCompactContent" not in timer:
         fail("Duo outer-screen one-tap start missing")
-    if "size.height <= 700" not in timer:
+    if "size.height <= 560" not in timer:
         fail("Duo outer compact height cap must stay below standard iPhone content height")
+    if "A-Za-z0-9_" not in shared:
+        fail("deep-link scene ids must accept camelCase catalog ids such as washHands")
     if not (ROOT / "FiveMinWatch/FiveMinWatchApp.swift").exists():
         fail("Apple Watch app missing")
     if not (ROOT / "FiveMinWatchWidget/TimerWatchComplication.swift").exists():
@@ -295,8 +297,12 @@ def check_timer_surfaces() -> None:
     if '"widgetOvertime": "已逾時"' not in zh_tw:
         fail("zh-TW overtime copy must be 已逾時")
     theme = (ROOT / "FiveMin/UI/FiveMinTheme.swift").read_text()
-    if "static let padX: CGFloat = 21" not in theme or "static let radiusCard: CGFloat = 13" not in theme:
-        fail("theme tokens must keep the Fibonacci page grid")
+    if "Font.system" not in theme:
+        fail("theme must use iOS system fonts")
+    if "static let padX: CGFloat = 16" not in theme or "static let radiusCard: CGFloat = 12" not in theme:
+        fail("theme tokens must keep the iOS 16pt / 12pt control grid")
+    if "systemGroupedBackground" not in theme or "Color(uiColor: .label)" not in theme:
+        fail("theme must use iOS semantic grouped colors")
     if "dialStrokeRatio" not in theme:
         fail("dial stroke must use the geometric ratio token")
 

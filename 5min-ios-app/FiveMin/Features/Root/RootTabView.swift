@@ -57,12 +57,8 @@ struct RootTabView: View {
 
     private var privacyGate: some View {
         ZStack {
-            LinearGradient(
-                colors: [FiveMinColor.bg, FiveMinColor.bg2, FiveMinColor.bgBottom],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+            Color(.systemGroupedBackground)
+                .ignoresSafeArea()
 
             ScrollView {
                 VStack(spacing: FiveMinDimens.spaceMd) {
@@ -170,11 +166,6 @@ struct RootTabView: View {
                     .clipShape(
                         RoundedRectangle(cornerRadius: FiveMinDimens.radiusDialog, style: .continuous)
                     )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: FiveMinDimens.radiusDialog, style: .continuous)
-                            .stroke(FiveMinColor.line, lineWidth: PlatformDisplay.hairline(scale: 2))
-                    )
-                    .shadow(color: FiveMinColor.ink.opacity(0.10), radius: 20, y: 8)
                 }
                 .padding(.horizontal, FiveMinDimens.padX)
                 .padding(.vertical, FiveMinDimens.spaceLg)

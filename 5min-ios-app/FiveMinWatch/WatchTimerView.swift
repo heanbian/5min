@@ -3,8 +3,8 @@ import SwiftUI
 struct WatchTimerView: View {
     @EnvironmentObject private var model: WatchTimerModel
 
-    private let brand = Color(red: 0.184, green: 0.604, blue: 0.408)
-    private let brandStrong = Color(red: 0.545, green: 0.812, blue: 0.604)
+    private let brand = Color.green
+    private let brandStrong = Color.mint
 
     var body: some View {
         ScrollView {

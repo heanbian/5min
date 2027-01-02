@@ -10,6 +10,7 @@ struct FiveMinApp: App {
         WindowGroup {
             RootTabView()
                 .environment(model)
+                .tint(FiveMinColor.brand)
                 .task {
                     model.bootstrap()
                     #if targetEnvironment(macCatalyst)

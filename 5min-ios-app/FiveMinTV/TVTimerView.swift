@@ -43,11 +43,7 @@ private struct TVPrivacyView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [FiveMinColor.bg, FiveMinColor.bg2, FiveMinColor.bgBottom],
-                startPoint: .top,
-                endPoint: .bottom
-            )
+            Color(.systemBackground)
             .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: TVDimens.gapSm) {
@@ -144,11 +140,7 @@ private struct TVTimerView: View {
             let watchW = min(geo.size.width * 0.42, 618)
             let watchH = watchW / 3
             ZStack {
-                LinearGradient(
-                    colors: [FiveMinColor.bg, FiveMinColor.glow, FiveMinColor.bgBottom],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+                Color(.systemBackground)
                 .ignoresSafeArea()
 
                 HStack(alignment: .center, spacing: TVDimens.padY) {

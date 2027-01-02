@@ -58,15 +58,6 @@ struct MineView: View {
                 sectionSupport
             }
             .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(
-                LinearGradient(
-                    colors: [FiveMinColor.bg, FiveMinColor.bg2, FiveMinColor.bgBottom],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
-            )
             .navigationTitle(model.t("tabMine"))
             .navigationBarTitleDisplayMode(.large)
         }
@@ -224,7 +215,7 @@ struct MineView: View {
                 sheet = .standRitual
             }
         } header: {
-            sectionHeader(model.t("mineSectionPrefs"))
+            Text(model.t("mineSectionPrefs"))
         }
     }
 
@@ -284,7 +275,7 @@ struct MineView: View {
                 }
             }
         } header: {
-            sectionHeader(model.t("mineSectionReminders"))
+            Text(model.t("mineSectionReminders"))
         }
     }
 
@@ -326,7 +317,7 @@ struct MineView: View {
             }
             .disabled(model.profiles.count >= PrefsStore.maxProfiles)
         } header: {
-            sectionHeader(model.t("profileSection"))
+            Text(model.t("profileSection"))
         }
     }
 
@@ -419,7 +410,7 @@ struct MineView: View {
             }
             .buttonStyle(.plain)
         } header: {
-            sectionHeader(model.t("mineSectionData"))
+            Text(model.t("mineSectionData"))
         } footer: {
             if !model.storageSyncStatus.isEmpty || !localBackupStatus.isEmpty {
                 VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
@@ -458,15 +449,8 @@ struct MineView: View {
             }
             versionRow
         } header: {
-            sectionHeader(model.t("mineSectionSupport"))
+            Text(model.t("mineSectionSupport"))
         }
-    }
-
-    private func sectionHeader(_ text: String) -> some View {
-        Text(text)
-            .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
-            .foregroundStyle(FiveMinColor.muted)
-            .textCase(nil)
     }
 
     private var customScenesValue: String {
@@ -612,8 +596,6 @@ struct MineView: View {
     ) -> some View {
         List { content() }
             .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(FiveMinColor.bg2)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -799,8 +781,6 @@ struct MineView: View {
                     }
                 }
                 .listStyle(.insetGrouped)
-                .scrollContentBackground(.hidden)
-                .background(FiveMinColor.bg2)
                 .navigationTitle(model.t("feedbackLabel"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -892,10 +872,7 @@ struct MineView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(FiveMinColor.bg2)
         }
-        .background(FiveMinColor.bg2)
         .navigationTitle(model.t("customScenesLabel"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -978,8 +955,6 @@ struct MineView: View {
                     .textCase(nil)
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(FiveMinColor.bg2)
         .navigationTitle(editorTitle(editor))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

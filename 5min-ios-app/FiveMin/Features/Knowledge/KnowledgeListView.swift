@@ -22,8 +22,6 @@ struct KnowledgeListView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, FiveMinDimens.spaceXs)
             }
-            .listRowBackground(FiveMinColor.brandSoft.opacity(0.85))
-            .listRowSeparator(.hidden)
 
             ForEach(groupedArticles, id: \.group.id) { entry in
                 if !entry.articles.isEmpty {
@@ -39,15 +37,7 @@ struct KnowledgeListView: View {
                             }
                         }
                     } header: {
-                        HStack(spacing: FiveMinDimens.spaceTiny) {
-                            Text(model.t(entry.group.titleKey))
-                                .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
-                                .foregroundStyle(FiveMinColor.muted)
-                            Text("\(entry.articles.count)")
-                                .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
-                                .foregroundStyle(FiveMinColor.muted)
-                        }
-                        .textCase(nil)
+                        Text("\(model.t(entry.group.titleKey)) · \(entry.articles.count)")
                     }
                 }
             }
@@ -63,15 +53,6 @@ struct KnowledgeListView: View {
             .listRowSeparator(.hidden)
         }
         .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .background(
-            LinearGradient(
-                colors: [FiveMinColor.bg, FiveMinColor.bg2, FiveMinColor.bgBottom],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-        )
         .navigationTitle(model.t("knowledgeTitle"))
         .navigationBarTitleDisplayMode(.large)
     }

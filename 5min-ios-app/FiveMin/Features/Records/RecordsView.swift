@@ -55,10 +55,8 @@ struct RecordsView: View {
                         bottom: FiveMinDimens.spaceSm,
                         trailing: FiveMinDimens.padBody
                     ))
-                    .listRowBackground(FiveMinColor.recordsStatWash)
-                    .listRowSeparator(.hidden)
                 } header: {
-                    sectionHeader(model.t("weekStatsLabel"))
+                    Text(model.t("weekStatsLabel"))
                 } footer: {
                     streakFooter
                 }
@@ -78,8 +76,6 @@ struct RecordsView: View {
                         bottom: FiveMinDimens.spaceSm,
                         trailing: FiveMinDimens.padBody
                     ))
-                    .listRowBackground(insightFill(tone: .brand, isEmpty: !weekInsightHasData))
-                    .listRowSeparator(.hidden)
 
                     if showOvertimeInsight {
                         insightBody {
@@ -101,11 +97,9 @@ struct RecordsView: View {
                             bottom: FiveMinDimens.spaceSm,
                             trailing: FiveMinDimens.padBody
                         ))
-                        .listRowBackground(insightFill(tone: .warn, isEmpty: overtimeStats.count <= 0))
-                        .listRowSeparator(.hidden)
                     }
                 } header: {
-                    sectionHeader(model.t("recordsInsightsSection"))
+                    Text(model.t("recordsInsightsSection"))
                 }
 
                 Section {
@@ -116,7 +110,6 @@ struct RecordsView: View {
                         }
                     }
                     .tint(FiveMinColor.recordsAccent)
-                    .listRowBackground(FiveMinColor.surface)
 
                     if rows.isEmpty {
                         Text(model.t("historyEmpty"))
@@ -124,11 +117,9 @@ struct RecordsView: View {
                             .foregroundStyle(FiveMinColor.text)
                             .frame(maxWidth: .infinity, alignment: .center)
                             .padding(.vertical, FiveMinDimens.padBody)
-                            .listRowBackground(FiveMinColor.surface)
                     } else {
                         ForEach(rows) { item in
                             historyRow(item)
-                                .listRowBackground(FiveMinColor.surface)
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     Button(role: .destructive) {
                                         pendingDeleteId = item.id
@@ -150,26 +141,12 @@ struct RecordsView: View {
                                 .frame(maxWidth: .infinity)
                         }
                         .tint(FiveMinColor.danger)
-                        .listRowBackground(FiveMinColor.surface)
                     }
                 } header: {
-                    sectionHeader(model.t("historyLabel"))
+                    Text(model.t("historyLabel"))
                 }
             }
             .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(
-                LinearGradient(
-                    colors: [
-                        FiveMinColor.recordsBg,
-                        FiveMinColor.recordsBgMid,
-                        FiveMinColor.recordsBgBottom,
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
-            )
             .navigationTitle(model.t("tabRecords"))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -229,13 +206,6 @@ struct RecordsView: View {
                 reload()
             }
         }
-    }
-
-    private func sectionHeader(_ text: String) -> some View {
-        Text(text)
-            .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
-            .foregroundStyle(FiveMinColor.muted)
-            .textCase(nil)
     }
 
     private var deleteConfirmBinding: Binding<Bool> {
@@ -351,15 +321,6 @@ struct RecordsView: View {
 
     private enum InsightTone {
         case brand, warn
-    }
-
-    private func insightFill(tone: InsightTone, isEmpty: Bool) -> Color {
-        switch tone {
-        case .brand:
-            return FiveMinColor.recordsInsightWash.opacity(isEmpty ? 0.72 : 1)
-        case .warn:
-            return FiveMinColor.recordsWarnWash.opacity(isEmpty ? 0.7 : 1)
-        }
     }
 
     private func insightKicker(_ text: String, tone: InsightTone) -> some View {
