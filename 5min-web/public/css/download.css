@@ -15,7 +15,7 @@
  */
 
 :root{
-  --action-w:5.75rem;
+  --action-w:6.5rem;
 }
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -32,7 +32,7 @@ body{
   font-family:var(--font);
   font-size:var(--fs-base);
   line-height:var(--lh-body);
-  color:var(--ink);
+  color:var(--text);
   isolation:isolate;
   background-color:var(--bg);
   background-image:
@@ -46,6 +46,11 @@ a{
   text-decoration:none;
 }
 a:hover{text-decoration:none}
+a:focus-visible,
+.action:focus-visible{
+  outline:2px solid var(--brand);
+  outline-offset:2px;
+}
 
 .wrap{
   width:100%;
@@ -80,8 +85,8 @@ a:hover{text-decoration:none}
   transition:background .15s ease;
 }
 .brand img{
-  height:1.5rem;
-  width:1.5rem;
+  height:1.75rem;
+  width:1.75rem;
   display:block;
   flex-shrink:0;
 }
@@ -94,19 +99,20 @@ a:hover{text-decoration:none}
 }
 
 .page-head h1{
-  margin:0 0 var(--space);
-  font-size:var(--fs-xl);
+  margin:0 0 var(--space-2);
+  font-size:var(--fs-2xl);
   font-weight:var(--fw-bold);
-  letter-spacing:-0.02em;
+  letter-spacing:-0.03em;
   line-height:var(--lh-tight);
+  color:var(--ink);
 }
 .lede{
   margin:0;
-  /* max-width:28rem; */
-  font-size:var(--fs-md);
+  font-size:var(--fs-ui);
   line-height:var(--lh-relaxed);
-  color:var(--muted);
+  color:var(--text);
 }
+.lede strong{color:var(--ink);font-weight:var(--fw-semibold)}
 
 .block{
   margin:0 0 8px;
@@ -126,19 +132,14 @@ a:hover{text-decoration:none}
   list-style:none;
   display:flex;
   flex-direction:column;
-  gap:8px;
+  gap:10px;
   border-top:0;
 }
 .platform{
   border:1px solid color-mix(in srgb, var(--line) 92%, var(--brand));
-  border-radius:calc(var(--radius) - 6px);
-  background:
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--surface) 96%, var(--brand-soft)) 0%,
-      var(--surface) 100%
-    );
-  box-shadow:0 1px 3px rgba(31, 42, 36, 0.03);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
+  box-shadow:var(--shadow-card);
   overflow:hidden;
 }
 .platform-row{
@@ -146,8 +147,8 @@ a:hover{text-decoration:none}
   grid-template-columns:minmax(0, 1fr) var(--action-w);
   gap:12px 16px;
   align-items:center;
-  min-height:56px;
-  padding:12px 12px;
+  min-height:64px;
+  padding:14px 16px;
 }
 .platform.is-suggested{
   border-color:color-mix(in srgb, var(--brand) 28%, var(--line));
@@ -157,14 +158,14 @@ a:hover{text-decoration:none}
 }
 .platform.is-suggested .platform-row{
   margin-inline:0;
-  padding-inline:12px;
+  padding-inline:16px;
   border-radius:0;
   background:color-mix(in srgb, var(--brand-soft) 42%, transparent);
 }
 .platform-meta{min-width:0}
 .platform-name{
-  margin:0 0 2px;
-  font-size:var(--fs-ui);
+  margin:0 0 4px;
+  font-size:var(--fs-base);
   font-weight:var(--fw-semibold);
   color:var(--ink);
   line-height:var(--lh-title);
@@ -173,7 +174,7 @@ a:hover{text-decoration:none}
   margin:0;
   font-size:var(--fs-sm);
   color:var(--muted);
-  line-height:var(--lh-title);
+  line-height:var(--lh-body);
 }
 
 .action{
@@ -181,11 +182,11 @@ a:hover{text-decoration:none}
   align-items:center;
   justify-content:center;
   width:100%;
-  min-height:36px;
-  padding:0 10px;
+  min-height:40px;
+  padding:0 12px;
   border-radius:999px;
   font-family:inherit;
-  font-size:var(--fs-xs);
+  font-size:var(--fs-sm);
   font-weight:var(--fw-semibold);
   line-height:1;
   border:1px solid transparent;
@@ -258,8 +259,8 @@ a:hover{text-decoration:none}
 }
 
 .hint-suggest{
-  margin:0 0 18px;
-  padding:11px 13px;
+  margin:0 0 20px;
+  padding:12px 14px;
   border-radius:var(--radius-sm);
   background:
     linear-gradient(
@@ -293,8 +294,8 @@ a:hover{text-decoration:none}
   flex-wrap:wrap;
   justify-content:center;
   align-items:center;
-  gap:6px 16px;
-  font-size:var(--fs-xs);
+  gap:4px 16px;
+  font-size:var(--fs-sm);
   line-height:var(--lh-relaxed);
   color:var(--muted);
 }
@@ -302,6 +303,9 @@ a:hover{text-decoration:none}
   color:var(--brand-strong);
   text-decoration:none;
   font-weight:500;
+  min-height:36px;
+  display:inline-flex;
+  align-items:center;
   padding:0;
 }
 .foot-nav a:hover{
@@ -314,9 +318,9 @@ a:hover{text-decoration:none}
 }
 
 @media (min-width: 600px){
-  :root{--page-pad-x:24px}
-  .wrap{padding-top:calc(var(--safe-top) + 28px)}
-  .page-head h1{font-size:var(--fs-2xl)}
+  :root{--page-pad-x:28px}
+  .wrap{padding-top:calc(var(--safe-top) + 32px)}
+  .page-head h1{font-size:var(--fs-3xl)}
   .mp-code img{
     width:180px;
     height:180px;

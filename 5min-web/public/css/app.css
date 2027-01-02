@@ -15,7 +15,7 @@
  */
 
 :root{
-  --control-h:50px;
+  --control-h:48px;
   --action-max:21.5rem;
 }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -55,10 +55,10 @@
   }
 
   .app{
-    --app-pad-x:16px;
+    --app-pad-x:20px;
     --app-pad-y:var(--space-3);
-    --dial-size:min(70vw, 268px);
-    --chip-h:44px;
+    --dial-size:min(70vw, 272px);
+    --chip-h:48px;
     /* Keep timer shell compact; site pages use tokens --page-max:720px. */
     --page-max:40rem;
     width:100%;
@@ -477,7 +477,7 @@
     max-width:18em;
     font-size:var(--fs-ui);
     font-weight:var(--fw-medium);
-    color:var(--muted);
+    color:var(--text);
     line-height:var(--lh-title);
     letter-spacing:0.01em;
     transition:color .3s ease;
@@ -501,7 +501,7 @@
     gap:4px 6px;
     min-height:1.2em;
     font-size:var(--fs-sm);
-    color:var(--muted);
+    color:var(--text);
     letter-spacing:0.01em;
   }
   .cue-meta:empty{display:none}
@@ -718,7 +718,7 @@
     padding:0 4px;
     font-size:var(--fs-sm);
     font-weight:var(--fw-semibold);
-    color:var(--muted);
+    color:var(--text);
     letter-spacing:0.01em;
     text-transform:none;
     line-height:var(--lh-title);
@@ -1125,7 +1125,7 @@
     justify-content:space-between;
     gap:10px;
     padding:0 14px;
-    font-size:var(--fs-md);
+    font-size:var(--fs-ui);
     font-weight:600;
     letter-spacing:0.01em;
     color:var(--ink);
@@ -1213,10 +1213,10 @@
   }
   .scene-search{
     width:100%;
-    height:36px;
-    min-height:36px;
+    height:40px;
+    min-height:40px;
     padding:0 12px;
-    font-size:var(--fs-sm);
+    font-size:var(--fs-md);
     font-weight:500;
     letter-spacing:0.01em;
     color:var(--ink);
@@ -1244,9 +1244,9 @@
   .scene-filter-chips::-webkit-scrollbar{display:none}
   .scene-filter-chip{
     flex:0 0 auto;
-    height:30px;
-    min-height:30px;
-    padding:0 11px;
+    height:32px;
+    min-height:32px;
+    padding:0 12px;
     font-size:var(--fs-xs);
     font-weight:600;
     letter-spacing:0.01em;
@@ -1363,8 +1363,8 @@
     display:flex;
     flex-direction:column;
     align-items:center;
-    gap:10px;
-    padding-top:4px;
+    gap:8px;
+    padding-top:8px;
   }
   .footnote{
     margin:0;
@@ -1373,8 +1373,8 @@
     flex-wrap:wrap;
     justify-content:center;
     align-items:center;
-    gap:6px 12px;
-    font-size:var(--fs-xs);
+    gap:2px 14px;
+    font-size:var(--fs-sm);
     color:var(--muted);
     text-align:center;
     line-height:1.45;
@@ -1388,6 +1388,9 @@
     color:color-mix(in srgb, var(--brand-strong) 88%, var(--muted));
     font-weight:500;
     letter-spacing:0.01em;
+    min-height:32px;
+    display:inline-flex;
+    align-items:center;
     padding:0;
   }
   .beian{
@@ -1769,11 +1772,11 @@
       gap:8px;
     }
     .site-foot .footnote{
-      flex-wrap:nowrap;
+      flex-wrap:wrap;
       width:100%;
-      gap:6px 14px;
+      gap:2px 14px;
       justify-content:center;
-      white-space:nowrap;
+      white-space:normal;
       color:color-mix(in srgb, var(--ink) 52%, var(--muted));
       font-size:var(--fs-sm);
     }
@@ -2121,10 +2124,10 @@
     min-width:0;
   }
   .sheet-filter select{
-    --sheet-control-h:40px;
+    --sheet-control-h:44px;
     width:100%;
     height:var(--sheet-control-h);
-    padding:0 10px;
+    padding:0 12px;
     border:1px solid var(--line);
     border-radius:var(--radius-sm);
     background:var(--bg);
@@ -2143,7 +2146,7 @@
     gap:8px;
   }
   .sheet-btn{
-    --sheet-control-h:40px;
+    --sheet-control-h:44px;
     height:var(--sheet-control-h);
     min-height:var(--sheet-control-h);
     padding:0 14px;
@@ -2215,8 +2218,8 @@
   .settings-body{
     display:flex;
     flex-direction:column;
-    gap:22px;
-    padding-bottom:8px;
+    gap:24px;
+    padding-bottom:12px;
   }
   /* Regional blocks: titled section + inset card group (aligned with native Mine) */
   .settings-section{
@@ -2972,7 +2975,7 @@
   }
   .custom-scene-form input[type="text"],
   .custom-scene-form input[type="number"]{
-    --sheet-control-h:40px;
+    --sheet-control-h:44px;
     height:var(--sheet-control-h);
     padding:0 12px;
     border:1px solid var(--line);
@@ -2980,7 +2983,7 @@
     background:var(--bg);
     color:var(--ink);
     font:inherit;
-    font-size:var(--fs-sm);
+    font-size:var(--fs-md);
     font-weight:600;
   }
   .custom-scene-form input:focus-visible{

@@ -60,8 +60,8 @@
   text-decoration:none;
 }
 .donate-brand img{
-  width:36px;
-  height:36px;
+  width:28px;
+  height:28px;
   display:block;
 }
 .donate-kicker{
@@ -83,9 +83,9 @@
 .donate-lede{
   margin:0;
   max-width:34rem;
-  font-size:var(--fs-ui);
-  line-height:1.75;
-  color:var(--muted);
+  font-size:var(--fs-base);
+  line-height:var(--lh-relaxed);
+  color:var(--text);
 }
 .donate-lede strong{
   color:var(--ink);
@@ -123,9 +123,9 @@
 .donate-value-lead,
 .donate-use-lead{
   margin:0 0 var(--space-4);
-  font-size:var(--fs-md);
+  font-size:var(--fs-ui);
   line-height:var(--lh-relaxed);
-  color:var(--muted);
+  color:var(--text);
 }
 .donate-value-list{
   list-style:none;
@@ -166,9 +166,9 @@
 }
 .donate-value-list span{
   grid-column:2;
-  font-size:var(--fs-md);
+  font-size:var(--fs-ui);
   line-height:var(--lh-relaxed);
-  color:var(--muted);
+  color:var(--text);
 }
 
 /* —— CTA + scan animation —— */
@@ -200,9 +200,9 @@
 .donate-cta h2::before{display:none}
 .donate-cta-copy p{
   margin:0;
-  font-size:var(--fs-md);
+  font-size:var(--fs-ui);
   line-height:var(--lh-relaxed);
-  color:var(--muted);
+  color:var(--text);
 }
 .donate-cta-copy strong{
   color:var(--ink);
@@ -338,13 +338,14 @@
 }
 .donate-use-grid li{
   margin:0;
-  padding:12px 14px;
-  border-radius:12px;
+  padding:14px 16px;
+  border-radius:var(--radius-sm);
   border:1px solid color-mix(in srgb, var(--line) 88%, var(--brand));
-  background:color-mix(in srgb, var(--surface) 90%, var(--brand-soft));
+  background:var(--surface);
+  box-shadow:var(--shadow-card);
   font-size:var(--fs-sm);
-  line-height:1.45;
-  color:var(--muted);
+  line-height:1.5;
+  color:var(--text);
 }
 .donate-use-grid strong{
   display:block;
@@ -358,9 +359,9 @@
 .donate-close{
   margin:0 0 var(--donate-gap);
   text-align:center;
-  font-size:var(--fs-md);
-  line-height:1.75;
-  color:var(--muted);
+  font-size:var(--fs-ui);
+  line-height:var(--lh-relaxed);
+  color:var(--text);
   animation:donate-rise .7s cubic-bezier(0.22, 1, 0.36, 1) .12s both;
 }
 
@@ -374,8 +375,8 @@
 .donate-fold{
   margin:0;
   border:1px solid color-mix(in srgb, var(--line) 88%, var(--brand));
-  border-radius:12px;
-  background:color-mix(in srgb, var(--surface) 94%, transparent);
+  border-radius:var(--radius-sm);
+  background:var(--surface);
   overflow:hidden;
 }
 .donate-fold > summary{
@@ -385,8 +386,8 @@
   align-items:center;
   justify-content:space-between;
   gap:12px;
-  min-height:48px;
-  padding:12px 14px;
+  min-height:52px;
+  padding:14px 16px;
   -webkit-tap-highlight-color:transparent;
   user-select:none;
 }
@@ -485,9 +486,9 @@
   position:relative;
   margin:0;
   padding:0 0 0 12px;
-  font-size:var(--fs-sm);
+  font-size:var(--fs-md);
   line-height:var(--lh-relaxed);
-  color:var(--muted);
+  color:var(--text);
 }
 .donate-terms li::before{
   content:"";
