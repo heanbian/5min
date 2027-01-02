@@ -63,14 +63,14 @@ struct TimerWatchComplicationView: View {
         case .accessoryInline:
             Text("\(entry.brandSafe) \(remainText)")
         case .accessoryRectangular:
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(entry.brandSafe)
                     .font(.headline)
                 Text(remainText)
                     .font(.title3.monospacedDigit().weight(.semibold))
             }
         default:
-            VStack(spacing: 1) {
+            VStack(spacing: 2) {
                 Image(systemName: "timer")
                     .font(.caption2)
                 Text(remainText)

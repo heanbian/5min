@@ -62,12 +62,12 @@ struct TimerLiveActivity: Widget {
                             .foregroundStyle(WidgetPalette.brandStrong)
                         if let hint = state.ritualHint, !hint.isEmpty {
                             Text(hint)
-                                .font(.caption2)
+                                .font(.caption)
                                 .foregroundStyle(WidgetPalette.muted)
                                 .lineLimit(2)
                         } else if let count = state.todayCount {
                             Text(summaryLine(todayCount: count, streakDays: state.streakDays ?? 0))
-                                .font(.caption2)
+                                .font(.caption)
                                 .foregroundStyle(WidgetPalette.muted)
                         }
                     } else {
@@ -110,8 +110,8 @@ struct TimerLiveActivity: Widget {
                 controlButtons(running: state.running)
             }
         }
-        .padding(.horizontal, 13)
-        .padding(.vertical, 13)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
         .environment(\.layoutDirection, WidgetShared.isRTL ? .rightToLeft : .leftToRight)
         .activityBackgroundTint(state.inOvertime ? WidgetPalette.soft.opacity(0.95) : WidgetPalette.soft)
         .activitySystemActionForegroundColor(WidgetPalette.brandStrong)

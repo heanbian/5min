@@ -67,8 +67,9 @@ struct RecordsView: View {
                     insightBody {
                         insightKicker(model.t("weekInsightTitle"), tone: .brand)
                         Text(weekInsightLineText)
-                            .font(FiveMinFont.ui(15, weight: weekInsightHasData ? .semibold : .medium))
-                            .foregroundStyle(weekInsightHasData ? FiveMinColor.ink : FiveMinColor.muted)
+                            .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: weekInsightHasData ? .semibold : .medium))
+                            .foregroundStyle(weekInsightHasData ? FiveMinColor.ink : FiveMinColor.text)
+                            .lineSpacing(3)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .listRowInsets(EdgeInsets(
@@ -84,12 +85,14 @@ struct RecordsView: View {
                         insightBody {
                             insightKicker(model.t("overtimeInsightTitle"), tone: .warn)
                             Text(overtimeLineText)
-                                .font(FiveMinFont.ui(15, weight: overtimeStats.count > 0 ? .semibold : .medium))
-                                .foregroundStyle(overtimeStats.count > 0 ? FiveMinColor.ink : FiveMinColor.muted)
+                                .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: overtimeStats.count > 0 ? .semibold : .medium))
+                                .foregroundStyle(overtimeStats.count > 0 ? FiveMinColor.ink : FiveMinColor.text)
+                                .lineSpacing(3)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(overtimeNoteText)
-                                .font(FiveMinFont.ui(13))
-                                .foregroundStyle(FiveMinColor.muted)
+                                .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
+                                .foregroundStyle(FiveMinColor.text)
+                                .lineSpacing(3)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .listRowInsets(EdgeInsets(
@@ -117,8 +120,8 @@ struct RecordsView: View {
 
                     if rows.isEmpty {
                         Text(model.t("historyEmpty"))
-                            .font(FiveMinFont.ui(15))
-                            .foregroundStyle(FiveMinColor.muted)
+                            .font(FiveMinFont.ui(FiveMinDimens.fsUi))
+                            .foregroundStyle(FiveMinColor.text)
                             .frame(maxWidth: .infinity, alignment: .center)
                             .padding(.vertical, FiveMinDimens.padBody)
                             .listRowBackground(FiveMinColor.surface)
@@ -230,7 +233,7 @@ struct RecordsView: View {
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .font(FiveMinFont.ui(13, weight: .semibold))
+            .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
             .foregroundStyle(FiveMinColor.muted)
             .textCase(nil)
     }
@@ -245,13 +248,13 @@ struct RecordsView: View {
     private func statMetric(title: String, value: String, unit: String?) -> some View {
         VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
             Text(title)
-                .font(FiveMinFont.ui(12, weight: .medium))
-                .foregroundStyle(FiveMinColor.muted)
+                .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
+                .foregroundStyle(FiveMinColor.text)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, minHeight: 16, alignment: .topLeading)
             HStack(alignment: .firstTextBaseline, spacing: FiveMinDimens.spaceTiny) {
                 Text(value)
-                    .font(FiveMinFont.ui(28, weight: .semibold))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsDisplay, weight: .semibold))
                     .foregroundStyle(FiveMinColor.recordsFigure)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -277,26 +280,26 @@ struct RecordsView: View {
                         ? model.t("streakMilestoneHit", ["n": "\(streakDays)"])
                         : model.t("streakDays", ["n": "\(streakDays)"])
                 )
-                .font(FiveMinFont.ui(13, weight: .medium))
+                .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
                 .foregroundStyle(FiveMinColor.recordsAccent)
                 if let next = nextMilestone, streakDays != milestoneHit {
                     Text(model.t("streakMilestoneNext", ["n": "\(next)"]))
-                        .font(FiveMinFont.ui(12))
-                        .foregroundStyle(FiveMinColor.muted)
+                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
+                        .foregroundStyle(FiveMinColor.text)
                 }
                 if canRecover {
                     Text(model.t("streakRecoverHint"))
-                        .font(FiveMinFont.ui(12))
-                        .foregroundStyle(FiveMinColor.muted)
+                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
+                        .foregroundStyle(FiveMinColor.text)
                 }
             } else if canRecover {
                 Text(model.t("streakRecoverHint"))
-                    .font(FiveMinFont.ui(13, weight: .medium))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
                     .foregroundStyle(FiveMinColor.recordsAccent)
             } else {
                 Text(model.t("streakNone"))
-                    .font(FiveMinFont.ui(13, weight: .medium))
-                    .foregroundStyle(FiveMinColor.muted)
+                    .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
+                    .foregroundStyle(FiveMinColor.text)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -361,7 +364,7 @@ struct RecordsView: View {
 
     private func insightKicker(_ text: String, tone: InsightTone) -> some View {
         Text(text)
-            .font(FiveMinFont.ui(12, weight: .semibold))
+            .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
             .foregroundStyle(tone == .warn ? FiveMinColor.recordsWarnAccent : FiveMinColor.recordsAccent)
             .kerning(0.3)
     }
@@ -378,21 +381,21 @@ struct RecordsView: View {
         return HStack(alignment: .center, spacing: FiveMinDimens.spaceSm) {
             VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
                 Text(scene)
-                    .font(FiveMinFont.ui(15, weight: .medium))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .medium))
                     .foregroundStyle(FiveMinColor.ink)
                 Text(formatDateTime(item.at))
-                    .font(FiveMinFont.ui(13))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                     .foregroundStyle(FiveMinColor.muted)
             }
             Spacer(minLength: FiveMinDimens.spaceXs)
             Text(model.t("minutes", ["n": "\(item.minutes)"]))
-                .font(FiveMinFont.ui(15, weight: .semibold))
+                .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .semibold))
                 .foregroundStyle(FiveMinColor.recordsFigure)
                 .monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(minHeight: FiveMinDimens.rowH)
-        .padding(.vertical, FiveMinDimens.spaceTiny)
+        .frame(minHeight: FiveMinDimens.tap)
+        .padding(.vertical, FiveMinDimens.spaceXs)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
             "\(model.t("historySceneLine", ["scene": scene])), \(model.t("historyDurationLine", ["n": "\(item.minutes)"])), \(model.t("historyTimeLine", ["time": formatDateTime(item.at)]))"

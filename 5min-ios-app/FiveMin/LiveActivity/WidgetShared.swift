@@ -8,8 +8,9 @@ enum WidgetPalette {
     static let brandStrong = Color(hex: 0x248556)
     static let soft = Color(light: 0xE5F5EC, dark: 0x1A2E24)
     static let bg = Color(light: 0xEEF6F1, dark: 0x121816)
-    static let ink = Color(light: 0x1F2A24, dark: 0xE8EEEA)
-    static let muted = Color(light: 0x5F6F66, dark: 0x9AA89F)
+    static let ink = Color(light: 0x1C2822, dark: 0xE8EEEA)
+    static let text = Color(light: 0x2A3831, dark: 0xDCE4DF)
+    static let muted = Color(light: 0x55645C, dark: 0x9AA89F)
 }
 
 private extension Color {

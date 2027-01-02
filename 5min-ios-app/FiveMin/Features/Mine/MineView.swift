@@ -207,8 +207,9 @@ struct MineView: View {
                 KnowledgeListView()
             } label: {
                 Text(model.t("knowledgeTitle"))
-                    .font(FiveMinFont.ui(15))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                     .foregroundStyle(FiveMinColor.ink)
+                    .frame(minHeight: FiveMinDimens.tap, alignment: .leading)
             }
             prefRow(model.t("langLabel"), value: model.catalog.t(model.locale, "nativeName")) {
                 sheet = .lang
@@ -285,7 +286,7 @@ struct MineView: View {
                 } label: {
                     HStack {
                         Text(profile.name)
-                            .font(FiveMinFont.ui(15))
+                            .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                             .foregroundStyle(FiveMinColor.ink)
                             .lineLimit(1)
                         Spacer()
@@ -294,15 +295,16 @@ struct MineView: View {
                                 .foregroundStyle(FiveMinColor.brand)
                         } else {
                             Text(model.t("profileSwitch"))
-                                .font(FiveMinFont.ui(13))
+                                .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                                 .foregroundStyle(FiveMinColor.muted)
                         }
                     }
+                    .frame(minHeight: FiveMinDimens.tap)
                 }
             }
             if model.profiles.isEmpty {
                 Text(model.t("profileDefault"))
-                    .font(FiveMinFont.ui(15))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                     .foregroundStyle(FiveMinColor.muted)
             }
             Button {
@@ -310,7 +312,7 @@ struct MineView: View {
                 showProfileAdd = true
             } label: {
                 Text(model.t("profileAdd"))
-                    .font(FiveMinFont.ui(15))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi))
             }
             .disabled(model.profiles.count >= PrefsStore.maxProfiles)
         } header: {
@@ -333,7 +335,7 @@ struct MineView: View {
                 DisclosureGroup(isExpanded: $backupRevealed) {
                     VStack(alignment: .leading, spacing: FiveMinDimens.spaceXs) {
                         Text(model.recoveryCode())
-                            .font(FiveMinFont.ui(12))
+                            .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                             .monospaced()
                             .foregroundStyle(FiveMinColor.ink)
                             .textSelection(.enabled)
@@ -348,7 +350,7 @@ struct MineView: View {
                     .padding(.vertical, FiveMinDimens.spaceTiny)
                 } label: {
                     Text(model.t("storageBackupShow"))
-                        .font(FiveMinFont.ui(15))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                         .foregroundStyle(FiveMinColor.ink)
                 }
             }
@@ -359,7 +361,7 @@ struct MineView: View {
                         TextField(model.t("storageRestorePlaceholder"), text: $restoreCode)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                            .font(FiveMinFont.ui(13))
+                            .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                         Button {
                             Task {
                                 let (ok, _) = await model.restoreWithCode(restoreCode)
@@ -377,7 +379,7 @@ struct MineView: View {
                     .padding(.vertical, FiveMinDimens.spaceTiny)
                 } label: {
                     Text(model.t("storageRestoreLabel"))
-                        .font(FiveMinFont.ui(15))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                         .foregroundStyle(FiveMinColor.ink)
                 }
             }
@@ -387,7 +389,7 @@ struct MineView: View {
             } label: {
                 HStack {
                     Text(model.t("localBackupExport"))
-                        .font(FiveMinFont.ui(15))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                         .foregroundStyle(FiveMinColor.ink)
                     Spacer()
                 }
@@ -399,7 +401,7 @@ struct MineView: View {
             } label: {
                 HStack {
                     Text(model.t("localBackupImport"))
-                        .font(FiveMinFont.ui(15))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                         .foregroundStyle(FiveMinColor.ink)
                     Spacer()
                 }
@@ -418,7 +420,7 @@ struct MineView: View {
                         Text(localBackupStatus)
                     }
                 }
-                .font(FiveMinFont.ui(12))
+                .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                 .foregroundStyle(FiveMinColor.muted)
             }
         }
@@ -452,7 +454,7 @@ struct MineView: View {
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .font(FiveMinFont.ui(13, weight: .semibold))
+            .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
             .foregroundStyle(FiveMinColor.muted)
             .textCase(nil)
     }
@@ -497,11 +499,11 @@ struct MineView: View {
     private var versionRow: some View {
         HStack {
             Text(versionTitle)
-                .font(FiveMinFont.ui(15))
+                .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                 .foregroundStyle(FiveMinColor.ink)
             Spacer(minLength: FiveMinDimens.spaceXs)
             Text(appVersion)
-                .font(FiveMinFont.ui(13))
+                .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                 .foregroundStyle(FiveMinColor.muted)
                 .lineLimit(1)
         }
@@ -524,23 +526,24 @@ struct MineView: View {
     private func alertToggleRow(_ title: String, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
             Text(title)
-                .font(FiveMinFont.ui(15))
+                .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                 .foregroundStyle(FiveMinColor.ink)
         }
         .tint(FiveMinColor.brand)
+        .frame(minHeight: FiveMinDimens.tap)
     }
 
     private func prefRow(_ title: String, value: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: FiveMinDimens.spaceXs) {
                 Text(title)
-                    .font(FiveMinFont.ui(15))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                     .foregroundStyle(FiveMinColor.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(value)
-                    .font(FiveMinFont.ui(13))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                     .foregroundStyle(FiveMinColor.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
@@ -549,6 +552,7 @@ struct MineView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(FiveMinColor.muted)
             }
+            .frame(minHeight: FiveMinDimens.tap)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -558,13 +562,14 @@ struct MineView: View {
         Button(action: action) {
             HStack {
                 Text(title)
-                    .font(FiveMinFont.ui(15))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                     .foregroundStyle(FiveMinColor.ink)
                 Spacer()
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(FiveMinColor.muted)
             }
+            .frame(minHeight: FiveMinDimens.tap)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -579,16 +584,16 @@ struct MineView: View {
     private func optionRow(title: String, selected: Bool) -> some View {
         HStack {
             Text(title)
-                .font(FiveMinFont.ui(15))
+                .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                 .foregroundStyle(FiveMinColor.ink)
             Spacer()
             if selected {
                 Image(systemName: "checkmark")
-                    .font(FiveMinFont.ui(15, weight: .semibold))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .semibold))
                     .foregroundStyle(FiveMinColor.brandStrong)
             }
         }
-        .frame(minHeight: FiveMinDimens.rowH)
+        .frame(minHeight: FiveMinDimens.tap)
     }
 
     private func themedPickerList<Content: View>(
@@ -774,10 +779,11 @@ struct MineView: View {
                 List {
                     Section {
                         Text(model.t("feedbackBody"))
-                            .font(FiveMinFont.ui(15))
-                            .foregroundStyle(FiveMinColor.ink)
+                            .font(FiveMinFont.ui(FiveMinDimens.fsUi))
+                            .foregroundStyle(FiveMinColor.text)
+                            .lineSpacing(4)
                         Text(model.t("feedbackEmail"))
-                            .font(FiveMinFont.ui(15, weight: .medium))
+                            .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .medium))
                             .foregroundStyle(FiveMinColor.ink)
                             .textSelection(.enabled)
                     }
@@ -810,24 +816,30 @@ struct MineView: View {
                             packAppliedToast = !model.scenePackToast.isEmpty
                         } label: {
                             Text("\(model.t("scenePackApply")) · \(model.t(pack.labelKey))")
-                                .font(FiveMinFont.ui(15))
+                                .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                                 .foregroundStyle(FiveMinColor.ink)
+                                .frame(maxWidth: .infinity, minHeight: FiveMinDimens.tap, alignment: .leading)
                         }
                         .buttonStyle(.plain)
                     }
                 } header: {
                     Text(model.t("scenePackSection"))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
+                        .foregroundStyle(FiveMinColor.muted)
                         .textCase(nil)
                 } footer: {
                     Text(model.t("scenePackHint"))
-                        .font(FiveMinFont.ui(12))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                         .foregroundStyle(FiveMinColor.muted)
+                        .lineSpacing(3)
                 }
 
                 if model.customScenes.isEmpty {
                     Section {
                         Text(model.t("customScenesEmptyHint"))
-                            .foregroundStyle(FiveMinColor.muted)
+                            .font(FiveMinFont.ui(FiveMinDimens.fsUi))
+                            .foregroundStyle(FiveMinColor.text)
+                            .lineSpacing(3)
                         Button(model.t("customSceneAdd")) { openSceneEditor(.add) }
                     }
                 } else {
@@ -838,10 +850,10 @@ struct MineView: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
                                     Text(scene.name)
-                                        .font(FiveMinFont.ui(15, weight: .medium))
+                                        .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .medium))
                                         .foregroundStyle(FiveMinColor.ink)
                                     Text("\(scene.min) \(model.t("customUnit"))")
-                                        .font(FiveMinFont.ui(13))
+                                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                                         .foregroundStyle(FiveMinColor.muted)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -858,7 +870,8 @@ struct MineView: View {
                             }
                             .buttonStyle(CompactBrandButtonStyle())
                         }
-                        .padding(.vertical, FiveMinDimens.spaceTiny / 2)
+                        .frame(minHeight: FiveMinDimens.tap)
+                        .padding(.vertical, FiveMinDimens.spaceTiny)
                     }
                     .onDelete { indexSet in
                         let ids = indexSet.map { model.customScenes[$0].id }
@@ -901,7 +914,7 @@ struct MineView: View {
                 TextField(model.t("customSceneNamePlaceholder"), text: $editorName)
                     .textInputAutocapitalization(.never)
                     .disableAutocorrection(true)
-                    .font(FiveMinFont.ui(15))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                     .foregroundStyle(FiveMinColor.ink)
             } header: {
                 Text(model.t("customSceneNameLabel"))
@@ -922,7 +935,7 @@ struct MineView: View {
                     TextField("", text: $editorMinutes)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.center)
-                        .font(FiveMinFont.ui(24, weight: .medium))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsDisplay, weight: .medium))
                         .foregroundStyle(FiveMinColor.ink)
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel(model.t("customMinutesLabel"))
@@ -943,7 +956,7 @@ struct MineView: View {
                         Button("\(m)") {
                             editorMinutes = "\(m)"
                         }
-                        .font(FiveMinFont.ui(14, weight: .semibold))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .buttonStyle(ChipToggleButtonStyle(selected: selected))
                         .accessibilityLabel("\(m) \(model.t("customUnit"))")

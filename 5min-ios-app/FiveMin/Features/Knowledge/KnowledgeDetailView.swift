@@ -59,15 +59,15 @@ struct KnowledgeDetailView: View {
     private func articleCard(_ article: KnowledgeArticleDTO) -> some View {
         VStack(alignment: .leading, spacing: FiveMinDimens.spaceMd) {
             Text(model.t(article.titleKey))
-                .font(FiveMinFont.ui(21, weight: .semibold))
+                .font(FiveMinFont.ui(FiveMinDimens.fsHeading, weight: .semibold))
                 .foregroundStyle(FiveMinColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
 
             if !article.lede.isEmpty {
                 Text(article.lede)
-                    .font(FiveMinFont.ui(15))
-                    .foregroundStyle(FiveMinColor.muted)
-                    .lineSpacing(5)
+                    .font(FiveMinFont.ui(FiveMinDimens.fsBody))
+                    .foregroundStyle(FiveMinColor.text)
+                    .lineSpacing(6)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, FiveMinDimens.spaceXs)
                     .overlay(alignment: .bottom) {
@@ -81,7 +81,7 @@ struct KnowledgeDetailView: View {
                 VStack(alignment: .leading, spacing: FiveMinDimens.spaceXs) {
                     if !section.heading.isEmpty {
                         Text(section.heading)
-                            .font(FiveMinFont.ui(16, weight: .semibold))
+                            .font(FiveMinFont.ui(FiveMinDimens.fsTitle, weight: .semibold))
                             .foregroundStyle(FiveMinColor.ink)
                             .padding(.leading, FiveMinDimens.spaceXs)
                             .overlay(alignment: .leading) {
@@ -92,9 +92,9 @@ struct KnowledgeDetailView: View {
                     }
                     ForEach(Array(section.paragraphs.enumerated()), id: \.offset) { _, para in
                         Text(para)
-                            .font(FiveMinFont.ui(15))
-                            .foregroundStyle(FiveMinColor.ink)
-                            .lineSpacing(6)
+                            .font(FiveMinFont.ui(FiveMinDimens.fsBody))
+                            .foregroundStyle(FiveMinColor.text)
+                            .lineSpacing(7)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -105,21 +105,22 @@ struct KnowledgeDetailView: View {
                     .fill(FiveMinColor.line)
                     .frame(height: PlatformDisplay.hairline(scale: 2))
                 Text(model.t("footnote"))
-                    .font(FiveMinFont.ui(12))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                     .foregroundStyle(FiveMinColor.muted)
+                    .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, FiveMinDimens.spaceTiny)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, FiveMinDimens.padX)
-        .padding(.vertical, FiveMinDimens.sectionGap)
+        .padding(.vertical, FiveMinDimens.spaceMd)
         .background(
-            RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
+            RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
                 .fill(FiveMinColor.surface)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
+            RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
                 .stroke(FiveMinColor.line, lineWidth: PlatformDisplay.hairline(scale: 2))
         )
     }
@@ -138,7 +139,7 @@ struct KnowledgeDetailView: View {
                     } label: {
                         HStack {
                             Text(model.t(related.titleKey))
-                                .font(FiveMinFont.ui(15))
+                                .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .medium))
                                 .foregroundStyle(FiveMinColor.ink)
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: FiveMinDimens.spaceXs)
@@ -160,7 +161,7 @@ struct KnowledgeDetailView: View {
                 }
             }
             .background(
-                RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
+                RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous)
                     .fill(FiveMinColor.surface)
             )
         }

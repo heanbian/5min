@@ -70,7 +70,8 @@ private struct TVPrivacyView: View {
 
                 Text(model.t("privacyMessage"))
                     .font(FiveMinFont.ui(TVDimens.body))
-                    .foregroundStyle(FiveMinColor.muted)
+                    .foregroundStyle(FiveMinColor.text)
+                    .lineSpacing(6)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Button {
@@ -110,7 +111,7 @@ private struct TVPrivacyView: View {
 
                 Text(model.t("privacyFooter"))
                     .font(FiveMinFont.ui(TVDimens.caption))
-                    .foregroundStyle(FiveMinColor.muted)
+                    .foregroundStyle(FiveMinColor.text)
             }
             .padding(TVDimens.padY)
             .frame(maxWidth: TVDimens.cardMax, alignment: .leading)
@@ -186,7 +187,7 @@ private struct TVTimerView: View {
 
             Text(model.statusText)
                 .font(FiveMinFont.ui(TVDimens.body, weight: .medium))
-                .foregroundStyle(model.phase == .warn || model.inOvertime ? FiveMinColor.warn : FiveMinColor.muted)
+                .foregroundStyle(model.phase == .warn || model.inOvertime ? FiveMinColor.warn : FiveMinColor.text)
         }
         .frame(maxWidth: .infinity)
     }

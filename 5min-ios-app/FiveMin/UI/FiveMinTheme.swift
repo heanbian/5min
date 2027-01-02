@@ -59,9 +59,11 @@ enum FiveMinColor {
     static let bgBottom = Color(light: 0xF4F8F5, dark: 0x1A1F1C)
     static let glow = Color(light: 0xDFF0E6, dark: 0x1C2822)
     static let surface = Color(light: 0xFFFFFF, dark: 0x232A26)
-    static let ink = Color(light: 0x1F2A24, dark: 0xE8EEEA)
-    static let muted = Color(light: 0x5F6F66, dark: 0x9AA89F)
-    static let line = Color(light: 0xD7E5DC, dark: 0x2F3A34)
+    static let ink = Color(light: 0x1C2822, dark: 0xE8EEEA)
+    /// Body / reading copy — darker than muted, aligned with 5min-web `--text`.
+    static let text = Color(light: 0x2A3831, dark: 0xDCE4DF)
+    static let muted = Color(light: 0x55645C, dark: 0x9AA89F)
+    static let line = Color(light: 0xD3E2D9, dark: 0x2F3A34)
     static let ghostBg = Color(light: 0xE8ECEA, dark: 0x2A302C)
     static let ghostInk = Color(light: 0x6B7570, dark: 0xA8B2AC)
     static let ghostLine = Color(light: 0xD5DBD7, dark: 0x3A433E)
@@ -112,10 +114,12 @@ enum FiveMinDimens {
     static let secondaryControlH: CGFloat = 44
     static let rowH: CGFloat = 44
     /// 筛选胶囊 / 快捷分钟芯片高度 — readable and closer to the 44pt comfort target.
-    static let chipH: CGFloat = 36
-    static let filterChipH: CGFloat = 36
+    static let chipH: CGFloat = 40
+    static let filterChipH: CGFloat = 40
     /// Suggested scene chips — same height as other chips for a single rhythm.
-    static let suggestedChipH: CGFloat = 36
+    static let suggestedChipH: CGFloat = 40
+    /// Compact list / chip minimum comfortable tap (iOS 44pt).
+    static let tap: CGFloat = 44
     static let chipRadius: CGFloat = 18
     /// Horizontal page inset = spaceMd (21), so the page grid matches the vertical stack.
     static let padX: CGFloat = 21
@@ -137,6 +141,13 @@ enum FiveMinDimens {
     static let dialSize: CGFloat = 260
     static let topbarH: CGFloat = 44
     static let logoSize: CGFloat = 32
+    /// Product type scale (pt at default Dynamic Type).
+    static let fsCaption: CGFloat = 13
+    static let fsUi: CGFloat = 15
+    static let fsBody: CGFloat = 16
+    static let fsTitle: CGFloat = 17
+    static let fsHeading: CGFloat = 22
+    static let fsDisplay: CGFloat = 28
     /// Ring stroke as a fraction of dial diameter (1/16) — geometric, not an ad-hoc 8.5/120.
     static let dialStrokeRatio: CGFloat = 1.0 / 16.0
 }

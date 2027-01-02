@@ -89,7 +89,8 @@ struct RootTabView: View {
 
                         Text(model.t("privacyMessage"))
                             .font(FiveMinFont.ui(privacyBodySize))
-                            .foregroundStyle(FiveMinColor.muted)
+                            .foregroundStyle(FiveMinColor.text)
+                            .lineSpacing(4)
                             .fixedSize(horizontal: false, vertical: true)
 
                         Button {
@@ -158,7 +159,7 @@ struct RootTabView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.top, FiveMinDimens.spaceTiny)
                     }
-                    .padding(.horizontal, FiveMinDimens.padX)
+                    .padding(.horizontal, FiveMinDimens.spaceMd)
                     .padding(.vertical, FiveMinDimens.spaceMd)
                     #if os(visionOS)
                     .frame(maxWidth: 420)
@@ -200,9 +201,9 @@ struct RootTabView: View {
 
     private var privacyHeadingSize: CGFloat {
         #if os(visionOS)
-        21
+        22
         #else
-        18
+        20
         #endif
     }
 
@@ -210,7 +211,7 @@ struct RootTabView: View {
         #if os(visionOS)
         17
         #else
-        14
+        15
         #endif
     }
 
@@ -218,7 +219,7 @@ struct RootTabView: View {
         #if os(visionOS)
         14
         #else
-        12
+        13
         #endif
     }
 

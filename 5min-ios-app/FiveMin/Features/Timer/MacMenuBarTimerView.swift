@@ -6,20 +6,25 @@ struct MacMenuBarTimerView: View {
     @Environment(TimerViewModel.self) private var model
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 13) {
+        VStack(alignment: .leading, spacing: FiveMinDimens.spaceSm) {
             Text(model.t("liveViewBrandSafe"))
-                .font(.headline)
+                .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .semibold))
+                .foregroundStyle(FiveMinColor.brandStrong)
             Text(model.menuBarTimeText)
                 .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
-            HStack(spacing: 8) {
+                .foregroundStyle(FiveMinColor.ink)
+            HStack(spacing: FiveMinDimens.controlGap) {
                 Button(model.startLabel) { model.toggleStart() }
                     .keyboardShortcut(.defaultAction)
+                    .buttonStyle(PrimaryButtonStyle())
                 Button(model.t("reset")) { model.reset() }
+                    .buttonStyle(SecondaryButtonStyle(enabled: model.canReset))
                     .disabled(!model.canReset)
             }
         }
-        .padding(21)
-        .frame(width: 220)
+        .padding(FiveMinDimens.spaceMd)
+        .frame(width: 240)
+        .background(FiveMinColor.bg)
     }
 }
 

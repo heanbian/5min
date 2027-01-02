@@ -16,10 +16,11 @@ struct KnowledgeListView: View {
         List {
             Section {
                 Text(model.t("knowledgeIntro"))
-                    .font(FiveMinFont.ui(14))
-                    .foregroundStyle(FiveMinColor.muted)
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi))
+                    .foregroundStyle(FiveMinColor.text)
+                    .lineSpacing(4)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, FiveMinDimens.spaceTiny)
+                    .padding(.vertical, FiveMinDimens.spaceXs)
             }
             .listRowBackground(FiveMinColor.brandSoft.opacity(0.85))
             .listRowSeparator(.hidden)
@@ -32,18 +33,18 @@ struct KnowledgeListView: View {
                                 KnowledgeDetailView(slug: article.slug)
                             } label: {
                                 Text(model.t(article.titleKey))
-                                    .font(FiveMinFont.ui(15))
+                                    .font(FiveMinFont.ui(FiveMinDimens.fsBody, weight: .medium))
                                     .foregroundStyle(FiveMinColor.ink)
-                                    .frame(minHeight: FiveMinDimens.rowH, alignment: .leading)
+                                    .frame(minHeight: FiveMinDimens.tap, alignment: .leading)
                             }
                         }
                     } header: {
                         HStack(spacing: FiveMinDimens.spaceTiny) {
                             Text(model.t(entry.group.titleKey))
-                                .font(FiveMinFont.ui(13, weight: .semibold))
+                                .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
                                 .foregroundStyle(FiveMinColor.muted)
                             Text("\(entry.articles.count)")
-                                .font(FiveMinFont.ui(12, weight: .regular))
+                                .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
                                 .foregroundStyle(FiveMinColor.muted)
                         }
                         .textCase(nil)
@@ -53,8 +54,9 @@ struct KnowledgeListView: View {
 
             Section {
                 Text(model.t("footnote"))
-                    .font(FiveMinFont.ui(12))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
                     .foregroundStyle(FiveMinColor.muted)
+                    .lineSpacing(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .listRowBackground(Color.clear)

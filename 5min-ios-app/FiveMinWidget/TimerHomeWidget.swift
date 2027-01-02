@@ -241,7 +241,7 @@ struct TimerHomeWidgetView: View {
                     .foregroundStyle(WidgetBrand.green)
             }
         }
-        .padding(13)
+        .padding(16)
     }
 
     private var mediumBody: some View {
@@ -274,7 +274,7 @@ struct TimerHomeWidgetView: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(WidgetBrand.greenStrong)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 10)
                             .background(WidgetBrand.soft)
                             .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     }
@@ -285,7 +285,7 @@ struct TimerHomeWidgetView: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 10)
                             .background(WidgetBrand.green)
                             .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     }
@@ -294,7 +294,7 @@ struct TimerHomeWidgetView: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(WidgetBrand.greenStrong)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 10)
                             .background(WidgetBrand.soft)
                             .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     }
@@ -303,7 +303,7 @@ struct TimerHomeWidgetView: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(WidgetBrand.greenStrong)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                            .padding(.vertical, 10)
                             .background(WidgetBrand.soft)
                             .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     }
@@ -311,7 +311,7 @@ struct TimerHomeWidgetView: View {
             }
             .frame(width: 132)
         }
-        .padding(13)
+        .padding(16)
     }
 
     /// StandBy / large Home Screen face: remaining time first, brand-safe copy.
@@ -376,7 +376,7 @@ struct TimerHomeWidgetView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 10)
                     .background(WidgetBrand.green)
                     .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             }
@@ -387,7 +387,7 @@ struct TimerHomeWidgetView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 10)
                     .background(WidgetBrand.green)
                     .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             }

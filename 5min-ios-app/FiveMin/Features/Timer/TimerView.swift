@@ -94,12 +94,13 @@ struct TimerView: View {
     private var inAppNudgeBanner: some View {
         VStack(alignment: .leading, spacing: FiveMinDimens.spaceXs) {
             Text(model.t("nudgeBannerTitle"))
-                .font(FiveMinFont.ui(14, weight: .semibold))
+                .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .semibold))
                 .foregroundStyle(FiveMinColor.ink)
             Text(model.t("nudgeBannerBody"))
-                .font(FiveMinFont.ui(13))
-                .foregroundStyle(FiveMinColor.muted)
+                .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
+                .foregroundStyle(FiveMinColor.text)
                 .fixedSize(horizontal: false, vertical: true)
+                .lineSpacing(3)
             HStack(spacing: FiveMinDimens.spaceSm) {
                 Button {
                     model.dismissInAppNudge()
@@ -108,20 +109,21 @@ struct TimerView: View {
                     }
                 } label: {
                     Text(model.t("nudgeBannerAction"))
-                        .font(FiveMinFont.ui(13, weight: .semibold))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
                         .foregroundStyle(FiveMinColor.brandStrong)
+                        .frame(minHeight: FiveMinDimens.tap)
                 }
                 .buttonStyle(.plain)
                 Button {
                     model.dismissInAppNudge()
                 } label: {
                     Text(model.t("nudgeBannerDismiss"))
-                        .font(FiveMinFont.ui(13, weight: .medium))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
                         .foregroundStyle(FiveMinColor.muted)
+                        .frame(minHeight: FiveMinDimens.tap)
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.top, FiveMinDimens.spaceTiny)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, FiveMinDimens.padBody)
@@ -181,8 +183,8 @@ struct TimerView: View {
         }()
         return VStack(spacing: FiveMinDimens.spaceMd) {
             Text(model.t("liveViewBrandSafe"))
-                .font(FiveMinFont.ui(15, weight: .semibold))
-                .foregroundStyle(FiveMinColor.muted)
+                .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .semibold))
+                .foregroundStyle(FiveMinColor.text)
             ZStack {
                 Circle()
                     .stroke(FiveMinColor.ring, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
@@ -199,8 +201,8 @@ struct TimerView: View {
             }
             .frame(width: dial, height: dial)
             Text(model.statusText)
-                .font(FiveMinFont.ui(14, weight: .medium))
-                .foregroundStyle(model.phase == .done || model.phase == .warn ? timeColor : FiveMinColor.muted)
+                .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .medium))
+                .foregroundStyle(model.phase == .done || model.phase == .warn ? timeColor : FiveMinColor.text)
             Button(model.startLabel) { model.toggleStart() }
                 .buttonStyle(PrimaryButtonStyle())
                 .frame(maxWidth: min(280, size.width - FiveMinDimens.padX * 2))
@@ -308,7 +310,7 @@ struct TimerView: View {
                     .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusLogo, style: .continuous))
                     .accessibilityHidden(true)
                 Text(model.brandTitle)
-                    .font(FiveMinFont.ui(17, weight: .semibold))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsTitle, weight: .semibold))
                     .foregroundStyle(FiveMinColor.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -322,8 +324,8 @@ struct TimerView: View {
                 model.cycleAmbient()
             } label: {
                 Image(systemName: model.ambient == "off" ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(model.ambient == "off" ? FiveMinColor.muted.opacity(0.55) : FiveMinColor.muted)
+                    .font(FiveMinFont.ui(FiveMinDimens.fsTitle, weight: .semibold))
+                    .foregroundStyle(model.ambient == "off" ? FiveMinColor.muted.opacity(0.62) : FiveMinColor.text)
                     .frame(width: FiveMinDimens.topbarH, height: FiveMinDimens.topbarH)
                     .background(FiveMinColor.ghostBg.opacity(0.72))
                     .clipShape(Circle())
@@ -353,15 +355,15 @@ struct TimerView: View {
                 VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(model.t("dailyTipLabel"))
-                            .font(FiveMinFont.ui(12, weight: .semibold))
+                            .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
                             .foregroundStyle(FiveMinColor.brandStrong)
                         Spacer(minLength: FiveMinDimens.spaceXs)
                         Text(model.t("dailyTipMore"))
-                            .font(FiveMinFont.ui(12, weight: .medium))
+                            .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
                             .foregroundStyle(FiveMinColor.muted)
                     }
                     Text(model.t(tip.titleKey))
-                        .font(FiveMinFont.ui(15, weight: .semibold))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsBody, weight: .semibold))
                         .foregroundStyle(FiveMinColor.ink)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -372,7 +374,8 @@ struct TimerView: View {
             }
             .padding(.horizontal, FiveMinDimens.padBody)
             .padding(.vertical, FiveMinDimens.spaceSm)
-            .background(FiveMinColor.surface.opacity(0.92))
+            .frame(minHeight: FiveMinDimens.tap)
+            .background(FiveMinColor.surface.opacity(0.96))
             .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: FiveMinDimens.radiusCard, style: .continuous)
@@ -450,7 +453,7 @@ private struct TimerStageView: View {
         switch model.phase {
         case .warn: return FiveMinColor.warn
         case .done: return FiveMinColor.danger
-        default: return FiveMinColor.muted
+        default: return FiveMinColor.text
         }
     }
 
@@ -513,10 +516,10 @@ private struct TimerStageView: View {
 
             VStack(spacing: FiveMinDimens.spaceXs) {
                 Text(model.statusText)
-                    .font(FiveMinFont.ui(14, weight: model.phase == .done ? .semibold : .medium))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: model.phase == .done ? .semibold : .medium))
                     .foregroundStyle(statusColor)
                     .multilineTextAlignment(.center)
-                    .lineSpacing(3)
+                    .lineSpacing(4)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, FiveMinDimens.spaceSm)
 
@@ -524,7 +527,7 @@ private struct TimerStageView: View {
 
                 if model.canRecoverStreak {
                     Text(model.t("streakRecoverHint"))
-                        .font(FiveMinFont.ui(12, weight: .medium))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
                         .foregroundStyle(FiveMinColor.brandStrong)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, FiveMinDimens.padBody)
@@ -538,24 +541,24 @@ private struct TimerStageView: View {
         Group {
             if model.statsCount <= 0 {
                 Text("\(model.t("dailyStatsLabel")) · \(model.t("dailyStatsEmpty"))")
-                    .font(FiveMinFont.ui(12, weight: .medium))
-                    .foregroundStyle(FiveMinColor.muted)
+                    .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
+                    .foregroundStyle(FiveMinColor.text)
             } else {
                 HStack(spacing: FiveMinDimens.spaceXs) {
                     Text(model.t("dailyStatsLabel"))
-                        .font(FiveMinFont.ui(12, weight: .medium))
-                        .foregroundStyle(FiveMinColor.muted)
+                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
+                        .foregroundStyle(FiveMinColor.text)
                     Circle()
                         .fill(FiveMinColor.brandStrong)
                         .frame(width: 4, height: 4)
                     Text("\(model.statsCount)\(model.t("dailyStatsCountUnit"))")
-                        .font(FiveMinFont.ui(12, weight: .semibold))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
                         .foregroundStyle(FiveMinColor.ink)
                     Circle()
                         .fill(FiveMinColor.brandStrong)
                         .frame(width: 4, height: 4)
                     Text("\(model.statsMinutes())\(model.t("dailyStatsMinutesUnit"))")
-                        .font(FiveMinFont.ui(12, weight: .semibold))
+                        .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .semibold))
                         .foregroundStyle(FiveMinColor.ink)
                 }
             }
@@ -611,7 +614,7 @@ private struct TimerActionsView: View {
         } label: {
             HStack(spacing: FiveMinDimens.spaceXs) {
                 Text(sceneLabel)
-                    .font(FiveMinFont.ui(15, weight: .medium))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .medium))
                     .foregroundStyle(scenePlaceholder ? FiveMinColor.muted : FiveMinColor.ink)
                     .lineLimit(1)
                 Spacer(minLength: 0)
@@ -621,7 +624,7 @@ private struct TimerActionsView: View {
                     .symbolRenderingMode(.hierarchical)
             }
             .padding(.horizontal, FiveMinDimens.padBody)
-            .frame(maxWidth: .infinity, minHeight: FiveMinDimens.secondaryControlH)
+            .frame(maxWidth: .infinity, minHeight: FiveMinDimens.tap)
             .background(FiveMinColor.ghostBg.opacity(0.88))
             .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radius, style: .continuous))
             .overlay(
@@ -646,8 +649,8 @@ private struct TimerActionsView: View {
                         model.selectScene(id)
                     } label: {
                         Text(model.sceneTitle(for: id) ?? id)
-                            .font(FiveMinFont.ui(13, weight: active ? .semibold : .medium))
-                            .foregroundStyle(active ? FiveMinColor.brandStrong : FiveMinColor.muted)
+                            .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: active ? .semibold : .medium))
+                            .foregroundStyle(active ? FiveMinColor.brandStrong : FiveMinColor.text)
                             .lineLimit(1)
                             .padding(.horizontal, FiveMinDimens.padBody)
                             .frame(height: FiveMinDimens.suggestedChipH)
@@ -689,21 +692,21 @@ private struct RitualSheetView: View {
                 Section {
                     Toggle(isOn: $model.ritualUp) {
                         Text(model.t(steps.count > 0 ? steps[0] : "standRitualStepUp"))
-                            .font(FiveMinFont.ui(15))
+                            .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                             .foregroundStyle(FiveMinColor.ink)
                     }
                     .tint(FiveMinColor.brand)
                     .frame(minHeight: FiveMinDimens.rowH)
                     Toggle(isOn: $model.ritualStretch) {
                         Text(model.t(steps.count > 1 ? steps[1] : "standRitualStepStretch"))
-                            .font(FiveMinFont.ui(15))
+                            .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                             .foregroundStyle(FiveMinColor.ink)
                     }
                     .tint(FiveMinColor.brand)
                     .frame(minHeight: FiveMinDimens.rowH)
                     Toggle(isOn: $model.ritualLeave) {
                         Text(model.t(steps.count > 2 ? steps[2] : "standRitualStepLeave"))
-                            .font(FiveMinFont.ui(15))
+                            .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                             .foregroundStyle(FiveMinColor.ink)
                     }
                     .tint(FiveMinColor.brand)
@@ -766,9 +769,9 @@ struct ScenePickerView: View {
                                 } label: {
                                     HStack {
                                         Text(model.sceneLabel(for: scene.id) ?? scene.id)
-                                            .font(FiveMinFont.ui(15))
+                                            .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                                             .foregroundStyle(FiveMinColor.ink)
-                                            .frame(maxWidth: .infinity, minHeight: FiveMinDimens.rowH, alignment: .leading)
+                                            .frame(maxWidth: .infinity, minHeight: FiveMinDimens.tap, alignment: .leading)
                                         if active {
                                             Image(systemName: "checkmark")
                                                 .font(FiveMinFont.ui(15, weight: .semibold))
@@ -833,7 +836,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .font(FiveMinFont.ui(17, weight: .semibold))
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: FiveMinDimens.controlH)
-            .foregroundStyle(FiveMinColor.ink.opacity(enabled ? 0.85 : 0.32))
+            .foregroundStyle(enabled ? FiveMinColor.ink : FiveMinColor.muted.opacity(0.55))
             .background(
                 configuration.isPressed
                     ? FiveMinColor.ghostBg
@@ -886,8 +889,8 @@ struct CompactBrandButtonStyle: ButtonStyle {
         configuration.label
             .font(FiveMinFont.ui(13, weight: .semibold))
             .foregroundStyle(FiveMinColor.brandStrong)
-            .padding(.horizontal, FiveMinDimens.spaceXs)
-            .padding(.vertical, FiveMinDimens.spaceXs)
+            .padding(.horizontal, FiveMinDimens.spaceSm)
+            .frame(minHeight: FiveMinDimens.tap)
             .background(
                 configuration.isPressed
                     ? FiveMinColor.brandSoft
@@ -909,7 +912,7 @@ struct ChipToggleButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .frame(maxWidth: .infinity, minHeight: FiveMinDimens.chipH)
-            .foregroundStyle(selected ? FiveMinColor.brandStrong : FiveMinColor.muted)
+            .foregroundStyle(selected ? FiveMinColor.brandStrong : FiveMinColor.text)
             .background(selected ? FiveMinColor.brandSoft : FiveMinColor.ghostBg.opacity(0.85))
             .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusSm, style: .continuous))
             .overlay(

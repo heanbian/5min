@@ -39,7 +39,7 @@ struct TimerLockWidgetView: View {
     private var circularBody: some View {
         ZStack {
             AccessoryWidgetBackground()
-            VStack(spacing: 1) {
+            VStack(spacing: 2) {
                 Image(systemName: "timer")
                     .font(.caption2)
                 if entry.running, let end = entry.endAt, end > entry.date {
@@ -62,8 +62,8 @@ struct TimerLockWidgetView: View {
     }
 
     private var rectangularBody: some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(WidgetCopy.brandSafe)
                     .font(.headline)
                     .lineLimit(1)
