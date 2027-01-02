@@ -8,6 +8,7 @@ struct FiveMinWatchApp: App {
         WindowGroup {
             WatchTimerView()
                 .environmentObject(model)
+                .tint(.green)
                 .onAppear { model.activate() }
         }
     }

@@ -11,15 +11,25 @@ struct MacMenuBarTimerView: View {
                 .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .semibold))
                 .foregroundStyle(FiveMinColor.brandStrong)
             Text(model.menuBarTimeText)
-                .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
+                .font(.largeTitle.weight(.semibold).monospacedDigit())
                 .foregroundStyle(FiveMinColor.ink)
             HStack(spacing: FiveMinDimens.controlGap) {
-                Button(model.startLabel) { model.toggleStart() }
-                    .keyboardShortcut(.defaultAction)
-                    .buttonStyle(PrimaryButtonStyle())
-                Button(model.t("reset")) { model.reset() }
-                    .buttonStyle(SecondaryButtonStyle(enabled: model.canReset))
-                    .disabled(!model.canReset)
+                Button {
+                    model.toggleStart()
+                } label: {
+                    Text(model.startLabel)
+                        .frame(maxWidth: .infinity)
+                }
+                .keyboardShortcut(.defaultAction)
+                .fiveMinProminentButton()
+                Button {
+                    model.reset()
+                } label: {
+                    Text(model.t("reset"))
+                        .frame(maxWidth: .infinity)
+                }
+                .fiveMinBorderedButton()
+                .disabled(!model.canReset)
             }
         }
         .padding(FiveMinDimens.spaceMd)

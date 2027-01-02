@@ -10,6 +10,7 @@ struct TimerView: View {
     @Environment(TimerViewModel.self) private var model
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @ScaledMetric(relativeTo: .body) private var topChromeNudge: CGFloat = 148
+    private var pageInset: CGFloat { FiveMinDimens.pageInset(horizontalSizeClass) }
     @State private var showScenes = false
     @State private var dailyTipSlug: String?
 
@@ -211,17 +212,27 @@ struct TimerView: View {
             Text(model.statusText)
                 .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .medium))
                 .foregroundStyle(model.phase == .done || model.phase == .warn ? timeColor : FiveMinColor.text)
-            Button(model.startLabel) { model.toggleStart() }
-                .buttonStyle(PrimaryButtonStyle())
-                .frame(maxWidth: min(280, size.width - FiveMinDimens.padX * 2))
+            Button {
+                model.toggleStart()
+            } label: {
+                Text(model.startLabel)
+                    .frame(maxWidth: .infinity)
+            }
+            .fiveMinProminentButton()
+            .frame(maxWidth: min(280, size.width - pageInset * 2))
             if model.canReset {
-                Button(model.t("reset")) { model.reset() }
-                    .buttonStyle(SecondaryButtonStyle(enabled: true))
-                    .frame(maxWidth: min(280, size.width - FiveMinDimens.padX * 2))
+                Button {
+                    model.reset()
+                } label: {
+                    Text(model.t("reset"))
+                        .frame(maxWidth: .infinity)
+                }
+                .fiveMinBorderedButton()
+                .frame(maxWidth: min(280, size.width - pageInset * 2))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.horizontal, FiveMinDimens.padX)
+        .padding(.horizontal, pageInset)
     }
 
     private func dialSize(for size: CGSize, wide: Bool) -> CGFloat {
@@ -230,7 +241,7 @@ struct TimerView: View {
             return max(180, side)
         }
         let phiDial = min(size.width * 0.618, FiveMinDimens.dialSize)
-        let side = min(phiDial, size.width - FiveMinDimens.padX * 2, size.height * 0.42)
+        let side = min(phiDial, size.width - FiveMinDimens.pageInset(horizontalSizeClass) * 2, size.height * 0.42)
         return max(160, side)
     }
 
@@ -243,7 +254,7 @@ struct TimerView: View {
         return VStack(spacing: 0) {
             if model.showInAppNudge {
                 inAppNudgeBanner
-                    .padding(.horizontal, FiveMinDimens.padX)
+                    .padding(.horizontal, pageInset)
                     .padding(.top, FiveMinDimens.spaceSm)
             }
 
@@ -261,7 +272,7 @@ struct TimerView: View {
                 .frame(maxWidth: panelWidth)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: max(0, size.height - topReserve), alignment: .top)
-                .padding(.horizontal, FiveMinDimens.padX)
+                .padding(.horizontal, pageInset)
                 .padding(.top, FiveMinDimens.spaceSm)
                 .padding(.bottom, FiveMinDimens.spaceMd)
             }
@@ -275,7 +286,7 @@ struct TimerView: View {
         VStack(spacing: 0) {
             if model.showInAppNudge {
                 inAppNudgeBanner
-                    .padding(.horizontal, FiveMinDimens.padX)
+                    .padding(.horizontal, pageInset)
                     .padding(.bottom, FiveMinDimens.spaceSm)
             }
 
@@ -290,7 +301,7 @@ struct TimerView: View {
                 }
                 .frame(maxWidth: min(420, size.width * 0.46))
             }
-            .padding(.horizontal, FiveMinDimens.padX)
+            .padding(.horizontal, pageInset)
             .padding(.bottom, FiveMinDimens.padY)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -329,7 +340,7 @@ struct TimerView: View {
                 }
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(FiveMinColor.muted)
+                    .foregroundStyle(FiveMinColor.faint)
             }
             .padding(.horizontal, FiveMinDimens.padBody)
             .padding(.vertical, FiveMinDimens.spaceSm)
@@ -347,22 +358,9 @@ struct TimerView: View {
 // MARK: - Phase background (isolated from dial ticks)
 
 private struct TimerPhaseBackground: View {
-    @Environment(TimerViewModel.self) private var model
-
-    private var tint: Color {
-        switch model.phase {
-        case .warn: return FiveMinColor.warnSoft
-        case .done: return FiveMinColor.dangerSoft
-        default: return Color.clear
-        }
-    }
-
     var body: some View {
-        ZStack {
-            Color(.systemGroupedBackground)
-            tint
-        }
-        .ignoresSafeArea()
+        FiveMinColor.bg
+            .ignoresSafeArea()
     }
 }
 
@@ -464,12 +462,12 @@ private struct TimerStageView: View {
             if model.statsCount <= 0 {
                 Text("\(model.t("dailyStatsLabel")) · \(model.t("dailyStatsEmpty"))")
                     .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
-                    .foregroundStyle(FiveMinColor.text)
+                    .foregroundStyle(FiveMinColor.muted)
             } else {
                 HStack(spacing: FiveMinDimens.spaceXs) {
                     Text(model.t("dailyStatsLabel"))
                         .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
-                        .foregroundStyle(FiveMinColor.text)
+                        .foregroundStyle(FiveMinColor.muted)
                     Circle()
                         .fill(FiveMinColor.brandStrong)
                         .frame(width: 4, height: 4)
@@ -505,17 +503,33 @@ private struct TimerActionsView: View {
         VStack(spacing: FiveMinDimens.sectionGap) {
             VStack(spacing: FiveMinDimens.controlGap) {
                 HStack(spacing: FiveMinDimens.controlGap) {
-                    Button(model.startLabel) { model.toggleStart() }
-                        .buttonStyle(PrimaryButtonStyle())
-                    Button(model.t("reset")) { model.reset() }
-                        .buttonStyle(SecondaryButtonStyle(enabled: model.canReset))
-                        .disabled(!model.canReset)
+                    Button {
+                        model.toggleStart()
+                    } label: {
+                        Text(model.startLabel)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .fiveMinProminentButton()
+                    Button {
+                        model.reset()
+                    } label: {
+                        Text(model.t("reset"))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .fiveMinBorderedButton()
+                    .disabled(!model.canReset)
                 }
 
                 if model.canIgnoreFinish {
-                    Button(model.t("finishIgnore")) { model.ignoreLastSession() }
-                        .buttonStyle(IgnoreButtonStyle())
-                        .frame(maxWidth: .infinity)
+                    Button {
+                        model.ignoreLastSession()
+                    } label: {
+                        Text(model.t("finishIgnore"))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .tint(FiveMinColor.danger)
                 }
             }
 
@@ -540,7 +554,7 @@ private struct TimerActionsView: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(FiveMinColor.muted)
+                    .foregroundStyle(FiveMinColor.faint)
                     .symbolRenderingMode(.hierarchical)
             }
             .padding(.horizontal, FiveMinDimens.padBody)
@@ -566,16 +580,12 @@ private struct TimerActionsView: View {
                     } label: {
                         Text(model.sceneTitle(for: id) ?? id)
                             .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: active ? .semibold : .medium))
-                            .foregroundStyle(active ? FiveMinColor.brandStrong : FiveMinColor.text)
                             .lineLimit(1)
-                            .padding(.horizontal, FiveMinDimens.padBody)
                             .frame(minHeight: FiveMinDimens.tap)
-                            .background(active ? FiveMinColor.brandSoft : FiveMinColor.surface)
-                            .clipShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.bordered)
+                    .tint(active ? FiveMinColor.brand : Color.secondary)
                     .disabled(!setupEnabled)
-                    .opacity(setupEnabled ? 1 : 0.55)
                     .accessibilityLabel(model.sceneTitle(for: id) ?? id)
                     .accessibilityAddTraits(active ? .isSelected : [])
                 }

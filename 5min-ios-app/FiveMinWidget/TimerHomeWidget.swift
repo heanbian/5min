@@ -347,19 +347,19 @@ struct TimerHomeWidgetView: View {
     private var largeRemain: some View {
         if entry.running, let end = entry.endAt, end > entry.date {
             Text(timerInterval: entry.date...end, countsDown: true)
-                .font(.system(size: 64, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(.largeTitle, design: .rounded, weight: .bold).monospacedDigit())
                 .foregroundStyle(WidgetBrand.greenStrong)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
         } else if entry.remainMs > 0 {
             Text(formatMs(entry.remainMs))
-                .font(.system(size: 64, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(.largeTitle, design: .rounded, weight: .bold).monospacedDigit())
                 .foregroundStyle(WidgetBrand.greenStrong)
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
         } else {
             Text("5:00")
-                .font(.system(size: 64, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.system(.largeTitle, design: .rounded, weight: .bold).monospacedDigit())
                 .foregroundStyle(WidgetBrand.ink)
         }
     }

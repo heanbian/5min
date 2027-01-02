@@ -57,7 +57,7 @@ struct RootTabView: View {
 
     private var privacyGate: some View {
         ZStack {
-            Color(.systemGroupedBackground)
+            FiveMinColor.bg
                 .ignoresSafeArea()
 
             ScrollView {
@@ -86,7 +86,7 @@ struct RootTabView: View {
                         Text(model.t("privacyMessage"))
                             .font(FiveMinFont.ui(privacyBodySize))
                             .foregroundStyle(FiveMinColor.text)
-                            .lineSpacing(4)
+                            .lineSpacing(5)
                             .fixedSize(horizontal: false, vertical: true)
 
                         Button {
@@ -131,10 +131,11 @@ struct RootTabView: View {
                             model.acceptPrivacy()
                         } label: {
                             Text(model.t("privacyAgree"))
+                                .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .fiveMinProminentButton()
                         .disabled(!privacyChecked)
-                        .opacity(privacyChecked ? 1 : 0.55)
+                        .frame(maxWidth: .infinity)
                         .padding(.top, FiveMinDimens.spaceTiny)
                         .accessibilityHint(privacyChecked ? "" : model.t("privacyCheckLabel"))
 
@@ -184,34 +185,26 @@ struct RootTabView: View {
 
     private var privacyTitleSize: CGFloat {
         #if os(visionOS)
-        34
+        FiveMinDimens.fsLargeTitle
         #else
-        21
+        FiveMinDimens.fsHeading
         #endif
     }
 
     private var privacyHeadingSize: CGFloat {
         #if os(visionOS)
-        22
+        FiveMinDimens.fsHeading
         #else
         20
         #endif
     }
 
     private var privacyBodySize: CGFloat {
-        #if os(visionOS)
-        17
-        #else
-        15
-        #endif
+        FiveMinDimens.fsBody
     }
 
     private var privacyFooterSize: CGFloat {
-        #if os(visionOS)
-        14
-        #else
-        13
-        #endif
+        FiveMinDimens.fsCaption
     }
 
     private func openTrusted(_ string: String) {

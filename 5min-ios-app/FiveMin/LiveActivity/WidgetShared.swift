@@ -7,7 +7,13 @@ enum WidgetPalette {
     static let brand = Color(uiColor: .systemGreen)
     static let brandStrong = Color(uiColor: .systemGreen)
     static let soft = Color(uiColor: UIColor.systemGreen.withAlphaComponent(0.16))
+    #if os(tvOS)
+    static let bg = Color(uiColor: UIColor { trait in
+        trait.userInterfaceStyle == .light ? UIColor(white: 0.96, alpha: 1) : .black
+    })
+    #else
     static let bg = Color(uiColor: .systemBackground)
+    #endif
     static let ink = Color(uiColor: .label)
     static let text = Color(uiColor: .label)
     static let muted = Color(uiColor: .secondaryLabel)

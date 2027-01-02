@@ -10,6 +10,7 @@ struct FiveMinTVApp: App {
         WindowGroup {
             TVRootView()
                 .environment(model)
+                .tint(FiveMinColor.brand)
                 .task {
                     model.bootstrap()
                 }

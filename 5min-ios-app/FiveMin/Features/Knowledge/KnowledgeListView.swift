@@ -17,8 +17,8 @@ struct KnowledgeListView: View {
             Section {
                 Text(model.t("knowledgeIntro"))
                     .font(FiveMinFont.ui(FiveMinDimens.fsUi))
-                    .foregroundStyle(FiveMinColor.text)
-                    .lineSpacing(4)
+                    .foregroundStyle(FiveMinColor.muted)
+                    .lineSpacing(5)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, FiveMinDimens.spaceXs)
             }
@@ -31,9 +31,8 @@ struct KnowledgeListView: View {
                                 KnowledgeDetailView(slug: article.slug)
                             } label: {
                                 Text(model.t(article.titleKey))
-                                    .font(FiveMinFont.ui(FiveMinDimens.fsBody, weight: .medium))
+                                    .font(FiveMinFont.ui(FiveMinDimens.fsBody))
                                     .foregroundStyle(FiveMinColor.ink)
-                                    .frame(minHeight: FiveMinDimens.tap, alignment: .leading)
                             }
                         }
                     } header: {

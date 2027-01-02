@@ -345,8 +345,10 @@ struct MineView: View {
                             UIPasteboard.general.string = model.recoveryCode()
                         } label: {
                             Text(model.t("storageBackupCopy"))
+                                .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .fiveMinProminentButton()
+                        .frame(maxWidth: .infinity)
                     }
                     .padding(.vertical, FiveMinDimens.spaceTiny)
                 } label: {
@@ -374,8 +376,10 @@ struct MineView: View {
                             }
                         } label: {
                             Text(model.t("storageRestoreAction"))
+                                .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .fiveMinProminentButton()
+                        .frame(maxWidth: .infinity)
                     }
                     .padding(.vertical, FiveMinDimens.spaceTiny)
                 } label: {
@@ -537,14 +541,14 @@ struct MineView: View {
                     .minimumScaleFactor(0.85)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(value)
-                    .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
+                    .font(FiveMinFont.ui(FiveMinDimens.fsUi))
                     .foregroundStyle(FiveMinColor.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                     .multilineTextAlignment(.trailing)
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(FiveMinColor.muted)
+                    .foregroundStyle(FiveMinColor.faint)
             }
             .frame(minHeight: FiveMinDimens.tap)
             .contentShape(Rectangle())
@@ -561,7 +565,7 @@ struct MineView: View {
                 Spacer()
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(FiveMinColor.muted)
+                    .foregroundStyle(FiveMinColor.faint)
             }
             .frame(minHeight: FiveMinDimens.tap)
             .contentShape(Rectangle())
@@ -858,7 +862,9 @@ struct MineView: View {
                             } label: {
                                 Text(model.t("customSceneUse"))
                             }
-                            .buttonStyle(CompactBrandButtonStyle())
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .tint(FiveMinColor.brand)
                         }
                         .frame(minHeight: FiveMinDimens.tap)
                         .padding(.vertical, FiveMinDimens.spaceTiny)
@@ -916,7 +922,9 @@ struct MineView: View {
                         Image(systemName: "minus")
                             .frame(width: FiveMinDimens.rowH, height: FiveMinDimens.rowH)
                     }
-                    .buttonStyle(CompactBrandButtonStyle())
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .tint(FiveMinColor.brand)
                     .accessibilityLabel("\(model.t("customMinutesLabel")) − 1 \(model.t("customUnit"))")
 
                     TextField("", text: $editorMinutes)
@@ -933,7 +941,9 @@ struct MineView: View {
                         Image(systemName: "plus")
                             .frame(width: FiveMinDimens.rowH, height: FiveMinDimens.rowH)
                     }
-                    .buttonStyle(CompactBrandButtonStyle())
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .tint(FiveMinColor.brand)
                     .accessibilityLabel("\(model.t("customMinutesLabel")) + 1 \(model.t("customUnit"))")
                 }
 
@@ -945,7 +955,8 @@ struct MineView: View {
                         }
                         .font(FiveMinFont.ui(FiveMinDimens.fsUi, weight: .semibold))
                         .frame(maxWidth: .infinity)
-                        .buttonStyle(ChipToggleButtonStyle(selected: selected))
+                        .buttonStyle(.bordered)
+                        .tint(selected ? FiveMinColor.brand : Color.secondary)
                         .accessibilityLabel("\(m) \(model.t("customUnit"))")
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }

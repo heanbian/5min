@@ -145,6 +145,10 @@ enum NotificationService {
         sceneId: String?
     ) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
+        #if os(tvOS)
+        _ = (title, body, withSound, sceneId)
+        return content
+        #else
         content.title = title
         content.body = body
         let vibrateOnly = WidgetShared.focusVibrateOnly
@@ -157,6 +161,7 @@ enum NotificationService {
         } ?? WidgetShared.lastSceneId ?? WidgetShared.sessionSceneId ?? "toilet"
         content.userInfo = ["sceneId": resolved]
         return content
+        #endif
     }
 
     /// Restart the last scene after the finish banner action. Requires privacy consent.
@@ -236,6 +241,7 @@ enum NotificationService {
     }
 }
 
+#if !os(tvOS)
 private final class NotificationCenterDelegate: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationCenterDelegate()
 
@@ -259,3 +265,4 @@ private final class NotificationCenterDelegate: NSObject, UNUserNotificationCent
         await NotificationService.handleAgainAction(sceneId: sceneId)
     }
 }
+#endif

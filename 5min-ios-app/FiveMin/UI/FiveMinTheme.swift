@@ -1,7 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// iOS system look: SF fonts, semantic colors, 8pt layout grid. Brand green is the accent.
+/// iOS system look: SF Dynamic Type, semantic colors that follow light / dark, 8pt grid.
+/// Brand green is the only accent. Appearance is never locked.
 
 /// Dynamic Type text styles aligned with UIKit / SwiftUI defaults.
 enum FiveMinFont {
@@ -10,13 +11,14 @@ enum FiveMinFont {
         weight: Font.Weight = .regular,
         relativeTo style: Font.TextStyle? = nil
     ) -> Font {
-        Font.system(style ?? textStyle(for: size), design: .default).weight(weight)
+        Font.system(style ?? textStyle(for: size), design: .default, weight: weight)
     }
 
     private static func textStyle(for size: CGFloat) -> Font.TextStyle {
         switch size {
+        case ..<12: return .caption2
         case ..<13: return .caption
-        case ..<14: return .footnote
+        case ..<15: return .footnote
         case ..<16: return .subheadline
         case ..<17: return .callout
         case ..<20: return .body
@@ -36,37 +38,75 @@ enum FiveMinColor {
     static let danger = Color(uiColor: .systemRed)
 
     static let brandSoft = Color(uiColor: UIColor.systemGreen.withAlphaComponent(0.16))
-    static let bg = Color(uiColor: .systemGroupedBackground)
-    static let bg2 = Color(uiColor: .systemGroupedBackground)
-    static let bgBottom = Color(uiColor: .systemGroupedBackground)
-    static let glow = Color(uiColor: .systemGroupedBackground)
-    static let surface = Color(uiColor: .secondarySystemGroupedBackground)
+    static let bg = Color(uiColor: groupedBackground)
+    static let bg2 = Color(uiColor: groupedBackground)
+    static let bgBottom = Color(uiColor: groupedBackground)
+    static let glow = Color(uiColor: groupedBackground)
+    static let surface = Color(uiColor: groupedSurface)
     static let ink = Color(uiColor: .label)
     static let text = Color(uiColor: .label)
     static let muted = Color(uiColor: .secondaryLabel)
+    static let faint = Color(uiColor: .tertiaryLabel)
     static let line = Color(uiColor: .separator)
-    static let ghostBg = Color(uiColor: .tertiarySystemFill)
+    static let ghostBg = Color(uiColor: tertiaryFill)
     static let ghostInk = Color(uiColor: .secondaryLabel)
     static let ghostLine = Color(uiColor: .separator)
     static let ring = Color(uiColor: .tertiaryLabel)
     static let warnSoft = Color(uiColor: UIColor.systemOrange.withAlphaComponent(0.16))
-    static let warnGlow = Color(uiColor: .systemGroupedBackground)
-    static let warnBottom = Color(uiColor: .systemGroupedBackground)
+    static let warnGlow = Color(uiColor: groupedBackground)
+    static let warnBottom = Color(uiColor: groupedBackground)
     static let dangerSoft = Color(uiColor: UIColor.systemRed.withAlphaComponent(0.16))
-    static let dangerGlow = Color(uiColor: .systemGroupedBackground)
-    static let dangerBottom = Color(uiColor: .systemGroupedBackground)
+    static let dangerGlow = Color(uiColor: groupedBackground)
+    static let dangerBottom = Color(uiColor: groupedBackground)
 
     // MARK: Records — system grouped surfaces; brand / orange for figures.
 
-    static let recordsBg = Color(uiColor: .systemGroupedBackground)
-    static let recordsBgMid = Color(uiColor: .systemGroupedBackground)
-    static let recordsBgBottom = Color(uiColor: .systemGroupedBackground)
-    static let recordsStatWash = Color(uiColor: .secondarySystemGroupedBackground)
-    static let recordsInsightWash = Color(uiColor: .secondarySystemGroupedBackground)
+    static let recordsBg = Color(uiColor: groupedBackground)
+    static let recordsBgMid = Color(uiColor: groupedBackground)
+    static let recordsBgBottom = Color(uiColor: groupedBackground)
+    static let recordsStatWash = Color(uiColor: groupedSurface)
+    static let recordsInsightWash = Color(uiColor: groupedSurface)
     static let recordsFigure = Color(uiColor: .systemGreen)
     static let recordsAccent = Color(uiColor: .systemGreen)
     static let recordsWarnWash = Color(uiColor: UIColor.systemOrange.withAlphaComponent(0.14))
     static let recordsWarnAccent = Color(uiColor: .systemOrange)
+
+    /// iOS / visionOS grouped canvas. tvOS has no grouped palette; follow light / dark.
+    private static var groupedBackground: UIColor {
+        #if os(tvOS)
+        UIColor { trait in
+            trait.userInterfaceStyle == .light
+                ? UIColor(white: 0.96, alpha: 1)
+                : .black
+        }
+        #else
+        .systemGroupedBackground
+        #endif
+    }
+
+    private static var groupedSurface: UIColor {
+        #if os(tvOS)
+        UIColor { trait in
+            trait.userInterfaceStyle == .light
+                ? .white
+                : UIColor(white: 0.14, alpha: 1)
+        }
+        #else
+        .secondarySystemGroupedBackground
+        #endif
+    }
+
+    private static var tertiaryFill: UIColor {
+        #if os(tvOS)
+        UIColor { trait in
+            trait.userInterfaceStyle == .light
+                ? UIColor(white: 0.90, alpha: 1)
+                : UIColor(white: 0.22, alpha: 1)
+        }
+        #else
+        .tertiarySystemFill
+        #endif
+    }
 }
 
 enum FiveMinDimens {
@@ -95,8 +135,13 @@ enum FiveMinDimens {
     /// Compact list / chip minimum comfortable tap (iOS 44pt).
     static let tap: CGFloat = 44
     static let chipRadius: CGFloat = 18
-    /// Horizontal page inset — iOS compact 16pt.
+    /// Horizontal page inset — iOS compact 16pt; regular width uses 20pt.
     static let padX: CGFloat = 16
+    static let padXRegular: CGFloat = 20
+
+    static func pageInset(_ sizeClass: UserInterfaceSizeClass?) -> CGFloat {
+        sizeClass == .regular ? padXRegular : padX
+    }
     /// 8pt grid: 4 · 8 · 12 · 16 · 24
     static let spaceTiny: CGFloat = 4
     static let spaceXs: CGFloat = 8
@@ -121,6 +166,7 @@ enum FiveMinDimens {
     static let fsTitle: CGFloat = 17
     static let fsHeading: CGFloat = 22
     static let fsDisplay: CGFloat = 28
+    static let fsLargeTitle: CGFloat = 34
     /// Ring stroke as a fraction of dial diameter (1/16).
     static let dialStrokeRatio: CGFloat = 1.0 / 16.0
 }
@@ -168,5 +214,18 @@ extension View {
         #else
         self.tabViewStyle(.sidebarAdaptable)
         #endif
+    }
+
+    /// Filled system CTA — follows Dynamic Type and light / dark.
+    func fiveMinProminentButton() -> some View {
+        buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .tint(FiveMinColor.brand)
+    }
+
+    /// Gray / bordered system secondary action.
+    func fiveMinBorderedButton() -> some View {
+        buttonStyle(.bordered)
+            .controlSize(.large)
     }
 }

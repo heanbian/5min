@@ -3,20 +3,17 @@ import SwiftUI
 struct WatchTimerView: View {
     @EnvironmentObject private var model: WatchTimerModel
 
-    private let brand = Color.green
-    private let brandStrong = Color.mint
-
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
                 Text(model.brandSafe)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(brandStrong)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(format(model.remainMs))
-                    .font(.system(size: 36, weight: .semibold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(model.running ? brandStrong : .primary)
+                    .font(.largeTitle.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(model.running ? Color.green : .primary)
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                     .padding(.vertical, 2)
@@ -24,9 +21,8 @@ struct WatchTimerView: View {
                     model.toggle()
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(brand)
-                .font(.system(size: 16, weight: .semibold))
-                .frame(minHeight: 36)
+                .tint(.green)
+                .font(.headline)
                 .handGestureShortcut(.primaryAction)
                 if !model.running && !model.paused {
                     sceneChips
@@ -35,12 +31,12 @@ struct WatchTimerView: View {
                     Button(model.resetLabel) {
                         model.reset()
                     }
-                    .font(.system(size: 14, weight: .semibold))
-                    .frame(minHeight: 32)
+                    .buttonStyle(.bordered)
+                    .font(.body.weight(.semibold))
                 }
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 6)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
         }
     }
@@ -51,9 +47,9 @@ struct WatchTimerView: View {
                 Button(model.sceneLabel(sceneId)) {
                     model.selectScene(sceneId)
                 }
-                .font(.system(size: 12, weight: .semibold))
+                .font(.caption.weight(.semibold))
                 .buttonStyle(.bordered)
-                .tint(model.selectedSceneId == sceneId ? brand : .secondary)
+                .tint(model.selectedSceneId == sceneId ? Color.green : .secondary)
                 .disabled(!model.privacyAccepted)
             }
         }

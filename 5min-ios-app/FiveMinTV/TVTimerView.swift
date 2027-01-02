@@ -43,7 +43,7 @@ private struct TVPrivacyView: View {
 
     var body: some View {
         ZStack {
-            Color(.systemBackground)
+            FiveMinColor.bg
             .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: TVDimens.gapSm) {
@@ -55,17 +55,17 @@ private struct TVPrivacyView: View {
                         .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusLogo, style: .continuous))
                         .accessibilityHidden(true)
                     Text(model.t("brandTitle"))
-                        .font(FiveMinFont.ui(TVDimens.title, weight: .semibold))
+                        .font(.title.weight(.semibold))
                         .foregroundStyle(FiveMinColor.ink)
                         .lineLimit(1)
                 }
 
                 Text(model.t("privacyTitle"))
-                    .font(FiveMinFont.ui(TVDimens.body, weight: .semibold))
+                    .font(.headline)
                     .foregroundStyle(FiveMinColor.ink)
 
                 Text(model.t("privacyMessage"))
-                    .font(FiveMinFont.ui(TVDimens.body))
+                    .font(.body)
                     .foregroundStyle(FiveMinColor.text)
                     .lineSpacing(6)
                     .fixedSize(horizontal: false, vertical: true)
@@ -75,10 +75,10 @@ private struct TVPrivacyView: View {
                 } label: {
                     Label {
                         Text(model.t("privacyCheckLabel"))
-                            .font(FiveMinFont.ui(TVDimens.body))
+                            .font(.body)
                     } icon: {
                         Image(systemName: agreed ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: TVDimens.body))
+                            .font(.title3)
                     }
                     .foregroundStyle(agreed ? FiveMinColor.brandStrong : FiveMinColor.ink)
                     .frame(maxWidth: .infinity, minHeight: TVDimens.chipH, alignment: .leading)
@@ -90,11 +90,13 @@ private struct TVPrivacyView: View {
                     Button(model.t("privacyLink")) {
                         openTrusted("https://5min.chat/privacy.html")
                     }
+                    .buttonStyle(.bordered)
                     .focused($focus, equals: .privacy)
 
                     Button(model.t("termsLink")) {
                         openTrusted("https://5min.chat/terms.html")
                     }
+                    .buttonStyle(.bordered)
                     .focused($focus, equals: .terms)
                 }
 
@@ -102,12 +104,14 @@ private struct TVPrivacyView: View {
                     guard agreed else { return }
                     model.acceptPrivacy()
                 }
+                .buttonStyle(.borderedProminent)
+                .tint(FiveMinColor.brand)
                 .disabled(!agreed)
                 .focused($focus, equals: .agree)
 
                 Text(model.t("privacyFooter"))
-                    .font(FiveMinFont.ui(TVDimens.caption))
-                    .foregroundStyle(FiveMinColor.text)
+                    .font(.caption)
+                    .foregroundStyle(FiveMinColor.muted)
             }
             .padding(TVDimens.padY)
             .frame(maxWidth: TVDimens.cardMax, alignment: .leading)
@@ -140,7 +144,7 @@ private struct TVTimerView: View {
             let watchW = min(geo.size.width * 0.42, 618)
             let watchH = watchW / 3
             ZStack {
-                Color(.systemBackground)
+                FiveMinColor.bg
                 .ignoresSafeArea()
 
                 HStack(alignment: .center, spacing: TVDimens.padY) {
@@ -164,7 +168,7 @@ private struct TVTimerView: View {
                     .clipShape(RoundedRectangle(cornerRadius: FiveMinDimens.radiusLogo, style: .continuous))
                     .accessibilityHidden(true)
                 Text(model.brandTitle)
-                    .font(FiveMinFont.ui(TVDimens.title, weight: .semibold))
+                    .font(.title.weight(.semibold))
                     .foregroundStyle(FiveMinColor.ink)
                     .lineLimit(1)
             }
@@ -178,8 +182,8 @@ private struct TVTimerView: View {
             .accessibilityLabel(model.dialTimeText)
 
             Text(model.statusText)
-                .font(FiveMinFont.ui(TVDimens.body, weight: .medium))
-                .foregroundStyle(model.phase == .warn || model.inOvertime ? FiveMinColor.warn : FiveMinColor.text)
+                .font(.headline)
+                .foregroundStyle(model.phase == .warn || model.inOvertime ? FiveMinColor.warn : FiveMinColor.muted)
         }
         .frame(maxWidth: .infinity)
     }
@@ -188,7 +192,7 @@ private struct TVTimerView: View {
         let presetMin = Int(model.totalMs / 60_000)
         return VStack(alignment: .leading, spacing: TVDimens.gapSm) {
             Text(model.t("presetsLabel"))
-                .font(FiveMinFont.ui(TVDimens.caption, weight: .medium))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(FiveMinColor.muted)
 
             HStack(spacing: TVDimens.gapXs) {
@@ -197,9 +201,10 @@ private struct TVTimerView: View {
                     Button("\(minutes)") {
                         model.setPreset(minutes: minutes, sceneId: model.activeSceneId)
                     }
+                    .buttonStyle(.bordered)
+                    .tint(active ? FiveMinColor.brand : Color.secondary)
                     .disabled(!model.canEditSetup)
                     .focused($focus, equals: .preset(minutes))
-                    .opacity(model.canEditSetup ? 1 : 0.55)
                     .accessibilityAddTraits(active ? .isSelected : [])
                 }
             }
@@ -208,11 +213,14 @@ private struct TVTimerView: View {
                 Button(model.startLabel) {
                     model.toggleStart()
                 }
+                .buttonStyle(.borderedProminent)
+                .tint(FiveMinColor.brand)
                 .focused($focus, equals: .start)
 
                 Button(model.t("reset")) {
                     model.reset()
                 }
+                .buttonStyle(.bordered)
                 .disabled(!model.canReset)
                 .focused($focus, equals: .reset)
             }
@@ -223,9 +231,10 @@ private struct TVTimerView: View {
                     Button(model.sceneTitle(for: id) ?? id) {
                         model.selectScene(id)
                     }
+                    .buttonStyle(.bordered)
+                    .tint(active ? FiveMinColor.brand : Color.secondary)
                     .disabled(!model.canEditSetup)
                     .focused($focus, equals: .scene(id))
-                    .opacity(model.canEditSetup ? 1 : 0.55)
                     .accessibilityAddTraits(active ? .isSelected : [])
                 }
             }

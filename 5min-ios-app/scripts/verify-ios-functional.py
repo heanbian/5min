@@ -127,6 +127,8 @@ def check_deployment_and_platforms() -> None:
         fail("tvOS privacy gate must open official privacy and terms links")
     if "TVDimens.padX" not in tv_ui or "89" not in tv_ui:
         fail("tvOS layout must keep the 10-foot Fibonacci page inset")
+    if "borderedProminent" not in tv_ui or "buttonStyle(.bordered)" not in tv_ui:
+        fail("tvOS controls must use native bordered / prominent button styles")
     caps = (ROOT / "FiveMin/UI/PlatformCapabilities.swift").read_text()
     if "os(visionOS)" not in caps or "setIdleTimerDisabled" not in caps:
         fail("shared idle-timer helper must cover visionOS")
@@ -299,10 +301,17 @@ def check_timer_surfaces() -> None:
     theme = (ROOT / "FiveMin/UI/FiveMinTheme.swift").read_text()
     if "Font.system" not in theme:
         fail("theme must use iOS system fonts")
+    if "design: .default, weight: weight" not in theme:
+        fail("theme fonts must bake Dynamic Type weight into the system text style")
     if "static let padX: CGFloat = 16" not in theme or "static let radiusCard: CGFloat = 12" not in theme:
         fail("theme tokens must keep the iOS 16pt / 12pt control grid")
     if "systemGroupedBackground" not in theme or "Color(uiColor: .label)" not in theme:
         fail("theme must use iOS semantic grouped colors")
+    if "tertiaryLabel" not in theme or "preferredColorScheme" in theme:
+        fail("theme must follow system appearance with semantic tertiary labels")
+    app = (ROOT / "FiveMin/FiveMinApp.swift").read_text()
+    if "preferredColorScheme" in app:
+        fail("app appearance must follow the system color scheme")
     if "dialStrokeRatio" not in theme:
         fail("dial stroke must use the geometric ratio token")
     watch = (ROOT / "FiveMin/UI/DigitalWatch.swift").read_text()

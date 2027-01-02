@@ -87,7 +87,7 @@ struct RecordsView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(overtimeNoteText)
                                 .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
-                                .foregroundStyle(FiveMinColor.text)
+                                .foregroundStyle(FiveMinColor.muted)
                                 .lineSpacing(3)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -219,7 +219,7 @@ struct RecordsView: View {
         VStack(alignment: .leading, spacing: FiveMinDimens.spaceTiny) {
             Text(title)
                 .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
-                .foregroundStyle(FiveMinColor.text)
+                .foregroundStyle(FiveMinColor.muted)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, minHeight: 16, alignment: .topLeading)
             HStack(alignment: .firstTextBaseline, spacing: FiveMinDimens.spaceTiny) {
@@ -255,12 +255,12 @@ struct RecordsView: View {
                 if let next = nextMilestone, streakDays != milestoneHit {
                     Text(model.t("streakMilestoneNext", ["n": "\(next)"]))
                         .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
-                        .foregroundStyle(FiveMinColor.text)
+                        .foregroundStyle(FiveMinColor.muted)
                 }
                 if canRecover {
                     Text(model.t("streakRecoverHint"))
                         .font(FiveMinFont.ui(FiveMinDimens.fsCaption))
-                        .foregroundStyle(FiveMinColor.text)
+                        .foregroundStyle(FiveMinColor.muted)
                 }
             } else if canRecover {
                 Text(model.t("streakRecoverHint"))
@@ -269,7 +269,7 @@ struct RecordsView: View {
             } else {
                 Text(model.t("streakNone"))
                     .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: .medium))
-                    .foregroundStyle(FiveMinColor.text)
+                    .foregroundStyle(FiveMinColor.muted)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
