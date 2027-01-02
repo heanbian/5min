@@ -580,12 +580,17 @@ private struct TimerActionsView: View {
                     } label: {
                         Text(model.sceneTitle(for: id) ?? id)
                             .font(FiveMinFont.ui(FiveMinDimens.fsCaption, weight: active ? .semibold : .medium))
+                            .foregroundStyle(active ? FiveMinColor.brandStrong : FiveMinColor.ink)
                             .lineLimit(1)
-                            .frame(minHeight: FiveMinDimens.tap)
+                            .padding(.horizontal, FiveMinDimens.spaceSm)
+                            .frame(minHeight: FiveMinDimens.chipH)
+                            .background(active ? FiveMinColor.brandSoft : FiveMinColor.surface)
+                            .clipShape(Capsule())
                     }
-                    .buttonStyle(.bordered)
-                    .tint(active ? FiveMinColor.brand : Color.secondary)
+                    .buttonStyle(.plain)
+                    .frame(minHeight: FiveMinDimens.tap)
                     .disabled(!setupEnabled)
+                    .opacity(setupEnabled ? 1 : 0.55)
                     .accessibilityLabel(model.sceneTitle(for: id) ?? id)
                     .accessibilityAddTraits(active ? .isSelected : [])
                 }
