@@ -19,9 +19,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.24</string>
+	<string>1.0.25</string>
 	<key>CFBundleVersion</key>
-	<string>24</string>
+	<string>25</string>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>用于倒计时结束后发送本机通知，提醒起身活动。仅供习惯提醒。</string>
 	<key>UIApplicationSceneManifest</key>

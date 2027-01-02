@@ -10,7 +10,7 @@ Apple 平台原生客户端。运营方 MA HONG。官网：[https://5min.chat](h
 |----|----|
 | Bundle ID | `chat.5min.app` |
 | 显示名 | 如厕计时器 |
-| 版本 | `1.0.24`，Build `24` |
+| 版本 | `1.0.25`，Build `25` |
 | 最低系统 | iOS、iPadOS、macOS、tvOS、visionOS、watchOS 26 |
 | 技术 | SwiftUI、UserNotifications、AVAudioEngine、Core Haptics、WidgetKit、ActivityKit |
 | 工程 | `FiveMin.xcodeproj` |
@@ -100,7 +100,7 @@ chmod +x scripts/release.sh
 ./scripts/release.sh
 ```
 
-产物：`store/release/5min-ios-app-1.0.24.ipa`。
+产物：`store/release/5min-ios-app-1.0.25.ipa`。
 
 也可以在 Xcode 中选择 Any iOS Device，执行 Product → Archive，再分发到 App Store Connect。图标可用 `store/artwork/ic_launcher_1024.png`。隐私政策：`https://5min.chat/privacy.html`。类别使用工具。
 
