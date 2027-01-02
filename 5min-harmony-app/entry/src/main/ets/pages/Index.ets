@@ -2255,46 +2255,55 @@ struct Index {
         })
 
         if (this.chipSceneIds.length > 0) {
-          Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start, alignItems: ItemAlign.Center }) {
+          List({ space: FiveMinDimens.chipGap }) {
             ForEach(this.chipSceneIds, (id: string) => {
-              Button(this.sceneTitle(id) || id)
-                .type(ButtonType.Normal)
-                .fontSize(FiveMinType.caption)
-                .fontWeight(FontWeight.Medium)
-                .fontColor(id === this.activeSceneId ?
-                  $r('app.color.brand_strong') : $r('app.color.muted'))
-                .height(FiveMinDimens.suggestedChipH)
-                .padding({ left: FiveMinDimens.spaceSm, right: FiveMinDimens.spaceSm })
-                .margin({ right: FiveMinDimens.chipGap, bottom: FiveMinDimens.spaceTiny })
-                .constraintSize({ minHeight: FiveMinDimens.suggestedChipH, maxWidth: '100%' })
-                .backgroundColor(id === this.activeSceneId ?
-                  $r('app.color.brand_soft') : $r('app.color.chip_idle_fill'))
-                .border({
-                  width: 1,
-                  color: id === this.activeSceneId ?
-                    $r('app.color.chip_active_border') : $r('app.color.chip_idle_border')
-                })
-                .borderRadius(50)
-                .enabled(this.setupEnabled)
-                .opacity(this.setupEnabled ? 1 : 0.4)
-                .stateEffect(true)
-                .onClick(() => {
-                  if (this.setupEnabled) {
-                    this.selectScene(id);
-                  }
-                })
+              ListItem() {
+                Button(this.sceneTitle(id) || id)
+                  .type(ButtonType.Normal)
+                  .fontSize(FiveMinType.caption)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(id === this.activeSceneId ?
+                    $r('app.color.brand_strong') : $r('app.color.muted'))
+                  .height(FiveMinDimens.suggestedChipH)
+                  .padding({ left: FiveMinDimens.spaceSm, right: FiveMinDimens.spaceSm })
+                  .constraintSize({ minHeight: FiveMinDimens.suggestedChipH })
+                  .backgroundColor(id === this.activeSceneId ?
+                    $r('app.color.brand_soft') : $r('app.color.chip_idle_fill'))
+                  .border({
+                    width: 1,
+                    color: id === this.activeSceneId ?
+                      $r('app.color.chip_active_border') : $r('app.color.chip_idle_border')
+                  })
+                  .borderRadius(50)
+                  .enabled(this.setupEnabled)
+                  .opacity(this.setupEnabled ? 1 : 0.4)
+                  .stateEffect(true)
+                  .onClick(() => {
+                    if (this.setupEnabled) {
+                      this.selectScene(id);
+                    }
+                  })
+              }
+              .padding(0)
             }, (id: string) => `${this.locale}|${id}|${id === this.activeSceneId ? '1' : '0'}`)
           }
+          .listDirection(Axis.Horizontal)
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
+          .nestedScroll({
+            scrollForward: NestedScrollMode.SELF_FIRST,
+            scrollBackward: NestedScrollMode.SELF_FIRST
+          })
           .width('100%')
+          .height(FiveMinDimens.suggestedChipH + FiveMinDimens.spaceTiny * 2)
           .padding({
             left: FiveMinDimens.spaceXs,
-            right: FiveMinDimens.spaceXs,
-            top: FiveMinDimens.spaceTiny,
-            bottom: FiveMinDimens.spaceTiny
+            right: FiveMinDimens.spaceXs
           })
           .backgroundColor($r('app.color.brand_soft_rail'))
           .border({ width: 1, color: $r('app.color.brand_border_soft') })
           .borderRadius(FiveMinDimens.radiusSm)
+          .clip(true)
         }
       }
       .width('100%')

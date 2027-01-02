@@ -406,6 +406,11 @@ check('app entry is home tab; pages use pageLifecycle', () => {
   const indexWxmlHome = fs.readFileSync(path.join(root, 'pages/index/index.wxml'), 'utf8');
   assert.ok(indexWxmlHome.includes('<canvas'));
   assert.ok(indexWxmlHome.includes('onOpenSceneSheet'));
+  assert.ok(indexWxmlHome.includes('class="suggested-chips"'));
+  assert.ok(indexWxmlHome.includes('scroll-x'));
+  const indexWxssHome = fs.readFileSync(path.join(root, 'pages/index/index.wxss'), 'utf8');
+  assert.ok(indexWxssHome.includes('.suggested-chips'));
+  assert.ok(indexWxssHome.includes('white-space: nowrap'));
 });
 
 check('parseRecoveryCode rejects malformed secrets', () => {

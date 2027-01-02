@@ -247,6 +247,18 @@ def check_timer_surfaces() -> None:
         fail("Watch timer must support reset and Double Tap")
     if "commonScenes" not in watch_view:
         fail("Watch timer must offer common scenes")
+    if "ScrollView(.horizontal" not in watch_view or "ViewThatFits" not in watch_view:
+        fail("Watch home chips must stay on one row and scroll horizontally when they overflow")
+    timer_view = (ROOT / "FiveMin/Features/Timer/TimerView.swift").read_text()
+    if "ChipFlowLayout" in timer_view:
+        fail("home scene chips must not wrap onto extra rows")
+    if "ScrollView(.horizontal" not in timer_view or "ViewThatFits" not in timer_view:
+        fail("home scene chips must stay on one row and scroll horizontally when they overflow")
+    tv_home = (ROOT / "FiveMinTV/TVTimerView.swift").read_text()
+    if "LazyVGrid" in tv_home or "prefix(6)" in tv_home:
+        fail("tvOS home chips must stay on one row")
+    if "ScrollView(.horizontal" not in tv_home:
+        fail("tvOS home chips must scroll horizontally when they overflow")
     if "startScene(sceneId)" not in watch_bridge:
         fail("Watch start must honor the selected scene")
     alarm = (ROOT / "FiveMin/Services/FinishAlarmService.swift").read_text()

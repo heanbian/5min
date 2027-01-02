@@ -192,11 +192,6 @@ private struct TVTimerView: View {
 
     private var controls: some View {
         let presetMin = Int(model.totalMs / 60_000)
-        let sceneColumns = [
-            GridItem(.flexible(), spacing: TVDimens.gapSm),
-            GridItem(.flexible(), spacing: TVDimens.gapSm),
-            GridItem(.flexible(), spacing: TVDimens.gapSm),
-        ]
         return VStack(alignment: .leading, spacing: TVDimens.padY) {
             Text(model.t("presetsLabel"))
                 .font(.headline.weight(.medium))
@@ -237,23 +232,28 @@ private struct TVTimerView: View {
                 .focused($focus, equals: .reset)
             }
 
-            LazyVGrid(columns: sceneColumns, alignment: .leading, spacing: TVDimens.gapSm) {
-                ForEach(Array(model.chipSceneIds.prefix(6)), id: \.self) { id in
-                    let active = id == model.activeSceneId
-                    Button {
-                        model.selectScene(id)
-                    } label: {
-                        Text(model.sceneTitle(for: id) ?? id)
-                            .frame(maxWidth: .infinity, minHeight: TVDimens.chipH)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: TVDimens.gapSm) {
+                    ForEach(model.chipSceneIds, id: \.self) { id in
+                        let active = id == model.activeSceneId
+                        Button {
+                            model.selectScene(id)
+                        } label: {
+                            Text(model.sceneTitle(for: id) ?? id)
+                                .lineLimit(1)
+                                .padding(.horizontal, TVDimens.gapSm)
+                                .frame(minHeight: TVDimens.chipH)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .tint(active ? FiveMinColor.brand : FiveMinColor.ink)
+                        .disabled(!model.canEditSetup)
+                        .focused($focus, equals: .scene(id))
+                        .accessibilityAddTraits(active ? .isSelected : [])
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-                    .tint(active ? FiveMinColor.brand : FiveMinColor.ink)
-                    .disabled(!model.canEditSetup)
-                    .focused($focus, equals: .scene(id))
-                    .accessibilityAddTraits(active ? .isSelected : [])
                 }
             }
+            .focusSection()
         }
         .frame(maxWidth: 34 * 21, alignment: .leading)
         .padding(.leading, TVDimens.gapSm)

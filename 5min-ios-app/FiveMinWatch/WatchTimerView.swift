@@ -64,6 +64,17 @@ struct WatchTimerView: View {
     }
 
     private var sceneChips: some View {
+        ViewThatFits(in: .horizontal) {
+            watchChipRow
+            ScrollView(.horizontal, showsIndicators: false) {
+                watchChipRow
+            }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        }
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    private var watchChipRow: some View {
         HStack(spacing: 10) {
             ForEach(WatchTimerModel.commonScenes, id: \.self) { sceneId in
                 let selected = model.selectedSceneId == sceneId
@@ -73,14 +84,14 @@ struct WatchTimerView: View {
                     Text(model.sceneLabel(sceneId))
                         .font(.caption2.weight(.semibold))
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .padding(.horizontal, 8)
-                        .frame(maxWidth: .infinity, minHeight: 28)
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 28)
                         .foregroundStyle(selected ? Color.green : Color.primary)
                         .background(selected ? Color.green.opacity(0.22) : Color.white.opacity(0.12))
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .fixedSize(horizontal: true, vertical: false)
                 .disabled(!model.privacyAccepted)
             }
         }

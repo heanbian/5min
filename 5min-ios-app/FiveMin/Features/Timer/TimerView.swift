@@ -649,22 +649,20 @@ private struct TimerActionsView: View {
     }
 
     private var suggestedChips: some View {
-        Group {
-            #if os(visionOS)
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 78), spacing: FiveMinDimens.spaceSm)],
-                alignment: .center,
-                spacing: FiveMinDimens.spaceMd
-            ) {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: chipFlowSpacing) {
                 chipButtons
             }
-            #else
-            ChipFlowLayout(spacing: chipFlowSpacing) {
-                chipButtons
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: chipFlowSpacing) {
+                    chipButtons
+                }
             }
-            #endif
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .frame(minHeight: FiveMinDimens.tap)
         .padding(.top, chipTopPad)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(model.t(SceneRanker.labelKey))
@@ -931,69 +929,3 @@ struct ChipToggleButtonStyle: ButtonStyle {
     }
 }
 
-/// Wraps suggested scene chips when a single row would clip on Duo cover / Split View.
-private struct ChipFlowLayout: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxWidth: CGFloat
-        if let width = proposal.width, width.isFinite, width > 0 {
-            maxWidth = width
-        } else {
-            maxWidth = .infinity
-        }
-        return arrange(in: maxWidth, subviews: subviews).size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let placed = arrange(in: bounds.width, subviews: subviews)
-        for (index, origin) in placed.origins.enumerated() {
-            subviews[index].place(
-                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
-                proposal: ProposedViewSize(placed.sizes[index])
-            )
-        }
-    }
-
-    private func arrange(in maxWidth: CGFloat, subviews: Subviews) -> (size: CGSize, origins: [CGPoint], sizes: [CGSize]) {
-        var origins: [CGPoint] = []
-        var sizes: [CGSize] = []
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowH: CGFloat = 0
-        var width: CGFloat = 0
-        for sub in subviews {
-            let size = sub.sizeThatFits(.unspecified)
-            sizes.append(size)
-            if x > 0, x + size.width > maxWidth {
-                x = 0
-                y += rowH + spacing
-                rowH = 0
-            }
-            origins.append(CGPoint(x: x, y: y))
-            rowH = max(rowH, size.height)
-            x += size.width + spacing
-            width = max(width, min(maxWidth, x - spacing))
-        }
-        if maxWidth.isFinite, maxWidth > 0 {
-            var rowStart = 0
-            while rowStart < origins.count {
-                var rowEnd = rowStart + 1
-                while rowEnd < origins.count, origins[rowEnd].y == origins[rowStart].y {
-                    rowEnd += 1
-                }
-                let last = rowEnd - 1
-                let rowWidth = origins[last].x + sizes[last].width
-                let inset = max(0, (maxWidth - rowWidth) / 2)
-                if inset > 0 {
-                    for i in rowStart..<rowEnd {
-                        origins[i].x += inset
-                    }
-                }
-                rowStart = rowEnd
-            }
-        }
-        let height = subviews.isEmpty ? 0 : y + rowH
-        return (CGSize(width: maxWidth.isFinite ? maxWidth : width, height: height), origins, sizes)
-    }
-}
