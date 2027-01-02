@@ -305,6 +305,9 @@ def check_timer_surfaces() -> None:
         fail("theme must use iOS semantic grouped colors")
     if "dialStrokeRatio" not in theme:
         fail("dial stroke must use the geometric ratio token")
+    watch = (ROOT / "FiveMin/UI/DigitalWatch.swift").read_text()
+    if "Canvas" not in watch or "digitSegs" not in watch or "drawColon" not in watch:
+        fail("home timer digits must keep the seven-segment electronic watch")
 
 
 def main() -> int:
