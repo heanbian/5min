@@ -10,7 +10,7 @@ Android 原生客户端。运营方 MA HONG。官网：[https://5min.chat](https
 |----|----|
 | applicationId | `chat.fivemin.app` |
 | 显示名 | 如厕计时器 / 如廁計時器 / Toilet Timer |
-| 版本 | `1.0.26`，`versionCode` 26（`app/build.gradle.kts`） |
+| 版本 | `1.0.27`，`versionCode` 27（`app/build.gradle.kts`） |
 | 系统 | minSdk 26，targetSdk 37，compileSdk 37.1 |
 | 技术 | Kotlin、Jetpack Compose、前台服务、精确闹钟 |
 | 构建 | JDK 25、Gradle 9.9.2、AGP 9.5.2 |
@@ -85,8 +85,8 @@ chmod +x scripts/release.sh
 
 产物：
 
-- `app/build/outputs/apk/release/5min-android-app-1.0.26.apk`
-- `app/build/outputs/bundle/release/5min-android-app-1.0.26.aab`
+- `app/build/outputs/apk/release/5min-android-app-1.0.27.apk`
+- `app/build/outputs/bundle/release/5min-android-app-1.0.27.aab`
 
 也可手动执行 `./gradlew :app:assembleRelease` 或 `./gradlew :app:bundleRelease`。脚本会优先选用 Temurin 25 或 Android Studio 自带的 JBR。
 

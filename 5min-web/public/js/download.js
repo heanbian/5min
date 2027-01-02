@@ -9,7 +9,7 @@
       label: 'App Store',
     },
     android: {
-      url: 'https://fs-chengdu.oss-cn-chengdu.aliyuncs.com/app/5min-android-app-1.0.26.apk',
+      url: 'https://fs-chengdu.oss-cn-chengdu.aliyuncs.com/app/5min-android-app-1.0.27.apk',
       label: '下载',
     },
     harmony: {
@@ -17,7 +17,7 @@
       label: '打开',
     },
     chrome: {
-      url: 'https://fs-chengdu.oss-cn-chengdu.aliyuncs.com/app/5min-chrome-extension-1.0.9.zip',
+      url: 'https://fs-chengdu.oss-cn-chengdu.aliyuncs.com/app/5min-chrome-extension-1.0.10.zip',
       label: '下载',
     },
   };

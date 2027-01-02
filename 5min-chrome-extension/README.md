@@ -8,7 +8,7 @@ Chrome 扩展子项目。主界面在侧栏，计时壳与 [`5min-web`](../5min-
 
 | 项 | 值 |
 |----|----|
-| 版本 | `1.0.9`（`manifest.json`、`package.json`） |
+| 版本 | `1.0.10`（`manifest.json`、`package.json`） |
 | 规范 | Manifest V3 |
 | 最低 Chrome | 116 |
 | 工具链 | Node.js ≥ 20，仅用于同步、校验和打包 |
@@ -61,7 +61,7 @@ npm run verify
 npm run package
 ```
 
-产物：`store/release/5min-chrome-extension-1.0.9.zip`。该目录已被忽略。
+产物：`store/release/5min-chrome-extension-1.0.10.zip`。该目录已被忽略。
 
 上架文案见 [`store/listing.md`](./store/listing.md)，隐私表单对照见 [`store/privacy-practices.md`](./store/privacy-practices.md)。隐私政策：`https://5min.chat/privacy.html`。
 

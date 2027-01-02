@@ -8,7 +8,7 @@
 
 | 项 | 值 |
 |----|----|
-| 版本 | `1.0.21`（`app.js` 的 `globalData.appVersion`） |
+| 版本 | `1.0.22`（`app.js` 的 `globalData.appVersion`） |
 | 基础库 | `3.18.0`（`project.config.json` 的 `libVersion`） |
 | AppID | 仓库中的 `project.config.json` 为占位 `----`。本地正式 AppID 放在 `project.private.config.json`，该文件已被忽略 |
 | 界面语言 | `zh-CN`、`zh-TW`、`en` |

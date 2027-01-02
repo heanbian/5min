@@ -8,12 +8,12 @@
 
 | 目录 | 版本 | 标识 | 说明 |
 |------|------|------|------|
-| [`5min-web`](./5min-web) | 1.0.13 | https://5min.chat | 网页端与云存储 API。Node.js、Express、PostgreSQL |
-| [`5min-chrome-extension`](./5min-chrome-extension) | 1.0.9 | Manifest V3 | Chrome 侧栏扩展，计时壳与网页端对齐 |
-| [`5min-android-app`](./5min-android-app) | 1.0.26（26） | `chat.fivemin.app` | Android 原生，Kotlin、Jetpack Compose |
-| [`5min-harmony-app`](./5min-harmony-app) | 1.0.27（1000027） | `chat.5min.app` | HarmonyOS NEXT 原生，ArkTS |
-| [`5min-ios-app`](./5min-ios-app) | 1.0.25（25） | `chat.5min.app` | Apple 平台原生，SwiftUI |
-| [`5min-mp`](./5min-mp) | 1.0.21 | 微信小程序 | 原生 WXML / WXSS / JavaScript |
+| [`5min-web`](./5min-web) | 1.0.14 | https://5min.chat | 网页端与云存储 API。Node.js、Express、PostgreSQL |
+| [`5min-chrome-extension`](./5min-chrome-extension) | 1.0.10 | Manifest V3 | Chrome 侧栏扩展，计时壳与网页端对齐 |
+| [`5min-android-app`](./5min-android-app) | 1.0.27（27） | `chat.fivemin.app` | Android 原生，Kotlin、Jetpack Compose |
+| [`5min-harmony-app`](./5min-harmony-app) | 1.0.28（1000028） | `chat.5min.app` | HarmonyOS NEXT 原生，ArkTS |
+| [`5min-ios-app`](./5min-ios-app) | 1.0.26（26） | `chat.5min.app` | Apple 平台原生，SwiftUI |
+| [`5min-mp`](./5min-mp) | 1.0.22 | 微信小程序 | 原生 WXML / WXSS / JavaScript |
 
 Android 包名每一段不能以数字开头，因此使用 `chat.fivemin.app`。iOS 与鸿蒙使用 `chat.5min.app`。各端显示名均为「如厕计时器」。
 

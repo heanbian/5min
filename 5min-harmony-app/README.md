@@ -11,7 +11,7 @@ HarmonyOS NEXT 原生客户端。运营方 MA HONG。官网：[https://5min.chat
 | bundleName | `chat.5min.app` |
 | AGC App ID | `6917621936327753309` |
 | 显示名 | 如厕计时器 |
-| 版本 | `1.0.27`，`versionCode` `1000027`（`AppScope/app.json5`） |
+| 版本 | `1.0.28`，`versionCode` `1000028`（`AppScope/app.json5`） |
 | 版本规则 | `versionCode = major * 1000000 + minor * 1000 + patch` |
 | SDK | compatible / target `26.0.0`，Hvigor `modelVersion` `26.0.0` |
 | 设备 | phone、tablet |
@@ -86,8 +86,8 @@ chmod +x scripts/release.sh
 
 产物：
 
-- `store/release/5min-harmony-app-1.0.27.hap`
-- `store/release/5min-harmony-app-1.0.27.app`
+- `store/release/5min-harmony-app-1.0.28.hap`
+- `store/release/5min-harmony-app-1.0.28.app`
 
 脚本会优先复制已签名产物。上传 AppGallery 时使用发布证书签出的 `.app`，不要使用调试签名或未签名包。图标可用 `store/artwork/ic_launcher_1024.png`。
 

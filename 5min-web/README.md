@@ -8,7 +8,7 @@
 
 | 项 | 值 |
 |----|----|
-| 版本 | `1.0.13`（`package.json`） |
+| 版本 | `1.0.14`（`package.json`） |
 | 运行环境 | Node.js ≥ 24 |
 | 服务端 | Express 5、Helmet、`pg` |
 | 前端 | `public/` 中的 HTML、CSS、原生 ES modules，无前端打包 |
